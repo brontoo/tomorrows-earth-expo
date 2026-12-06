@@ -12,7 +12,9 @@ function barkRelief() {
   for (let y = 0; y < 128; y++) {
     for (let x = 0; x < 64; x++) {
       const wind = Math.sin(y * 0.123 + Math.sin(x * 0.34));
-      const ridge = Math.sin(x * 0.77 + wind * 0.43);
+      const ridge =
+        Math.sin(x * 0.77 + wind * 0.56) *
+        (0.65 + Math.sin(y * 0.29 + x * 0.48) * 0.31);
       const flake =
         Math.sin(x * 1.33 + y * 0.63) * Math.cos(y * 0.94 - x * 0.25);
       const index = (y * 64 + x) * 4;
@@ -55,6 +57,92 @@ function leafGeometry(detail: Detail) {
   return geometry;
 }
 
+function leafMaterial() {
+  const foliage = new T.MeshStandardMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    side: T.DoubleSide,
+    roughness: 0.47,
+  });
+  foliage.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      `
+      #include <color_fragment>
+      if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.30,.37,.26), .68);
+    `
+    );
+  };
+  return foliage;
+}
+
+export function createLeafStudy() {
+  const specimen = new T.Group();
+  const twig = new T.Mesh(
+    new T.CylinderGeometry(0.003, 0.005, 0.18, 9),
+    new T.MeshStandardMaterial({ color: 0x86745b, roughness: 0.84 })
+  );
+  twig.rotation.z = Math.PI * 0.5;
+  specimen.add(twig);
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  const green = new T.Color(0x537040);
+  const spine = new T.Color(0x8e9a55);
+  const rows = 13;
+  for (let i = 0; i <= rows; i++) {
+    const t = i / rows;
+    // Small basal node and narrow tip keep the three strips well defined.
+    const width =
+      0.00015 + 0.034 * Math.sin(Math.PI * t) ** 0.88 * (1.13 - 0.39 * t);
+    for (let side = -1; side <= 1; side++) {
+      positions.push(
+        width * side,
+        t * 0.155,
+        0.016 * Math.sin(Math.PI * t) * (side === 0 ? 1 : 0.43) - t * t * 0.017
+      );
+      const color = side === 0 ? spine : green;
+      colors.push(color.r, color.g, color.b);
+    }
+    if (i < rows) {
+      const a = i * 3;
+      indices.push(
+        a,
+        a + 1,
+        a + 3,
+        a + 1,
+        a + 4,
+        a + 3,
+        a + 1,
+        a + 2,
+        a + 4,
+        a + 2,
+        a + 5,
+        a + 4
+      );
+    }
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const material = leafMaterial();
+  for (const side of [-1, 1]) {
+    const stalk = new T.Mesh(
+      new T.CylinderGeometry(0.0015, 0.002, 0.031, 6),
+      twig.material
+    );
+    stalk.position.z = side * 0.015;
+    stalk.rotation.x = side * Math.PI * 0.5;
+    const blade = new T.Mesh(geometry, material);
+    blade.position.z = side * 0.029;
+    blade.rotation.set(side * 1.33, 0, -0.22);
+    specimen.add(stalk, blade);
+  }
+  return specimen;
+}
+
 export function createProceduralMangrove(detail: Detail) {
   const { sides, twigCount, pairs, shoots, rootCount } = spec.lod[detail];
   let seed = spec.seed;
@@ -77,26 +165,12 @@ export function createProceduralMangrove(detail: Detail) {
     bumpMap: detail === "hero" ? barkRelief() : null,
     bumpScale: 0.038,
   });
-  const foliage = new T.MeshStandardMaterial({
-    color: 0xffffff,
-    vertexColors: true,
-    side: T.DoubleSide,
-    roughness: 0.47,
-  });
-  foliage.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <color_fragment>",
-      `
-      #include <color_fragment>
-      if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.30,.37,.26), .68);
-    `
-    );
-  };
+  const foliage = leafMaterial();
   const branchParts: T.BufferGeometry[] = [];
   const rootParts: T.BufferGeometry[] = [];
   const tipParts: T.BufferGeometry[] = [];
   const leafMatrices: { matrix: T.Matrix4; color: T.Color }[] = [];
-  const grey = new T.Color(0x8c8474);
+  const grey = new T.Color(0x969181);
   const silt = new T.Color(0x4b4334);
 
   function sweep(
@@ -127,7 +201,9 @@ export function createProceduralMangrove(detail: Detail) {
       positions.setXYZ(i, position.x, position.y, position.z);
       const zone = base
         .clone()
-        .multiplyScalar(0.76 + 0.4 * t + 0.075 * Math.cos(uv.getY(i) * 21));
+        .multiplyScalar(
+          0.72 + 0.42 * t + 0.085 * Math.cos(uv.getY(i) * 21 + t * 2.3)
+        );
       colors.push(zone.r, zone.g, zone.b);
       uv.setXY(i, uv.getY(i), t * line.getLength() * 1.6);
     }
@@ -250,8 +326,8 @@ export function createProceduralMangrove(detail: Detail) {
               matrix: marker.matrix.clone(),
               color: new T.Color().setHSL(
                 0.222 + random() * 0.045,
-                0.33 + random() * 0.2,
-                0.28 + random() * 0.16,
+                0.3 + random() * 0.21,
+                0.24 + random() * 0.2,
                 T.SRGBColorSpace
               ),
             });
@@ -264,7 +340,7 @@ export function createProceduralMangrove(detail: Detail) {
   // Root spokes descend beneath the mud. Visible shoots start on those exact curves.
   for (let spoke = 0; spoke < 13; spoke++) {
     seed = spec.seed + 700001 + spoke * 13931;
-    const angle = spoke * 2.39996;
+    const angle = spoke * 2.39996 + (random() - 0.5) * 0.44;
     const radius = 1.47 + random() * 1.35;
     const direction = p(Math.cos(angle), 0, Math.sin(angle));
     const side = p(direction.z, 0, -direction.x);
@@ -289,7 +365,7 @@ export function createProceduralMangrove(detail: Detail) {
       const foot = root.getPoint(
         0.14 + ((index + random() * 0.65) / rootCount) * 0.84
       );
-      const height = 0.081 + random() ** 2.2 * 0.24;
+      const height = 0.069 + random() ** 1.9 * 0.25;
       const lean = (random() - 0.5) * 0.085;
       const shaft = new T.CatmullRomCurve3([
         foot,
@@ -300,7 +376,7 @@ export function createProceduralMangrove(detail: Detail) {
       sweep(
         tipParts,
         shaft,
-        0.015 + random() * 0.009,
+        0.009 + random() * 0.006,
         0.0018,
         detail === "hero" ? 5 : detail === "low" ? 3 : 2,
         silt,

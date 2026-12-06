@@ -46,11 +46,14 @@
 }
 .lab-canvas canvas {
   display: block;
+  width: 100%;
+  height: 100%;
   touch-action: none;
 }
 .lab-view-tag,
 .lab-status {
   position: absolute;
+  pointer-events: none;
   margin: 0;
   padding: 8px 12px;
   border-radius: 7px;
@@ -133,5 +136,106 @@
   }
   .lab-view {
     height: clamp(360px, 62dvh, 560px);
+  }
+}
+
+.lab-switch,
+.lab-view-buttons,
+.lab-tide > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lab-visual {
+  min-width: 0;
+}
+.lab-body:has(.lab-sidebar) {
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 325px);
+}
+.lab-body .lab-sidebar {
+  align-self: start;
+  gap: 13px;
+}
+.lab-sidebar h2 {
+  font:
+    400 2rem/1.1 Georgia,
+    serif;
+  margin: 0;
+}
+.lab-sidebar .lab-eyebrow {
+  color: #e0c696;
+}
+.lab-canvas[data-selectable="true"] > canvas {
+  cursor: pointer;
+}
+.lab-viewport-footer {
+  margin-top: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 0.86rem;
+  color: #d6dfd0;
+}
+.lab-view-buttons button,
+.lab-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.lab-feature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab-fact {
+  display: grid;
+  gap: 7px;
+}
+.lab-observation {
+  padding: 10px 11px;
+  background: #26483e;
+  border-left: 2px solid #dabc84;
+  border-radius: 4px;
+}
+.lab-observation > span {
+  color: #ead4aa;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+.lab-sidebar .lab-model-note {
+  color: #c8d7c7;
+  font-size: 0.87rem;
+}
+.lab-tide {
+  display: grid;
+  gap: 6px;
+}
+.lab-tide > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.lab-diagnostics {
+  border-top: 1px solid #516b5f;
+  padding-top: 8px;
+}
+.lab-diagnostics summary {
+  cursor: pointer;
+  padding-bottom: 8px;
+}
+.lab-diagnostics button {
+  margin-top: 8px;
+}
+.mangrove-lab .lab-primary {
+  background: #e6cfa2;
+  color: #192d24;
+}
+@media (max-width: 780px) {
+  .lab-body:has(.lab-sidebar) {
+    grid-template-columns: 1fr;
+  }
+  .lab-sidebar {
+    width: 100%;
   }
 }
