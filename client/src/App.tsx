@@ -33,6 +33,7 @@ const SubcategoryDetailPage = lazy(
 );
 const ChooseRole = lazy(() => import("./pages/ChooseRole"));
 // تمت إضافة مسار اللعبة كتحميل متأخر (Lazy-load)
+const MangroveLab = lazy(() => import("./components/experiments/mangrove/MangroveLab"));
 const AbuDhabiWorld = lazy(
   () => import("./components/book/worlds/AbuDhabiWorld")
 );
@@ -113,6 +114,7 @@ function Router() {
         <Route path="/my-projects" component={StudentDashboard} />
         <Route path="/my-projects/:projectId" component={ProjectDetail} />
         {/* تمت إضافة مسار اللعبة هنا */}
+        <Route path="/experiments/abu-dhabi-mangrove" component={MangroveLab} />
         <Route path="/eco-journey/abu-dhabi-world">
           {() => <AbuDhabiWorld />}
         </Route>
