@@ -1,0 +1,572 @@
+.restore {
+  position: fixed;
+  inset: 0;
+  min-width: 280px;
+  overflow: hidden;
+  background: #132e29;
+  color: #f4efde;
+  font:
+    500 14px/1.42 Inter,
+    system-ui,
+    sans-serif;
+}
+.restore-canvas {
+  position: absolute;
+  inset: 0;
+}
+.restore-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.restore :is(button, select),
+.restore-dialog :is(button, select) {
+  border: 1px solid #97ae9b70;
+  border-radius: 7px;
+  min-height: 40px;
+  padding: 7px 11px;
+  color: #f7efdb;
+  background: #234940;
+  font: inherit;
+  cursor: pointer;
+}
+.restore :is(button, select):hover,
+.restore-dialog :is(button, select):hover {
+  background: #386054;
+}
+.restore button:disabled,
+.restore-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.restore :is(button, a, select, summary):focus-visible,
+.restore-dialog :is(button, a, select, summary, input):focus-visible {
+  outline: 3px solid #e5c779;
+  outline-offset: 2px;
+}
+.restore [aria-pressed="true"],
+.restore-dialog [aria-pressed="true"] {
+  color: #182e27;
+  background: #e9d1a4;
+  border-color: #eed39b;
+}
+.restore .restore-primary,
+.restore-dialog .restore-primary {
+  color: #183128;
+  background: #e9d2a2;
+  border-color: #f3dca6;
+  font-weight: 680;
+}
+.restore-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 16px 24px 25px;
+  pointer-events: none;
+  background: linear-gradient(#0a2621e8, #122d2675, transparent);
+}
+.restore-hud > div:first-child {
+  margin-right: auto;
+}
+.restore-hud p,
+.restore-objective small,
+.restore-clock span {
+  color: #ddc894;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  margin: 0;
+}
+.restore-hud h1 {
+  font:
+    400 clamp(24px, 3vw, 40px)/1.12 Georgia,
+    serif;
+  color: #f8efdc;
+  margin: 3px 0 0;
+}
+.restore-hud h1 small {
+  font:
+    500 0.82rem/1.25 Inter,
+    sans-serif;
+  color: #e1d6b9;
+}
+.restore-hud button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.restore-hud button svg {
+  width: 17px;
+  height: 17px;
+}
+.restore-clock {
+  display: grid;
+  text-align: center;
+  background: #16372fe8;
+  border: 1px solid #637966;
+  border-radius: 8px;
+  padding: 3px 12px;
+}
+.restore-clock b {
+  font-size: 1.48rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.restore-objective,
+.restore-nav,
+.restore-equipment,
+.restore-performance,
+.restore-interaction p {
+  background: #13342dea;
+  border: 1px solid #d0d9bb68;
+  border-radius: 11px;
+  color: #f7efdb;
+  box-shadow: 0 14px 40px #10272135;
+}
+.restore-objective {
+  position: absolute;
+  top: 116px;
+  left: 22px;
+  width: min(310px, 37vw);
+  padding: 13px 16px;
+}
+.restore-objective h2 {
+  color: #f7efd8;
+  margin: 3px 0 7px;
+  font:
+    400 clamp(19px, 2vw, 27px)/1.2 Georgia,
+    serif;
+}
+.restore-objective p,
+.restore-nav p {
+  margin: 0;
+}
+.restore-nav {
+  position: absolute;
+  top: 116px;
+  right: 22px;
+  padding: 9px;
+  width: 192px;
+  display: grid;
+  gap: 7px;
+}
+.restore-nav > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+}
+.restore-map {
+  height: 150px;
+  margin: 2px 4px;
+  background: linear-gradient(
+    90deg,
+    #718263 0 37%,
+    #4c877e 37% 63%,
+    #718263 63%
+  );
+  border: 1px solid #b4bf9c;
+  border-radius: 7px;
+  position: relative;
+}
+.restore-map::before {
+  content: "";
+  position: absolute;
+  height: 2px;
+  background: #d1c092;
+  width: 45%;
+  left: 29%;
+  top: 66%;
+}
+.restore-map::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  background: #d1c092;
+  width: 45%;
+  left: 29%;
+  top: 14%;
+  pointer-events: none;
+}
+.restore-map button {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #f1ead1;
+  border-radius: 50%;
+  background: #264a40;
+}
+.restore-map button[data-marked="true"] {
+  background: #fbbe50;
+}
+.restore-north {
+  position: absolute;
+  right: 5px;
+  top: 3px;
+  font-size: 0.7rem;
+}
+.restore-player-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border: 2px solid #132f28;
+  border-radius: 50%;
+  background: #fff4c5;
+  z-index: 2;
+  pointer-events: none;
+}
+.restore-nav label,
+.restore-settings label {
+  display: grid;
+  gap: 4px;
+}
+.restore-nav select {
+  min-height: 32px;
+  padding: 3px 6px;
+  font-size: 0.78rem;
+  max-width: 100%;
+}
+.restore dl,
+.restore-dialog dl {
+  margin: 0;
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+}
+.restore dl div,
+.restore-dialog dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  border-top: 1px solid #79928070;
+  padding: 4px 0;
+}
+.restore-interaction {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 104px;
+  min-width: 235px;
+  display: grid;
+  justify-content: center;
+  text-align: center;
+}
+.restore-interaction p:empty {
+  display: none;
+}
+.restore-interaction p {
+  margin: 5px auto 0;
+  padding: 2px 8px;
+  box-shadow: none;
+  font-size: 0.76rem;
+}
+.restore-interaction kbd {
+  display: inline-block;
+  margin-right: 3px;
+  border: 1px solid #203f34;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.restore-equipment {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 38px);
+}
+.restore-equipment label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.restore-equipment span {
+  font-size: 0.83rem;
+  color: #e8dfbf;
+}
+.restore-performance {
+  position: absolute;
+  right: 20px;
+  bottom: 96px;
+  max-width: 255px;
+  font-size: 0.77rem;
+  padding: 6px 8px;
+}
+.restore-performance p {
+  margin: 4px 0 0;
+}
+.restore-performance summary {
+  cursor: pointer;
+}
+.restore-touch {
+  position: absolute;
+  bottom: 110px;
+  left: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, 40px);
+  gap: 3px;
+}
+.restore-touch button {
+  padding: 5px;
+  touch-action: none;
+}
+.restore-touch svg {
+  width: 20px;
+  height: 20px;
+}
+.restore-fatal {
+  position: absolute;
+  margin: 0;
+  top: 85px;
+  right: 18px;
+  background: #643e2f;
+  border-radius: 8px;
+  padding: 10px;
+}
+.restore-dialog {
+  color: #f3ebd5;
+  background: #142f29;
+  border: 1px solid #81a295;
+  border-radius: 17px;
+  padding: clamp(15px, 3vw, 29px);
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  margin: auto;
+  box-shadow: 0 22px 70px #06221ba0;
+  font:
+    500 0.94rem/1.55 Inter,
+    system-ui,
+    sans-serif;
+}
+.restore-dialog::backdrop {
+  background: #0b221b87;
+}
+.restore-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+}
+.restore-dialog h2 {
+  font:
+    400 clamp(27px, 5vw, 39px)/1.12 Georgia,
+    serif;
+  color: #f2e2bf;
+  margin: 0 0 11px;
+}
+.restore-dialog h3 {
+  font:
+    400 1.25rem/1.2 Georgia,
+    serif;
+  color: #f1d9a8;
+  margin: 14px 0 6px;
+}
+.restore-dialog p {
+  margin: 7px 0 12px;
+}
+.restore-dialog a {
+  color: #f2cc79;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.restore-dialog li {
+  margin: 4px 0;
+}
+.restore-settings,
+.restore-actions,
+.pipe-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0;
+}
+.restore-settings label:has(input) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.restore-settings input {
+  accent-color: #c8aa6b;
+}
+.restore-notice {
+  background: #203f36;
+  border-left: 3px solid #d1b576;
+  padding: 9px;
+}
+.restore-sort section {
+  border-top: 1px solid #b7c6a968;
+  padding: 7px 0 5px;
+}
+.pipe-controls label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.pipe-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 8px 0;
+}
+.pipe-grid button {
+  min-width: 0;
+  min-height: 66px;
+  padding: 4px;
+  display: grid;
+  align-items: center;
+}
+.pipe-grid button strong {
+  font-size: 1.25rem;
+}
+.pipe-grid button[data-flow="true"] {
+  background: #326450;
+  border-color: #96ceaa;
+}
+.restore-report {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.restore-report strong {
+  font:
+    400 3rem/1 Georgia,
+    serif;
+  color: #ecd0a1;
+}
+.restore-report strong small {
+  font-size: 1rem;
+}
+@media (max-width: 780px) {
+  .restore-hud {
+    padding: 9px 9px 13px;
+    gap: 5px;
+  }
+  .restore-hud h1 {
+    font-size: 23px;
+  }
+  .restore-hud h1 small {
+    display: block;
+    font-size: 0.7rem;
+  }
+  .restore-hud p {
+    font-size: 0.52rem;
+    letter-spacing: 0.09em;
+  }
+  .restore-hud button {
+    padding: 4px 7px;
+  }
+  .restore-clock {
+    padding: 3px 4px;
+  }
+  .restore-clock span {
+    font-size: 0.48rem;
+  }
+  .restore-clock b {
+    font-size: 1.13rem;
+  }
+  .restore-objective {
+    left: 8px;
+    top: 86px;
+    width: min(210px, 54vw);
+    padding: 8px;
+    font-size: 0.72rem;
+  }
+  .restore-objective h2 {
+    font-size: 16px;
+  }
+  .restore-nav {
+    right: 8px;
+    top: 86px;
+    width: 115px;
+    padding: 5px;
+    gap: 2px;
+    font-size: 0.69rem;
+  }
+  .restore-map {
+    height: 91px;
+  }
+  .restore-nav dl {
+    font-size: 0.65rem;
+  }
+  .restore-nav select {
+    font-size: 0.66rem;
+  }
+  .restore-equipment {
+    bottom: 8px;
+    gap: 4px;
+    max-width: calc(100% - 14px);
+    padding: 5px;
+    width: max-content;
+    font-size: 0.7rem;
+  }
+  .restore-equipment label {
+    flex: 1 1 100%;
+  }
+  .restore-equipment span {
+    font-size: 0.68rem;
+  }
+  .restore-equipment button {
+    min-height: 32px;
+    padding: 4px 6px;
+  }
+  .restore-interaction {
+    bottom: 165px;
+    min-width: 187px;
+    font-size: 0.76rem;
+  }
+  .restore-touch {
+    bottom: 93px;
+    left: 9px;
+    grid-template-columns: repeat(4, 34px);
+  }
+  .restore-touch button {
+    min-height: 32px;
+  }
+  .restore-performance {
+    right: 8px;
+    bottom: 101px;
+    max-width: 135px;
+  }
+}
+
+.restore-objective p,
+.restore-interaction p {
+  color: #eadfc4;
+}
+.restore-nav > *,
+.restore-nav select {
+  min-width: 0;
+}
+.restore-nav select {
+  width: 100%;
+}
+.restore-dialog meter {
+  width: 100%;
+  accent-color: #7fa68c;
+}
+.restore-dialog :is(p, li, label, dt, dd),
+.restore-performance p {
+  color: #eee5ce;
+}
+.restore-pipe-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
