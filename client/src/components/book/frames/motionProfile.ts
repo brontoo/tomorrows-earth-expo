@@ -2,26 +2,28 @@ import { loadFrameBytes, sha256Hex } from "./manifest";
 import type { FrameRecord } from "./contracts";
 
 export const MOTION_SIZE = { width: 1280, height: 720 } as const;
-export type BookQuality = "auto" | "full" | "motion";
+export const LIGHT_MOTION_SIZE = { width: 960, height: 540 } as const;
+export type BookQuality = "full" | "motion";
+export type MotionSize = typeof MOTION_SIZE | typeof LIGHT_MOTION_SIZE;
 export type MotionFrame = Pick<
   FrameRecord,
   "index" | "url" | "byteLength" | "sha256"
 > &
-  typeof MOTION_SIZE;
+  MotionSize;
 type Release = {
   sourceVersion: string;
   sourceManifestSha256: string;
   frames: MotionFrame[];
 };
-type Source = {
+export type MotionSource = {
   version: string;
   sha256: string;
   frames: readonly FrameRecord[];
 };
 
-type MotionManifest = typeof MOTION_SIZE & {
+type MotionManifest = MotionSize & {
   schemaVersion: 1;
-  profile: "motion-720p";
+  profile: "motion-720p" | "motion-540p";
   releases: { book: Release; library?: Release };
 };
 
@@ -30,7 +32,11 @@ export interface MotionMedia {
   baseUrl: string;
 }
 
-function validateRelease(release: Release | undefined, source: Source) {
+function validateRelease(
+  release: Release | undefined,
+  source: MotionSource,
+  size: MotionSize
+) {
   if (
     release?.sourceVersion !== source.version ||
     release.sourceManifestSha256 !== source.sha256 ||
@@ -42,8 +48,8 @@ function validateRelease(release: Release | undefined, source: Source) {
     if (
       frame?.index !== index ||
       frame.url !== `${source.version}/${source.frames[index].url}` ||
-      frame.width !== MOTION_SIZE.width ||
-      frame.height !== MOTION_SIZE.height ||
+      frame.width !== size.width ||
+      frame.height !== size.height ||
       !Number.isSafeInteger(frame.byteLength) ||
       frame.byteLength <= 0 ||
       !/^[a-f0-9]{64}$/.test(frame.sha256)
@@ -55,8 +61,8 @@ function validateRelease(release: Release | undefined, source: Source) {
 export async function loadMotionMedia(
   url: string,
   digest: string,
-  book: Source,
-  library: Source | undefined,
+  book: MotionSource,
+  library: MotionSource | undefined,
   signal: AbortSignal
 ): Promise<MotionMedia> {
   const location = new URL(url, window.location.origin);
@@ -79,7 +85,11 @@ export async function loadMotionMedia(
       "Motion profile requires an immutable manifest URL and SHA-256"
     );
   }
-  const response = await fetch(location, { credentials: "omit", signal });
+  const response = await fetch(location, {
+    credentials: "omit",
+    signal,
+    cache: "force-cache",
+  });
   if (!response.ok)
     throw new Error(`Motion manifest request failed (${response.status})`);
   const bytes = await response.arrayBuffer();
@@ -89,16 +99,22 @@ export async function loadMotionMedia(
   const manifest = JSON.parse(
     new TextDecoder().decode(bytes)
   ) as MotionManifest | null;
+  const size =
+    manifest?.profile === "motion-540p"
+      ? LIGHT_MOTION_SIZE
+      : manifest?.profile === "motion-720p"
+        ? MOTION_SIZE
+        : null;
   if (
     manifest?.schemaVersion !== 1 ||
-    manifest.profile !== "motion-720p" ||
-    manifest.width !== MOTION_SIZE.width ||
-    manifest.height !== MOTION_SIZE.height
+    !size ||
+    manifest.width !== size.width ||
+    manifest.height !== size.height
   )
     throw new Error("Invalid motion profile");
-  validateRelease(manifest.releases?.book, book);
+  validateRelease(manifest.releases?.book, book, size);
   if (library && manifest.releases.library)
-    validateRelease(manifest.releases.library, library);
+    validateRelease(manifest.releases.library, library, size);
   return { manifest, baseUrl: new URL(".", location).href };
 }
 
@@ -119,7 +135,8 @@ export function motionFrameTransport(media: MotionMedia, bookStart: number) {
           media.baseUrl,
           signal,
           foreground ? "high" : "low",
-          frame
+          frame,
+          "force-cache"
         )
       );
     },

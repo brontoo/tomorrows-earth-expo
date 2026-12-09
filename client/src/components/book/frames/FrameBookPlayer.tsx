@@ -22,10 +22,11 @@ import type { BookFrameInput } from "../gestures/BookGestureController";
 import "./frames.css";
 interface Props {
   motion?: MotionMedia;
+  initialMotion?: MotionMedia;
   quality?: {
     value: BookQuality;
     set(value: BookQuality): void;
-    unavailable: boolean;
+    motionHeight: number;
   };
   gestureInput?: RefObject<BookFrameInput | null>;
   manifest: FrameManifest;
@@ -105,14 +106,14 @@ export default function FrameBookPlayer(props: Props) {
     const scheduler = new FrameScheduler(
       presentation,
       baseUrl,
-      optimized ? withMotionBudget(policy) : policy,
+      motion ? withMotionBudget(policy, motion.manifest) : policy,
       (frame, signal, foreground) =>
         optimized?.load(frame, signal, foreground) ??
         presentation.load(frame, signal, foreground),
       (bytes, signal, frame) =>
         decodeFrameBytes(bytes, signal, optimized?.size(frame))
     );
-    if (!optimized && live.current.initialFrameBytes)
+    if (live.current.initialMotion === motion && live.current.initialFrameBytes)
       scheduler.seedEncoded(
         live.current.seedFrame ?? 0,
         live.current.initialFrameBytes
@@ -361,14 +362,12 @@ export default function FrameBookPlayer(props: Props) {
                 props.quality?.set(event.target.value as BookQuality)
               }
             >
-              <option value="auto">Auto</option>
               <option value="full">Full HD (1080p)</option>
-              <option value="motion">Motion (720p)</option>
+              <option value="motion">
+                Motion ({props.quality.motionHeight}p)
+              </option>
             </select>
           </label>
-        )}
-        {props.quality?.unavailable && (
-          <span role="status">Motion media unavailable. Showing Full HD.</span>
         )}
         <output aria-live="off">
           {view.displayed === null

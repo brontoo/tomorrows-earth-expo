@@ -19,7 +19,7 @@ The separate 1280 × 720 WebP release contains 1,673 book frames and 1,078 libra
 - Frame payloads total 163,387,876 bytes, compared with 428,075,748 source bytes, a 61.8% reduction.
 - A decoded 720p bitmap uses about 3.52 MiB of RGBA storage versus 7.91 MiB for Full HD.
 
-A build can offer Auto, Full HD, and Motion after the immutable release is hosted. Set the public build inputs `VITE_BOOK_MOTION_MANIFEST_URL` to the hosted versioned manifest URL and `VITE_BOOK_MOTION_MANIFEST_SHA256` to the hash above. The host must serve the referenced WebPs under the same release directory. Auto prefers 720p with Save-Data, a reported device memory of 2 GiB or less, or a 3G or slower effective connection. Without a hosted release the normal build uses the optimized Full HD path and makes no motion media requests. This change does not write to the asset bucket or alter Vercel settings.
+A build can offer Auto, Full HD, and Motion after the immutable release is hosted. Set the public build inputs `VITE_BOOK_MOTION_MANIFEST_URL` to the hosted versioned manifest URL and `VITE_BOOK_MOTION_MANIFEST_SHA256` to the hash above. The host must serve the referenced WebPs under the same release directory. Auto prefers 720p with Save-Data, a reported device memory of 2 GiB or less, or a 3G or slower effective connection. At the time of these benchmarks, builds without a hosted release used the optimized Full HD path. The current default is described below. This change does not write to the asset bucket or alter Vercel settings.
 
 To reproduce the export in an isolated directory:
 
@@ -62,3 +62,11 @@ The constrained 720p run displayed more exact frames, delivered 55% fewer bytes,
 The camera fixture's 68 ms setting produced an 83.3 ms median sampling interval before and after. The 85 ms trial produced 100 ms between samples. Gesture processing p50/p95 measured 0.3/2.7 ms before and 0.2/1.4 ms after at the default cadence. The slower trial's requested-to-exact-paint tail was higher in this small sample. Keep the existing cadence and use physical-device results to decide whether a worker or slower sampling is appropriate.
 
 The delayed-seam test held the exact canvas pixel while the next response was delayed, then verified reverse navigation, budget enforcement and a 121-event slider burst. The Vercel-equivalent build and all 215 unit tests passed. The existing project submission tests use an explicit open-season clock and an approved reviewer fixture so they no longer depend on the current date or database. TypeScript still reports five baseline diagnostics in unrelated files. [Raw measurements](./qa/seven-emirates-performance-optimization.json)
+
+## Current default
+
+The continuous book now starts in 960 × 540 motion quality. The original Full HD release is still available from the Book quality control. Both profiles keep the current frame when switching. The default release is served directly from `client/public/book-motion/motion-d5d5eef956124913` with no project settings or external upload required. The two source manifests are mirrored there and verified before use, so default playback has no dependency on the Full HD media host. An explicitly configured hosted motion profile takes precedence when it validates.
+
+The 2,751 derived WebPs total 80,560,562 bytes versus 428,075,748 source bytes, an 81.2% reduction. Each decoded 540p bitmap needs one quarter of the RGBA space of the original Full HD bitmap. The 540p manifest SHA-256 is `d5d5eef956124913bfb0e2a5a02ca31349c1560ab333f5af1f5d4a29a65315c9`. Reproduce the 540p release by adding `--height 540` to the exporter command. Copy the two verified source manifests into `source` within that release under their source-version filenames.
+
+The desktop and mobile browser tests started and navigated with the Full HD host blocked, confirmed actual 960 × 540 decodes, and switched to Full HD and back on the same canvas. The build and 215 unit tests passed.

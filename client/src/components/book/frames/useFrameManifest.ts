@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import type { FrameManifest } from "./contracts";
 import { loadFrameBytes, sha256Hex, validateFrameManifest } from "./manifest";
+import { bookDiagnostics } from "./FrameDiagnostics";
+import {
+  loadMotionMedia,
+  motionFrameTransport,
+  type MotionMedia,
+} from "./motionProfile";
+import {
+  BUNDLED_MOTION_PATH,
+  BUNDLED_MOTION_SHA256,
+  BUNDLED_SOURCES,
+} from "./bundledMotion";
 import { resolveAssetLocation } from "./assetLocation";
 import {
   framePresentation,
@@ -14,7 +25,8 @@ export function useFrameManifest(
   version?: string,
   attempt = 0,
   chapterIndex = -1,
-  introConfig?: { baseUrl: string; version: string; sha256: string }
+  introConfig?: { baseUrl: string; version: string; sha256: string },
+  playMotion = false
 ) {
   const [result, setResult] = useState<{
     manifest: FrameManifest | null;
@@ -24,8 +36,7 @@ export function useFrameManifest(
     firstFrameUrl?: string;
     intro?: LibraryMedia;
     initialFrame?: number;
-    manifestSha256?: string;
-    introManifestSha256?: string;
+    motion?: MotionMedia;
   }>({ manifest: null, baseUrl: "", error: null });
   const introBase = introConfig?.baseUrl;
   const introVersion = introConfig?.version;
@@ -54,6 +65,29 @@ export function useFrameManifest(
           throw new Error(`Manifest request failed (${response.status})`);
         return response;
       };
+      const sourceManifest = async (
+        url: string,
+        bundled: { version: string; sha256: string },
+        expectedDigest?: string
+      ) => {
+        if (
+          playMotion &&
+          new URL(url).pathname.endsWith(`/${bundled.version}/manifest.json`) &&
+          (!expectedDigest || expectedDigest === bundled.sha256)
+        ) {
+          try {
+            const bytes = await (
+              await fetchManifest(
+                `${BUNDLED_MOTION_PATH}/source/${bundled.version}.json`
+              )
+            ).arrayBuffer();
+            if ((await sha256Hex(bytes)) === bundled.sha256) return bytes;
+          } catch {
+            abort.signal.throwIfAborted();
+          }
+        }
+        return (await fetchManifest(url)).arrayBuffer();
+      };
       const loadIntro = async () => {
         if (!introBase || !introVersion || !introSha) return undefined;
         const location = resolveAssetLocation(
@@ -61,9 +95,11 @@ export function useFrameManifest(
           window.location.origin,
           introVersion
         );
-        const bytes = await (
-          await fetchManifest(location.manifestUrl)
-        ).arrayBuffer();
+        const bytes = await sourceManifest(
+          location.manifestUrl,
+          BUNDLED_SOURCES.library,
+          introSha
+        );
         const hash = await sha256Hex(bytes);
         if (hash !== introSha)
           throw new Error("School library manifest checksum mismatch");
@@ -77,19 +113,20 @@ export function useFrameManifest(
       };
       const [{ manifest, manifestSha256 }, { intro, entrance }] =
         await Promise.all([
-          fetchManifest(manifestUrl).then(async response => {
-            const bytes = await response.arrayBuffer();
-            return {
-              manifest: validateFrameManifest(
-                JSON.parse(new TextDecoder().decode(bytes))
-              ),
-              manifestSha256: await sha256Hex(bytes),
-            };
-          }),
+          sourceManifest(manifestUrl, BUNDLED_SOURCES.book).then(
+            async bytes => {
+              return {
+                manifest: validateFrameManifest(
+                  JSON.parse(new TextDecoder().decode(bytes))
+                ),
+                manifestSha256: await sha256Hex(bytes),
+              };
+            }
+          ),
           loadIntro().then(async intro => ({
             intro,
             entrance:
-              intro && chapterIndex < 0
+              !playMotion && intro && chapterIndex < 0
                 ? await loadFrameBytes(
                     intro.manifest,
                     0,
@@ -106,9 +143,59 @@ export function useFrameManifest(
       const initialFrame = chapter
         ? presentation.toGlobalBookFrame(chapter.restingFrame)
         : 0;
-      // A direct chapter link fetches the intro metadata only, and starts its frame window in the book.
+      // Start from the configured motion image without requesting the Full HD version.
+      let motion: MotionMedia | undefined;
+      let motionEntrance: ArrayBuffer | undefined;
+      if (playMotion) {
+        const hostedUrl = import.meta.env.VITE_BOOK_MOTION_MANIFEST_URL?.trim();
+        const hostedDigest =
+          import.meta.env.VITE_BOOK_MOTION_MANIFEST_SHA256?.trim();
+        const bundledUrl = `${BUNDLED_MOTION_PATH}/manifest.json`;
+        const sources =
+          hostedUrl && hostedDigest
+            ? [
+                { url: hostedUrl, digest: hostedDigest },
+                { url: bundledUrl, digest: BUNDLED_MOTION_SHA256 },
+              ]
+            : [{ url: bundledUrl, digest: BUNDLED_MOTION_SHA256 }];
+        const bookSource = {
+          version: manifest.mediaVersion,
+          sha256: manifestSha256,
+          frames: manifest.frames,
+        };
+        const librarySource =
+          intro && introSha
+            ? {
+                version: intro.manifest.mediaVersion,
+                sha256: introSha,
+                frames: intro.manifest.frames,
+              }
+            : undefined;
+        for (const source of sources) {
+          abort.signal.throwIfAborted();
+          try {
+            const loaded = await loadMotionMedia(
+              source.url,
+              source.digest,
+              bookSource,
+              librarySource,
+              abort.signal
+            );
+            motionEntrance = await motionFrameTransport(
+              loaded,
+              presentation.bookStart
+            ).load(initialFrame, abort.signal, true);
+            motion = loaded;
+            break;
+          } catch {
+            bookDiagnostics()?.record("motionProfileFallback");
+          }
+        }
+      }
       const initialFrameBytes =
-        entrance ?? (await presentation.load(initialFrame, abort.signal, true));
+        motionEntrance ??
+        entrance ??
+        (await presentation.load(initialFrame, abort.signal, true));
       if (!abort.signal.aborted) {
         firstFrameUrl = URL.createObjectURL(new Blob([initialFrameBytes]));
         setResult({
@@ -119,8 +206,7 @@ export function useFrameManifest(
           firstFrameUrl,
           intro,
           initialFrame,
-          manifestSha256,
-          introManifestSha256: intro ? introSha : undefined,
+          motion,
         });
       }
     };
@@ -152,6 +238,7 @@ export function useFrameManifest(
     introBase,
     introVersion,
     introSha,
+    playMotion,
   ]);
   return result;
 }

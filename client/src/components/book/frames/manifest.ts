@@ -146,7 +146,8 @@ export async function loadFrameBytes(
   baseUrl: string,
   signal: AbortSignal,
   priority: "high" | "low" = "high",
-  diagnosticFrame = frame
+  diagnosticFrame = frame,
+  cache?: RequestCache
 ): Promise<ArrayBuffer> {
   const record = manifest.frames[frame];
   if (!record) throw new Error("Unknown frame index");
@@ -155,6 +156,7 @@ export async function loadFrameBytes(
     signal,
     credentials: "omit",
     priority,
+    cache,
   });
   bookDiagnostics()?.record("http", {
     frame: diagnosticFrame,
@@ -232,7 +234,7 @@ export async function decodeFrameBytes(
     throw new Error(
       signal.aborted
         ? "Frame request cancelled"
-        : `Frame is not ${expected.width === 1920 ? "Full HD" : "1280×720"}`
+        : `Frame is not ${expected.width === 1920 ? "Full HD" : `${expected.width}×${expected.height}`}`
     );
   }
   return bitmap;

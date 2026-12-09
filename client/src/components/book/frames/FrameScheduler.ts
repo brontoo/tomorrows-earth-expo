@@ -1,7 +1,7 @@
 import type { FrameCacheBudget, FrameManifest, FrameRange } from "./contracts";
 import { decodeFrameBytes, loadFrameBytes } from "./manifest";
 import { bookDiagnostics } from "./FrameDiagnostics";
-import { MOTION_SIZE } from "./motionProfile";
+import type { MotionSize } from "./motionProfile";
 
 export const FRAME_BYTES = 1920 * 1080 * 4;
 const budget = (
@@ -36,14 +36,17 @@ export function adaptivePolicy({
     return budget(10, 4, 5, 3);
   return desktopPolicy;
 }
-export function withMotionBudget(policy: FrameCacheBudget): FrameCacheBudget {
+export function withMotionBudget(
+  policy: FrameCacheBudget,
+  size: MotionSize
+): FrameCacheBudget {
   const fullFrameSlots = Math.floor(policy.maxDecodedBytes / FRAME_BYTES);
   const seats = Math.min(24, fullFrameSlots + (fullFrameSlots <= 8 ? 2 : 4));
   return {
     ...policy,
     maxDecodedBytes: Math.min(
       policy.maxDecodedBytes,
-      seats * MOTION_SIZE.width * MOTION_SIZE.height * 4
+      Math.max(FRAME_BYTES, seats * size.width * size.height * 4)
     ),
   };
 }

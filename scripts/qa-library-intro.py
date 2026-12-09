@@ -79,6 +79,11 @@ async def run(browser, mobile):
         await frame(index)
     await frame(0)
     elapsed["coldEntryMs"] = round((perf_counter()-start)*1000)
+    quality = page.get_by_label("Book quality")
+    if await quality.count():
+        await quality.select_option("full")
+        await expect(player).to_have_attribute("data-frame-profile", "full", timeout=10000)
+        await frame(0)
     assert await canvas.evaluate("el=>[el.width,el.height]") == [1920,1080]
     assert await page.locator(".book-compact-chapters button:enabled").count() == 7
     await expect(page.get_by_role("button",name="Enable Hand Controls")).to_be_visible()

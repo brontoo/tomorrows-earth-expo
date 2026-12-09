@@ -1,4 +1,4 @@
-import { useMotionMedia } from "./frames/useMotionMedia";
+import type { BookQuality } from "./frames/motionProfile";
 import {
   Component,
   lazy,
@@ -91,6 +91,7 @@ export default function FrameTravelBook() {
     return stopBookDiagnostics;
   }, []);
   const [attempt, setAttempt] = useState(0);
+  const [quality, setQuality] = useState<BookQuality>("motion");
   const mediaConfig = frameBookMediaConfig({
     VITE_BOOK_ASSET_BASE_URL: import.meta.env.VITE_BOOK_ASSET_BASE_URL,
     VITE_BOOK_MEDIA_VERSION: import.meta.env.VITE_BOOK_MEDIA_VERSION,
@@ -119,13 +120,8 @@ export default function FrameTravelBook() {
           version: introVersion,
           sha256: introSha,
         }
-      : undefined
-  );
-  const quality = useMotionMedia(
-    media.manifest,
-    media.manifestSha256,
-    media.intro,
-    media.introManifestSha256
+      : undefined,
+    true
   );
   const bookStart = media.intro?.manifest.frameCount ?? 0;
   const [scene, setScene] = useState<PresentationScene>(
@@ -229,18 +225,19 @@ export default function FrameTravelBook() {
         <div className="book-stage-wrap" id="book-content">
           <section
             className="book-stage"
-            aria-label="Continuous Full HD travel book"
+            aria-label="Continuous Seven Emirates travel book"
           >
             {media.manifest ? (
               <FrameBookPlayer
                 manifest={media.manifest}
-                motion={quality.motion}
+                motion={quality === "motion" ? media.motion : undefined}
+                initialMotion={media.motion}
                 quality={
-                  quality.available
+                  media.motion
                     ? {
-                        value: quality.quality,
-                        set: quality.setQuality,
-                        unavailable: quality.failed,
+                        value: quality,
+                        set: setQuality,
+                        motionHeight: media.motion.manifest.height,
                       }
                     : undefined
                 }
