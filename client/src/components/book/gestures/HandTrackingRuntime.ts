@@ -19,6 +19,7 @@ export interface Recognizer {
   close(): void;
 }
 export interface RuntimeDependencies {
+  inferenceIntervalMs?: number;
   createRecognizer(): Promise<Recognizer>;
   getCamera(): Promise<MediaStream>;
   raf(callback: FrameRequestCallback): number;
@@ -70,9 +71,13 @@ const dependencies: RuntimeDependencies = {
   cancelRaf: id => cancelAnimationFrame(id),
 };
 /** Model choice affects assets only, never classifier thresholds, input or frame ranges. */
-export function runtimeForModel(model: GestureModelId): RuntimeDependencies {
+export function runtimeForModel(
+  model: GestureModelId,
+  inferenceIntervalMs?: number
+): RuntimeDependencies {
   return {
     ...dependencies,
+    inferenceIntervalMs,
     createRecognizer: () => createBookRecognizer(model),
   };
 }
@@ -165,7 +170,8 @@ export class HandTrackingRuntime {
           if (
             video.readyState >= 2 &&
             video.currentTime !== lastVideoTime &&
-            now - lastInference >= OPTIONS.inferenceIntervalMs
+            now - lastInference >=
+              (this.deps.inferenceIntervalMs ?? OPTIONS.inferenceIntervalMs)
           ) {
             lastVideoTime = video.currentTime;
             const started = performance.now();

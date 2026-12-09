@@ -32,6 +32,16 @@
   flex: 1;
   min-width: 120px;
 }
+.frame-book-controls .book-quality {
+  flex: 0 0 auto;
+  min-width: auto;
+}
+.book-quality select {
+  margin-left: 6px;
+  padding: 5px;
+  background: #fff;
+  border: 1px solid #26483b55;
+}
 .frame-book-controls input {
   width: 100%;
 }

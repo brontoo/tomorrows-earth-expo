@@ -1,0 +1,616 @@
+{
+  "browserRuns": [
+    {
+      "chromium": "156.0.8078.79",
+      "target": "http://127.0.0.1:4310",
+      "profile": "full",
+      "emulatedMemoryGiB": 8,
+      "cpuThrottle": 1,
+      "firstValidPaintMs": 495.4,
+      "inputToExactDisplayMs": {
+        "count": 160,
+        "p50": 1.0,
+        "p95": 60.2
+      },
+      "inputToAnyDisplayMs": {
+        "count": 192,
+        "p50": 1.05,
+        "p95": 26.4
+      },
+      "decodeMs": {
+        "count": 445,
+        "p50": 19.6,
+        "p95": 43.7
+      },
+      "browserPointerToExactMs": {
+        "count": 131,
+        "p50": 10.2,
+        "p95": 22.1
+      },
+      "pointerEventDeliveryMs": {
+        "count": 145,
+        "p50": 7.7,
+        "p95": 14.6
+      },
+      "queueMs": {
+        "count": 512,
+        "p50": 11.1,
+        "p95": 177.2
+      },
+      "fetchMs": {
+        "count": 445,
+        "p50": 39.7,
+        "p95": 62.9
+      },
+      "integrityMs": {
+        "count": 445,
+        "p50": 0.2,
+        "p95": 0.4
+      },
+      "drawMs": {
+        "count": 192,
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "exactPaintsOverRequested": [
+        160,
+        174
+      ],
+      "peakDecodedMiB": 237.3,
+      "jsHeapEndMiB": 33.38,
+      "blankAfterFirstPaint": 0,
+      "paintedChanges": 192,
+      "scenarioElapsedS": 7.34,
+      "deliveredFrames": 447,
+      "deliveredMiB": 65.3,
+      "staleRequestsCancelled": 0,
+      "assertions": "library join and six chapter boundaries in both directions; sustained mouse reversals; native touch"
+    },
+    {
+      "chromium": "156.0.8078.79",
+      "target": "http://127.0.0.1:4310",
+      "profile": "full",
+      "emulatedMemoryGiB": 2,
+      "cpuThrottle": 3,
+      "firstValidPaintMs": 787.1,
+      "inputToExactDisplayMs": {
+        "count": 52,
+        "p50": 9.5,
+        "p95": 121.8
+      },
+      "inputToAnyDisplayMs": {
+        "count": 125,
+        "p50": 13.7,
+        "p95": 115.7
+      },
+      "decodeMs": {
+        "count": 101,
+        "p50": 20.4,
+        "p95": 40.8
+      },
+      "browserPointerToExactMs": {
+        "count": 23,
+        "p50": 7.6,
+        "p95": 43.8
+      },
+      "pointerEventDeliveryMs": {
+        "count": 145,
+        "p50": 5.1,
+        "p95": 12.9
+      },
+      "queueMs": {
+        "count": 129,
+        "p50": 72.3,
+        "p95": 212.7
+      },
+      "fetchMs": {
+        "count": 126,
+        "p50": 82.75,
+        "p95": 140.7
+      },
+      "integrityMs": {
+        "count": 126,
+        "p50": 0.9,
+        "p95": 1.6
+      },
+      "drawMs": {
+        "count": 125,
+        "p50": 0.2,
+        "p95": 0.9
+      },
+      "exactPaintsOverRequested": [
+        52,
+        174
+      ],
+      "peakDecodedMiB": 31.64,
+      "jsHeapEndMiB": 10.12,
+      "blankAfterFirstPaint": 0,
+      "paintedChanges": 125,
+      "scenarioElapsedS": 9.61,
+      "deliveredFrames": 127,
+      "deliveredMiB": 18.18,
+      "staleRequestsCancelled": 0,
+      "assertions": "library join and six chapter boundaries in both directions; sustained mouse reversals; native touch"
+    },
+    {
+      "chromium": "156.0.8078.79",
+      "target": "http://127.0.0.1:4311",
+      "profile": "full",
+      "emulatedMemoryGiB": 8,
+      "cpuThrottle": 1,
+      "firstValidPaintMs": 404.5,
+      "inputToExactDisplayMs": {
+        "count": 163,
+        "p50": 9.3,
+        "p95": 33.3
+      },
+      "inputToAnyDisplayMs": {
+        "count": 183,
+        "p50": 9.4,
+        "p95": 33.3
+      },
+      "decodeMs": {
+        "count": 461,
+        "p50": 19.9,
+        "p95": 42.6
+      },
+      "browserPointerToExactMs": {
+        "count": 134,
+        "p50": 9.05,
+        "p95": 17.4
+      },
+      "pointerEventDeliveryMs": {
+        "count": 145,
+        "p50": 7.5,
+        "p95": 15.1
+      },
+      "queueMs": {
+        "count": 512,
+        "p50": 5.2,
+        "p95": 142.5
+      },
+      "fetchMs": {
+        "count": 454,
+        "p50": 39.85,
+        "p95": 57
+      },
+      "integrityMs": {
+        "count": 454,
+        "p50": 0.2,
+        "p95": 0.4
+      },
+      "drawMs": {
+        "count": 183,
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "exactPaintsOverRequested": [
+        163,
+        174
+      ],
+      "peakDecodedMiB": 237.3,
+      "jsHeapEndMiB": 34.87,
+      "blankAfterFirstPaint": 0,
+      "paintedChanges": 183,
+      "scenarioElapsedS": 7.51,
+      "deliveredFrames": 457,
+      "deliveredMiB": 66.87,
+      "staleRequestsCancelled": 0,
+      "assertions": "library join and six chapter boundaries in both directions; sustained mouse reversals; native touch"
+    },
+    {
+      "chromium": "156.0.8078.79",
+      "target": "http://127.0.0.1:4311",
+      "profile": "full",
+      "emulatedMemoryGiB": 2,
+      "cpuThrottle": 3,
+      "firstValidPaintMs": 1600.8,
+      "inputToExactDisplayMs": {
+        "count": 50,
+        "p50": 19.2,
+        "p95": 143.4
+      },
+      "inputToAnyDisplayMs": {
+        "count": 120,
+        "p50": 17.1,
+        "p95": 130.3
+      },
+      "decodeMs": {
+        "count": 93,
+        "p50": 23,
+        "p95": 42.4
+      },
+      "browserPointerToExactMs": {
+        "count": 21,
+        "p50": 11,
+        "p95": 130.4
+      },
+      "pointerEventDeliveryMs": {
+        "count": 145,
+        "p50": 4.7,
+        "p95": 13.1
+      },
+      "queueMs": {
+        "count": 130,
+        "p50": 69.55,
+        "p95": 231
+      },
+      "fetchMs": {
+        "count": 126,
+        "p50": 82.05,
+        "p95": 144.9
+      },
+      "integrityMs": {
+        "count": 126,
+        "p50": 0.8,
+        "p95": 1.6
+      },
+      "drawMs": {
+        "count": 120,
+        "p50": 0.1,
+        "p95": 0.7
+      },
+      "exactPaintsOverRequested": [
+        50,
+        174
+      ],
+      "peakDecodedMiB": 31.64,
+      "jsHeapEndMiB": 8.96,
+      "blankAfterFirstPaint": 0,
+      "paintedChanges": 120,
+      "scenarioElapsedS": 9.93,
+      "deliveredFrames": 127,
+      "deliveredMiB": 18.34,
+      "staleRequestsCancelled": 0,
+      "assertions": "library join and six chapter boundaries in both directions; sustained mouse reversals; native touch"
+    },
+    {
+      "chromium": "156.0.8078.79",
+      "target": "http://127.0.0.1:4311",
+      "profile": "motion",
+      "emulatedMemoryGiB": 8,
+      "cpuThrottle": 1,
+      "firstValidPaintMs": 427.6,
+      "inputToExactDisplayMs": {
+        "count": 172,
+        "p50": 8.3,
+        "p95": 28.2
+      },
+      "inputToAnyDisplayMs": {
+        "count": 187,
+        "p50": 8.4,
+        "p95": 32.6
+      },
+      "decodeMs": {
+        "count": 512,
+        "p50": 14.5,
+        "p95": 23.9
+      },
+      "browserPointerToExactMs": {
+        "count": 143,
+        "p50": 8.1,
+        "p95": 17.2
+      },
+      "pointerEventDeliveryMs": {
+        "count": 145,
+        "p50": 6.3,
+        "p95": 15
+      },
+      "queueMs": {
+        "count": 512,
+        "p50": 0.75,
+        "p95": 80.6
+      },
+      "fetchMs": {
+        "count": 254,
+        "p50": 30.8,
+        "p95": 48
+      },
+      "integrityMs": {
+        "count": 254,
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "drawMs": {
+        "count": 187,
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "exactPaintsOverRequested": [
+        172,
+        174
+      ],
+      "peakDecodedMiB": 84.38,
+      "jsHeapEndMiB": 24.72,
+      "blankAfterFirstPaint": 0,
+      "paintedChanges": 187,
+      "scenarioElapsedS": 7.07,
+      "deliveredFrames": 254,
+      "deliveredMiB": 14.51,
+      "staleRequestsCancelled": 0,
+      "assertions": "library join and six chapter boundaries in both directions; sustained mouse reversals; native touch",
+      "sameCanvasAfterProfileSwitch": true
+    },
+    {
+      "chromium": "156.0.8078.79",
+      "target": "http://127.0.0.1:4311",
+      "profile": "motion",
+      "emulatedMemoryGiB": 2,
+      "cpuThrottle": 3,
+      "firstValidPaintMs": 1451.5,
+      "inputToExactDisplayMs": {
+        "count": 106,
+        "p50": 10.75,
+        "p95": 97
+      },
+      "inputToAnyDisplayMs": {
+        "count": 173,
+        "p50": 11.7,
+        "p95": 90.5
+      },
+      "decodeMs": {
+        "count": 140,
+        "p50": 12.05,
+        "p95": 34.3
+      },
+      "browserPointerToExactMs": {
+        "count": 77,
+        "p50": 9.2,
+        "p95": 44.6
+      },
+      "pointerEventDeliveryMs": {
+        "count": 145,
+        "p50": 6.6,
+        "p95": 15.1
+      },
+      "queueMs": {
+        "count": 189,
+        "p50": 44.1,
+        "p95": 145.8
+      },
+      "fetchMs": {
+        "count": 151,
+        "p50": 62.2,
+        "p95": 93.1
+      },
+      "integrityMs": {
+        "count": 151,
+        "p50": 0.6,
+        "p95": 1.2
+      },
+      "drawMs": {
+        "count": 173,
+        "p50": 0.1,
+        "p95": 0.7
+      },
+      "exactPaintsOverRequested": [
+        106,
+        174
+      ],
+      "peakDecodedMiB": 21.09,
+      "jsHeapEndMiB": 20.03,
+      "blankAfterFirstPaint": 0,
+      "paintedChanges": 173,
+      "scenarioElapsedS": 10.48,
+      "deliveredFrames": 152,
+      "deliveredMiB": 8.14,
+      "staleRequestsCancelled": 0,
+      "assertions": "library join and six chapter boundaries in both directions; sustained mouse reversals; native touch",
+      "sameCanvasAfterProfileSwitch": true
+    }
+  ],
+  "cameraFixtureRuns": [
+    {
+      "chromium": "156.0.8078.79",
+      "url": "http://127.0.0.1:4312",
+      "intervalSettingMs": 68,
+      "fixture": "Chromium generated video; synthetic poses and 4 ms recognizer occupancy",
+      "durationMs": 5921.2,
+      "inferenceMs": {
+        "count": 73,
+        "p50": 4,
+        "p95": 5.2
+      },
+      "observedInferenceIntervalMs": {
+        "count": 72,
+        "p50": 83.3,
+        "p95": 83.4
+      },
+      "gestureProcessingMs": {
+        "count": 73,
+        "p50": 0.3,
+        "p95": 2.7
+      },
+      "gestureRequestToExactFrameMs": {
+        "count": 12,
+        "p50": 35.3,
+        "p95": 83.4
+      },
+      "jsHeapEndMiB": 36.68,
+      "workerCapabilityProbe": {
+        "width": 640,
+        "height": 480,
+        "classicWasmLoader": true
+      },
+      "checks": "explicit camera opt-in; live generated video track; fist navigation; cursor on point; tracking loss hides cursor; shutdown removes stream"
+    },
+    {
+      "chromium": "156.0.8078.79",
+      "url": "http://127.0.0.1:4313",
+      "intervalSettingMs": 68,
+      "fixture": "Chromium generated video; synthetic poses and 4 ms recognizer occupancy",
+      "durationMs": 5920.8,
+      "inferenceMs": {
+        "count": 72,
+        "p50": 4.0,
+        "p95": 4.2
+      },
+      "observedInferenceIntervalMs": {
+        "count": 71,
+        "p50": 83.3,
+        "p95": 83.5
+      },
+      "gestureProcessingMs": {
+        "count": 72,
+        "p50": 0.2,
+        "p95": 1.4
+      },
+      "gestureRequestToExactFrameMs": {
+        "count": 13,
+        "p50": 13.3,
+        "p95": 96
+      },
+      "jsHeapEndMiB": 22.28,
+      "workerCapabilityProbe": {
+        "width": 640,
+        "height": 480,
+        "classicWasmLoader": true
+      },
+      "checks": "explicit camera opt-in; live generated video track; fist navigation; cursor on point; tracking loss hides cursor; shutdown removes stream"
+    },
+    {
+      "chromium": "156.0.8078.79",
+      "url": "http://127.0.0.1:4313",
+      "intervalSettingMs": 85,
+      "fixture": "Chromium generated video; synthetic poses and 4 ms recognizer occupancy",
+      "durationMs": 6064.6,
+      "inferenceMs": {
+        "count": 61,
+        "p50": 4,
+        "p95": 6
+      },
+      "observedInferenceIntervalMs": {
+        "count": 60,
+        "p50": 100.0,
+        "p95": 100.1
+      },
+      "gestureProcessingMs": {
+        "count": 61,
+        "p50": 0.2,
+        "p95": 1.5
+      },
+      "gestureRequestToExactFrameMs": {
+        "count": 10,
+        "p50": 42.1,
+        "p95": 108.5
+      },
+      "jsHeapEndMiB": 32.33,
+      "workerCapabilityProbe": {
+        "width": 640,
+        "height": 480,
+        "classicWasmLoader": true
+      },
+      "checks": "explicit camera opt-in; live generated video track; fist navigation; cursor on point; tracking loss hides cursor; shutdown removes stream"
+    }
+  ],
+  "libraryContinuity": {
+    "libraryMedia": "library-83e47f63f8ba623f",
+    "bookMedia": "7e-1bc718ef5e77",
+    "transport": "verified local packages replayed through browser interception",
+    "browser": "156.0.8078.79",
+    "measurements": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "initialIntroFrameRequests": 12,
+        "timings": {
+          "coldEntryMs": 1405,
+          "coldDelayedSeamMs": 871,
+          "warmReverseSeamMs": 109
+        },
+        "pipeline": {
+          "transfer": {
+            "samples": 108,
+            "medianMs": 66.45,
+            "p95Ms": 189.8
+          },
+          "sha256": {
+            "samples": 108,
+            "medianMs": 0.3,
+            "p95Ms": 2.1
+          },
+          "decode": {
+            "samples": 103,
+            "medianMs": 68.1,
+            "p95Ms": 123.6
+          },
+          "draw": {
+            "samples": 34,
+            "medianMs": 0.1,
+            "p95Ms": 0.3
+          },
+          "requestToDisplay": {
+            "samples": 20,
+            "medianMs": 15.55,
+            "p95Ms": 289.7
+          }
+        },
+        "cache": {
+          "peakDecodedBytes": 248832000,
+          "peakEncodedBytes": 7862148,
+          "peakActiveRequests": 7,
+          "decodedBudgetBytes": 248832000,
+          "cacheHits": 12
+        },
+        "rapidSliderEvents": 121,
+        "stableCanvasAndScheduler": true,
+        "autoplay": false,
+        "cameraOffByDefault": true,
+        "directChapterIntroFrameRequests": 0
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "initialIntroFrameRequests": 5,
+        "timings": {
+          "coldEntryMs": 488,
+          "coldDelayedSeamMs": 795,
+          "warmReverseSeamMs": 31
+        },
+        "pipeline": {
+          "transfer": {
+            "samples": 44,
+            "medianMs": 20.05,
+            "p95Ms": 52.2
+          },
+          "sha256": {
+            "samples": 44,
+            "medianMs": 0.3,
+            "p95Ms": 0.7
+          },
+          "decode": {
+            "samples": 42,
+            "medianMs": 31.9,
+            "p95Ms": 54.6
+          },
+          "draw": {
+            "samples": 25,
+            "medianMs": 0.1,
+            "p95Ms": 0.3
+          },
+          "requestToDisplay": {
+            "samples": 13,
+            "medianMs": 67.1,
+            "p95Ms": 165.4
+          }
+        },
+        "cache": {
+          "peakDecodedBytes": 66355200,
+          "peakEncodedBytes": 2096136,
+          "peakActiveRequests": 3,
+          "decodedBudgetBytes": 66355200,
+          "cacheHits": 3
+        },
+        "rapidSliderEvents": 121,
+        "stableCanvasAndScheduler": true,
+        "autoplay": false,
+        "cameraOffByDefault": true,
+        "directChapterIntroFrameRequests": 0
+      }
+    ]
+  }
+}

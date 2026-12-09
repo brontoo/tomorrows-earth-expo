@@ -67,6 +67,8 @@
 }
 .book-gesture-pointer {
   position: fixed;
+  top: 0;
+  left: 0;
   z-index: 110;
   pointer-events: none;
   width: 23px;
@@ -78,6 +80,11 @@
   box-shadow:
     0 0 0 7px #2c85d624,
     0 0 18px #2a8cfc66;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .book-gesture-pointer {
+    transition: translate 45ms linear;
+  }
 }
 .book-gesture-pointer.is-pinching {
   background: #279edb;

@@ -202,6 +202,56 @@ describe("Network frame scheduling", () => {
     expect(maximum).toBe(1);
     scheduler.dispose();
   });
+  it("cancels a distant transfer blocking a new foreground seek", async () => {
+    const releases = new Map<number, (bytes: ArrayBuffer) => void>();
+    const cancelled: number[] = [];
+    const scheduler = new FrameScheduler(
+      manifest,
+      "https://example.test/",
+      { ...mobilePolicy, prefetchAhead: 0, prefetchBehind: 0 },
+      (frame, signal) =>
+        new Promise((resolve, reject) => {
+          releases.set(frame, resolve);
+          signal.addEventListener(
+            "abort",
+            () => {
+              cancelled.push(frame);
+              reject(new Error("cancelled"));
+            },
+            { once: true }
+          );
+        }),
+      async () => image()
+    );
+    try {
+      scheduler.presented(500);
+      const older = scheduler.request(480, ranges, -1);
+      scheduler.request(520, ranges, 1).catch(() => undefined);
+      const newest = scheduler.request(550, ranges, 1);
+      await expect(older).rejects.toThrow("cancelled");
+      await vi.waitFor(() => expect(releases.has(550)).toBe(true));
+      releases.get(550)!(new ArrayBuffer(8));
+      await newest;
+      expect(cancelled).toEqual([480]);
+    } finally {
+      scheduler.dispose();
+    }
+  });
+
+  it("accounts for a motion bitmap using its decoded dimensions", async () => {
+    const scheduler = new FrameScheduler(
+      manifest,
+      "https://example.test/",
+      { ...mobilePolicy, prefetchAhead: 0, prefetchBehind: 0 },
+      async () => new ArrayBuffer(8),
+      async () => ({ ...image(), width: 1280, height: 720 }) as ImageBitmap
+    );
+    await scheduler.request(0, ranges, 1);
+    expect(scheduler.stats.decodedBytes).toBe(1280 * 720 * 4);
+    scheduler.dispose();
+    expect(scheduler.stats.decodedBytes).toBe(0);
+  });
+
   it("closes a late decoded image after unmount instead of retaining it", async () => {
     let release!: (bitmap: ImageBitmap) => void;
     const scheduler = new FrameScheduler(

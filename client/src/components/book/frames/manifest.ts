@@ -119,6 +119,13 @@ export function restrictFrame(
     : current;
 }
 
+export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
+  return Array.from(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    value => value.toString(16).padStart(2, "0")
+  ).join("");
+}
+
 export async function loadFrameImage(
   manifest: FrameManifest,
   frame: number,
@@ -132,7 +139,9 @@ export async function loadFrameImage(
 }
 
 export async function loadFrameBytes(
-  manifest: Pick<FrameManifest, "frames">,
+  manifest: {
+    frames: readonly { url: string; byteLength: number; sha256: string }[];
+  },
   frame: number,
   baseUrl: string,
   signal: AbortSignal,
@@ -190,10 +199,7 @@ export async function loadFrameBytes(
   });
   if (bytes.byteLength !== record.byteLength)
     throw new Error("Frame byte size mismatch");
-  const digest = Array.from(
-    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-    b => b.toString(16).padStart(2, "0")
-  ).join("");
+  const digest = await sha256Hex(bytes);
   bookDiagnostics()?.record("sha256", {
     frame: diagnosticFrame,
     duration: performance.now() - transferredAt,
@@ -205,7 +211,8 @@ export async function loadFrameBytes(
 
 export async function decodeFrameBytes(
   bytes: ArrayBuffer,
-  signal: AbortSignal
+  signal: AbortSignal,
+  expected: { width: number; height: number } = { width: 1920, height: 1080 }
 ): Promise<ImageBitmap> {
   if (signal.aborted) throw new Error("Frame request cancelled");
   const started = performance.now();
@@ -213,11 +220,19 @@ export async function decodeFrameBytes(
   bookDiagnostics()?.record("decode", {
     duration: performance.now() - started,
     encodedBytes: bytes.byteLength,
+    width: expected.width,
+    height: expected.height,
   });
-  if (bitmap.width !== 1920 || bitmap.height !== 1080 || signal.aborted) {
+  if (
+    bitmap.width !== expected.width ||
+    bitmap.height !== expected.height ||
+    signal.aborted
+  ) {
     bitmap.close();
     throw new Error(
-      signal.aborted ? "Frame request cancelled" : "Frame is not Full HD"
+      signal.aborted
+        ? "Frame request cancelled"
+        : `Frame is not ${expected.width === 1920 ? "Full HD" : "1280×720"}`
     );
   }
   return bitmap;

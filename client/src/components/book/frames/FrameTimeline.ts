@@ -30,7 +30,7 @@ export class FrameTimeline {
     this.unsubscribe = scheduler.subscribe(() => this.schedule());
     this.schedule();
   }
-  seek(frame: number) {
+  seek(frame: number, inputAt?: number) {
     if (this.disposed || !Number.isSafeInteger(frame)) return;
     const next = Math.max(
       0,
@@ -50,11 +50,16 @@ export class FrameTimeline {
         : 1;
     this.previousRequest = this.state.requested;
     this.state.requested = next;
-    this.requestedAt = now;
+    this.requestedAt =
+      inputAt !== undefined && inputAt >= 0 && inputAt <= now ? inputAt : now;
     this.revision++;
     this.dirty = true;
     this.state.error = null;
-    bookDiagnostics()?.record("input", { frame: next });
+    bookDiagnostics()?.record("input", {
+      frame: next,
+      duration: now - this.requestedAt,
+      source: inputAt === undefined ? "seek" : "pointer",
+    });
     this.schedule();
   }
   retry() {

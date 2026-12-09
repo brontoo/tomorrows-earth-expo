@@ -55,17 +55,6 @@ const instructions = {
   pinch: "Release the pinch before selecting again.",
 };
 
-export function GesturePointer({ view }: { view: GestureView }) {
-  return (
-    view.pointer && (
-      <span
-        aria-hidden="true"
-        className={`book-gesture-pointer ${view.mode === "pinch" ? "is-pinching" : ""}`}
-        style={{ left: view.pointer.x, top: view.pointer.y }}
-      />
-    )
-  );
-}
 function drawSkeleton(
   canvas: HTMLCanvasElement | null,
   hands: readonly (readonly Landmark[])[] | undefined,
@@ -115,7 +104,9 @@ export default function GestureControls({
   suspended?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null),
-    skeleton = useRef<HTMLCanvasElement>(null);
+    skeleton = useRef<HTMLCanvasElement>(null),
+    pointer = useRef<HTMLSpanElement>(null);
+  const pointerPosition = useRef<GestureView["pointer"]>(null);
   const runtime = useRef<HandTrackingRuntime | null>(null);
   const controller = useRef(new BookGestureController());
   const [reverseDepth, setReverseDepth] = useState(false);
@@ -140,12 +131,24 @@ export default function GestureControls({
     if (!root) return;
     let mounted = true,
       manualUntil = -Infinity,
-      physicalHeld = false;
+      physicalHeld = false,
+      tracking = false;
+    let currentMode = IDLE.mode;
     const gestures = controller.current;
     const clearHover = () => {
       hover.current?.removeAttribute("data-gesture-hover");
       hover.current = null;
     };
+    const renderPointer = (position: GestureView["pointer"]) => {
+      pointerPosition.current = position;
+      if (position && pointer.current) {
+        pointer.current.style.translate = `${position.x}px ${position.y}px`;
+      }
+    };
+    const parameters = new URLSearchParams(location.search);
+    const slowerTrial =
+      parameters.has("bookDiagnostics") &&
+      parameters.get("gestureCadence") === "85";
     const instance = new HandTrackingRuntime(
       (result, now) => {
         if (!mounted) return;
@@ -167,47 +170,45 @@ export default function GestureControls({
             return true;
           }
         );
-        clearHover();
-        if (next.pointer) {
-          hover.current = scopedGestureTarget(
-            root,
-            next.pointer.x,
-            next.pointer.y
-          );
-          hover.current?.setAttribute("data-gesture-hover", "true");
+        const target = next.pointer
+          ? scopedGestureTarget(root, next.pointer.x, next.pointer.y)
+          : null;
+        if (target !== hover.current) {
+          clearHover();
+          hover.current = target;
+          target?.setAttribute("data-gesture-hover", "true");
         }
-        const skeletonStarted = performance.now();
-        drawSkeleton(
-          skeleton.current,
-          skeletonEnabled.current ? result.landmarks : undefined,
-          video.current
-        );
-        bookDiagnostics()?.record("skeleton", {
-          duration: performance.now() - skeletonStarted,
-        });
-        // Keep pointer motion responsive, but a steady fist/idle pose need not re-render React at inference frequency.
-        setView(previous =>
-          previous.mode === next.mode &&
-          previous.selected === next.selected &&
-          previous.pointer?.x === next.pointer?.x &&
-          previous.pointer?.y === next.pointer?.y
-            ? previous
-            : next
-        );
+        renderPointer(next.pointer);
+        if (skeletonEnabled.current) {
+          const skeletonStarted = performance.now();
+          drawSkeleton(skeleton.current, result.landmarks, video.current);
+          bookDiagnostics()?.record("skeleton", {
+            duration: performance.now() - skeletonStarted,
+          });
+        }
+        // Position updates go to the cursor element. React only changes the mode or visibility.
+        if (currentMode !== next.mode) {
+          currentMode = next.mode;
+          setView(next);
+        }
       },
       (status, text) => {
+        tracking = status === "active";
         if (mounted) {
           setCamera(status);
           setMessage(text);
         }
       },
-      runtimeForModel(modelId)
+      runtimeForModel(modelId, slowerTrial ? 85 : undefined)
     );
     runtime.current = instance;
     const manual = () => {
       manualUntil = performance.now() + 650;
+      if (!tracking || currentMode === "idle") return;
       gestures.reset();
       clearHover();
+      renderPointer(null);
+      currentMode = "idle";
       setView(IDLE);
     };
     const down = () => {
@@ -215,7 +216,8 @@ export default function GestureControls({
       manual();
     };
     const up = () => {
-      physicalHeld = false;
+      ((physicalHeld = false), (tracking = false));
+      let currentMode = IDLE.mode;
       manual();
     };
     const key = (event: KeyboardEvent) => {
@@ -324,7 +326,19 @@ export default function GestureControls({
           </label>
         )}
       </div>
-      <GesturePointer view={view} />
+      {(view.mode === "pointer" || view.mode === "pinch") && (
+        <span
+          ref={element => {
+            pointer.current = element;
+            if (element && pointerPosition.current) {
+              const { x, y } = pointerPosition.current;
+              element.style.translate = `${x}px ${y}px`;
+            }
+          }}
+          aria-hidden="true"
+          className={`book-gesture-pointer ${view.mode === "pinch" ? "is-pinching" : ""}`}
+        />
+      )}
     </aside>
   );
 }

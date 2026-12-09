@@ -65,7 +65,7 @@ async def run(browser, mobile):
     page_errors = []
     page.on("pageerror", lambda error: page_errors.append(str(error)))
     start = perf_counter()
-    await page.goto(APP+"/?bookDiagnostics=1",wait_until="domcontentloaded")
+    await page.goto(APP+"/eco-journey?bookDiagnostics=1",wait_until="domcontentloaded")
     player = page.locator(".frame-book-player")
     canvas = player.locator("canvas")
     slider = page.get_by_role("slider", name="Journey frame")

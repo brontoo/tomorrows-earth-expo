@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FrameManifest } from "./contracts";
-import { loadFrameBytes, validateFrameManifest } from "./manifest";
+import { loadFrameBytes, sha256Hex, validateFrameManifest } from "./manifest";
 import { resolveAssetLocation } from "./assetLocation";
 import {
   framePresentation,
@@ -24,6 +24,8 @@ export function useFrameManifest(
     firstFrameUrl?: string;
     intro?: LibraryMedia;
     initialFrame?: number;
+    manifestSha256?: string;
+    introManifestSha256?: string;
   }>({ manifest: null, baseUrl: "", error: null });
   const introBase = introConfig?.baseUrl;
   const introVersion = introConfig?.version;
@@ -62,10 +64,7 @@ export function useFrameManifest(
         const bytes = await (
           await fetchManifest(location.manifestUrl)
         ).arrayBuffer();
-        const hash = Array.from(
-          new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-          byte => byte.toString(16).padStart(2, "0")
-        ).join("");
+        const hash = await sha256Hex(bytes);
         if (hash !== introSha)
           throw new Error("School library manifest checksum mismatch");
         return {
@@ -76,23 +75,30 @@ export function useFrameManifest(
           ),
         };
       };
-      const [manifest, { intro, entrance }] = await Promise.all([
-        fetchManifest(manifestUrl).then(async response =>
-          validateFrameManifest(await response.json())
-        ),
-        loadIntro().then(async intro => ({
-          intro,
-          entrance:
-            intro && chapterIndex < 0
-              ? await loadFrameBytes(
-                  intro.manifest,
-                  0,
-                  intro.baseUrl,
-                  abort.signal
-                )
-              : undefined,
-        })),
-      ]);
+      const [{ manifest, manifestSha256 }, { intro, entrance }] =
+        await Promise.all([
+          fetchManifest(manifestUrl).then(async response => {
+            const bytes = await response.arrayBuffer();
+            return {
+              manifest: validateFrameManifest(
+                JSON.parse(new TextDecoder().decode(bytes))
+              ),
+              manifestSha256: await sha256Hex(bytes),
+            };
+          }),
+          loadIntro().then(async intro => ({
+            intro,
+            entrance:
+              intro && chapterIndex < 0
+                ? await loadFrameBytes(
+                    intro.manifest,
+                    0,
+                    intro.baseUrl,
+                    abort.signal
+                  )
+                : undefined,
+          })),
+        ]);
       if (version && manifest.mediaVersion !== version)
         throw new Error("Manifest media version mismatch");
       const presentation = framePresentation(manifest, baseUrl, intro);
@@ -113,6 +119,8 @@ export function useFrameManifest(
           firstFrameUrl,
           intro,
           initialFrame,
+          manifestSha256,
+          introManifestSha256: intro ? introSha : undefined,
         });
       }
     };

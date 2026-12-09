@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 import * as db from "./db";
@@ -106,6 +106,12 @@ describe("Project Submission System", () => {
   });
 
   describe("Project Submission", () => {
+    beforeEach(() => {
+      // Submission-path fixtures represent an open Expo season.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-04-25T12:00:00Z"));
+    });
+    afterEach(() => vi.useRealTimers());
     it("should not fail submission when history or notifications cannot be written", async () => {
       const ctx = createStudentContext();
       const caller = appRouter.createCaller(ctx);
@@ -225,6 +231,8 @@ describe("Project Submission System", () => {
   describe("Teacher Project Management", () => {
     it("should allow teachers to view their supervised projects", async () => {
       const ctx = createTeacherContext();
+      vi.spyOn(db, "isProjectReviewer").mockResolvedValue(true);
+      vi.spyOn(db, "getProjectsBySupervisor").mockResolvedValue([]);
       const caller = appRouter.createCaller(ctx);
 
       const projects = await caller.teachers.getMyProjects();

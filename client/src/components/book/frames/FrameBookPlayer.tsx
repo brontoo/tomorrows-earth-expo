@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { EmirateChapterId, FrameManifest } from "./contracts";
-import { FrameScheduler, adaptivePolicy } from "./FrameScheduler";
+import {
+  FrameScheduler,
+  adaptivePolicy,
+  withMotionBudget,
+} from "./FrameScheduler";
 import { FrameTimeline, type TimelineState } from "./FrameTimeline";
 import { bookDiagnostics } from "./FrameDiagnostics";
+import { decodeFrameBytes } from "./manifest";
+import {
+  motionFrameTransport,
+  type BookQuality,
+  type MotionMedia,
+} from "./motionProfile";
 import {
   framePresentation,
   type LibraryMedia,
@@ -11,6 +21,12 @@ import {
 import type { BookFrameInput } from "../gestures/BookGestureController";
 import "./frames.css";
 interface Props {
+  motion?: MotionMedia;
+  quality?: {
+    value: BookQuality;
+    set(value: BookQuality): void;
+    unavailable: boolean;
+  };
   gestureInput?: RefObject<BookFrameInput | null>;
   manifest: FrameManifest;
   baseUrl: string;
@@ -40,6 +56,7 @@ export default function FrameBookPlayer(props: Props) {
     reduced,
     gestureInput,
     firstFrameUrl,
+    motion,
   } = props;
   const root = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
@@ -66,6 +83,7 @@ export default function FrameBookPlayer(props: Props) {
     scale: number;
   } | null>(null);
   const lastUI = useRef(-Infinity);
+  const resumeFrame = useRef(initial.current);
   const lastView = useRef(view);
   useEffect(() => {
     const nav = navigator as Navigator & {
@@ -78,17 +96,23 @@ export default function FrameBookPlayer(props: Props) {
       /Android|iPhone|iPad/i.test(nav.userAgent) ||
       (/Macintosh/i.test(nav.userAgent) && nav.maxTouchPoints > 1);
     const presentation = framePresentation(manifest, baseUrl, intro);
+    const optimized = motion && motionFrameTransport(motion, bookStart);
+    const policy = adaptivePolicy({
+      mobile,
+      deviceMemory: nav.deviceMemory,
+      saveData: nav.connection?.saveData,
+    });
     const scheduler = new FrameScheduler(
       presentation,
       baseUrl,
-      adaptivePolicy({
-        mobile,
-        deviceMemory: nav.deviceMemory,
-        saveData: nav.connection?.saveData,
-      }),
-      presentation.load
+      optimized ? withMotionBudget(policy) : policy,
+      (frame, signal, foreground) =>
+        optimized?.load(frame, signal, foreground) ??
+        presentation.load(frame, signal, foreground),
+      (bytes, signal, frame) =>
+        decodeFrameBytes(bytes, signal, optimized?.size(frame))
     );
-    if (live.current.initialFrameBytes)
+    if (!optimized && live.current.initialFrameBytes)
       scheduler.seedEncoded(
         live.current.seedFrame ?? 0,
         live.current.initialFrameBytes
@@ -96,6 +120,17 @@ export default function FrameBookPlayer(props: Props) {
     let lastChapter = -1,
       lastSettled: number | null = null,
       first = true;
+    let statusTimer: number | undefined;
+    let pendingView: TimelineState | undefined;
+    const publishStatus = () => {
+      if (statusTimer !== undefined) window.clearTimeout(statusTimer);
+      statusTimer = undefined;
+      if (pendingView) {
+        lastUI.current = performance.now();
+        lastView.current = pendingView;
+        setView(pendingView);
+      }
+    };
     const context = canvas.current?.getContext("2d", { alpha: false });
     const player = new FrameTimeline(
       scheduler,
@@ -103,8 +138,12 @@ export default function FrameBookPlayer(props: Props) {
         if (!context) throw new Error("Full HD canvas is unavailable");
         context.drawImage(image, 0, 0, 1920, 1080);
         // Never change canvas width/height, clear it or hide a successful image while loading.
-        canvas.current!.style.visibility = "visible";
-        root.current?.setAttribute("data-frame-displayed", String(frame));
+        if (first) {
+          canvas.current!.style.visibility = "visible";
+          if (root.current)
+            root.current.dataset.frameProfile = motion ? "motion" : "full";
+        }
+        if (root.current) root.current.dataset.frameDisplayed = String(frame);
         const local = frame - presentation.bookStart;
         const active = manifest.chapters.findIndex(
           c => local >= c.startInclusive && local < c.endExclusive
@@ -127,29 +166,41 @@ export default function FrameBookPlayer(props: Props) {
           lastSettled = settled;
           live.current.onSettledFrame?.(settled);
         }
-        root.current?.setAttribute(
-          "data-frame-requested",
-          String(state.requested)
-        );
-        if (slider.current) slider.current.value = String(state.requested);
-        // Painting is imperative. React status updates are bounded, with exact settled/error updates.
-        const now = performance.now();
+        if (
+          root.current &&
+          root.current.dataset.frameRequested !== String(state.requested)
+        )
+          root.current.dataset.frameRequested = String(state.requested);
+        if (slider.current && slider.current.valueAsNumber !== state.requested)
+          slider.current.value = String(state.requested);
+
+        // Keep showing the previous valid image when the profile switches.
+        const next =
+          state.displayed === null && lastView.current.displayed !== null
+            ? { ...state, displayed: lastView.current.displayed }
+            : state;
         const previous = lastView.current;
         if (
-          (state.requested !== previous.requested ||
-            state.displayed !== previous.displayed ||
-            state.error !== previous.error) &&
-          (now - lastUI.current >= 100 ||
-            state.error ||
-            state.displayed === state.requested)
+          next.requested !== previous.requested ||
+          next.displayed !== previous.displayed ||
+          next.error !== previous.error
         ) {
-          lastUI.current = now;
-          lastView.current = state;
-          setView(state);
+          pendingView = next;
+          const elapsed = performance.now() - lastUI.current;
+          if (
+            elapsed >= 100 ||
+            next.error !== previous.error ||
+            previous.displayed === null
+          )
+            publishStatus();
+          else if (statusTimer === undefined)
+            statusTimer = window.setTimeout(publishStatus, 100 - elapsed);
+        } else {
+          pendingView = undefined;
         }
         bookDiagnostics()?.record("scheduler", scheduler.stats);
       },
-      initial.current
+      resumeFrame.current
     );
     timeline.current = player;
     if (root.current) {
@@ -171,11 +222,13 @@ export default function FrameBookPlayer(props: Props) {
         },
       };
     return () => {
+      resumeFrame.current = player.state.requested;
+      if (statusTimer !== undefined) window.clearTimeout(statusTimer);
       timeline.current = null;
       if (gestureInput) gestureInput.current = null;
       player.dispose();
     };
-  }, [manifest, baseUrl, intro, gestureInput]);
+  }, [manifest, baseUrl, intro, motion, bookStart, gestureInput]);
   useEffect(() => {
     if (props.followChapterProp !== false)
       timeline.current?.seek(
@@ -185,8 +238,8 @@ export default function FrameBookPlayer(props: Props) {
   useEffect(() => {
     if (props.navigation) timeline.current?.seek(props.navigation.frame);
   }, [props.navigation]);
-  const seek = (frame: number) => {
-    if (live.current.interactive) timeline.current?.seek(frame);
+  const seek = (frame: number, inputAt?: number) => {
+    if (live.current.interactive) timeline.current?.seek(frame, inputAt);
   };
   const position = () => timeline.current?.state.requested ?? initial.current;
   const frameScale = (frame: number) =>
@@ -258,7 +311,8 @@ export default function FrameBookPlayer(props: Props) {
                     Math.max(350, e.currentTarget.clientWidth)) *
                     239 *
                     held.scale
-                )
+                ),
+              e.timeStamp
             );
           }}
           onPointerUp={e => finish(e.currentTarget, e.pointerId)}
@@ -298,6 +352,24 @@ export default function FrameBookPlayer(props: Props) {
         >
           Next frame
         </button>
+        {props.quality && (
+          <label className="book-quality">
+            Book quality
+            <select
+              value={props.quality.value}
+              onChange={event =>
+                props.quality?.set(event.target.value as BookQuality)
+              }
+            >
+              <option value="auto">Auto</option>
+              <option value="full">Full HD (1080p)</option>
+              <option value="motion">Motion (720p)</option>
+            </select>
+          </label>
+        )}
+        {props.quality?.unavailable && (
+          <span role="status">Motion media unavailable. Showing Full HD.</span>
+        )}
         <output aria-live="off">
           {view.displayed === null
             ? "Loading journey frame"

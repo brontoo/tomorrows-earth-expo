@@ -1,6 +1,7 @@
 import type { FrameCacheBudget, FrameManifest, FrameRange } from "./contracts";
 import { decodeFrameBytes, loadFrameBytes } from "./manifest";
 import { bookDiagnostics } from "./FrameDiagnostics";
+import { MOTION_SIZE } from "./motionProfile";
 
 export const FRAME_BYTES = 1920 * 1080 * 4;
 const budget = (
@@ -35,10 +36,22 @@ export function adaptivePolicy({
     return budget(10, 4, 5, 3);
   return desktopPolicy;
 }
+export function withMotionBudget(policy: FrameCacheBudget): FrameCacheBudget {
+  const fullFrameSlots = Math.floor(policy.maxDecodedBytes / FRAME_BYTES);
+  const seats = Math.min(24, fullFrameSlots + (fullFrameSlots <= 8 ? 2 : 4));
+  return {
+    ...policy,
+    maxDecodedBytes: Math.min(
+      policy.maxDecodedBytes,
+      seats * MOTION_SIZE.width * MOTION_SIZE.height * 4
+    ),
+  };
+}
 type Job = {
   frame: number;
   priority: number;
   queuedAt: number;
+  fetching: boolean;
   abort: AbortController;
   promise: Promise<ImageBitmap>;
   resolve: (image: ImageBitmap) => void;
@@ -51,7 +64,8 @@ type Transport = (
 ) => Promise<ArrayBuffer>;
 type Decoder = (
   bytes: ArrayBuffer,
-  signal: AbortSignal
+  signal: AbortSignal,
+  frame: number
 ) => Promise<ImageBitmap>;
 export interface FrameLease {
   image: ImageBitmap;
@@ -61,6 +75,7 @@ export interface FrameLease {
 /** One timeline owns one scheduler. Loading never clears or navigates a presentation. */
 export class FrameScheduler {
   private decoded = new Map<number, ImageBitmap>();
+  private decodedBytes = 0;
   private encoded = new Map<number, ArrayBuffer>();
   private jobs = new Map<number, Job>();
   private active = new Set<Job>();
@@ -75,14 +90,11 @@ export class FrameScheduler {
   }
   private usefulDecode(frame: number) {
     const shown = this.presentedFrame;
-    return (
-      this.desired.has(frame) ||
-      (shown === null
-        ? frame === 0
-        : this.focus > shown
-          ? frame > shown && frame < this.focus
-          : frame < shown && frame > this.focus)
-    );
+    if (this.desired.has(frame)) return true;
+    if (shown === null) return frame === 0;
+    return this.focus > shown
+      ? frame > shown && frame < this.focus
+      : frame < shown && frame > this.focus;
   }
   private decoding = 0;
   private decodeQueue = new Map<
@@ -109,7 +121,7 @@ export class FrameScheduler {
     readonly baseUrl: string,
     policy: FrameCacheBudget,
     transport?: Transport,
-    private decode: Decoder = decodeFrameBytes
+    private decode: Decoder = (bytes, signal) => decodeFrameBytes(bytes, signal)
   ) {
     if (
       policy.maxDecodedBytes < FRAME_BYTES ||
@@ -137,7 +149,7 @@ export class FrameScheduler {
   get stats() {
     return {
       decodedCount: this.decoded.size,
-      decodedBytes: this.decoded.size * FRAME_BYTES,
+      decodedBytes: this.decodedBytes,
       encodedBytes: this.encodedBytes,
       activeRequests: this.active.size,
       queuedRequests: Math.max(0, this.jobs.size - this.active.size),
@@ -217,6 +229,7 @@ export class FrameScheduler {
       ranges.some(r => i >= r.startInclusive && i < r.endExclusive);
     if (!allowed(frame))
       return Promise.reject(new Error("Frame is outside permitted ranges"));
+    const previousFocus = this.focus;
     this.focus = frame;
     const window = [frame];
     const predicted = new Set<number>();
@@ -244,7 +257,7 @@ export class FrameScheduler {
     const desired = new Set(window);
     this.desired = desired;
     for (const [index, job] of Array.from(this.jobs)) {
-      // Keep active network/decode work: reversal can reuse it. Only discard unstarted stale queue entries.
+      // Preserve nearby work for a reversal. Unstarted work outside the window is disposable.
       if (!desired.has(index) && !this.active.has(job)) {
         job.reject(new Error("Frame superseded"));
         this.jobs.delete(index);
@@ -269,6 +282,7 @@ export class FrameScheduler {
         frame: index,
         priority: rank,
         queuedAt: performance.now(),
+        fetching: false,
         abort: new AbortController(),
         promise,
         resolve,
@@ -285,8 +299,43 @@ export class FrameScheduler {
       ? Promise.resolve(cached)
       : this.jobs.get(frame)!.promise;
     this.trim();
+    if (!cached && Math.abs(frame - previousFocus) > 24)
+      this.makeRoomForFocus();
+    this.pumpDecode();
     this.pump();
     return result;
+  }
+  private makeRoomForFocus() {
+    const foreground = this.jobs.get(this.focus);
+    if (
+      !foreground ||
+      this.active.has(foreground) ||
+      this.active.size < this.policy.maxConcurrentRequests
+    )
+      return;
+
+    // Only cancel a distant transfer when it blocks the latest foreground.
+    // Active decoders cannot be interrupted safely and nearby bytes help on reversal.
+    let stale: Job | undefined;
+    for (const job of Array.from(this.active)) {
+      if (
+        !job.fetching ||
+        job.abort.signal.aborted ||
+        this.usefulDecode(job.frame)
+      )
+        continue;
+      const distance = Math.abs(job.frame - this.focus);
+      if (distance <= 8) continue;
+      if (!stale || distance > Math.abs(stale.frame - this.focus)) stale = job;
+    }
+    if (stale) {
+      this.aborted++;
+      bookDiagnostics()?.record("abortStale", {
+        frame: stale.frame,
+        requested: this.focus,
+      });
+      stale.abort.abort();
+    }
   }
   private touch<T>(map: Map<number, T>, frame: number, value: T) {
     map.delete(frame);
@@ -296,19 +345,19 @@ export class FrameScheduler {
     const image = this.decoded.get(frame);
     if (!image) return;
     this.decoded.delete(frame);
+    this.decodedBytes -= image.width * image.height * 4;
     image.close();
   }
   private trim() {
     // Retain nearby forward/reverse frames rather than letting distant prefetch evict the warm buffer.
-    if (this.decoded.size * FRAME_BYTES > this.policy.maxDecodedBytes) {
+    if (this.decodedBytes > this.policy.maxDecodedBytes) {
       const candidates = Array.from(this.decoded.keys()).sort(
         (a, b) =>
           Number(this.predicted.has(a)) - Number(this.predicted.has(b)) ||
           Math.abs(b - this.focus) - Math.abs(a - this.focus)
       );
       for (const frame of candidates) {
-        if (this.decoded.size * FRAME_BYTES <= this.policy.maxDecodedBytes)
-          break;
+        if (this.decodedBytes <= this.policy.maxDecodedBytes) break;
         if (frame !== this.focus && !this.pins.has(frame))
           this.dropDecoded(frame);
       }
@@ -363,7 +412,7 @@ export class FrameScheduler {
         continue;
       }
       this.decoding++;
-      void this.decode(task.bytes, job.abort.signal)
+      void this.decode(task.bytes, job.abort.signal, job.frame)
         .then(task.resolve, task.reject)
         .finally(() => {
           this.decoding--;
@@ -390,11 +439,13 @@ export class FrameScheduler {
       let bytes = this.encoded.get(job.frame);
       if (!bytes) {
         this.requests++;
+        job.fetching = true;
         bytes = await this.transport(
           job.frame,
           signal,
           job.frame === this.focus
         );
+        job.fetching = false;
       }
       if (signal.aborted || this.disposed)
         throw new Error("Frame request cancelled");
@@ -414,6 +465,7 @@ export class FrameScheduler {
         image.close();
         throw new Error("Frame decode cancelled");
       }
+      this.decodedBytes += image.width * image.height * 4;
       this.touch(this.decoded, job.frame, image);
       this.trim();
       job.resolve(image);
@@ -425,21 +477,24 @@ export class FrameScheduler {
         (error instanceof Error &&
           /out of memory|allocation/i.test(error.message))
       ) {
-        const frames = Math.max(
-          4,
-          Math.floor(this.policy.maxDecodedBytes / FRAME_BYTES / 2)
-        );
-        this.currentPolicy = budget(
-          frames,
-          Math.min(3, this.policy.maxConcurrentRequests),
-          Math.min(3, frames - 2),
-          1
-        );
-        bookDiagnostics()?.record("memoryBackoff", { frames });
+        this.currentPolicy = {
+          ...this.policy,
+          maxDecodedBytes: Math.max(
+            FRAME_BYTES,
+            Math.floor(this.policy.maxDecodedBytes / 2)
+          ),
+          maxConcurrentRequests: Math.min(3, this.policy.maxConcurrentRequests),
+          prefetchAhead: Math.min(3, this.policy.prefetchAhead),
+          prefetchBehind: Math.min(1, this.policy.prefetchBehind),
+        };
+        bookDiagnostics()?.record("memoryBackoff", {
+          maxDecodedBytes: this.policy.maxDecodedBytes,
+        });
         this.trim();
       }
       job.reject(error);
     } finally {
+      job.fetching = false;
       clearTimeout(timeout);
       bookDiagnostics()?.record("request", {
         frame: job.frame,

@@ -1,3 +1,4 @@
+import { useMotionMedia } from "./frames/useMotionMedia";
 import {
   Component,
   lazy,
@@ -120,6 +121,12 @@ export default function FrameTravelBook() {
         }
       : undefined
   );
+  const quality = useMotionMedia(
+    media.manifest,
+    media.manifestSha256,
+    media.intro,
+    media.introManifestSha256
+  );
   const bookStart = media.intro?.manifest.frameCount ?? 0;
   const [scene, setScene] = useState<PresentationScene>(
     introEnabled && initialChapter < 0 ? LIBRARY_ZONES[0] : "book"
@@ -227,6 +234,16 @@ export default function FrameTravelBook() {
             {media.manifest ? (
               <FrameBookPlayer
                 manifest={media.manifest}
+                motion={quality.motion}
+                quality={
+                  quality.available
+                    ? {
+                        value: quality.quality,
+                        set: quality.setQuality,
+                        unavailable: quality.failed,
+                      }
+                    : undefined
+                }
                 baseUrl={media.baseUrl}
                 chapter={chapter}
                 reduced={reduced}
