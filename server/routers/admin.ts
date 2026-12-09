@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { adminProcedure, router } from "../_core/trpc.js";
+import { adminProcedure, protectedProcedure, router } from "../_core/trpc.js";
 import * as adminDb from "../admin.js";
 
 export const adminRouter = router({
@@ -32,6 +32,12 @@ export const adminRouter = router({
   // Analytics
   getPlatformStats: adminProcedure.query(async () => {
     return adminDb.getPlatformStats();
+  }),
+
+  // Expose only the schedule needed by the authenticated Expo homepage.
+  getExpoSchedule: protectedProcedure.query(async () => {
+    const { eventDate, submissionDeadline } = await adminDb.getEventSettings();
+    return { eventDate, submissionDeadline };
   }),
 
   // Event Settings

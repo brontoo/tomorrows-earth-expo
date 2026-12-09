@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { formatExpoDate } from "@/lib/expoSchedule";
 
 type CountdownParts = {
   days: number;
@@ -8,7 +9,8 @@ type CountdownParts = {
 };
 
 interface PremiumCountdownProps {
-  targetDateISO?: string;
+  targetDateISO?: string | null;
+  loading?: boolean;
   className?: string;
 }
 
@@ -36,7 +38,13 @@ interface CountdownCellProps {
   onCardMouseLeave: (event: MouseEvent<HTMLElement>) => void;
 }
 
-function CountdownCell({ value, label, pulse = false, onCardMouseMove, onCardMouseLeave }: CountdownCellProps) {
+function CountdownCell({
+  value,
+  label,
+  pulse = false,
+  onCardMouseMove,
+  onCardMouseLeave,
+}: CountdownCellProps) {
   const [currentValue, setCurrentValue] = useState(value);
   const [incomingValue, setIncomingValue] = useState<string | null>(null);
   const [phase, setPhase] = useState<"idle" | "start" | "active">("idle");
@@ -73,8 +81,10 @@ function CountdownCell({ value, label, pulse = false, onCardMouseMove, onCardMou
       onMouseMove={onCardMouseMove}
       onMouseLeave={onCardMouseLeave}
     >
-      <div className="pc-value-stack" aria-live="polite">
-        <span className={`pc-value pc-current ${phase !== "idle" ? "pc-exit-active" : ""}`}>
+      <div className="pc-value-stack" aria-hidden="true">
+        <span
+          className={`pc-value pc-current ${phase !== "idle" ? "pc-exit-active" : ""}`}
+        >
           {currentValue}
         </span>
         {incomingValue && (
@@ -85,26 +95,39 @@ function CountdownCell({ value, label, pulse = false, onCardMouseMove, onCardMou
           </span>
         )}
       </div>
-      <span className="pc-label">{label}</span>
+      <span className="pc-label" aria-hidden="true">
+        {label}
+      </span>
     </article>
   );
 }
 
 export default function PremiumCountdown({
-  targetDateISO = "2026-05-20T09:00:00+04:00",
+  targetDateISO,
+  loading = false,
   className,
 }: PremiumCountdownProps) {
-  const targetDateMs = useMemo(() => new Date(targetDateISO).getTime(), [targetDateISO]);
-  const [parts, setParts] = useState<CountdownParts>(() => getCountdownParts(targetDateMs));
+  const targetDateMs = useMemo(
+    () => (targetDateISO ? Date.parse(targetDateISO) : NaN),
+    [targetDateISO]
+  );
+  const [parts, setParts] = useState<CountdownParts>(() =>
+    getCountdownParts(targetDateMs)
+  );
 
   useEffect(() => {
-    const tick = () => setParts(getCountdownParts(targetDateMs));
-    tick();
+    if (!Number.isFinite(targetDateMs) || targetDateMs <= Date.now()) return;
+    const tick = () => {
+      setParts(getCountdownParts(targetDateMs));
+      if (targetDateMs <= Date.now()) window.clearInterval(id);
+    };
     const id = window.setInterval(tick, 1000);
+    tick();
     return () => window.clearInterval(id);
   }, [targetDateMs]);
 
   const updatePointerEffects = (event: MouseEvent<HTMLElement>) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const element = event.currentTarget;
     const rect = element.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -125,8 +148,8 @@ export default function PremiumCountdown({
     element.style.setProperty("--pc-my", `${py}%`);
     element.style.setProperty("--pc-glow", String(proximity));
 
-    const tiltX = ((y / rect.height) - 0.5) * -4;
-    const tiltY = ((x / rect.width) - 0.5) * 4;
+    const tiltX = (y / rect.height - 0.5) * -4;
+    const tiltY = (x / rect.width - 0.5) * 4;
     element.style.setProperty("--pc-rx", `${tiltX.toFixed(2)}deg`);
     element.style.setProperty("--pc-ry", `${tiltY.toFixed(2)}deg`);
   };
@@ -138,8 +161,31 @@ export default function PremiumCountdown({
     element.style.setProperty("--pc-ry", "0deg");
   };
 
+  if (
+    !targetDateISO ||
+    !Number.isFinite(targetDateMs) ||
+    targetDateMs <= Date.now()
+  ) {
+    return (
+      <div role="status" className={`pc-wrap ${className ?? ""}`}>
+        <div className="mx-auto w-fit rounded-2xl border border-white/25 bg-black/35 px-6 py-4 text-left text-white">
+          <p className="m-0 font-semibold text-white">Expo countdown</p>
+          <p className="m-0 mt-1 text-sm text-white/85">
+            {loading
+              ? "Loading the Expo schedule…"
+              : "Awaiting the next confirmed Expo date."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`pc-wrap ${className ?? ""}`}>
+    <div
+      className={`pc-wrap ${className ?? ""}`}
+      role="timer"
+      aria-label={`Expo countdown to ${formatExpoDate(targetDateISO)} in Abu Dhabi. ${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes, ${parts.seconds} seconds remaining.`}
+    >
       <div className="pc-grid">
         <CountdownCell
           value={formatValue("days", parts.days)}

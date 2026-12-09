@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuthContext } from "@/contexts/AuthContext";
 import { getLoginUrl } from "@/const";
 import {
   DropdownMenu,
@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Menu, X, Bell } from "lucide-react";
+import { Menu, X, Bell, Sprout } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 
@@ -20,7 +20,7 @@ interface NavigationProps {
 
 export default function Navigation({ reserveSpace = true }: NavigationProps) {
   const [location] = useLocation();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuthContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // ── Hide / Show on scroll ──────────────────────────────────────────────────
@@ -56,7 +56,8 @@ export default function Navigation({ reserveSpace = true }: NavigationProps) {
   };
 
   const navLinks = [
-    { href: "/", label: "Home" },
+    { href: "/expo", label: "Expo Home" },
+    { href: "/", label: "All Experiences" },
     { href: "/innovation-hub", label: "Innovation Hub" },
     { href: "/vote", label: "Vote" },
     { href: "/journey-cinema", label: "Journey Cinema" },
@@ -98,22 +99,20 @@ export default function Navigation({ reserveSpace = true }: NavigationProps) {
         <div className="container px-0">
         <div className="flex items-center justify-between h-14">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2 group">
+          <Link href="/expo" aria-label="Tomorrow’s Earth Expo home" className="flex items-center space-x-2 group">
             <div className="relative">
               <div className="absolute -inset-1 bg-gradient-to-r from-leaf-green to-digital-cyan rounded-full blur opacity-25 group-hover:opacity-50 transition duration-300" />
-              <img
-                src="https://d2xsxph8kpxj0f.cloudfront.net/310519663327629652/4H46x9AiKyJYDgF5KtC5JK/tee-logo-icon-c4HyST3WbgCi982xP8aQdA.webp"
-                alt="Tomorrow's Earth Expo"
-                className="relative h-10 w-10 object-contain"
-              />
+              <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-emerald-100" aria-hidden="true">
+                <Sprout size={23} />
+              </span>
             </div>
             <span className="hidden sm:inline text-foreground font-bold text-lg tracking-tight">
-              TEE-2026
+              Earth Expo
             </span>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center space-x-1">
+          <div className="hidden lg:flex items-center space-x-1">
             {navLinks.map((link) => (
               <Button
                 key={link.href}
@@ -136,7 +135,7 @@ export default function Navigation({ reserveSpace = true }: NavigationProps) {
           </div>
 
           {/* Auth Section */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden lg:flex items-center space-x-4">
             {isAuthenticated && user && (
               <Link href={`/${user.role}/dashboard`}>
                 <button className="relative p-2 rounded-full hover:bg-accent/10 transition-colors">
@@ -209,7 +208,7 @@ export default function Navigation({ reserveSpace = true }: NavigationProps) {
           <Button
             variant="ghost"
             size="sm"
-            className="md:hidden"
+            className="lg:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -218,7 +217,7 @@ export default function Navigation({ reserveSpace = true }: NavigationProps) {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border">
+          <div className="lg:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-2">
               {navLinks.map((link) => (
                 <Button

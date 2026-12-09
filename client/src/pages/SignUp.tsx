@@ -5,8 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Navigation from "@/components/Navigation";
 import { AlertCircle, CheckCircle, Eye, EyeOff, User, Loader } from "lucide-react";
-import { useLocation, Link } from "wouter";
+import { useLocation, useSearch, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { loginHref, readAuthDestination } from "@/lib/authDestination";
 
 interface FormData {
   fullName: string;
@@ -25,6 +26,7 @@ interface FormErrors {
 
 export default function SignUp() {
   const [, setLocation] = useLocation();
+  const destination = readAuthDestination(useSearch());
   const [formData, setFormData] = useState<FormData>({
     fullName: "",
     email: "",
@@ -97,6 +99,11 @@ export default function SignUp() {
         role: "student",
       });
 
+      if (destination) {
+        window.location.replace(destination);
+        return;
+      }
+
       localStorage.setItem("mock-user", JSON.stringify({
         id: result.user.id,
         openId: `email:${formData.email.trim().toLowerCase()}`,
@@ -136,7 +143,7 @@ export default function SignUp() {
                 Join the Movement
               </CardTitle>
               <CardDescription className="text-muted-foreground mt-2 font-medium">
-                Create your account for Tomorrow's Earth Expo 2026
+                Create your account for Tomorrow's Earth Expo
               </CardDescription>
             </CardHeader>
 
@@ -234,7 +241,7 @@ export default function SignUp() {
           <div className="mt-8 text-center">
             <p className="text-sm text-muted-foreground font-medium">
               Already a member?{" "}
-              <Link href="/choose-role">
+              <Link href={destination ? loginHref(destination) : "/choose-role"}>
                 <span className="text-primary hover:underline cursor-pointer font-bold">Sign in here</span>
               </Link>
             </p>

@@ -4,12 +4,12 @@ import "./entry.css";
 
 export function EntryBrand() {
   return (
-    <Link href="/" className="entry-brand" aria-label="The Seven Emirates home">
+    <Link href="/" className="entry-brand" aria-label="Tomorrow’s Earth, all experiences">
       <span className="entry-brand-icon">
         <Leaf size={23} strokeWidth={1.5} />
       </span>
       <span>
-        The Seven Emirates<span>AN INTERACTIVE POP-UP TRAVEL BOOK</span>
+        Tomorrow’s Earth<span>UM AL-EMARAT SCHOOL</span>
       </span>
     </Link>
   );
@@ -22,7 +22,7 @@ export function EntryHeader({ login = false }: { login?: boolean }) {
       <nav aria-label="Entrance navigation">
         {login ? (
           <Link href="/" className="entry-header-link">
-            Return to the book <ArrowUpRight size={16} />
+            All Experiences <ArrowUpRight size={16} />
           </Link>
         ) : (
           <Link href="/login" className="entry-header-link">
@@ -34,28 +34,27 @@ export function EntryHeader({ login = false }: { login?: boolean }) {
   );
 }
 
-export function EntryScene({ compact = false }: { compact?: boolean }) {
+export function EntryScene({ compact = false, expo = false }: { compact?: boolean; expo?: boolean }) {
   return (
     <figure className={`entry-scene ${compact ? "entry-scene-login" : ""}`}>
       <img
         className="entry-scene-art"
-        src="/book/cover-reference.webp"
-        alt="The Seven Emirates green hardcover travel book"
+        src={expo ? "/gateway/innovation.webp" : "/book/cover-reference.webp"}
+        alt={expo ? "A small solar prototype on a school workshop table" : "The Seven Emirates green hardcover travel book"}
         fetchPriority="high"
       />
       <span className="entry-scene-label">
-        <span /> SEVEN CHAPTERS. ONE SHARED FUTURE.
+        <span /> {expo ? "SUSTAINABILITY PROJECTS" : "SEVEN CHAPTERS. ONE SHARED FUTURE."}
       </span>
       <figcaption>
-        <span>THE SEVEN EMIRATES JOURNEY</span>
+        <span>{expo ? "TOMORROW’S EARTH EXPO" : "THE SEVEN EMIRATES JOURNEY"}</span>
         <p>
-          A little curiosity.
-          <br />A world of possibility.
+          {expo ? "Ideas for a better future." : <>A little curiosity.<br />A world of possibility.</>}
         </p>
       </figcaption>
       <div className="entry-scene-stamp" aria-hidden="true">
         <Leaf size={22} />
-        <span>7 EMIRATES</span>
+        <span>{expo ? "EARTH EXPO" : "7 EMIRATES"}</span>
         <i>one shared future</i>
       </div>
     </figure>
@@ -75,7 +74,7 @@ export function EntryFooter() {
     <footer className="entry-footer">
       <span>A SMALL STEP. A LASTING IMPACT.</span>
       <span>
-        Tomorrow’s Earth Expo <span aria-hidden="true">↗</span> 2026
+        Tomorrow’s Earth Expo
       </span>
     </footer>
   );
