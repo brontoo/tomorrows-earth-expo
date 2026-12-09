@@ -1,0 +1,53 @@
+{
+  "browser": "156.0.8078.79",
+  "viewport": [
+    1320,
+    850
+  ],
+  "modelMetrics": {
+    "procedural-hero": {
+      "triangles": "39,078",
+      "draw-calls": "3",
+      "setup-ms": "254.1 ms",
+      "model-bytes": "0 B",
+      "timing": "0.6 ms median \u00b7 5.1 ms p95"
+    },
+    "procedural-low": {
+      "triangles": "12,402",
+      "draw-calls": "3",
+      "setup-ms": "184.2 ms",
+      "model-bytes": "0 B",
+      "timing": "0.5 ms median \u00b7 7.1 ms p95"
+    },
+    "procedural-far": {
+      "triangles": "4,348",
+      "draw-calls": "3",
+      "setup-ms": "105.5 ms",
+      "model-bytes": "0 B",
+      "timing": "0.6 ms median \u00b7 5.1 ms p95"
+    },
+    "existing-hero": {
+      "triangles": "136,186",
+      "draw-calls": "1",
+      "setup-ms": "252.7 ms",
+      "model-bytes": "5,396,520 B",
+      "timing": "0.4 ms median \u00b7 4.4 ms p95"
+    },
+    "existing-low": {
+      "triangles": "22,697",
+      "draw-calls": "1",
+      "setup-ms": "182.5 ms",
+      "model-bytes": "1,054,244 B",
+      "timing": "0.4 ms median \u00b7 3.9 ms p95"
+    },
+    "existing-far": {
+      "triangles": "5,402",
+      "draw-calls": "1",
+      "setup-ms": "222.2 ms",
+      "model-bytes": "552,088 B",
+      "timing": "0.4 ms median \u00b7 1.1 ms p95"
+    }
+  },
+  "errors": [],
+  "mobileTouch": true
+}

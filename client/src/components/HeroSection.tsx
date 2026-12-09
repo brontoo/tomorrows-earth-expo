@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { ChevronDown, LayoutDashboard } from "lucide-react";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuthContext } from "@/contexts/AuthContext";
+import { dashboardPathForRole } from "@/lib/authDestination";
 import PremiumCountdown from "@/components/PremiumCountdown";
 
 // SVG viewBox is 0 0 500 500; overlay renders at OVERLAY_PX × OVERLAY_PX
@@ -50,65 +51,31 @@ const WINDMILL_CSS = `
   }
 `;
 
-export default function HeroSection() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+export default function HeroSection({ eventDate, scheduleLoading }: { eventDate?: string | null; scheduleLoading?: boolean }) {
   const svgRef = useRef<HTMLDivElement>(null);
-  const { user, isAuthenticated } = useAuth();
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (videoRef.current) {
-          entry.isIntersecting ? videoRef.current.play() : videoRef.current.pause();
-        }
-      },
-      { threshold: 0.3 }
-    );
-    if (containerRef.current) observer.observe(containerRef.current);
-    return () => { if (containerRef.current) observer.unobserve(containerRef.current); };
-  }, []);
+  const { user, isAuthenticated } = useAuthContext();
 
   useEffect(() => {
     let cancelled = false;
     fetch('/widmill.svg')
-      .then(r => r.text())
+      .then(r => r.ok ? r.text() : "")
       .then(svg => {
         if (!cancelled && svgRef.current) svgRef.current.innerHTML = svg;
-      });
+      })
+      .catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
-  const dashboardPath =
-    user?.role === "admin"
-      ? "/admin/dashboard"
-      : user?.role === "teacher"
-        ? "/teacher/dashboard"
-        : "/student/dashboard";
+  const dashboardPath = dashboardPathForRole(user?.role);
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-full overflow-hidden bg-black"
-      style={{ minHeight: "clamp(32rem, 88svh, 62rem)" }}
-    >
-      <style>{WINDMILL_CSS}</style>
-
-      {/* Background video */}
-      <video
-        ref={videoRef}
-        className="absolute inset-0 w-full h-full object-cover"
-        autoPlay muted loop playsInline
-        poster="https://files.manuscdn.com/user_upload_by_module/session_file/310519663327629652/fgcpZapzqcuUaiGf.jpg"
-      >
-        <source src="/hero-video.mp4" type="video/mp4" />
-      </video>
-
-      {/* Fallback image */}
+    <div className="expo-hero relative isolate grid min-h-[clamp(33rem,83svh,60rem)] items-center overflow-hidden bg-[#172e26]">
+      <style>{WINDMILL_CSS + `@media (prefers-reduced-motion: reduce) { .expo-hero *, .expo-hero *::before { animation: none !important; transition: none !important; } .expo-hero [aria-hidden="true"] { pointer-events: none; } }`}</style>
       <img
-        src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663327629652/fgcpZapzqcuUaiGf.jpg"
-        alt="TEE Hero"
-        className="absolute inset-0 w-full h-full object-cover"
+        src="/gateway/innovation.webp"
+        alt=""
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full object-cover"
       />
 
       {/* Dark overlay */}
@@ -168,7 +135,7 @@ export default function HeroSection() {
 
       {/* Content */}
       <div
-        className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center"
+        className="relative z-10 flex flex-col items-center justify-center px-4 pb-20 text-center"
         style={{ paddingTop: "clamp(56px, 7vh, 92px)" }}
       >
         <div className="max-w-5xl mx-auto w-full space-y-8 animate-fade-in">
@@ -187,12 +154,12 @@ export default function HeroSection() {
             </span>
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-cyan-400">
-              Expo 2026
+              Expo
             </span>
           </h1>
 
           {/* Countdown */}
-          <PremiumCountdown className="w-full max-w-5xl mx-auto" />
+          <PremiumCountdown targetDateISO={eventDate} loading={scheduleLoading} className="w-full max-w-5xl mx-auto" />
 
           {/* Vision statement */}
           <p className="text-base md:text-lg lg:text-xl text-white/85 max-w-2xl mx-auto font-light italic leading-relaxed drop-shadow">

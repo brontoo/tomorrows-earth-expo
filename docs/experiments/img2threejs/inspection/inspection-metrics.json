@@ -1,0 +1,50 @@
+{
+  "chromium": "156.0.8078.79",
+  "renderer": "ANGLE SwiftShader software",
+  "desktopViewport": [
+    1320,
+    870
+  ],
+  "navigationToGroveReadyMs": 1022,
+  "samples": {
+    "grove-12": {
+      "triangles": "83,258",
+      "calls": "3",
+      "load": "433.2 ms",
+      "bytes": "552,088 B",
+      "heap": "11.5 MiB",
+      "resources": "3 / 1",
+      "orbit": "7.9 FPS \u00b7 183.3 ms p95 \u00b7 23 frames"
+    },
+    "grove-48": {
+      "triangles": "277,730",
+      "calls": "3",
+      "load": "433.2 ms",
+      "bytes": "552,088 B",
+      "heap": "11.9 MiB",
+      "resources": "3 / 1",
+      "orbit": "2.7 FPS \u00b7 916.6 ms p95 \u00b7 8 frames"
+    },
+    "inspection-canopy": {
+      "triangles": "39,160",
+      "calls": "5",
+      "load": "433.2 ms",
+      "bytes": "552,088 B",
+      "heap": "21 MiB",
+      "resources": "7 / 2",
+      "orbit": "5.4 FPS \u00b7 400.0 ms p95 \u00b7 17 frames"
+    },
+    "inspection-cutaway-high": {
+      "triangles": "40,952",
+      "calls": "5",
+      "load": "433.2 ms",
+      "bytes": "552,088 B",
+      "heap": "20.6 MiB",
+      "resources": "12 / 2",
+      "orbit": "9.8 FPS \u00b7 166.6 ms p95 \u00b7 29 frames"
+    }
+  },
+  "touchAndReducedMotion": "passed",
+  "canvasSelection": "passed",
+  "runtimeErrors": []
+}

@@ -206,6 +206,7 @@ export default function FrameTravelBook() {
             </span>
           </Link>
           <nav aria-label="Platform navigation">
+            <Link href="/">All Experiences</Link>
             <Link href="/my-journey">
               My travel stamps <span>{achievement.count}/7</span>
             </Link>

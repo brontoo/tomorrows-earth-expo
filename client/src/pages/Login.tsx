@@ -14,26 +14,19 @@ import {
   EntryFooter,
   ExperienceIcon,
 } from "@/components/entry/EntryScene";
-import { useLocation, Link } from "wouter";
+import { useLocation, useSearch, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { supabase } from "@/lib/supabase";
 import { useAuthContext } from "@/contexts/AuthContext";
 
-type LoginRole = "admin" | "teacher" | "student" | "visitor";
+import { EXPO_PATH, GAME_PATH, readAuthDestination } from "@/lib/authDestination";
 
 export default function Login() {
-  // Keep the chosen experience through authentication, using internal routes only.
-  const requested = new URLSearchParams(window.location.search).get(
-    "redirectTo"
-  );
-  const destination =
-    requested?.startsWith("/") &&
-    !requested.startsWith("//") &&
-    !requested.includes("\\")
-      ? requested
-      : "/eco-journey";
-  const expo =
-    destination === "/dashboard" || destination.startsWith("/innovation-hub");
+  const requested = readAuthDestination(useSearch());
+  const destination = requested ?? GAME_PATH;
+  const expo = destination === EXPO_PATH || destination === "/dashboard" ||
+    destination.startsWith("/innovation-hub") || destination.startsWith("/project-submission");
+  const signupHref = requested ? `/signup?redirectTo=${encodeURIComponent(requested)}` : "/signup";
   const [, setLocation] = useLocation();
   const { isAuthenticated, loading: authLoading } = useAuthContext();
   const [email, setEmail] = useState("");
@@ -47,7 +40,7 @@ export default function Login() {
   useEffect(() => {
     if (authLoading || !isAuthenticated || isLoading) return;
 
-    setLocation(destination);
+    setLocation(destination, { replace: true });
   }, [authLoading, isAuthenticated, isLoading, setLocation, destination]);
 
   const handleEmailLogin = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -62,14 +55,12 @@ export default function Login() {
     setIsLoading(true);
     try {
       const normalizedEmail = email.trim().toLowerCase();
-      let authenticatedUser;
 
       try {
-        const result = await loginMutation.mutateAsync({
+        await loginMutation.mutateAsync({
           email: normalizedEmail,
           password,
         });
-        authenticatedUser = result.user;
       } catch (localLoginError) {
         // Legacy accounts were created in Supabase before local password hashes existed.
         const { data, error: supabaseError } =
@@ -82,7 +73,7 @@ export default function Login() {
           throw localLoginError;
         }
 
-        const synced = await syncUserMutation.mutateAsync({
+        await syncUserMutation.mutateAsync({
           email: normalizedEmail,
           name:
             data.user.user_metadata?.full_name ??
@@ -90,27 +81,10 @@ export default function Login() {
             "User",
           openId: data.user.id,
         });
-        authenticatedUser = synced.user;
       }
 
-      const storedRole = authenticatedUser?.role as string | undefined;
-      const resolvedRole =
-        ((storedRole === "public" ? "visitor" : storedRole) as LoginRole) ||
-        "student";
-      const userId = String(authenticatedUser?.id ?? "user-id");
-
-      const authUser = {
-        id: userId,
-        openId: `email:${normalizedEmail}`,
-        email: normalizedEmail,
-        name: String(email.split("@")[0] || "User"),
-        role: resolvedRole,
-      };
-
-      localStorage.setItem("mock-user", JSON.stringify(authUser));
-
-      // Reload the authenticated destination so the shared auth provider reads the new session cookie.
-      window.location.assign(destination);
+      // The server session cookie is the source of truth after sign-in.
+      window.location.replace(destination);
     } catch (err: any) {
       setError(err?.message || "Login failed. Please check your credentials.");
     } finally {
@@ -122,7 +96,7 @@ export default function Login() {
     <div className="entry-page entry-login">
       <EntryHeader login />
       <main id="main-content" className="entry-login-main">
-        <EntryScene compact />
+        <EntryScene compact expo={expo} />
         <section className="entry-login-desk" aria-labelledby="login-title">
           <div className="entry-login-paper">
             <div className="entry-kicker">
@@ -134,8 +108,8 @@ export default function Login() {
                 YOU’RE HEADING TO
                 <strong>
                   {expo
-                    ? "The Expo Platform"
-                    : destination === "/eco-journey"
+                    ? "Tomorrow’s Earth Expo"
+                    : destination === GAME_PATH
                       ? "The Seven Emirates Book"
                       : "Your next discovery"}
                 </strong>
@@ -223,7 +197,7 @@ export default function Login() {
             </form>
             <p className="entry-signup">
               New to Tomorrow’s Earth?{" "}
-              <Link href="/signup">
+              <Link href={signupHref}>
                 Create an account <ArrowRight size={14} />
               </Link>
             </p>

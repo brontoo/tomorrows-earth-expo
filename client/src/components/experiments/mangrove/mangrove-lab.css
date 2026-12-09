@@ -1,0 +1,241 @@
+.mangrove-lab {
+  min-height: 100dvh;
+  background: #102b27;
+  color: #f2ece0;
+  padding: clamp(16px, 3vw, 42px);
+}
+.mangrove-lab header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.lab-eyebrow {
+  letter-spacing: 0.17em;
+  color: #d8bd86;
+  font-size: 0.73rem;
+}
+.mangrove-lab h1 {
+  font:
+    400 clamp(2.3rem, 5vw, 4rem)/1.08 Georgia,
+    serif;
+  margin: 6px 0 0;
+}
+.mangrove-lab a {
+  color: #e2c996;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lab-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 290px);
+  gap: 18px;
+}
+.lab-view {
+  height: clamp(410px, 70vh, 800px);
+  overflow: hidden;
+  position: relative;
+  border-radius: 15px;
+  background: #c1cec9;
+}
+.lab-canvas {
+  width: 100%;
+  height: 100%;
+}
+.lab-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.lab-view-tag,
+.lab-status {
+  position: absolute;
+  pointer-events: none;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: #122e29e8;
+  color: #fff1d7;
+}
+.lab-view-tag {
+  left: 14px;
+  top: 14px;
+}
+.lab-status {
+  inset: auto 14px 14px;
+}
+.mangrove-lab aside {
+  background: #183831;
+  border: 1px solid #577065;
+  padding: 16px;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mangrove-lab .lab-field {
+  display: grid;
+  gap: 6px;
+}
+.mangrove-lab aside p {
+  margin: 0;
+  line-height: 1.45;
+  color: #e3ecde;
+}
+.mangrove-lab :is(select, button) {
+  color: inherit;
+  background: #21473d;
+  border: 1px solid #708478;
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 7px 9px;
+}
+.mangrove-lab button[aria-pressed="true"] {
+  background: #ecd6a9;
+  color: #152c24;
+}
+.mangrove-lab :is(button, select, a):focus-visible {
+  outline: 3px solid #f7d28d;
+  outline-offset: 3px;
+}
+.mangrove-lab button:disabled {
+  opacity: 0.5;
+}
+.lab-inspection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mangrove-lab dl {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+}
+.mangrove-lab dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 0;
+  border-top: 1px solid #567163;
+}
+.lab-measure {
+  color: #f3dcae;
+  min-height: 1.45em;
+}
+.mangrove-lab footer {
+  margin-top: 12px;
+  color: #c9d4c4;
+  font-size: 0.84rem;
+}
+@media (max-width: 780px) {
+  .lab-body {
+    grid-template-columns: 1fr;
+  }
+  .lab-view {
+    height: clamp(360px, 62dvh, 560px);
+  }
+}
+
+.lab-switch,
+.lab-view-buttons,
+.lab-tide > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lab-visual {
+  min-width: 0;
+}
+.lab-body:has(.lab-sidebar) {
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 325px);
+}
+.lab-body .lab-sidebar {
+  align-self: start;
+  gap: 13px;
+}
+.lab-sidebar h2 {
+  font:
+    400 2rem/1.1 Georgia,
+    serif;
+  margin: 0;
+}
+.lab-sidebar .lab-eyebrow {
+  color: #e0c696;
+}
+.lab-canvas[data-selectable="true"] > canvas {
+  cursor: pointer;
+}
+.lab-viewport-footer {
+  margin-top: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 0.86rem;
+  color: #d6dfd0;
+}
+.lab-view-buttons button,
+.lab-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.lab-feature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab-fact {
+  display: grid;
+  gap: 7px;
+}
+.lab-observation {
+  padding: 10px 11px;
+  background: #26483e;
+  border-left: 2px solid #dabc84;
+  border-radius: 4px;
+}
+.lab-observation > span {
+  color: #ead4aa;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+.lab-sidebar .lab-model-note {
+  color: #c8d7c7;
+  font-size: 0.87rem;
+}
+.lab-tide {
+  display: grid;
+  gap: 6px;
+}
+.lab-tide > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.lab-diagnostics {
+  border-top: 1px solid #516b5f;
+  padding-top: 8px;
+}
+.lab-diagnostics summary {
+  cursor: pointer;
+  padding-bottom: 8px;
+}
+.lab-diagnostics button {
+  margin-top: 8px;
+}
+.mangrove-lab .lab-primary {
+  background: #e6cfa2;
+  color: #192d24;
+}
+@media (max-width: 780px) {
+  .lab-body:has(.lab-sidebar) {
+    grid-template-columns: 1fr;
+  }
+  .lab-sidebar {
+    width: 100%;
+  }
+}

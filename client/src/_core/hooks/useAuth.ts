@@ -69,6 +69,7 @@ async function syncBackendSession(user: AuthUser): Promise<SyncedBackendUser | n
 
 const normalizeRole = (role: unknown): UserRole | null => {
   if (typeof role !== "string") return null;
+  if (role.toLowerCase() === "public") return "visitor";
   const normalized = role.toLowerCase() as UserRole;
   return VALID_ROLES.includes(normalized) ? normalized : null;
 };
@@ -230,7 +231,10 @@ export function useAuth(options?: any) {
             return;
           }
         } catch { /* ignore */ }
-        if (!import.meta.env.PROD && isMounted) {
+        if (import.meta.env.PROD) {
+          localStorage.removeItem("mock-user");
+          setUser(null);
+        } else if (isMounted) {
           const cached = localStorage.getItem("mock-user");
           if (cached) {
             try { setUser(JSON.parse(cached)); } catch { }

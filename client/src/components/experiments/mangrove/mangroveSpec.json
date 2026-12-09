@@ -1,0 +1,50 @@
+{
+  "subject": "Abu Dhabi grey mangrove (Avicennia marina), illustrative individual",
+  "seed": 81321,
+  "heightMetres": 3.2,
+  "referenceAdmission": "Conditional for species-level morphology. The habitat photograph obscures the far-side branches and the subsurface architecture.",
+  "references": [
+    "https://www.grida.no/resources/8939",
+    "https://unfccc.int/files/adaptation/application/pdf/kauffman_mangrove.pdf#page=4",
+    "https://medicinalplants.doh.gov.ae/en/Encyclopedia-of-medicine-plant-of-UAE/Avicennia-marina"
+  ],
+  "criticalFeatures": [
+    "Irregular spreading crown with gaps between foliated branch systems",
+    "Tapering pale grey stem and progressively smaller curved branch forks",
+    "Opposite leaf pairs with entire margins and a pointed tip",
+    "Dark green upper leaf face and pale grey-green underside",
+    "Pencil-like upright pneumatophores attached to lateral roots under the sediment"
+  ],
+  "illustrativeFeatures": [
+    "Individual root layout",
+    "Leaf density",
+    "Bark microrelief",
+    "Tree dimensions and age"
+  ],
+  "lod": {
+    "hero": {
+      "sides": 9,
+      "twigCount": 8,
+      "pairs": 8,
+      "shoots": 2,
+      "rootCount": 14,
+      "maxTriangles": 42000
+    },
+    "low": {
+      "sides": 6,
+      "twigCount": 6,
+      "pairs": 6,
+      "shoots": 1,
+      "rootCount": 9,
+      "maxTriangles": 14500
+    },
+    "far": {
+      "sides": 4,
+      "twigCount": 4,
+      "pairs": 3,
+      "shoots": 1,
+      "rootCount": 5,
+      "maxTriangles": 5200
+    }
+  }
+}

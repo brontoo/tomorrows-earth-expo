@@ -1,9 +1,8 @@
-import TravelBook from "./components/book/TravelBook";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch, useLocation } from "wouter";
-import { lazy, Suspense, useEffect } from "react";
+import { Redirect, Route, Switch } from "wouter";
+import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider, useAuthContext } from "./contexts/AuthContext";
@@ -11,8 +10,13 @@ import { UserWelcomeToast } from "./components/UserWelcomeToast";
 
 // Eagerly load only the most-visited pages
 
-import Login from "./pages/Login";
-import SignUp from "./pages/SignUp";
+import Gateway from "./pages/Gateway";
+import { dashboardPathForRole, EXPO_PATH, loginHref } from "@/lib/authDestination";
+
+const Login = lazy(() => import("./pages/Login"));
+const SignUp = lazy(() => import("./pages/SignUp"));
+const Home = lazy(() => import("./pages/Home"));
+const TravelBook = lazy(() => import("./components/book/TravelBook"));
 
 // Lazy-load everything else (code splitting)
 const InnovationHub = lazy(() => import("./pages/InnovationHub"));
@@ -33,6 +37,8 @@ const SubcategoryDetailPage = lazy(
 );
 const ChooseRole = lazy(() => import("./pages/ChooseRole"));
 // تمت إضافة مسار اللعبة كتحميل متأخر (Lazy-load)
+const RestorationGame = lazy(() => import("./components/experiments/restoration/RestorationGame"));
+const MangroveLab = lazy(() => import("./components/experiments/mangrove/MangroveLab"));
 const AbuDhabiWorld = lazy(
   () => import("./components/book/worlds/AbuDhabiWorld")
 );
@@ -48,41 +54,28 @@ const ZoneDetail = lazy(() => import("./pages/ZoneDetail"));
 
 const PageFallback = () => (
   <div className="flex min-h-screen items-center justify-center">
-    <p className="text-sm text-stone-600">Turning to your next page…</p>
+    <p className="text-sm text-stone-600">Loading…</p>
   </div>
 );
 
-/**
- * بطاقة الموقع في Gateway تحيل إلى /dashboard، وهذا المسار لم يكن معرّفًا
- * فيظهر خطأ 404. هنا نوجّه كل دور إلى لوحته الصحيحة.
- */
 function DashboardRedirect() {
-  const [, setLocation] = useLocation();
-  const { isAuthenticated, user } = useAuthContext();
+  const { loading, isAuthenticated, user } = useAuthContext();
+  if (loading) return <PageFallback />;
+  return <Redirect to={isAuthenticated ? dashboardPathForRole(user?.role) : loginHref("/dashboard")} replace />;
+}
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setLocation("/login?redirectTo=%2Fdashboard");
-      return;
-    }
-    const role = user?.role;
-    setLocation(
-      role === "admin"
-        ? "/admin/dashboard"
-        : role === "teacher"
-          ? "/teacher/dashboard"
-          : "/student/dashboard"
-    );
-  }, [isAuthenticated, user?.role, setLocation]);
-
-  return <PageFallback />;
+function ProtectedExpo() {
+  const { loading, isAuthenticated } = useAuthContext();
+  if (loading) return <PageFallback />;
+  return isAuthenticated ? <Home /> : <Redirect to={loginHref(EXPO_PATH)} replace />;
 }
 
 function Router() {
   return (
     <Suspense fallback={<PageFallback />}>
       <Switch>
-        <Route path="/" component={EcoJourneyPage} />
+        <Route path="/" component={Gateway} />
+        <Route path={EXPO_PATH} component={ProtectedExpo} />
         <Route path="/login" component={Login} />
         <Route path="/signup" component={SignUp} />
         <Route path="/choose-role" component={ChooseRole} />
@@ -113,6 +106,8 @@ function Router() {
         <Route path="/my-projects" component={StudentDashboard} />
         <Route path="/my-projects/:projectId" component={ProjectDetail} />
         {/* تمت إضافة مسار اللعبة هنا */}
+        <Route path="/experiments/abu-dhabi-restoration" component={RestorationGame} />
+        <Route path="/experiments/abu-dhabi-mangrove" component={MangroveLab} />
         <Route path="/eco-journey/abu-dhabi-world">
           {() => <AbuDhabiWorld />}
         </Route>
@@ -129,7 +124,6 @@ function Router() {
           path="/teacher/mission-verification"
           component={MissionVerification}
         />
-        {/* /dashboard كان مسارًا ميتًا يحيل إليه Gateway */}
         <Route path="/dashboard" component={DashboardRedirect} />
         <Route path={"/404"} component={NotFound} />
         <Route component={NotFound} />
