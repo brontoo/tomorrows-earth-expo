@@ -6,6 +6,8 @@ import {
 } from "../forestTerrain";
 import { canWalk, START, stations, type Position } from "./mission";
 import { explorer } from "./player";
+import { createGrove } from "./vegetation";
+import { addAtmosphere, coastSand, coastWater, haze } from "./coast";
 
 export type Quality = "balanced" | "reduced";
 type Inputs = {
@@ -19,10 +21,8 @@ type Inputs = {
   onIssue(message: string): void;
 };
 const ASSETS = "/worlds/abu-dhabi/";
-const sand = new T.Color(0xa99771),
-  mud = new T.Color(0x5d6455),
-  sick = new T.Color(0x767e66),
-  clear = new T.Color(0x319c8c);
+const sand = new T.Color(0xb69666),
+  mud = new T.Color(0x676654);
 const standard = (color: number) =>
   new T.MeshStandardMaterial({ color, roughness: 0.93 });
 const flat = (color: number) => new T.MeshBasicMaterial({ color });
@@ -33,76 +33,47 @@ function noise(n: number) {
 
 export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const world = new T.Scene();
-  const sky = 0xb9d1c9;
-  world.background = new T.Color(sky);
-  world.fog = new T.Fog(sky, 28, 125);
-  const camera = new T.PerspectiveCamera(55, 1, 0.09, 148);
+  world.background = new T.Color(haze);
+  world.fog = new T.Fog(haze, 24, 111);
+  addAtmosphere(world);
+  const camera = new T.PerspectiveCamera(55, 1, 0.09, 250);
   const renderer = new T.WebGLRenderer({
-    antialias: false,
+    antialias: opts.getQuality() === "balanced",
     powerPreference: "high-performance",
   });
   renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMapping = T.AgXToneMapping;
+  renderer.toneMappingExposure = 1.01;
   host.appendChild(renderer.domElement);
-  const hemisphere = new T.HemisphereLight(0xfbf2de, 0x827b59, 2.05);
-  const sun = new T.DirectionalLight(0xffe4b8, 2.35);
-  sun.position.set(-16, 24, 14);
+  const hemisphere = new T.HemisphereLight(0xe7f2e4, 0x334641, 1.07);
+  const sun = new T.DirectionalLight(0xffe0a1, 2.79);
+  sun.position.set(-24, 16, 12);
   world.add(hemisphere, sun);
-  const terrain = new T.PlaneGeometry(66, 72, 84, 84).rotateX(-Math.PI / 2);
+  const terrain = new T.PlaneGeometry(145, 84, 146, 84).rotateX(-Math.PI / 2);
   const vertices = terrain.getAttribute("position"),
     tint = new T.Color(),
     colors = new Float32Array(vertices.count * 3);
   for (let i = 0; i < vertices.count; i++) {
     const x = vertices.getX(i),
-      z = vertices.getZ(i) - 6,
-      y = bank(x, z) - Math.max(0, -z - 25) * 0.13;
+      z = vertices.getZ(i) - 12,
+      beyond = T.MathUtils.smoothstep(Math.abs(x), 19, 43),
+      surf = bank(x, z) - Math.max(0, -z - 24) * 0.14,
+      y =
+        surf +
+        (1 - beyond) *
+          T.MathUtils.smoothstep(Math.abs(x - channel(z)), 8.3, 15) *
+          (0.38 * Math.sin(x * 0.64 + z * 0.25) + 0.22 * Math.sin(z * 0.88)) -
+        beyond * 1.4;
     vertices.setXYZ(i, x, y, z);
     tint.copy(mud).lerp(sand, T.MathUtils.smoothstep(y, -0.25, 0.56));
-    tint.multiplyScalar(0.88 + noise(i) * 0.21).toArray(colors, i * 3);
+    tint.multiplyScalar(0.91 + noise(i) * 0.14).toArray(colors, i * 3);
   }
   terrain.computeVertexNormals();
   terrain.setAttribute("color", new T.BufferAttribute(colors, 3));
-  world.add(
-    new T.Mesh(
-      terrain,
-      new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
-    )
-  );
-  const water = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    side: T.DoubleSide,
-    uniforms: {
-      clock: { value: 0 },
-      clarity: { value: 0 },
-      dirty: { value: sick },
-      clean: { value: clear },
-      sites: { value: stations.map(s => new T.Vector2(s.x + 3.6, s.z)) },
-      repaired: { value: 0 },
-    },
-    vertexShader: `varying vec3 p; void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: `varying vec3 p;uniform float clock,clarity,repaired;uniform vec3 dirty,clean;uniform vec2 sites[12];
-      void main(){
-        float d=abs(p.x-2.2*sin(p.z*.16));
-        float depth=clamp(.18-(.66-1.59*exp(-pow(d/4.55,2.))),0.,1.2);
-        float local=0.;
-        for(int i=0;i<12;i++){if(float(i)<repaired){local=max(local,.26*(1.-smoothstep(.7,3.4,distance(p.xz,sites[i]))));}}
-        float recovery=clamp(clarity+local,0.,1.);
-        vec3 c=mix(dirty,clean,recovery);
-        float wave=pow(.5+.5*sin(p.z*4.5+p.x*1.55+sin(p.x*.83+p.z*.63)*.82+clock*1.58),9.);
-        float glint=pow(.5+.5*sin(p.x*14.+p.z*6.+clock*.72),10.)*pow(.5+.5*cos(p.x*5.2-p.z*3.),7.);
-        c=mix(c,vec3(.72,.83,.71),(wave*.065+glint*.11)*(.3+recovery*.7));
-        c=mix(c,vec3(.63,.73,.70),smoothstep(32.,95.,distance(p,cameraPosition))*.81);
-        float alpha=mix(.96,mix(.23,.55,smoothstep(.02,1.15,depth)),recovery);
-        alpha=mix(alpha,1.,smoothstep(28.,56.,-p.z));
-        gl_FragColor=vec4(c,alpha);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  });
+  world.add(new T.Mesh(terrain, coastSand()));
+  const water = coastWater(stations.map(st => new T.Vector2(st.x + 3.6, st.z)));
   const surface = new T.Mesh(
-    new T.PlaneGeometry(166, 166).rotateX(-Math.PI / 2),
+    new T.PlaneGeometry(330, 330).rotateX(-Math.PI / 2),
     water
   );
   surface.position.set(0, 0.17, -35);
@@ -110,7 +81,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   world.add(surface);
   const box = new T.BoxGeometry(1, 1, 1),
     cylinder = new T.CylinderGeometry(0.65, 1, 1, 5),
-    leafGeometry = new T.IcosahedronGeometry(1, 0),
+    stoneGeometry = new T.DodecahedronGeometry(1, 0),
     ringGeometry = new T.RingGeometry(0.87, 1, 24).rotateX(-Math.PI / 2);
   const object = new T.Object3D();
   function prop(
@@ -130,6 +101,23 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     parent.add(mesh);
     return mesh;
   }
+  const outletPipe = new T.CylinderGeometry(
+    0.205,
+    0.205,
+    0.46,
+    16,
+    1,
+    true
+  ).rotateX(Math.PI / 2);
+  const cap = new T.CircleGeometry(0.204, 16);
+  const rim = new T.TorusGeometry(0.207, 0.025, 6, 16);
+  const strap = new T.TorusGeometry(0.18, 0.016, 5, 19);
+  const runoffFlow = new T.PlaneGeometry(0.46, 0.29).rotateX(-Math.PI / 2);
+  const leafShape = new T.SphereGeometry(1, 9, 5);
+  const youngLeaf = standard(0x5c9144);
+  const stone = standard(0x7e8173),
+    inner = flat(0x263332),
+    oldZinc = standard(0xa18e6f);
   const rootMat = standard(0x63503a),
     stressedMat = standard(0x857449),
     gold = flat(0xc9aa69),
@@ -153,7 +141,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
 
   // Recognizable five-tower Corniche silhouette, faceted profiles rather than a heavy model.
   const skyline = new T.Group();
-  skyline.position.set(20, -0.1, -70);
+  skyline.position.set(27, -0.13, -65);
   world.add(skyline);
   const towers = [
     [0, 11, 1.55, 0.51],
@@ -162,7 +150,10 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     [7.6, 12.45, 1.7, 0.5],
     [10, 9.8, 1.54, 0.6],
   ];
-  const towerMat = flat(0x658690);
+  const towerMat = new T.MeshStandardMaterial({
+    color: 0x688e99,
+    roughness: 0.68,
+  });
   towerMat.side = T.DoubleSide;
   for (const [x, h, w, curve] of towers) {
     const points: number[] = [];
@@ -195,89 +186,27 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     skyline.add(new T.Mesh(shell, towerMat));
   }
   for (let i = 0; i < 16; i++) {
-    const h = 0.35 + noise(i + 30) * 1.22;
+    const h = 0.46 + noise(i + 30) * 2.2;
     prop(box, towerMat, i * 2.1 - 10, h * 0.5, -1.2, 1.9, h, 2.05, skyline);
   }
 
-  const treeSpots = Array.from({ length: 42 }, (_, i) => {
-    const z = -28 + (i % 21) * 2.62 + noise(9 * i) * 1.75;
-    const x =
-      channel(z) +
-      (i < 21 ? -1 : 1) * (6.9 + noise(i * 19 + 4) * (i < 21 ? 7.5 : 5.2));
-    // Keep the walking corridor and interaction points unobstructed.
-    return {
-      x: i < 21 ? Math.min(x, channel(z) - 8.7) : x,
-      z,
-      size: 0.65 + noise(i + 401) * 0.67,
-      rot: noise(i + 89) * 6.3,
-    };
-  });
-  const skeleton = new T.InstancedMesh(
-    cylinder,
-    stressedMat,
-    treeSpots.length * 5
+  const grove = createGrove(world);
+  const groundPebbles = new T.InstancedMesh(
+    stoneGeometry,
+    standard(0x8e8e74),
+    350
   );
-  const crisp = new T.InstancedMesh(
-    leafGeometry,
-    standard(0xc4ae63),
-    treeSpots.length * 2
-  );
-  const silhouettes = new T.InstancedMesh(
-    leafGeometry,
-    standard(0x759854),
-    treeSpots.length * 4
-  );
-  const up = new T.Vector3(0, 1, 0),
-    axis = new T.Vector3(),
-    base = new T.Vector3(),
-    tip = new T.Vector3();
-  function segment(
-    target: T.InstancedMesh,
-    id: number,
-    start: T.Vector3,
-    end: T.Vector3,
-    r: number
-  ) {
-    axis.copy(end).sub(start);
-    object.position.copy(start).lerp(end, 0.5);
-    object.quaternion.setFromUnitVectors(up, axis.clone().normalize());
-    object.scale.set(r, axis.length(), r);
+  for (let i = 0; i < groundPebbles.count; i++) {
+    const z = -23 + noise(i + 27) * 46,
+      x = channel(z) + (i % 2 === 0 ? 1 : -1) * (3.4 + noise(i + 71) * 11.9),
+      size = 0.018 + Math.pow(noise(i + 619), 3) * 0.105;
+    object.position.set(x, bank(x, z) + size * 0.23, z);
+    object.rotation.set(noise(i) * 0.29, i, 0);
+    object.scale.set(size * 1.36, size * 0.49, size);
     object.updateMatrix();
-    target.setMatrixAt(id, object.matrix);
+    groundPebbles.setMatrixAt(i, object.matrix);
   }
-  treeSpots.forEach((t, i) => {
-    const y = bank(t.x, t.z),
-      mid = y + 2.06 * t.size;
-    segment(
-      skeleton,
-      i * 5,
-      base.set(t.x, y, t.z),
-      tip.set(t.x + 0.18, mid, t.z),
-      0.16 * t.size
-    );
-    for (let j = 0; j < 4; j++) {
-      const a = j * 1.57 + t.rot,
-        r = (0.69 + noise(i * 41 + j) * 0.7) * t.size;
-      segment(
-        skeleton,
-        i * 5 + j + 1,
-        base.set(t.x + 0.12, mid - 0.54 * t.size, t.z),
-        tip.set(t.x + Math.cos(a) * r, mid + r * 0.9, t.z + Math.sin(a) * r),
-        0.063 * t.size
-      );
-      object.position.copy(tip);
-      object.rotation.set(0, a, 0);
-      object.scale.set(r * 0.83, r * 0.49, r * 0.78);
-      object.updateMatrix();
-      silhouettes.setMatrixAt(i * 4 + j, object.matrix);
-      if (j < 2) {
-        object.scale.multiplyScalar(0.43);
-        object.updateMatrix();
-        crisp.setMatrixAt(i * 2 + j, object.matrix);
-      }
-    }
-  });
-  world.add(skeleton, crisp, silhouettes);
+  world.add(groundPebbles);
   const fixes: T.Group[] = [];
   const debris: T.Group[] = [];
   const shadow = flat(0x72725b);
@@ -296,26 +225,61 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     prop(ringGeometry, gold, 0, 0.02, 0, 0.72, 1, 0.72, group);
     prop(ringGeometry, green, 0, 0.02, 0, 0.68, 1, 0.68, fixed);
     if (st.kind === "runoff") {
-      const metal = standard(0x66766b);
-      prop(box, metal, -0.04, 0.19, 0.14, 0.72, 0.32, 0.54, group).rotation.y =
-        0.31;
-      prop(box, rootMat, 0.04, 0.38, 0.12, 0.58, 0.13, 0.17, group).rotation.z =
-        0.26;
-      prop(box, metal, 0.03, 0.13, 0.15, 0.55, 0.23, 0.4, fixed);
-      prop(box, green, -0.05, 0.26, 0.11, 0.28, 0.04, 0.22, fixed);
+      for (const state of [group, fixed]) {
+        const mouth = new T.Group();
+        mouth.position.set(0.03, 0.19, 0.06);
+        mouth.rotation.y = 0.48;
+        state.add(mouth);
+        prop(outletPipe, stone, 0, 0, 0, 1, 1, 1, mouth);
+        prop(cap, inner, 0, 0, 0.214, 1, 1, 1, mouth);
+        prop(rim, stone, 0, 0, 0.232, 1, 1, 1, mouth);
+        prop(box, stone, 0, -0.12, -0.04, 0.63, 0.12, 0.55, mouth);
+        if (state === group) {
+          for (let i = 0; i < 4; i++) {
+            const slat = prop(
+              box,
+              i % 2 ? oldZinc : rootMat,
+              -0.09 + i * 0.065,
+              -0.025 + i * 0.026,
+              0.26,
+              0.26,
+              0.05,
+              0.037,
+              mouth
+            );
+            slat.rotation.z = 0.59 + i * 0.24;
+          }
+        } else {
+          const flow = prop(
+            runoffFlow,
+            flat(0x689c8a),
+            0,
+            -0.173,
+            0.38,
+            1,
+            1,
+            1,
+            mouth
+          );
+          flow.material.transparent = true;
+          flow.material.opacity = 0.45;
+        }
+      }
     } else if (st.kind === "litter") {
-      for (let i = 0; i < 4; i++)
-        prop(
-          box,
-          i === 3 ? standard(0x819398) : stressedMat,
-          i * 0.24 - 0.31,
-          0.06 + (i % 2) * 0.055,
-          0.19 - i * 0.08,
-          0.23,
-          0.16,
-          0.14,
+      for (let i = 0; i < 3; i++) {
+        const loop = prop(
+          strap,
+          i % 2 === 1 ? standard(0x537971) : oldZinc,
+          i * 0.22 - 0.28,
+          0.054 + i * 0.018,
+          0.12 - i * 0.15,
+          1.21,
+          0.62,
+          0.83,
           group
-        ).rotation.y = i * 0.73;
+        );
+        loop.rotation.set(1.36, i * 0.3, i * 0.47);
+      }
     } else {
       prop(cylinder, rootMat, 0, 0.26, 0.13, 0.07, 0.49, 0.07, group);
       prop(box, stressedMat, 0.02, 0.48, 0.13, 0.32, 0.135, 0.065, group);
@@ -323,9 +287,37 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         prop(cylinder, rootMat, x, 0.24, 0, 0.055, 0.46, 0.055, fixed);
       prop(box, green, 0, 0.405, 0.02, 0.83, 0.043, 0.054, fixed);
       if (st.kind === "plant") {
-        prop(cylinder, rootMat, 0, 0.25, 0.23, 0.047, 0.46, 0.047, fixed);
-        prop(leafGeometry, green, 0.11, 0.48, 0.23, 0.23, 0.12, 0.12, fixed);
-        prop(leafGeometry, green, -0.11, 0.39, 0.28, 0.22, 0.105, 0.13, fixed);
+        for (let i = 0; i < 3; i++) {
+          const x = -0.26 + i * 0.26,
+            h = 0.34 + i * 0.095,
+            z = 0.27 + (i % 2) * 0.24;
+          prop(
+            cylinder,
+            rootMat,
+            x,
+            h * 0.5,
+            z,
+            0.034,
+            h,
+            0.034,
+            fixed
+          ).rotation.z = 0.12 * (i - 1);
+          for (let j = 0; j < 4; j++) {
+            const leaf = prop(
+              leafShape,
+              youngLeaf,
+              x + (j % 2 ? 0.108 : -0.113),
+              h - j * 0.055,
+              z + (j % 3) * 0.041,
+              0.137,
+              0.036,
+              0.061,
+              fixed
+            );
+            leaf.rotation.z = j % 2 ? 0.36 : -0.38;
+            leaf.rotation.y = j * 0.55;
+          }
+        }
       }
     }
   }
@@ -345,82 +337,89 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     loader = new GLTFLoader();
   let disposed = false;
   const detached: T.Object3D[] = [];
-  const liveTrees: T.InstancedMesh[] = [];
+
   const fauna = {
     bird: new T.Group(),
     fish: new T.Group(),
     crab: new T.Group(),
   };
   world.add(fauna.bird, fauna.fish, fauna.crab);
-  async function load(file: string) {
+  async function fetchModel(file: string) {
     const response = await fetch(ASSETS + file, { signal: controller.signal });
     if (!response.ok) throw Error(String(response.status));
-    const { scene } = await loader.parseAsync(
-      await response.arrayBuffer(),
-      ASSETS
-    );
+    const gltf = await loader.parseAsync(await response.arrayBuffer(), ASSETS);
+    const { scene } = gltf;
     if (disposed) {
       disposeObjects([scene]);
       return;
     }
     detached.push(scene);
-    return scene;
+    return gltf;
   }
-  const treeChoices = treeSpots
-    .map((_, i) => i)
-    .sort(
-      (a, b) => ((a % 21) % 3) - ((b % 21) % 3) || noise(a + 11) - noise(b + 11)
-    );
-  void load("mangrove-far.glb")
-    .then(source => {
-      if (!source) return;
-      source.updateMatrixWorld(true);
-      source.position.y -= new T.Box3().setFromObject(source, true).min.y;
-      source.updateMatrixWorld(true);
-      source.traverse(node => {
-        if (!(node instanceof T.Mesh)) return;
-        const treeMat = (node.material as T.MeshStandardMaterial).clone();
-        treeMat.color.set(0xc8dcbc);
-        treeMat.roughness = 0.88;
-        treeMat.metalness = 0;
-        const mesh = new T.InstancedMesh(
-          node.geometry,
-          treeMat,
-          treeSpots.length
-        );
-        const matrix = new T.Matrix4();
-        treeChoices.forEach((id, i) => {
-          const t = treeSpots[id];
-          object.position.set(t.x, bank(t.x, t.z) - 0.035, t.z);
-          object.rotation.set(0, t.rot, 0);
-          object.scale.setScalar(t.size);
-          object.updateMatrix();
-          mesh.setMatrixAt(
-            i,
-            matrix.multiplyMatrices(object.matrix, node.matrixWorld)
-          );
-          mesh.setColorAt(
-            i,
-            new T.Color().setHSL(
-              0.19 + noise(i + 8) * 0.038,
-              0.23,
-              0.61 + noise(i + 12) * 0.19
-            )
-          );
-        });
-        mesh.computeBoundingSphere();
-        mesh.count = 0;
-        world.add(mesh);
-        liveTrees.push(mesh);
-      });
+  async function load(file: string) {
+    return (await fetchModel(file))?.scene;
+  }
+  void fetchModel("mission/field-explorer.glb")
+    .then(model => {
+      if (model) avatar.install(model.scene, model.animations);
     })
     .catch(() => {
       if (!disposed)
-        opts.onIssue(
-          "Detailed mangroves are unavailable. Simplified trees will be shown."
-        );
+        opts.onIssue("Explorer model unavailable. Reload to try again.");
     });
-
+  void load("mangrove-far.glb")
+    .then(tree => {
+      if (tree) grove.add(tree, 0);
+    })
+    .catch(() => {
+      if (!disposed)
+        opts.onIssue("Mangrove models could not load. Reload to try again.");
+    });
+  let study: T.Group | undefined;
+  let streamedLow = false,
+    streamedHero = false,
+    streamedRoots = false;
+  function loadDetail(fixed: number, balanced: boolean) {
+    if (balanced && !streamedLow) {
+      streamedLow = true;
+      void load("mangrove-low.glb")
+        .then(tree => {
+          if (tree) grove.add(tree, 1);
+        })
+        .catch(() => {});
+    }
+    if (balanced && fixed >= 7 && !streamedHero) {
+      streamedHero = true;
+      void load("mangrove-hero.glb")
+        .then(tree => {
+          if (tree) grove.add(tree, 2);
+        })
+        .catch(() => {});
+    }
+    if (balanced && fixed >= 3 && !streamedRoots) {
+      streamedRoots = true;
+      void load("roots-study.glb")
+        .then(tree => {
+          if (!tree) return;
+          const roots = new T.Group(),
+            bounds = new T.Box3().setFromObject(tree, true),
+            dims = bounds.getSize(new T.Vector3());
+          const center = bounds.getCenter(new T.Vector3()),
+            scale = 2.1 / Math.max(dims.x, dims.y, dims.z, 0.001);
+          tree.position.sub(center);
+          roots.add(tree);
+          roots.scale.setScalar(scale);
+          const site = stations[4],
+            x = site.x + 1.34,
+            z = site.z + 0.82;
+          roots.position.set(x, bank(x, z) + dims.y * scale * 0.37, z);
+          roots.rotation.y = -0.44;
+          study = roots;
+          world.add(roots);
+        })
+        .catch(() => {});
+    }
+  }
   const wildlife: {
     group: T.Group;
     x: number;
@@ -509,8 +508,6 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     pitch = 0.21,
     drag: { id: number; x: number; y: number } | undefined;
   let position = { ...START },
-    walk = 0,
-    step = 0,
     lastNow = 0,
     lastReact = 0,
     frame = 0,
@@ -584,6 +581,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     const course = heading();
     const x = (Math.sin(course) * fw + Math.cos(course) * rt) / span,
       z = (-Math.cos(course) * fw + Math.sin(course) * rt) / span;
+    let moved = false;
     if (go) {
       const stride = 2.85 * dt;
       const nextZ = T.MathUtils.clamp(position.z + z * stride, -15, 20);
@@ -593,22 +591,24 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         channel(nextZ) - 4.86
       );
       const next = { x: nextX, z: nextZ };
-      if (canWalk(next)) position = next;
+      if (canWalk(next)) {
+        moved = Math.hypot(next.x - position.x, next.z - position.z) > 0.0001;
+        position = next;
+      }
       poseAngle = Math.atan2(-x, -z);
       if (now - lastReact > 70) {
         lastReact = now;
         opts.onPosition({ ...position });
       }
     }
-    walk = T.MathUtils.lerp(walk, go ? 1 : 0, Math.min(1, dt * 10));
-    step += dt * 10.2;
+
     avatar.root.rotation.y = poseAngle;
-    avatar.pose(step, opts.motionReduced() ? 0 : walk);
+    avatar.update(dt, moved, opts.motionReduced(), opts.getFixed());
   }
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
     if (quality === "reduced" && now - lastNow < 32) return;
-    const dt = Math.min(0.1, (now - (lastNow || now)) / 1000);
+    const dt = Math.min(0.18, (now - (lastNow || now)) / 1000);
     lastNow = now;
     const next = opts.getQuality();
     if (quality !== next) {
@@ -620,6 +620,14 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     }
     const fixed = opts.getFixed(),
       reduced = opts.motionReduced();
+    loadDetail(fixed, next === "balanced");
+    if (study)
+      study.visible =
+        next === "balanced" &&
+        Math.hypot(
+          study.position.x - position.x,
+          study.position.z - position.z
+        ) < 10;
     move(dt, now);
     if (opts.isFinished() && finishStart === null) finishStart = now;
     if (!opts.isFinished()) finishStart = null;
@@ -644,6 +652,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     water.uniforms.clarity.value = clarity;
     water.uniforms.clock.value = reduced ? 0 : now / 1000;
     water.uniforms.repaired.value = fixed;
+    water.uniforms.quality.value = next === "balanced" ? 1 : 0.4;
     if (fixed >= 7) getWildlife();
     for (const { group, x, z, w, type } of wildlife) {
       const enabled = type === "bird" ? fixed >= 9 : fixed >= 8;
@@ -668,19 +677,8 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
           type === "bird" ? 0.3 + w * 0.26 : Math.cos(t * 0.6 + w) * 0.22 + w;
       }
     }
-    const details = quality === "reduced" ? 11 : 21;
-    const recovery = fixed === 12 ? 10 + ending * 2 : fixed;
-    const growth = Math.min(
-      details,
-      Math.floor(recovery * (quality === "reduced" ? 0.95 : 1.76))
-    );
-    const dead = Math.max(8, 34 - Math.floor(recovery * 2.15));
-    skeleton.count = dead * 5;
-    crisp.count = Math.max(0, dead * 2 - Math.floor(recovery * 1.5));
-    for (const mesh of liveTrees) mesh.count = growth;
-    silhouettes.count = liveTrees.length
-      ? Math.floor(recovery * 5.6)
-      : Math.floor(recovery * 8.5);
+    const recovery = fixed >= 12 ? 10.5 + ending * 1.5 : fixed;
+    grove.update(recovery, next === "reduced", camera, position);
     for (let i = 0; i < stations.length; i++) {
       debris[i].visible = i >= fixed;
       fixes[i].visible = i < fixed;
@@ -766,6 +764,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       renderer.domElement.removeEventListener("pointerup", upPointer);
       renderer.domElement.removeEventListener("pointercancel", upPointer);
       renderer.domElement.removeEventListener("webglcontextlost", lost);
+      avatar.dispose();
       disposeObjects([world, ...detached]);
       renderer.dispose();
       renderer.forceContextLoss();

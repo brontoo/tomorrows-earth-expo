@@ -23,8 +23,8 @@ English-only, sign-in is optional, and a run stays in the current tab.
 `forestMission/mission.ts` is a deterministic state transition module. React
 renders the HUD and briefing/results. The mission scene reuses the interactive
 forest's creek profile and existing mangrove, bird, mullet and crab GLBs. It
-adds an animated procedural player and a schematic Corniche skyline, not a
-geographic reconstruction. Fixes are short inspect-and-act interactions, not
+adds a rigged and animated CC0 field explorer and a schematic Corniche
+skyline, not a geographic reconstruction. See [visual asset credits](abu-dhabi-hidden-forest.md#mission-01-visual-asset-credits) for source and redistribution notes. Fixes are short inspect-and-act interactions, not
 standalone minigames, and forest health is a gameplay index.
 
 Verification: `pnpm build`, `pnpm exec vitest run`, and

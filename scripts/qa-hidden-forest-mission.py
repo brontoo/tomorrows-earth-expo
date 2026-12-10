@@ -8,13 +8,16 @@ from playwright.sync_api import sync_playwright, expect
 parser = argparse.ArgumentParser()
 parser.add_argument('--site', default='http://localhost:4298')
 parser.add_argument('--output', default='/tmp/hidden-forest-qa')
+parser.add_argument('--width', type=int, default=1152)
+parser.add_argument('--height', type=int, default=648)
+parser.add_argument('--quality', choices=['balanced', 'reduced'], default='balanced')
 args = parser.parse_args()
 output = Path(args.output)
 output.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get('CHROME_BIN'),
                                 args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
-    page = browser.new_page(viewport={'width': 1440, 'height': 810})
+    page = browser.new_page(viewport={'width': args.width, 'height': args.height})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('console', lambda message: errors.append(message.text)
@@ -23,12 +26,13 @@ with sync_playwright() as p:
         content_type='application/json', body=json.dumps([{'result': {'data': {'json': None}}}])))
     page.goto(args.site + '/eco-journey/abu-dhabi-world/mission', wait_until='domcontentloaded')
     main = page.locator('.forest-mission')
-    expect(page.get_by_test_id('forest-timer')).to_contain_text('5:00')
+    expect(page.get_by_test_id('forest-timer')).to_contain_text('5:00', timeout=30000)
     start = page.get_by_role('button', name='Start mission')
     expect(start).to_be_enabled()
-    page.get_by_role('combobox', name='Graphics').select_option('reduced')
+    page.get_by_role('combobox', name='Graphics').select_option(args.quality)
     start.click()
     expect(page.get_by_role('progressbar')).to_have_attribute('value', '12')
+    page.wait_for_timeout(1700)
     page.screenshot(path=str(output / 'start.png'))
     action = page.get_by_test_id('forest-interact')
 
@@ -36,7 +40,11 @@ with sync_playwright() as p:
         if not action.is_visible():
             page.keyboard.down('w')
             try:
-                action.wait_for(state='visible', timeout=8000)
+                action.wait_for(state='visible', timeout=28000)
+            except Exception:
+                page.screenshot(path=str(output / f'failed-{index+1}.png'))
+                print(f'Repair {index+1}:', errors, flush=True)
+                raise
             finally:
                 page.keyboard.up('w')
         expect(action).to_contain_text('Inspect station')
@@ -47,6 +55,7 @@ with sync_playwright() as p:
 
     for i in range(12):
         repair(i)
+        print(f'Repaired {i+1}/12', flush=True)
         if i in (3, 7):
             page.wait_for_timeout(1350)
             page.screenshot(path=str(output / f'mid-{i+1}.png'))
@@ -58,6 +67,7 @@ with sync_playwright() as p:
     # The second run uses Playwright's monotonic browser clock to test expiry.
     page.clock.install()
     page.get_by_role('button', name='Restart', exact=True).click()
+    page.get_by_role('combobox', name='Graphics').select_option('reduced')
     start.click()
     repair(0)
     page.keyboard.press('Escape')

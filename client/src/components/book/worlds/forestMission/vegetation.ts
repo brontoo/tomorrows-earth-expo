@@ -1,0 +1,226 @@
+import * as T from "three";
+import {
+  forestBankY as bank,
+  forestChannel as channel,
+} from "../forestTerrain";
+import type { Position } from "./mission";
+
+function noise(n: number) {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+const lower = new T.Color(0xa39776),
+  stress = new T.Color(0x979553),
+  lush = new T.Color(0x7db065);
+
+export function createGrove(world: T.Scene) {
+  const spots = Array.from({ length: 60 }, (_, i) => {
+    const side = i % 2 === 0 ? -1 : 1,
+      j = Math.floor(i / 2),
+      z = 20 - j * 1.57 + noise(i + 103) * 2.4;
+    const offset =
+      (side < 0 ? 9.8 : 5.05) + noise(i * 19 + 4) * (side < 0 ? 6.9 : 9.2);
+    return {
+      x: channel(z) + side * offset,
+      z,
+      size: 0.51 + noise(i + 401) * 0.65,
+      rot: noise(i + 89) * 6.3,
+      order: i,
+      initial: j % 4 === 1 || j % 6 === 0,
+    };
+  });
+  spots[0] = {
+    ...spots[0],
+    x: channel(16.5) - 10.2,
+    z: 16.5,
+    size: 1.12,
+    rot: 0.67,
+  };
+  spots[1] = {
+    ...spots[1],
+    x: channel(15.3) + 5.1,
+    z: 15.3,
+    size: 1.22,
+    rot: 1.05,
+  };
+  const treeList = [...spots].sort(
+    (a, b) =>
+      Number(b.initial) - Number(a.initial) ||
+      ((a.order * 37) % 53) - ((b.order * 37) % 53)
+  );
+  // Deterministic ranks evenly distribute new trees up both banks without filling the protected mudflat.
+  const pre = treeList.filter(t => t.initial).length;
+  const batches: { lod: number; mesh: T.InstancedMesh; source: T.Matrix4 }[] =
+    [];
+  const transform = new T.Object3D(),
+    matrix = new T.Matrix4(),
+    color = new T.Color();
+  const ranks = treeList.map((_, i) => i),
+    visible: number[] = [];
+  const shadowGeometry = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  const shadowMaterial = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 vUv;void main(){float r=length((vUv-.5)*2.);gl_FragColor=vec4(.17,.16,.1,.29*(1.-smoothstep(.12,1.,r)));}`,
+  });
+  const spotsShadow = new T.InstancedMesh(
+    shadowGeometry,
+    shadowMaterial,
+    spots.length
+  );
+  spotsShadow.count = 0;
+  spotsShadow.frustumCulled = false;
+  world.add(spotsShadow);
+  const point = new T.Vector3(),
+    last = new T.Vector3(Infinity, 0, 0);
+  let lastCount = -1,
+    lastMode = false,
+    version = 0,
+    lastVersion = -1;
+
+  function add(source: T.Group, lod: number) {
+    source.updateMatrixWorld(true);
+    const bounds = new T.Box3().setFromObject(source, true);
+    source.position.y -= bounds.min.y;
+    source.updateMatrixWorld(true);
+    source.traverse(node => {
+      if (!(node instanceof T.Mesh)) return;
+      const material = new T.MeshStandardMaterial({
+        vertexColors: !!node.geometry.getAttribute("color"),
+        roughness: 0.89,
+        metalness: 0,
+        side: T.DoubleSide,
+      });
+      // Low/hero meshes ship without normals; add normals once off the draw loop.
+      if (!node.geometry.getAttribute("normal"))
+        node.geometry.computeVertexNormals();
+      const geom = node.geometry,
+        pos = geom.getAttribute("position"),
+        ct = geom.getAttribute("color");
+      // A stable per-vertex mask allows the same real mesh to look sparse before recovery.
+      const mask = new Float32Array(pos.count);
+      for (let i = 0; i < pos.count; i++) {
+        const h = pos.getY(i);
+        const g = ct ? ct.getY(i) - ct.getX(i) * 0.97 : 0;
+        mask[i] =
+          T.MathUtils.smoothstep(h, 1.8, 4.9) *
+          (0.77 + 0.23 * T.MathUtils.smoothstep(g, -0.05, 0.07));
+      }
+      geom.setAttribute("forestLeaf", new T.BufferAttribute(mask, 1));
+      material.onBeforeCompile = shader => {
+        shader.vertexShader =
+          "attribute float forestLeaf; varying float vForestLeaf; varying vec3 vTreeCoord; varying float vForestHealth;\n" +
+          shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\nvForestLeaf=forestLeaf; vTreeCoord=position; vForestHealth=instanceColor.r;"
+        );
+        shader.fragmentShader =
+          "varying float vForestLeaf; varying vec3 vTreeCoord; varying float vForestHealth;\n" +
+          shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <color_fragment>",
+          `#include <color_fragment>
+          float health=clamp((vForestHealth-.34)/.65,0.,1.);
+          float cells=fract(sin(dot(floor(vTreeCoord*4.7),vec3(14.73,62.39,10.41)))*43758.53);
+          if(vForestLeaf>.54 && cells> .30+health*.79)discard;
+          diffuseColor.r /= max(.34,vForestHealth);
+          diffuseColor.gb *= 1.7;
+          diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.76,.75,.59), diffuseColor.rgb*vec3(.74,1.31,.80),health*vForestLeaf);`
+        );
+      };
+      const mesh = new T.InstancedMesh(geom, material, spots.length);
+      mesh.count = 0;
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      world.add(mesh);
+      batches.push({ lod, mesh, source: node.matrixWorld.clone() });
+    });
+    version++;
+  }
+  function update(
+    recovery: number,
+    reduced: boolean,
+    camera: T.Camera,
+    position: Position
+  ) {
+    point.set(position.x, 0, position.z);
+    const healthSteps = Math.round(recovery * 4);
+    if (
+      last.distanceToSquared(point) < 0.52 &&
+      lastCount === healthSteps &&
+      lastMode === reduced &&
+      version === lastVersion
+    )
+      return;
+    last.copy(point);
+    lastCount = healthSteps;
+    lastMode = reduced;
+    lastVersion = version;
+    const density = Math.min(
+      ranks.length,
+      pre + Math.floor(recovery * (reduced ? 1.23 : 2.15))
+    );
+    const available = ranks.slice(0, density);
+    visible.length = 0;
+    visible.push(
+      ...available.sort((a, b) => {
+        const ta = treeList[a],
+          tb = treeList[b];
+        return (
+          Math.hypot(ta.x - camera.position.x, ta.z - camera.position.z) -
+          Math.hypot(tb.x - camera.position.x, tb.z - camera.position.z)
+        );
+      })
+    );
+    const hasHero = !reduced && batches.some(b => b.lod === 2),
+      hasLow = !reduced && batches.some(b => b.lod === 1);
+    for (const batch of batches) {
+      let count = 0;
+      for (let j = 0; j < visible.length; j++) {
+        const t = treeList[visible[j]],
+          dist = Math.hypot(t.x - camera.position.x, t.z - camera.position.z);
+        const desired =
+          hasHero && j === 0 && dist < 12
+            ? 2
+            : hasLow && j < 3 && dist < 23
+              ? 1
+              : 0;
+        if (desired !== batch.lod) continue;
+        const fade = T.MathUtils.clamp(recovery / 11, 0, 1),
+          young = t.initial ? 1 : Math.min(1, 0.63 + fade * 0.41);
+        transform.position.set(t.x, bank(t.x, t.z) - 0.08, t.z);
+        transform.rotation.set(0, t.rot, 0);
+        transform.scale.setScalar(t.size * young);
+        transform.updateMatrix();
+        batch.mesh.setMatrixAt(
+          count,
+          matrix.multiplyMatrices(transform.matrix, batch.source)
+        );
+        color.copy(lower).lerp(t.initial ? stress : lush, fade * 0.89 + 0.1);
+        color.r = 0.34 + fade * 0.65; // Shader reads the instance channel to transition foliage coverage.
+        batch.mesh.setColorAt(count++, color);
+      }
+      batch.mesh.count = count;
+      batch.mesh.instanceMatrix.needsUpdate = true;
+      if (batch.mesh.instanceColor) batch.mesh.instanceColor.needsUpdate = true;
+    }
+    for (let i = 0; i < visible.length; i++) {
+      const t = treeList[visible[i]],
+        shade = t.size * (1 + recovery * 0.032);
+      transform.position.set(
+        t.x + shade * 0.85,
+        bank(t.x, t.z) + 0.017,
+        t.z - shade * 0.31
+      );
+      transform.rotation.set(0, 0.45, 0);
+      transform.scale.set(shade * 3.85, 1, shade * 0.93);
+      transform.updateMatrix();
+      spotsShadow.setMatrixAt(i, transform.matrix);
+    }
+    spotsShadow.count = visible.length;
+    spotsShadow.instanceMatrix.needsUpdate = true;
+  }
+  return { add, update };
+}
