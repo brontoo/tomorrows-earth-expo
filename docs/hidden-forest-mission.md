@@ -30,4 +30,7 @@ standalone minigames, and forest health is a gameplay index.
 Verification: `pnpm build`, `pnpm exec vitest run`, and
 `python scripts/qa-hidden-forest-mission.py` against `pnpm preview` on port 4298.
 The browser script uses the actual built scene and keyboard controls, with a
-signed-out API fixture. It records early, middle, completed and expired states.
+signed-out API fixture. Its default run records early, middle and completed
+states in Balanced. Run it again with `--partial-only` to test Reduced, pause,
+and expiry with partial progress. Use different `--output` directories to
+retain captures from both runs.
