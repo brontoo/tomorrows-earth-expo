@@ -350,6 +350,9 @@ export default function FrameTravelBook() {
                     >
                       Enter The Hidden Forest
                     </button>
+                    <Link className="book-forest-entry" href="/eco-journey/abu-dhabi-world/mission">
+                      Play the timed mission
+                    </Link>
                   </>
                 )}
                 {education.loading ? (

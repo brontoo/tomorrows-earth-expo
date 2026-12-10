@@ -1,0 +1,651 @@
+.forest-mission {
+  --forest-paper: #f5ead3;
+  --forest-ink: #163b33;
+  --forest-gold: #dcc28b;
+  --fm-edge: #cab48769;
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  color: var(--forest-paper);
+  background: #294136;
+  font:
+    500 16px/1.45 Inter,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: left;
+}
+.forest-mission h1,
+.forest-mission h2,
+.forest-mission p {
+  margin: 0;
+}
+.forest-mission h1,
+.forest-mission h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.036em;
+  line-height: 1.08;
+}
+.fm-canvas,
+.fm-shade,
+.fm-stations {
+  position: absolute;
+  inset: 0;
+}
+.fm-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.fm-canvas canvas:active {
+  cursor: grabbing;
+}
+.fm-shade {
+  background:
+    linear-gradient(
+      180deg,
+      #142b24ed,
+      #172f267a 15%,
+      transparent 33%,
+      transparent 66%,
+      #142b2435 81%,
+      #0c241ce8
+    ),
+    radial-gradient(ellipse at center, transparent 63%, #142b2438);
+  pointer-events: none;
+}
+.fm-frame {
+  position: absolute;
+  inset: clamp(9px, 1.25vw, 22px);
+  border: 1px solid #f5deb231;
+  border-radius: 18px;
+  pointer-events: none;
+}
+.fm-header {
+  position: absolute;
+  inset: clamp(20px, 3vw, 46px) clamp(23px, 3.5vw, 56px) auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.fm-title {
+  min-width: 0;
+}
+.fm-title h1 {
+  font-size: clamp(34px, 4.5vw, 71px);
+  margin: 7px 0;
+  text-shadow: 0 2px 15px #0b211b;
+}
+.fm-title p {
+  color: #fff3d6;
+  font-size: clamp(12px, 1.2vw, 17px);
+  text-shadow: 0 1px 8px #132b22;
+}
+.fm-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--forest-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: clamp(9px, 1vw, 13px);
+  font-weight: 700;
+}
+.fm-crumb span {
+  width: 3px;
+  height: 3px;
+  border-radius: 100%;
+  background: currentColor;
+}
+.fm-crumb svg {
+  flex: none;
+}
+.fm-stats {
+  display: flex;
+  gap: 9px;
+  white-space: nowrap;
+}
+.fm-stat,
+.fm-icon,
+.fm-progress,
+.fm-objective,
+.fm-dialog,
+.fm-keyboard span,
+.fm-toast {
+  border: 1px solid var(--fm-edge);
+  background: #17372fee;
+  box-shadow:
+    0 9px 26px #0c221d38,
+    inset 0 1px #f6e5b112;
+  border-radius: 10px;
+}
+.fm-stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  min-width: 94px;
+}
+.fm-stat > svg {
+  width: 19px;
+  color: var(--forest-gold);
+}
+.fm-stat small {
+  font-size: 11px;
+  color: #e0dfc9;
+  display: block;
+}
+.fm-stat strong {
+  display: block;
+  font:
+    600 clamp(20px, 2vw, 31px) / 1.13 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+}
+.fm-time {
+  min-width: 115px;
+  border-color: #dcc28ba6;
+  background: linear-gradient(140deg, #2a493c, #16362d);
+}
+.fm-time strong {
+  color: #ffedbe;
+}
+.fm-stat:nth-child(3) strong {
+  color: #ead094;
+}
+.forest-mission button,
+.forest-mission select,
+.fm-dialog a {
+  border: 1px solid var(--fm-edge);
+  border-radius: 9px;
+  color: var(--forest-paper);
+  background: #1e4035;
+  min-height: 42px;
+  padding: 7px 11px;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.forest-mission button:hover,
+.forest-mission select:hover,
+.fm-dialog a:hover {
+  background: #335647;
+}
+.forest-mission button:disabled {
+  opacity: 0.57;
+  cursor: default;
+}
+.forest-mission :is(button, a, input, select):focus-visible {
+  outline: 2px solid #eed490;
+  outline-offset: 3px;
+}
+.forest-mission .fm-icon {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  padding: 0;
+}
+.fm-progress {
+  position: absolute;
+  top: clamp(132px, 13.5vw, 217px);
+  left: clamp(23px, 3.5vw, 56px);
+  width: clamp(219px, 18vw, 300px);
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.fm-progress > div:not(.fm-ticks) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.fm-progress span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fm-progress svg {
+  color: var(--forest-gold);
+  flex: none;
+}
+.fm-progress strong {
+  font:
+    600 21px Georgia,
+    serif;
+  color: #fbe8b6;
+  white-space: nowrap;
+}
+.fm-progress small {
+  font-size: 14px;
+  color: #dedac3;
+}
+.fm-ticks {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+}
+.fm-ticks i {
+  height: 4px;
+  border-radius: 4px;
+  background: #f1e3b547;
+}
+.fm-ticks i[data-found="true"] {
+  background: #fde4a9;
+}
+.fm-ticks i[data-fixed="true"] {
+  background: #b6dca2;
+}
+.fm-health {
+  border-top: 1px solid #e9cd8b32;
+  margin-top: 11px;
+  padding-top: 9px;
+}
+.fm-health b {
+  color: #e8b79a;
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+.fm-health .fm-greener {
+  color: #c8e8b4;
+}
+.fm-progress progress {
+  display: block;
+  margin-top: 7px;
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  border: none;
+  border-radius: 4px;
+  background: #f1e3b547;
+  overflow: hidden;
+  accent-color: #b4d698;
+}
+.fm-progress progress::-webkit-progress-bar {
+  background: #f1e3b547;
+}
+.fm-progress progress::-webkit-progress-value {
+  background: #aed6a0;
+}
+.phase-brief .fm-progress progress::-webkit-progress-value {
+  background: #d7a579;
+}
+.fm-stations {
+  pointer-events: none;
+}
+.forest-mission .fm-stations button {
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  min-height: 22px;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 4px 6px;
+  box-shadow: 0 3px 12px #142e27a8;
+  border-radius: 6px;
+  background: #14392eed;
+  color: #f7e5bd;
+  opacity: 0.77;
+}
+.fm-stations button span:empty {
+  display: none;
+}
+.forest-mission .fm-stations button[data-fixed="true"] {
+  display: none;
+}
+.forest-mission .fm-stations button[data-active="true"] {
+  opacity: 1;
+  border-color: #ecce8b;
+  z-index: 2;
+}
+.forest-mission .fm-stations button[data-active="true"][data-near="true"] {
+  pointer-events: auto;
+}
+.fm-stations button b {
+  color: #f4d48a;
+  background: #d6bb6e28;
+  border: 1px solid #ebcf7c60;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+.fm-stations button::after {
+  position: absolute;
+  content: "";
+  width: 1px;
+  height: 15px;
+  left: 50%;
+  top: 100%;
+  background: #efd399;
+}
+.fm-stations button::before {
+  position: absolute;
+  content: "";
+  width: 7px;
+  height: 7px;
+  left: 50%;
+  top: calc(100% + 14px);
+  border: 1px solid #efd399;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: #294839;
+}
+.fm-stations button:not([data-active="true"])::after,
+.fm-stations button:not([data-active="true"])::before {
+  display: none;
+}
+.fm-bottom {
+  position: absolute;
+  inset: auto clamp(23px, 3.5vw, 56px) clamp(22px, 4vw, 54px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  outline: none;
+}
+.fm-help,
+.fm-objective {
+  pointer-events: auto;
+}
+.fm-keyboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fm-keyboard span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+.forest-mission kbd {
+  border: 1px solid #e3cd8c65;
+  padding: 3px 4px;
+  font:
+    600 12px/1 Inter,
+    system-ui,
+    sans-serif;
+  color: #f7e1a5;
+  border-radius: 4px;
+  background: #e3cd8c18;
+}
+.fm-keyboard svg {
+  color: var(--forest-gold);
+}
+.fm-touch {
+  display: none;
+}
+.fm-objective {
+  width: min(405px, 43vw);
+  padding: 15px 17px;
+  border-color: #d8bb7c95;
+  background: linear-gradient(125deg, #1e4034, #12342b);
+  box-shadow:
+    0 12px 25px #0b201d82,
+    inset 0 0 0 3px #d8bb7c15;
+}
+.fm-objective small {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: #e4c781;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 750;
+}
+.fm-objective h2 {
+  font-size: clamp(24px, 3vw, 39px);
+  margin: 5px 0;
+}
+.fm-objective p {
+  font-size: 14px;
+  color: #e1e2d1;
+}
+.forest-mission .fm-primary {
+  background: #e2c58b;
+  color: #17352c;
+  border-color: #f3dc9d;
+  font-weight: 750;
+}
+.forest-mission .fm-primary:hover {
+  background: #f2dba6;
+}
+.forest-mission .fm-action {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 9px;
+  text-align: left;
+}
+.fm-action kbd {
+  color: #16352b;
+  border-color: #23413366;
+}
+.fm-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #10282030;
+  z-index: 4;
+}
+.fm-dialog {
+  width: min(560px, 100%);
+  margin-top: 5vh;
+  padding: 21px 24px 23px;
+  background: #13362cf5;
+  border-color: #d8bf85ac;
+  box-shadow: 0 18px 48px #051a15a6;
+}
+.fm-dialog h2 {
+  font-size: clamp(29px, 4vw, 46px);
+  margin: 6px 0 9px;
+}
+.fm-dialog > p:not(.fm-crumb) {
+  margin-top: 7px;
+  font-size: 15px;
+  color: #eee9d7;
+}
+.fm-actions,
+.fm-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.fm-actions :is(a, button) {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+.fm-settings {
+  color: #f0e6cb;
+  font-size: 14px;
+}
+.fm-settings svg {
+  color: var(--forest-gold);
+}
+.fm-settings label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.fm-settings select {
+  min-height: 35px;
+}
+.fm-settings input {
+  accent-color: #ddc488;
+}
+.fm-issue {
+  position: absolute;
+  left: 50%;
+  top: 33%;
+  transform: translateX(-50%);
+  max-width: 95vw;
+  text-align: center;
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: #234437ee;
+  font-size: 13px;
+}
+.fm-toast {
+  position: absolute;
+  bottom: clamp(105px, 15vh, 150px);
+  left: clamp(23px, 3.5vw, 56px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 10px;
+  font-size: 13px;
+  max-width: min(430px, 46vw);
+  animation: fm-in 0.3s ease-out;
+}
+.fm-toast svg {
+  color: #c5dea4;
+  flex: none;
+}
+.fm-toast b {
+  color: var(--forest-gold);
+  white-space: nowrap;
+}
+.fm-review {
+  position: absolute;
+  top: clamp(118px, 13.5vw, 203px);
+  right: clamp(23px, 3.5vw, 56px);
+  display: flex;
+  gap: 5px;
+}
+.fm-review button {
+  font-size: 13px;
+}
+@keyframes fm-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-toast {
+    animation: none;
+  }
+}
+@media (pointer: coarse) {
+  .fm-keyboard {
+    display: none;
+  }
+  .fm-touch {
+    display: flex;
+    gap: 4px;
+  }
+  .fm-touch button {
+    touch-action: none;
+    min-width: 41px;
+    padding: 6px;
+  }
+}
+@media (max-width: 750px) {
+  .fm-header {
+    flex-wrap: wrap;
+  }
+  .fm-title h1 {
+    font-size: clamp(31px, 7vw, 50px);
+    margin: 4px 0;
+  }
+  .fm-title p {
+    display: none;
+  }
+  .fm-header {
+    gap: 8px;
+  }
+  .fm-stat > svg {
+    width: 15px;
+  }
+  .fm-stat {
+    min-width: 66px;
+    padding: 6px 7px;
+    gap: 4px;
+  }
+  .fm-time {
+    min-width: 88px;
+  }
+  .fm-stat strong {
+    font-size: 22px;
+  }
+  .fm-icon {
+    height: 44px;
+  }
+  .fm-progress {
+    top: 154px;
+    width: 218px;
+    padding: 8px 10px;
+  }
+  .fm-bottom {
+    align-items: flex-end;
+    flex-wrap: wrap-reverse;
+  }
+  .fm-objective {
+    width: min(350px, 100%);
+    margin-left: auto;
+    padding: 10px 12px;
+  }
+  .fm-objective p,
+  .fm-objective .fm-action {
+    font-size: 13px;
+  }
+  .fm-toast {
+    left: 23px;
+    bottom: 42%;
+    max-width: min(320px, 82vw);
+  }
+  .fm-review {
+    top: 154px;
+  }
+  .fm-dialog {
+    margin-top: 0;
+  }
+}
+@media (max-height: 510px) and (max-width: 900px) {
+  .fm-progress {
+    top: 119px;
+  }
+  .fm-title h1 {
+    font-size: 32px;
+  }
+  .fm-header {
+    flex-wrap: nowrap;
+  }
+  .fm-dialog h2 {
+    font-size: 28px;
+  }
+}
+
+.forest-mission[data-repairs="0"]
+  .fm-progress
+  progress::-webkit-progress-value {
+  background: #d7a579;
+}

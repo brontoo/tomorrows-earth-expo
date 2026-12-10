@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { forestBankY as bankY, forestChannel as channel } from "./forestTerrain";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { ForestAction, ForestView } from "@shared/hiddenForest";
@@ -43,15 +44,6 @@ const detail = {
   "connect-habitats": frame([4.1, 8.1, 10.5], [-0.4, 0.1, -13]),
 } as const;
 
-const channel = (z: number) => 2.2 * Math.sin(z * 0.16);
-const bankY = (x: number, z: number) => {
-  const distance = Math.abs(x - channel(z));
-  return (
-    0.66 -
-    1.59 * Math.exp(-Math.pow(distance / 4.55, 2)) +
-    0.055 * Math.sin(x * 0.83) * Math.cos(z * 0.43)
-  );
-};
 const groundColor = new THREE.Color(0xab9167);
 const underColor = new THREE.Color(0x596959);
 const air = new THREE.Color(0xc9dcd1);
