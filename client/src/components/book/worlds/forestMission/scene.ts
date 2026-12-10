@@ -367,7 +367,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       if (!disposed)
         opts.onIssue("Explorer model unavailable. Reload to try again.");
     });
-  void load("mangrove-far.glb")
+  void load("grey-mangrove-far.glb")
     .then(tree => {
       if (tree) grove.add(tree, 0);
     })
@@ -382,7 +382,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   function loadDetail(fixed: number, balanced: boolean) {
     if (balanced && !streamedLow) {
       streamedLow = true;
-      void load("mangrove-low.glb")
+      void load("grey-mangrove-low.glb")
         .then(tree => {
           if (tree) grove.add(tree, 1);
         })
@@ -390,7 +390,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     }
     if (balanced && fixed >= 7 && !streamedHero) {
       streamedHero = true;
-      void load("mangrove-hero.glb")
+      void load("grey-mangrove-hero.glb")
         .then(tree => {
           if (tree) grove.add(tree, 2);
         })
@@ -398,7 +398,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     }
     if (balanced && fixed >= 3 && !streamedRoots) {
       streamedRoots = true;
-      void load("roots-study.glb")
+      void load("grey-mangrove-roots.glb")
         .then(tree => {
           if (!tree) return;
           const roots = new T.Group(),
@@ -410,7 +410,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
           roots.add(tree);
           roots.scale.setScalar(scale);
           const site = stations[4],
-            x = site.x + 1.34,
+            x = site.x + 1.02,
             z = site.z + 0.82;
           roots.position.set(x, bank(x, z) + dims.y * scale * 0.37, z);
           roots.rotation.y = -0.44;
@@ -426,6 +426,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     z: number;
     w: number;
     type: keyof typeof fauna;
+    wings?: (T.Object3D | undefined)[];
   }[] = [];
   let wildlifeRequested = false;
   function getWildlife() {
@@ -458,7 +459,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       },
       {
         type: "bird",
-        file: "little-bird.glb",
+        file: "coastal-heron.glb",
         size: 1.41,
         rot: [0, 0, 0],
         spots: [
@@ -486,6 +487,13 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
             cfg.spots.forEach(([x, z], i) => {
               const holder = new T.Group();
               holder.add(i ? oriented.clone() : oriented);
+              const wings =
+                cfg.type === "bird"
+                  ? [
+                      holder.getObjectByName("Heronwingleft"),
+                      holder.getObjectByName("Heronwingright"),
+                    ]
+                  : undefined;
               fauna[cfg.type].add(holder);
               wildlife.push({
                 group: holder,
@@ -493,6 +501,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
                 z,
                 w: i * 1.5,
                 type: cfg.type,
+                wings,
               });
             });
           })
@@ -654,7 +663,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     water.uniforms.repaired.value = fixed;
     water.uniforms.quality.value = next === "balanced" ? 1 : 0.4;
     if (fixed >= 7) getWildlife();
-    for (const { group, x, z, w, type } of wildlife) {
+    for (const { group, x, z, w, type, wings } of wildlife) {
       const enabled = type === "bird" ? fixed >= 9 : fixed >= 8;
       group.visible =
         enabled && (w < 4 || (fixed >= 12 && quality !== "reduced"));
@@ -666,15 +675,25 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
           z + Math.cos(t * 0.68 + w) * 1.25
         );
         group.rotation.y = Math.cos(t * 0.65 + w) * 0.34 + w;
+      } else if (type === "bird") {
+        const route = t * 0.47 + w,
+          wing = reduced ? 0 : Math.sin(t * 8 + w) * 0.41;
+        group.position.set(
+          x + Math.cos(route) * 2.4,
+          1.27 + Math.sin(t * 1.9 + w) * 0.15,
+          z + Math.sin(route) * 1.8
+        );
+        group.rotation.set(0, -route + 0.32, Math.sin(route) * 0.16);
+        if (wings?.[0]) wings[0].rotation.z = -wing;
+        if (wings?.[1]) wings[1].rotation.z = wing;
       } else {
         const wander = type === "crab" ? Math.sin(t * 0.6 + w) * 0.22 : 0;
         group.position.set(
           x + wander,
-          Math.max(0.17, bank(x + wander, z)) + (type === "bird" ? 0.1 : 0.017),
+          Math.max(0.17, bank(x + wander, z)) + 0.017,
           z
         );
-        group.rotation.y =
-          type === "bird" ? 0.3 + w * 0.26 : Math.cos(t * 0.6 + w) * 0.22 + w;
+        group.rotation.y = Math.cos(t * 0.6 + w) * 0.22 + w;
       }
     }
     const recovery = fixed >= 12 ? 10.5 + ending * 1.5 : fixed;

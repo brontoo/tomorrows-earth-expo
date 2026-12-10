@@ -1,5 +1,8 @@
 import * as THREE from "three";
-import { forestBankY as bankY, forestChannel as channel } from "./forestTerrain";
+import {
+  forestBankY as bankY,
+  forestChannel as channel,
+} from "./forestTerrain";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { ForestAction, ForestView } from "@shared/hiddenForest";
@@ -445,9 +448,14 @@ export function mountMangroveWorld(
       pickable(crab, "inspect-crab");
     });
   }
+  let wings: (THREE.Object3D | undefined)[] = [];
   function loadBird() {
-    requestWildlife("wildlife/little-bird.glb", model => {
-      coastalBird.add(fitModel(model, 1.25, [0, 0, 0]));
+    requestWildlife("wildlife/coastal-heron.glb", model => {
+      wings = [
+        model.getObjectByName("Heronwingleft"),
+        model.getObjectByName("Heronwingright"),
+      ];
+      coastalBird.add(fitModel(model, 1.45, [0, 0, 0]));
       pickable(coastalBird, "watch-heron");
     });
   }
@@ -491,7 +499,7 @@ export function mountMangroveWorld(
     landscape.add(group);
     pickable(group, "inspect-tree");
   };
-  void model("mangrove-low.glb")
+  void model("grey-mangrove-low.glb")
     .then(low => {
       if (!low) return;
       placeForeground(low);
@@ -508,7 +516,7 @@ export function mountMangroveWorld(
       lowReady = true;
       invalidate();
     });
-  void model("mangrove-far.glb")
+  void model("grey-mangrove-far.glb")
     .then(far => {
       if (!far) return;
       detached.add(far);
@@ -592,7 +600,9 @@ export function mountMangroveWorld(
     cut.visible = nearRoot.lateral.visible;
     sediment.root.visible = !specimen && view === "carbon";
     landscape.visible = !specimen && !leafOn && view !== "carbon";
-    if (referenceRoot) referenceRoot.visible = !specimen && view === "roots";
+    if (referenceRoot)
+      referenceRoot.visible =
+        !specimen && view === "roots" && active === "reveal-lateral-roots";
     exhibit.visible = specimen !== null;
     for (const [id, item] of Array.from(exhibitModels.entries())) {
       item.visible = id === specimen;
@@ -680,18 +690,17 @@ export function mountMangroveWorld(
       !constrained
     ) {
       rootsStudyStarted = true;
-      void model("roots-study.glb")
+      void model("grey-mangrove-roots.glb")
         .then(root => {
           if (!root) return;
           const box = new THREE.Box3().setFromObject(root);
-          root.scale.setScalar(
-            0.9 / Math.max(0.001, box.getSize(new THREE.Vector3()).y)
-          );
+          const size = box.getSize(new THREE.Vector3());
+          root.scale.setScalar(2.25 / Math.max(0.001, size.x, size.z));
           box.setFromObject(root);
           const center = box.getCenter(new THREE.Vector3());
           root.position.set(
             -7.65 - center.x,
-            0.08 - box.min.y,
+            0.07 - box.min.y,
             0.14 - center.z
           );
           scene.add(root);
@@ -824,6 +833,9 @@ export function mountMangroveWorld(
       2.08 + Math.sin(t * 1.7) * 0.15,
       -9.1 + Math.sin(flight) * circle
     );
+    const beat = reduced ? 0 : Math.sin(t * 8) * 0.39;
+    if (wings[0]) wings[0].rotation.z = -beat;
+    if (wings[1]) wings[1].rotation.z = beat;
     coastalBird.rotation.set(
       -0.025,
       watchingBird ? 0.79 : -flight,
@@ -914,7 +926,7 @@ export function mountMangroveWorld(
       pixelRatio >= 0.85
     ) {
       heroStarted = true;
-      void model("mangrove-hero.glb")
+      void model("grey-mangrove-hero.glb")
         .then(group => {
           if (!group) return;
           placeForeground(group);

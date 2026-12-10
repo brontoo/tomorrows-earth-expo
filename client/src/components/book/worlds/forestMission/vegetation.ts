@@ -96,17 +96,10 @@ export function createGrove(world: T.Scene) {
       if (!node.geometry.getAttribute("normal"))
         node.geometry.computeVertexNormals();
       const geom = node.geometry,
-        pos = geom.getAttribute("position"),
-        ct = geom.getAttribute("color");
-      // A stable per-vertex mask allows the same real mesh to look sparse before recovery.
-      const mask = new Float32Array(pos.count);
-      for (let i = 0; i < pos.count; i++) {
-        const h = pos.getY(i);
-        const g = ct ? ct.getY(i) - ct.getX(i) * 0.97 : 0;
-        mask[i] =
-          T.MathUtils.smoothstep(h, 1.8, 4.9) *
-          (0.77 + 0.23 * T.MathUtils.smoothstep(g, -0.05, 0.07));
-      }
+        pos = geom.getAttribute("position");
+      const leaves = node.name === "Avicenniafoliage";
+      // Separate exported foliage from the woody parts; never thin branches or breathing roots.
+      const mask = new Float32Array(pos.count).fill(leaves ? 1 : 0);
       geom.setAttribute("forestLeaf", new T.BufferAttribute(mask, 1));
       material.onBeforeCompile = shader => {
         shader.vertexShader =
@@ -124,10 +117,10 @@ export function createGrove(world: T.Scene) {
           `#include <color_fragment>
           float health=clamp((vForestHealth-.34)/.65,0.,1.);
           float cells=fract(sin(dot(floor(vTreeCoord*4.7),vec3(14.73,62.39,10.41)))*43758.53);
-          if(vForestLeaf>.54 && cells> .30+health*.79)discard;
+          if(vForestLeaf>.54 && cells> .38+health*.63)discard;
           diffuseColor.r /= max(.34,vForestHealth);
-          diffuseColor.gb *= 1.7;
-          diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.76,.75,.59), diffuseColor.rgb*vec3(.74,1.31,.80),health*vForestLeaf);`
+          diffuseColor.gb *= 1.8;
+          diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.9,.75,.61), diffuseColor.rgb*vec3(.88,1.47,.81),health*vForestLeaf);`
         );
       };
       const mesh = new T.InstancedMesh(geom, material, spots.length);

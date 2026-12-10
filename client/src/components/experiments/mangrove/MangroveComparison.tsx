@@ -157,7 +157,7 @@ export default function MangroveComparison() {
         created.tree.scale.setScalar(spec.heightMetres / crown.max.y);
         laterals = created.lateral;
       } else {
-        const path = `/worlds/abu-dhabi/mangrove-${detail}.glb`;
+        const path = `/worlds/abu-dhabi/grey-mangrove-${detail}.glb`;
         const response = await fetch(path, { signal: abort.signal });
         if (!response.ok)
           throw new Error(`Asset request returned ${response.status}.`);
@@ -236,7 +236,7 @@ export default function MangroveComparison() {
             aria-label="Interactive grey mangrove model"
           />
           <p className="lab-view-tag">
-            {source === "procedural" ? "Procedural specimen" : "Original GLB"} ·{" "}
+            {source === "procedural" ? "Procedural specimen" : "Baked grey mangrove GLB"} ·{" "}
             {detail}
           </p>
           {(issue || !stats) && (
@@ -256,7 +256,7 @@ export default function MangroveComparison() {
               }
             >
               <option value="procedural">Procedural grey mangrove</option>
-              <option value="existing">Existing mangrove GLB</option>
+              <option value="existing">Baked grey mangrove GLB</option>
             </select>
           </div>
           <div className="lab-field">

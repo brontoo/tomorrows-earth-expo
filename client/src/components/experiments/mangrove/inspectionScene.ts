@@ -423,7 +423,7 @@ export function createInspectionScene(host: HTMLDivElement, update: Update) {
 
   void (async () => {
     try {
-      const response = await fetch("/worlds/abu-dhabi/mangrove-far.glb", {
+      const response = await fetch("/worlds/abu-dhabi/grey-mangrove-far.glb", {
         signal: abort.signal,
       });
       if (!response.ok)
