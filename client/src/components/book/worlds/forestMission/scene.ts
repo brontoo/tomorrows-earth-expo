@@ -1,5 +1,9 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import {
   forestBankY as bank,
   forestChannel as channel,
@@ -52,11 +56,28 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.AgXToneMapping;
   renderer.toneMappingExposure = 1.05;
+  // Shadow maps cost a second render of every caster, so only the full
+  // quality tier pays for them; reduced keeps the painted blob shadows.
+  renderer.shadowMap.enabled = opts.getQuality() === "balanced";
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
   host.appendChild(renderer.domElement);
   const hemisphere = new T.HemisphereLight(0xe9f2e2, 0x3a4a42, 1.07);
   const sun = new T.DirectionalLight(0xffe0a1, 2.79);
   sun.position.set(-24, 16, 12);
-  world.add(hemisphere, sun);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.near = 4;
+  sun.shadow.camera.far = 110;
+  // The frustum covers both banks and the channel, not the far skyline.
+  sun.shadow.camera.left = -42;
+  sun.shadow.camera.right = 42;
+  sun.shadow.camera.top = 42;
+  sun.shadow.camera.bottom = -42;
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.target.position.set(0, 0, -6);
+  world.add(hemisphere, sun, sun.target);
   // Image-based lighting baked from the sky dome: every standard material
   // picks up soft sky ambience, which reads as the illustration's open-air light.
   const pmrem = new T.PMREMGenerator(renderer);
@@ -87,7 +108,9 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   }
   terrain.computeVertexNormals();
   terrain.setAttribute("color", new T.BufferAttribute(colors, 3));
-  world.add(new T.Mesh(terrain, coastSand()));
+  const ground = new T.Mesh(terrain, coastSand());
+  ground.receiveShadow = true;
+  world.add(ground);
   const water = coastWater(stations.map(st => new T.Vector2(st.x + 3.6, st.z)));
   const surface = new T.Mesh(
     new T.PlaneGeometry(330, 330).rotateX(-Math.PI / 2),
@@ -812,12 +835,65 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     markerPoint = new T.Vector3();
   let width = 1,
     height = 1;
+  // Real sun shadows replace the painted blobs on full-quality devices;
+  // the reduced tier keeps the blobs and never runs a shadow pass.
+  let realShadows = renderer.shadowMap.enabled;
+  for (const root of [avatar.root, kayakGroup, ...debris, ...fixes])
+    root.traverse(node => {
+      if (node instanceof T.Mesh) {
+        node.castShadow = true;
+        node.receiveShadow = true;
+      }
+    });
+  function applyShadowMode(on: boolean) {
+    const changed = renderer.shadowMap.enabled !== on;
+    realShadows = on;
+    renderer.shadowMap.enabled = on;
+    grove.shade.visible = !on;
+    shadow.visible = !on;
+    if (!changed) return;
+    // Toggling the shadow map changes every program, so recompile once.
+    world.traverse(node => {
+      const material = (node as T.Mesh).material as
+        | T.Material
+        | T.Material[]
+        | undefined;
+      if (!material) return;
+      for (const m of Array.isArray(material) ? material : [material])
+        m.needsUpdate = true;
+    });
+  }
+  applyShadowMode(realShadows);
+  // Bloom lives in a composer chain; reduced renders straight to the canvas.
+  let composer: EffectComposer | null = null;
+  function ensureComposer() {
+    if (composer) return composer;
+    const size = renderer.getDrawingBufferSize(new T.Vector2());
+    composer = new EffectComposer(
+      renderer,
+      new T.WebGLRenderTarget(size.x, size.y, {
+        type: T.HalfFloatType,
+        samples: 4,
+      })
+    );
+    composer.addPass(new RenderPass(world, camera));
+    // HDR threshold: only sun glints on water and the sky dome get a halo.
+    // Bloom works from a half-resolution chain; the halo is soft either way.
+    const bloomSize = size.clone().multiplyScalar(0.5);
+    composer.addPass(new UnrealBloomPass(bloomSize, 0.34, 0.5, 0.92));
+    composer.addPass(new OutputPass());
+    return composer;
+  }
   function resize() {
     width = Math.max(1, host.clientWidth);
     height = Math.max(1, host.clientHeight);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    if (composer) {
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(width, height);
+    }
   }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(host);
@@ -931,6 +1007,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       renderer.setPixelRatio(
         Math.min(window.devicePixelRatio || 1, next === "reduced" ? 0.8 : 1.25)
       );
+      applyShadowMode(next === "balanced");
       resize();
     }
     const fixed = opts.getFixed(),
@@ -952,7 +1029,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     kayakGroupPrev.x = position.x;
     kayakGroupPrev.z = position.z;
     avatar.root.visible = !kayakState.boarded;
-    contact.visible = !kayakState.boarded;
+    contact.visible = !kayakState.boarded && !realShadows;
     if (opts.isFinished() && finishStart === null) finishStart = now;
     if (!opts.isFinished()) finishStart = null;
     const ending =
@@ -1073,7 +1150,8 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       if (visible)
         el.style.transform = `translate(${(markerPoint.x * 0.5 + 0.5) * width}px,${(0.5 - markerPoint.y * 0.5) * height}px) translate(-50%,-100%)`;
     }
-    renderer.render(world, camera);
+    if (quality === "balanced") ensureComposer().render();
+    else renderer.render(world, camera);
   }
   frame = requestAnimationFrame(draw);
   const allowed = /^(Key[WASD]|Arrow(?:Up|Down|Left|Right))$/;
@@ -1155,6 +1233,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       avatar.dispose();
       environment.dispose();
+      composer?.dispose();
       disposeObjects([world, ...detached]);
       renderer.dispose();
       renderer.forceContextLoss();

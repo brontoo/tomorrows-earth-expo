@@ -134,6 +134,8 @@ export function createGrove(world: T.Scene) {
       const mesh = new T.InstancedMesh(geom, material, spots.length);
       mesh.count = 0;
       mesh.frustumCulled = false;
+      // Full-quality devices light the grove with real sun shadows.
+      mesh.castShadow = true;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       world.add(mesh);
       batches.push({ lod, mesh, source: node.matrixWorld.clone() });
@@ -230,5 +232,5 @@ export function createGrove(world: T.Scene) {
       if (uniform) uniform.value = time;
     }
   }
-  return { add, update, sway };
+  return { add, update, sway, shade: spotsShadow };
 }
