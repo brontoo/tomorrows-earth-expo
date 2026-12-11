@@ -4,7 +4,14 @@ import {
   forestBankY as bank,
   forestChannel as channel,
 } from "../forestTerrain";
-import { canWalk, START, stations, type Position } from "./mission";
+import {
+  canPaddle,
+  canWalk,
+  START,
+  stations,
+  WATER_HALF,
+  type Position,
+} from "./mission";
 import { explorer } from "./player";
 import { createGrove } from "./vegetation";
 import { addAtmosphere, coastSand, coastWater, haze } from "./coast";
@@ -321,6 +328,119 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       }
     }
   }
+
+  // CC0 prop models (3DAssets.dev, see asset-report.json) dress each station kind.
+  const PROP_DIR = "mission/props/";
+  const propLib = new Map<string, T.Group>();
+  function normalize(source: T.Group, size: number) {
+    const bounds = new T.Box3().setFromObject(source, true),
+      dims = bounds.getSize(new T.Vector3()),
+      factor = size / Math.max(dims.x, dims.y, dims.z, 0.001);
+    const holder = new T.Group(),
+      center = bounds.getCenter(new T.Vector3());
+    center.y = bounds.min.y;
+    source.position.copy(center.multiplyScalar(-1));
+    holder.add(source);
+    holder.scale.setScalar(factor);
+    return holder;
+  }
+  void Promise.all(
+    [
+      "water-treatment-station.glb",
+      "litter-bin.glb",
+      "water-bottle.glb",
+      "drinks-can.glb",
+      "plastic-crate.glb",
+      "hawksbill-turtle.glb",
+      "shovel.glb",
+      "kayak.glb",
+      "kayak-paddle.glb",
+    ].map(file =>
+      load(PROP_DIR + file)
+        .then(model => {
+          if (model) propLib.set(file, model);
+        })
+        .catch(() => {})
+    )
+  ).then(() => {
+    if (disposed) return;
+    dressStations();
+    buildKayak();
+  });
+  function cloneProp(file: string, size: number) {
+    const source = propLib.get(file);
+    if (!source) return undefined;
+    const clone = source.clone(true);
+    return normalize(clone, size);
+  }
+  function dressStations() {
+    stations.forEach((st, i) => {
+      const face = st.bank === "east" ? -1 : 1;
+      const worn = debris[i],
+        fixed = fixes[i];
+      const put = (
+        file: string,
+        size: number,
+        dx: number,
+        dz: number,
+        rotY: number,
+        parent: T.Group
+      ) => {
+        const item = cloneProp(file, size);
+        if (!item) return;
+        item.position.set(dx, 0, dz);
+        item.rotation.y = rotY;
+        parent.add(item);
+      };
+      if (st.kind === "runoff") {
+        for (const state of [worn, fixed])
+          put(
+            "water-treatment-station.glb",
+            1.72,
+            -face * 1.16,
+            -0.55,
+            face > 0 ? 0.62 : -0.62 + Math.PI,
+            state
+          );
+        put("downpipe.glb", 0.62, face * 0.34, -0.35, face > 0 ? -0.4 : Math.PI + 0.4, fixed);
+      } else if (st.kind === "litter") {
+        put("water-bottle.glb", 0.34, 0.35, 0.3, 0.7, worn);
+        put("drinks-can.glb", 0.26, -0.42, 0.18, 2.1, worn);
+        put("water-bottle.glb", 0.3, 0.05, -0.42, 1.6, worn);
+        put("plastic-crate.glb", 0.5, -0.2, 0.48, 0.3, worn);
+        for (const state of [worn, fixed])
+          put("litter-bin.glb", 0.85, face * 1.05, 0.72, face > 0 ? -0.5 : 0.5, state);
+      } else if (st.kind === "turtle") {
+        put("hawksbill-turtle.glb", 0.92, 0, 0.18, face > 0 ? 0.35 : Math.PI - 0.35, worn);
+        put("hawksbill-turtle.glb", 0.92, face * 0.4, -0.5, face > 0 ? 1.2 : Math.PI - 1.2, fixed);
+        for (let j = 0; j < 2; j++) {
+          const ring = prop(
+            strap,
+            standard(0x9fb6ad),
+            -0.1 + j * 0.22,
+            0.16 + j * 0.05,
+            0.18,
+            1.5,
+            1.5,
+            1.5,
+            worn
+          );
+          ring.rotation.set(1.35, j * 0.5, 0.4 + j * 0.7);
+        }
+      } else if (st.kind === "plant") {
+        for (const state of [worn, fixed]) {
+          put("plastic-crate.glb", 0.66, -face * 1.05, 0.62, 0.35, state);
+          const spade = cloneProp("shovel.glb", 1.06);
+          if (spade) {
+            spade.position.set(-face * 0.62, 0.02, 0.66);
+            spade.rotation.set(0, face > 0 ? 0.5 : -0.5, face * 0.5);
+            state.add(spade);
+          }
+        }
+      }
+    });
+  }
+
   const avatar = explorer();
   world.add(avatar.root);
   const contact = prop(
@@ -512,6 +632,62 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     );
   }
 
+
+  // Kayak ferry between the two banks. Board near it, paddle the channel, beach on the far side.
+  const kayakState = {
+    x: channel(14.2) - (WATER_HALF - 0.5),
+    z: 14.2,
+    boarded: false,
+    boardSide: -1,
+    angle: 0.4,
+  };
+  const kayakGroup = new T.Group();
+  kayakGroup.position.set(kayakState.x, 0.17, kayakState.z);
+  world.add(kayakGroup);
+  function buildKayak() {
+    const hull = cloneProp("kayak.glb", 2.85);
+    if (hull) kayakGroup.add(hull);
+    const paddle = cloneProp("kayak-paddle.glb", 1.9);
+    if (paddle) {
+      paddle.position.set(0, 0.34, 0.1);
+      paddle.rotation.set(0.5, 0.2, 1.25);
+      kayakGroup.add(paddle);
+    }
+  }
+  const kayakGroupPrev = { x: kayakState.x, z: kayakState.z };
+  const ground2 = (now: number) => 0.2 + Math.sin(now / 620) * 0.024;
+  const kayakDistance = () =>
+    Math.hypot(position.x - kayakState.x, position.z - kayakState.z);
+  // Beach only on the far bank: the ferry's job is the crossing.
+  const kayakNearBank = () =>
+    Math.abs(kayakState.x - channel(kayakState.z)) >= WATER_HALF - 1.1 &&
+    Math.sign(kayakState.x - channel(kayakState.z)) === -kayakState.boardSide;
+  function toggleKayak() {
+    if (kayakState.boarded) {
+      if (!kayakNearBank()) return false;
+      const side = Math.sign(kayakState.x - channel(kayakState.z)) || -1;
+      kayakState.boarded = false;
+      position = {
+        x: channel(kayakState.z) + side * (WATER_HALF + 0.42),
+        z: kayakState.z,
+      };
+    } else {
+      const edge = Math.abs(position.x - channel(position.z));
+      if (Math.abs(edge - WATER_HALF) > 2.2) return false;
+      if (kayakDistance() > 2.75) {
+        // The tethered kayak drifts along the shore to meet the player.
+        const side = Math.sign(position.x - channel(position.z)) || -1;
+        kayakState.x = channel(position.z) + side * (WATER_HALF - 0.5);
+        kayakState.z = position.z;
+      }
+      kayakState.boardSide = Math.sign(position.x - channel(position.z)) || -1;
+      kayakState.boarded = true;
+      position = { x: kayakState.x, z: kayakState.z };
+    }
+    opts.onPosition({ ...position });
+    return true;
+  }
+
   const keys = new Set<string>();
   let yaw = 0,
     pitch = 0.21,
@@ -544,7 +720,9 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     yaw +
     Math.atan2(channel(position.z - 0.6) - channel(position.z + 0.6), 1.2);
   function orient(snap = false, ending = 0) {
-    const ground = bank(position.x, position.z);
+    const ground = kayakState.boarded
+      ? 0.2 + Math.sin(lastNow / 620) * 0.024
+      : bank(position.x, position.z);
     playerPoint.set(position.x, ground, position.z);
     const viewYaw = yaw + (heading() - yaw) * 0.43 + 0.16;
     const dx = Math.sin(viewYaw),
@@ -588,21 +766,43 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     const go = opts.canMove() && Boolean(fw || rt);
     const span = Math.hypot(fw, rt) || 1;
     const course = heading();
-    const x = (Math.sin(course) * fw + Math.cos(course) * rt) / span,
+    let x = (Math.sin(course) * fw + Math.cos(course) * rt) / span,
       z = (-Math.cos(course) * fw + Math.sin(course) * rt) / span;
+    if (kayakState.boarded && go) {
+      // The kayak is a ferry: W paddles straight across to the far bank,
+      // A/D nudge along the channel, S paddles back.
+      x = -kayakState.boardSide * fw;
+      z = rt * 0.55;
+      const rescale = Math.hypot(x, z) || 1;
+      x /= rescale;
+      z /= rescale;
+    }
     let moved = false;
     if (go) {
-      const stride = 2.85 * dt;
-      const nextZ = T.MathUtils.clamp(position.z + z * stride, -15, 20);
-      const nextX = T.MathUtils.clamp(
-        position.x + x * stride,
-        -16,
-        channel(nextZ) - 4.86
+      const stride = (kayakState.boarded ? 4.65 : 2.85) * dt;
+      const nextZ = T.MathUtils.clamp(
+        position.z + z * stride,
+        -14.6,
+        19.6
       );
-      const next = { x: nextX, z: nextZ };
-      if (canWalk(next)) {
+      const nextX = T.MathUtils.clamp(position.x + x * stride, -16, 16);
+      const legal = kayakState.boarded ? canPaddle : canWalk;
+      // Axis-separated fallback lets the player slide along the water's edge
+      // instead of sticking when the channel curves into the movement vector.
+      const candidates = [
+        { x: nextX, z: nextZ },
+        { x: nextX, z: position.z },
+        { x: position.x, z: nextZ },
+      ];
+      for (const next of candidates) {
+        if (!legal(next)) continue;
         moved = Math.hypot(next.x - position.x, next.z - position.z) > 0.0001;
         position = next;
+        if (moved) break;
+      }
+      if (kayakState.boarded && moved) {
+        kayakState.x = position.x;
+        kayakState.z = position.z;
       }
       poseAngle = Math.atan2(-x, -z);
       if (now - lastReact > 70) {
@@ -638,6 +838,15 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
           study.position.z - position.z
         ) < 10;
     move(dt, now);
+    kayakGroup.visible = true;
+    kayakGroup.position.set(kayakState.x, kayakState.boarded ? ground2(lastNow) : 0.17, kayakState.z);
+    kayakGroup.rotation.y = kayakState.boarded
+      ? Math.atan2(-(position.x - kayakGroupPrev.x), -(position.z - kayakGroupPrev.z)) || kayakState.angle
+      : kayakState.angle;
+    kayakGroupPrev.x = position.x;
+    kayakGroupPrev.z = position.z;
+    avatar.root.visible = !kayakState.boarded;
+    contact.visible = !kayakState.boarded;
     if (opts.isFinished() && finishStart === null) finishStart = now;
     if (!opts.isFinished()) finishStart = null;
     const ending =
@@ -758,12 +967,25 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   return {
     setKey,
     clearKeys,
+    kayak: {
+      near: () =>
+        !kayakState.boarded &&
+        Math.abs(Math.abs(position.x - channel(position.z)) - WATER_HALF) <=
+          2.2,
+      boarded: () => kayakState.boarded,
+      canBeach: () => kayakState.boarded && kayakNearBank(),
+      toggle: toggleKayak,
+    },
     position: () => ({ ...position }),
     rotate: (angle: number) => {
       yaw += angle;
     },
     reset() {
       position = { ...START };
+      kayakState.x = channel(14.2) - (WATER_HALF - 0.5);
+      kayakState.z = 14.2;
+      kayakState.boarded = false;
+      kayakGroup.position.set(kayakState.x, 0.17, kayakState.z);
       yaw = 0;
       pitch = 0.21;
       finishStart = null;

@@ -26,6 +26,7 @@ import {
   START,
   stations,
   type Command,
+  type Position,
 } from "./mission";
 import { mountMissionScene, type Quality } from "./scene";
 import "./forest-mission.css";
@@ -46,6 +47,7 @@ export default function ForestMission() {
   const [mission, setMission] = useState(cached.current);
   const [now, setNow] = useState(0);
   const [position, setPosition] = useState(START);
+  const [kayak, setKayak] = useState({ near: false, boarded: false, canBeach: false });
   const [quality, setQuality] = useState<Quality>(() =>
     matchMedia("(pointer: coarse)").matches ||
     (navigator.hardwareConcurrency || 8) <= 4
@@ -66,7 +68,9 @@ export default function ForestMission() {
     stageFocus = useRef<HTMLElement>(null);
   const noticeFocus = useRef<HTMLButtonElement>(null);
   const current = stations[mission.fixed];
-  const near = Boolean(current && canReach(position, current.id));
+  const near = Boolean(
+    current && canReach(position, current.id) && !kayak.boarded
+  );
   const hasClue = near && mission.found > mission.fixed;
   const health = forestHealth(mission);
   const grade =
@@ -98,6 +102,13 @@ export default function ForestMission() {
   }
   const dispatch = useRef({ send, interact });
   dispatch.current = { send, interact };
+  const nearRef = useRef(() => near);
+  nearRef.current = () =>
+    Boolean(
+      stations[cached.current.fixed] &&
+        canReach(scene.current?.position() ?? START, cached.current.fixed) &&
+        !scene.current?.kayak.boarded()
+    );
   useEffect(() => {
     if (!host.current) return;
     try {
@@ -109,7 +120,16 @@ export default function ForestMission() {
           cached.current.phase === "active" && settings.current.movement,
         isFinished: () => cached.current.phase === "restored",
         stationElements: markerElements.current,
-        onPosition: setPosition,
+        onPosition(next: Position) {
+          setPosition(next);
+          const k = scene.current?.kayak;
+          if (k)
+            setKayak({
+              near: k.near(),
+              boarded: k.boarded(),
+              canBeach: k.canBeach(),
+            });
+        },
         onIssue: msg => {
           setIssue(msg);
           if (msg.startsWith("3D graphics")) {
@@ -161,7 +181,15 @@ export default function ForestMission() {
       }
       if (e.code === "KeyE" && !e.repeat) {
         e.preventDefault();
-        dispatch.current.interact();
+        const k = scene.current?.kayak,
+          s = cached.current;
+        if (
+          s.phase === "active" &&
+          k &&
+          (k.boarded() || (!k.boarded() && k.near() && !nearRef.current()))
+        )
+          k.toggle();
+        else dispatch.current.interact();
       }
       if (e.code === "KeyQ" || e.code === "KeyR")
         scene.current?.rotate(e.code === "KeyQ" ? 0.09 : -0.09);
@@ -274,6 +302,8 @@ export default function ForestMission() {
       aria-label="The Hidden Forest mission"
       data-phase={mission.phase}
       data-repairs={mission.fixed}
+      data-player-x={position.x.toFixed(2)}
+      data-player-z={position.z.toFixed(2)}
     >
       <div ref={host} className="fm-canvas" aria-hidden="true" />
       <div className="fm-shade" aria-hidden="true" />
@@ -455,6 +485,22 @@ export default function ForestMission() {
                     data-testid="forest-interact"
                   >
                     {hasClue ? current?.repair : "Inspect station"} <kbd>E</kbd>
+                  </button>
+                )}
+                {!near && (kayak.near || kayak.boarded) && (
+                  <button
+                    className="fm-primary fm-action"
+                    type="button"
+                    onClick={() => scene.current?.kayak.toggle()}
+                    data-testid="forest-kayak"
+                    disabled={kayak.boarded && !kayak.canBeach}
+                  >
+                    {kayak.boarded
+                      ? kayak.canBeach
+                        ? "Beach the kayak"
+                        : "Paddle closer to a bank"
+                      : "Board the kayak"}{" "}
+                    <kbd>E</kbd>
                   </button>
                 )}
               </>

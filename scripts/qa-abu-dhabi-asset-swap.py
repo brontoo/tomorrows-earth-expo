@@ -28,8 +28,12 @@ with sync_playwright() as p:
         context = browser.new_context(viewport={'width': 800 if mobile else 1152,
                                                 'height': 600 if mobile else 720},
                                       has_touch=mobile, device_scale_factor=1)
-        assert all(context.request.get(args.site + prefix + name,
-                                      headers={'Accept': 'application/octet-stream'}).status == 404 for name in old)
+        for name in old:
+            res = context.request.get(args.site + prefix + name,
+                                      headers={'Accept': 'application/octet-stream'})
+            # Static hosts with an SPA fallback answer 200 with index.html for missing
+            # files; the functional check is that no GLB payload is served.
+            assert res.status == 404 or not res.headers.get('content-type', '').startswith('model/gltf-binary'), (name, res.status, res.headers.get('content-type'))
         page = context.new_page()
         cdp = context.new_cdp_session(page)
         cdp.send('Emulation.setCPUThrottlingRate', {'rate': throttle})

@@ -7,6 +7,7 @@ export type Position = { x: number; z: number };
 export const START = { x: forestChannel(17) - 6.4, z: 17 };
 export const stations = [
   {
+    bank: "west",
     name: "Runoff Trail",
     z: 15.1,
     offset: 6.15,
@@ -16,6 +17,7 @@ export const stations = [
     result: "The outlet flows again. The silt plume here starts to fade.",
   },
   {
+    bank: "west",
     name: "Plastic Snare",
     z: 12.9,
     offset: 7.6,
@@ -25,6 +27,7 @@ export const stations = [
     result: "The straps are gone and the bank is safer for wildlife.",
   },
   {
+    bank: "east",
     name: "Silt Trap",
     z: 10.6,
     offset: 6.05,
@@ -34,6 +37,7 @@ export const stations = [
     result: "The repaired screen catches sediment before it reaches the water.",
   },
   {
+    bank: "east",
     name: "Clearwater Bend",
     z: 8.25,
     offset: 6.2,
@@ -44,6 +48,7 @@ export const stations = [
     result: "The main channel clears as less muddy runoff reaches it.",
   },
   {
+    bank: "west",
     name: "Breathing Roots",
     z: 5.85,
     offset: 6.05,
@@ -54,6 +59,7 @@ export const stations = [
     result: "A visible buffer protects the exposed roots.",
   },
   {
+    bank: "west",
     name: "Tidal Gate",
     z: 3.55,
     offset: 6,
@@ -63,16 +69,18 @@ export const stations = [
     result: "Water reaches more of the shallow margin again.",
   },
   {
-    name: "Mudflat Refuge",
+    bank: "east",
+    name: "Turtle Rescue",
     z: 1.1,
     offset: 6.15,
-    kind: "habitat",
+    kind: "turtle",
     discovery:
-      "Bare mudflats feed and shelter wildlife; they are not empty planting space.",
-    repair: "Set aside the open mudflat",
-    result: "The open mudflat stays clear and protected.",
+      "A hawksbill turtle is tangled in drifting plastic rings on the mudflat.",
+    repair: "Free the turtle",
+    result: "The turtle slips back into the creek, rings removed.",
   },
   {
+    bank: "east",
     name: "Nursery Channel",
     z: -1.15,
     offset: 6.05,
@@ -82,6 +90,7 @@ export const stations = [
     result: "Mullet return to the shallows and crabs reappear on the banks.",
   },
   {
+    bank: "west",
     name: "Shorebird Haven",
     z: -3.65,
     offset: 7.15,
@@ -92,6 +101,7 @@ export const stations = [
     result: "Coastal birds return to the protected shallows.",
   },
   {
+    bank: "west",
     name: "Seedling Plot",
     z: -6.3,
     offset: 6.15,
@@ -102,6 +112,7 @@ export const stations = [
     result: "A seedling is now visible where you planted it.",
   },
   {
+    bank: "east",
     name: "Young Mangroves",
     z: -8.8,
     offset: 7.15,
@@ -112,6 +123,7 @@ export const stations = [
     result: "The young stand gains a protective boundary.",
   },
   {
+    bank: "east",
     name: "Living Creek",
     z: -11.35,
     offset: 6,
@@ -124,7 +136,9 @@ export const stations = [
 ].map((station, id) => ({
   ...station,
   id,
-  x: forestChannel(station.z) - station.offset,
+  x:
+    forestChannel(station.z) +
+    (station.bank === "east" ? station.offset : -station.offset),
 }));
 
 export type MissionPhase =
@@ -192,13 +206,21 @@ export const canReach = (position: Position, station: number) => {
     Math.hypot(position.x - target.x, position.z - target.z) <= REACH
   );
 };
+export const WATER_HALF = 4.85;
 export const canWalk = ({ x, z }: Position) =>
   Number.isFinite(x) &&
   Number.isFinite(z) &&
   z >= -15 &&
   z <= 20 &&
   x >= -16 &&
-  x <= forestChannel(z) - 4.85;
+  x <= 16 &&
+  Math.abs(x - forestChannel(z)) >= WATER_HALF;
+export const canPaddle = ({ x, z }: Position) =>
+  Number.isFinite(x) &&
+  Number.isFinite(z) &&
+  z >= -14.6 &&
+  z <= 19.6 &&
+  Math.abs(x - forestChannel(z)) <= WATER_HALF - 0.42;
 
 export function advance(s: Mission, c: Command): Mission {
   const elapsed = activeTime(s, c.now);

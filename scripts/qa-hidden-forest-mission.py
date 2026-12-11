@@ -37,15 +37,37 @@ with sync_playwright() as p:
     page.screenshot(path=str(output / 'start.png'))
     action = page.get_by_test_id('forest-interact')
 
-    def repair(index):
+    kayak = page.get_by_test_id('forest-kayak')
+
+    # Station banks alternate in pairs (west, west, east, east, ...), so the
+    # kayak crossing is only part of the route before stations 3, 5, 7, 9, 11.
+    def repair(index, cross):
         if not action.is_visible():
             page.keyboard.down('w')
             try:
-                action.wait_for(state='visible', timeout=28000)
-            except Exception:
-                page.screenshot(path=str(output / f'failed-{index+1}.png'))
-                print(f'Repair {index+1}:', errors, flush=True)
-                raise
+                crossed = False
+                for _ in range(160):
+                    if action.is_visible():
+                        break
+                    if cross and kayak.is_visible() and kayak.is_enabled():
+                        label = kayak.inner_text()
+                        if 'Beach' in label:
+                            page.keyboard.up('w')
+                            page.keyboard.press('e')
+                            page.wait_for_timeout(200)
+                            page.keyboard.down('w')
+                            crossed = True
+                            page.wait_for_timeout(1400)
+                        elif 'Board' in label and not crossed:
+                            page.keyboard.up('w')
+                            page.keyboard.press('e')
+                            page.wait_for_timeout(200)
+                            page.keyboard.down('w')
+                    page.wait_for_timeout(450)
+                else:
+                    page.screenshot(path=str(output / f'failed-{index+1}.png'))
+                    print(f'Repair {index+1}:', errors, flush=True)
+                    raise TimeoutError(f'station {index+1} unreachable')
             finally:
                 page.keyboard.up('w')
         expect(action).to_contain_text('Inspect station')
@@ -56,7 +78,7 @@ with sync_playwright() as p:
 
     if not args.partial_only:
         for i in range(12):
-            repair(i)
+            repair(i, cross=i in (2, 4, 6, 8, 10))
             print(f'Repaired {i+1}/12', flush=True)
             if i in (3, 7):
                 page.wait_for_timeout(1350)
@@ -71,7 +93,7 @@ with sync_playwright() as p:
         raise SystemExit(0)
 
     # Start the Reduced run on the live clock; mock time only once paused.
-    repair(0)
+    repair(0, False)
     page.keyboard.press('Escape')
     expect(main).to_have_attribute('data-phase', 'paused')
     page.clock.install()
