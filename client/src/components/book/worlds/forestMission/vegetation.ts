@@ -17,7 +17,7 @@ export function createGrove(world: T.Scene) {
   const spots = Array.from({ length: 60 }, (_, i) => {
     const side = i % 2 === 0 ? -1 : 1,
       j = Math.floor(i / 2),
-      z = 18.4 - j * 1.57 + noise(i + 103) * 2.4;
+      z = 16.4 - j * 1.57 + noise(i + 103) * 2.4;
     // Keep canopies off the station walking lines on both banks so the chase
     // camera never passes through foliage on the crossing routes.
     const offset =

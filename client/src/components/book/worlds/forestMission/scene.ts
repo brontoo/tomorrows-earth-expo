@@ -381,7 +381,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   let freedTurtle: T.Group | undefined,
     freedTurtleHome = { x: 0, z: 0, dir: 1 },
     turtleFreedAt: number | null = null;
-  let toolWrist: T.Object3D | undefined, heldTool: T.Group | undefined;
+  let heldTool: T.Group | undefined;
   function dressStations() {
     stations.forEach((st, i) => {
       const face = st.bank === "east" ? -1 : 1;
@@ -534,12 +534,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   }
   void fetchModel("mission/field-explorer.glb")
     .then(model => {
-      if (!model) return;
-      avatar.install(model.scene, model.animations);
-      // The held tool hangs off the right wrist during planting.
-      model.scene.traverse(node => {
-        if (!toolWrist && /^wrist[._]?r$/i.test(node.name)) toolWrist = node;
-      });
+      if (model) avatar.install(model.scene, model.animations);
     })
     .catch(() => {
       if (!disposed)
@@ -983,18 +978,14 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
           freedTurtleHome.dir > 0 ? 1.2 : Math.PI - 1.2;
       }
     }
-    if (!heldTool && toolWrist) {
-      const held = cloneProp("shovel.glb", 0.8);
+    if (!heldTool) {
+      // Carried at the character's right side; wrist-bone attachment put the
+      // tool under the terrain because the rig's bone space is offset.
+      const held = cloneProp("shovel.glb", 0.85);
       if (held) {
-        toolWrist.add(held);
-        // Bone space is not world scale; re-measure so the tool stays hand-sized.
-        const heldBox = new T.Box3().setFromObject(held, true),
-          heldSize = heldBox.getSize(new T.Vector3());
-        held.scale.multiplyScalar(
-          0.8 / Math.max(heldSize.x, heldSize.y, heldSize.z, 0.001)
-        );
-        held.position.set(0.01, 0.04, 0.01);
-        held.rotation.set(0.3, 0.2, 1.35);
+        avatar.root.add(held);
+        held.position.set(0.3, 0.52, 0.14);
+        held.rotation.set(0.5, 0, -0.3);
         held.visible = false;
         heldTool = held;
       }
