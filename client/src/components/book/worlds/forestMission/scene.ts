@@ -57,6 +57,15 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const sun = new T.DirectionalLight(0xffe0a1, 2.79);
   sun.position.set(-24, 16, 12);
   world.add(hemisphere, sun);
+  // Image-based lighting baked from the sky dome: every standard material
+  // picks up soft sky ambience, which reads as the illustration's open-air light.
+  const pmrem = new T.PMREMGenerator(renderer);
+  const skyOnly = new T.Scene();
+  addAtmosphere(skyOnly);
+  const environment = pmrem.fromScene(skyOnly, 0.04).texture;
+  world.environment = environment;
+  world.environmentIntensity = 0.55;
+  pmrem.dispose();
   const terrain = new T.PlaneGeometry(145, 84, 146, 84).rotateX(-Math.PI / 2);
   const vertices = terrain.getAttribute("position"),
     tint = new T.Color(),
@@ -199,6 +208,50 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   }
 
   const grove = createGrove(world);
+  // Pneumatophore fields: dense breathing-root spikes along both waterlines,
+  // the signature texture of a grey-mangrove creek at low tide.
+  const spikeGeometry = new T.CylinderGeometry(0.011, 0.036, 0.34, 5).translate(
+    0,
+    0.15,
+    0
+  );
+  const spikeMaterial = new T.MeshStandardMaterial({
+    color: 0x554838,
+    roughness: 0.97,
+  });
+  const spikeTransforms: T.Matrix4[] = [];
+  for (let z = -30; z < 19.5; z += 0.16) {
+    for (const side of [-1, 1]) {
+      const per = 1 + Math.floor(noise(z * 13 + side * 7) * 3);
+      for (let k = 0; k < per; k++) {
+        const seed = z * 91 + k * 17 + side * 31;
+        const x =
+          channel(z) +
+          side * (WATER_HALF - 0.55 + noise(seed) * 3.1) +
+          (noise(seed + 5) - 0.5) * 0.3;
+        const y = bank(x, z);
+        if (y < -0.24 || y > 0.52) continue;
+        object.position.set(x, y - 0.05, z + (noise(seed + 9) - 0.5) * 0.14);
+        object.rotation.set(
+          (noise(seed + 13) - 0.5) * 0.22,
+          noise(seed + 21) * 6.3,
+          (noise(seed + 27) - 0.5) * 0.22
+        );
+        const s = 0.55 + noise(seed + 33) * 1.05;
+        object.scale.set(s, s * (0.72 + noise(seed + 41) * 0.7), s);
+        object.updateMatrix();
+        spikeTransforms.push(object.matrix.clone());
+      }
+    }
+  }
+  const spikes = new T.InstancedMesh(
+    spikeGeometry,
+    spikeMaterial,
+    spikeTransforms.length
+  );
+  spikeTransforms.forEach((m, i) => spikes.setMatrixAt(i, m));
+  spikes.frustumCulled = false;
+  world.add(spikes);
   const groundPebbles = new T.InstancedMesh(
     stoneGeometry,
     standard(0x8e8e74),
@@ -924,6 +977,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     water.uniforms.clock.value = reduced ? 0 : now / 1000;
     water.uniforms.repaired.value = fixed;
     water.uniforms.quality.value = next === "balanced" ? 1 : 0.4;
+    grove.sway(reduced ? 0 : now / 1000);
     if (fixed >= 7) getWildlife();
     for (const { group, x, z, w, type, wings } of wildlife) {
       const enabled = type === "bird" ? fixed >= 9 : fixed >= 8;
@@ -1100,6 +1154,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       renderer.domElement.removeEventListener("pointercancel", upPointer);
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       avatar.dispose();
+      environment.dispose();
       disposeObjects([world, ...detached]);
       renderer.dispose();
       renderer.forceContextLoss();

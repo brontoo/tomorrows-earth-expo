@@ -5,6 +5,20 @@ float hsh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 float field(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),u.x),mix(hsh(i+vec2(0,1)),hsh(i+1.),u.x),u.y);}
 float ripple(vec2 p){return sin(p.x*1.8+p.y*3.1+field(p*1.3)*2.)*.54+sin(p.x*3.6-p.y*4.+field(p*.7)*4.)*.28;}
 `;
+// Shared sky gradient so the water can mirror the same sky the dome draws.
+const skyTone = /* glsl */ `
+vec3 skyTone(vec3 d){
+  float height=max(0.,d.y);
+  vec3 line=vec3(.58,.67,.62), zenith=vec3(.30,.48,.59);
+  vec3 sunDir=normalize(vec3(-.54,.31,-.77));
+  float glow=pow(max(0.,dot(d,sunDir)),5.);
+  vec3 c=mix(line,zenith,smoothstep(0.,.61,height));
+  c=mix(c,vec3(.84,.76,.55),glow*.36);
+  float disc=pow(max(0.,dot(d,sunDir)),240.);
+  c+=vec3(1.,.94,.74)*disc*.85;
+  return c;
+}
+`;
 export const haze = 0xb6ccc7;
 export function addAtmosphere(world: T.Scene) {
   const background = new T.Mesh(
@@ -71,7 +85,7 @@ export function coastWater(sites: T.Vector2[]) {
       quality: { value: 1 },
     },
     vertexShader: `varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: `varying vec3 p;uniform float clock,clarity,repaired,quality;uniform vec2 sites[12];${weather}
+    fragmentShader: `varying vec3 p;uniform float clock,clarity,repaired,quality;uniform vec2 sites[12];${weather}${skyTone}
     void main(){
       float d=abs(p.x-2.2*sin(p.z*.16));
       float bed=.66-1.59*exp(-pow(d/4.55,2.));
@@ -90,7 +104,10 @@ export function coastWater(sites: T.Vector2[]) {
       float foam=pow(.5+.5*sin(a.y*5.2+small*5.6+a.x*1.2-clock*.7),13.)*(.32+soft*.68);
       float caustic=pow(.5+.5*sin(a.x*15.+a.y*9.+small*5.),8.)*pow(.5+.5*sin(a.x*7.-a.y*14.3+soft*4.+clock),7.);
       float glint=pow(max(0.,dot(reflect(-normalize(vec3(-.54,.36,-.77)),n),v)),27.);
-      c=mix(c,vec3(.66,.76,.7),grazing*mix(.11,.30,recovery)+(foam*.19+glint*.20)*(recovery*.8+.2));
+      vec3 mirror=skyTone(reflect(-v,n));
+      c=mix(c,mirror,grazing*mix(.10,.46,recovery));
+      c=mix(c,mirror*vec3(1.05,1.04,1.),grazing*grazing*mix(.04,.22,recovery));
+      c=mix(c,vec3(.90,.95,.89),(foam*.19+glint*.20)*(recovery*.8+.2));
       c+=recovery*quality*caustic*vec3(.23,.38,.32)*(1.-smoothstep(.2,1.2,depth));
       c=mix(c,vec3(.55,.64,.60),smoothstep(29.,104.,distance(p,cameraPosition))*.92);
       float alpha=mix(.99,mix(.13,.63,smoothstep(.0,1.17,depth)),recovery)+grazing*.06;

@@ -104,12 +104,18 @@ export function createGrove(world: T.Scene) {
       const mask = new Float32Array(pos.count).fill(leaves ? 1 : 0);
       geom.setAttribute("forestLeaf", new T.BufferAttribute(mask, 1));
       material.onBeforeCompile = shader => {
+        shader.uniforms.uSway = { value: 0 };
+        material.userData.sway = shader.uniforms.uSway;
         shader.vertexShader =
-          "attribute float forestLeaf; varying float vForestLeaf; varying vec3 vTreeCoord; varying float vForestHealth;\n" +
+          "uniform float uSway; attribute float forestLeaf; varying float vForestLeaf; varying vec3 vTreeCoord; varying float vForestHealth;\n" +
           shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\nvForestLeaf=forestLeaf; vTreeCoord=position; vForestHealth=instanceColor.r;"
+          `#include <begin_vertex>
+          vForestLeaf=forestLeaf; vTreeCoord=position; vForestHealth=instanceColor.r;
+          float swayW=vForestLeaf*smoothstep(.4,2.2,position.y);
+          transformed.x+=sin(uSway*1.35+position.x*1.7+position.z*2.3)*.024*swayW;
+          transformed.z+=cos(uSway*1.12+position.z*1.9+position.x*1.1)*.018*swayW;`
         );
         shader.fragmentShader =
           "varying float vForestLeaf; varying vec3 vTreeCoord; varying float vForestHealth;\n" +
@@ -217,5 +223,12 @@ export function createGrove(world: T.Scene) {
     spotsShadow.count = visible.length;
     spotsShadow.instanceMatrix.needsUpdate = true;
   }
-  return { add, update };
+  function sway(time: number) {
+    for (const batch of batches) {
+      const uniform = (batch.mesh.material as T.MeshStandardMaterial).userData
+        .sway as { value: number } | undefined;
+      if (uniform) uniform.value = time;
+    }
+  }
+  return { add, update, sway };
 }
