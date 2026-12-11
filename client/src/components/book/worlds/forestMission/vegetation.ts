@@ -183,14 +183,14 @@ export function createGrove(world: T.Scene) {
         const t = treeList[visible[j]],
           dist = Math.hypot(t.x - camera.position.x, t.z - camera.position.z);
         const desired =
-          hasHero && j === 0 && dist < 12
+          hasHero && j < 2 && dist < 13.5
             ? 2
-            : hasLow && j < 3 && dist < 23
+            : hasLow && j < 6 && dist < 24
               ? 1
               : 0;
         if (desired !== batch.lod) continue;
         const fade = T.MathUtils.clamp(recovery / 11, 0, 1),
-          young = t.initial ? 1 : Math.min(1, 0.63 + fade * 0.41);
+          young = t.initial ? 1 : Math.min(1.08, 0.63 + fade * 0.49);
         transform.position.set(t.x, bank(t.x, t.z) - 0.08, t.z);
         transform.rotation.set(0, t.rot, 0);
         transform.scale.setScalar(t.size * young);

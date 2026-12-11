@@ -102,6 +102,9 @@ export function coastWater(sites: T.Vector2[]) {
       vec3 n=normalize(vec3(-wave1*.054,1.,wave2*.034));
       vec3 v=normalize(cameraPosition-p);float grazing=pow(1.-clamp(dot(n,v),0.,1.),3.);
       float foam=pow(.5+.5*sin(a.y*5.2+small*5.6+a.x*1.2-clock*.7),13.)*(.32+soft*.68);
+      float lap=1.-smoothstep(.0,.10,depth);
+      float lapWave=pow(.5+.5*sin(depth*95.-clock*1.6+small*4.2),6.);
+      foam=min(1.,foam+lap*lapWave*.85);
       float caustic=pow(.5+.5*sin(a.x*15.+a.y*9.+small*5.),8.)*pow(.5+.5*sin(a.x*7.-a.y*14.3+soft*4.+clock),7.);
       float glint=pow(max(0.,dot(reflect(-normalize(vec3(-.54,.36,-.77)),n),v)),27.);
       vec3 mirror=skyTone(reflect(-v,n));

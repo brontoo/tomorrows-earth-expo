@@ -51,9 +51,9 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.AgXToneMapping;
-  renderer.toneMappingExposure = 1.01;
+  renderer.toneMappingExposure = 1.05;
   host.appendChild(renderer.domElement);
-  const hemisphere = new T.HemisphereLight(0xe7f2e4, 0x334641, 1.07);
+  const hemisphere = new T.HemisphereLight(0xe9f2e2, 0x3a4a42, 1.07);
   const sun = new T.DirectionalLight(0xffe0a1, 2.79);
   sun.position.set(-24, 16, 12);
   world.add(hemisphere, sun);
