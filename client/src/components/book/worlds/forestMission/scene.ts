@@ -6,6 +6,7 @@ import {
 } from "../forestTerrain";
 import {
   canPaddle,
+  canReach,
   canWalk,
   START,
   stations,
@@ -344,28 +345,32 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     holder.scale.setScalar(factor);
     return holder;
   }
-  void Promise.all(
-    [
-      "water-treatment-station.glb",
-      "litter-bin.glb",
-      "water-bottle.glb",
-      "drinks-can.glb",
-      "plastic-crate.glb",
-      "hawksbill-turtle.glb",
-      "shovel.glb",
-      "kayak.glb",
-      "kayak-paddle.glb",
-    ].map(file =>
-      load(PROP_DIR + file)
-        .then(model => {
-          if (model) propLib.set(file, model);
-        })
-        .catch(() => {})
-    )
-  ).then(() => {
-    if (disposed) return;
-    dressStations();
-    buildKayak();
+  // Deferred past the synchronous setup: fetchModel uses the loader and
+  // abort controller declared below, so loading must not start in the TDZ.
+  queueMicrotask(() => {
+    void Promise.all(
+      [
+        "water-treatment-station.glb",
+        "litter-bin.glb",
+        "water-bottle.glb",
+        "drinks-can.glb",
+        "plastic-crate.glb",
+        "hawksbill-turtle.glb",
+        "shovel.glb",
+        "kayak.glb",
+        "kayak-paddle.glb",
+      ].map(file =>
+        load(PROP_DIR + file)
+          .then(model => {
+            if (model) propLib.set(file, model);
+          })
+          .catch(() => {})
+      )
+    ).then(() => {
+      if (disposed) return;
+      dressStations();
+      buildKayak();
+    });
   });
   function cloneProp(file: string, size: number) {
     const source = propLib.get(file);
@@ -373,6 +378,10 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     const clone = source.clone(true);
     return normalize(clone, size);
   }
+  let freedTurtle: T.Group | undefined,
+    freedTurtleHome = { x: 0, z: 0, dir: 1 },
+    turtleFreedAt: number | null = null;
+  let toolWrist: T.Object3D | undefined, heldTool: T.Group | undefined;
   function dressStations() {
     stations.forEach((st, i) => {
       const face = st.bank === "east" ? -1 : 1;
@@ -402,7 +411,41 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
             face > 0 ? 0.62 : -0.62 + Math.PI,
             state
           );
+        // Broken: the downpipe lies detached in a murky leak on the mud.
+        const fallen = cloneProp("downpipe.glb", 0.62);
+        if (fallen) {
+          fallen.position.set(face * 0.42, 0.02, -0.02);
+          fallen.rotation.set(0, face > 0 ? -0.9 : Math.PI + 0.9, 1.32);
+          worn.add(fallen);
+        }
+        const leak = prop(
+          new T.CircleGeometry(0.31, 16).rotateX(-Math.PI / 2),
+          flat(0x6f7a5c),
+          face * 0.2,
+          0.012,
+          -0.38,
+          1,
+          1,
+          1,
+          worn
+        );
+        leak.material.transparent = true;
+        leak.material.opacity = 0.55;
+        // Repaired: the downpipe is reattached with a clear stream running out.
         put("downpipe.glb", 0.62, face * 0.34, -0.35, face > 0 ? -0.4 : Math.PI + 0.4, fixed);
+        const stream = prop(
+          box,
+          flat(0x8fd0bd),
+          face * 0.3,
+          0.014,
+          -0.66,
+          0.09,
+          0.012,
+          0.6,
+          fixed
+        );
+        stream.material.transparent = true;
+        stream.material.opacity = 0.5;
       } else if (st.kind === "litter") {
         put("water-bottle.glb", 0.34, 0.35, 0.3, 0.7, worn);
         put("drinks-can.glb", 0.26, -0.42, 0.18, 2.1, worn);
@@ -410,9 +453,19 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         put("plastic-crate.glb", 0.5, -0.2, 0.48, 0.3, worn);
         for (const state of [worn, fixed])
           put("litter-bin.glb", 0.85, face * 1.05, 0.72, face > 0 ? -0.5 : 0.5, state);
+        // Collected litter ends up in and around the bin after the cleanup.
+        put("water-bottle.glb", 0.2, face * 0.82, 0.5, 2.4, fixed);
+        put("drinks-can.glb", 0.16, face * 1.27, 0.55, 0.4, fixed);
       } else if (st.kind === "turtle") {
         put("hawksbill-turtle.glb", 0.92, 0, 0.18, face > 0 ? 0.35 : Math.PI - 0.35, worn);
-        put("hawksbill-turtle.glb", 0.92, face * 0.4, -0.5, face > 0 ? 1.2 : Math.PI - 1.2, fixed);
+        const free = cloneProp("hawksbill-turtle.glb", 0.92);
+        if (free) {
+          free.position.set(face * 0.4, 0, -0.5);
+          free.rotation.y = face > 0 ? 1.2 : Math.PI - 1.2;
+          fixed.add(free);
+          freedTurtle = free;
+          freedTurtleHome = { x: face * 0.4, z: -0.5, dir: face };
+        }
         for (let j = 0; j < 2; j++) {
           const ring = prop(
             strap,
@@ -481,7 +534,12 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   }
   void fetchModel("mission/field-explorer.glb")
     .then(model => {
-      if (model) avatar.install(model.scene, model.animations);
+      if (!model) return;
+      avatar.install(model.scene, model.animations);
+      // The held tool hangs off the right wrist during planting.
+      model.scene.traverse(node => {
+        if (!toolWrist && /^wrist[._]?r$/i.test(node.name)) toolWrist = node;
+      });
     })
     .catch(() => {
       if (!disposed)
@@ -904,6 +962,51 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         );
         group.rotation.y = Math.cos(t * 0.6 + w) * 0.22 + w;
       }
+    }
+    if (freedTurtle) {
+      const turtleStation = stations.findIndex(st => st.kind === "turtle");
+      if (fixed > turtleStation && turtleStation >= 0) {
+        if (turtleFreedAt === null) turtleFreedAt = now;
+        // Once freed the turtle slips toward the creek and settles underwater.
+        const swim = reduced ? 9 : (now - turtleFreedAt) / 1000,
+          drift = Math.min(2.9, swim * 0.5);
+        freedTurtle.position.x = freedTurtleHome.x + freedTurtleHome.dir * drift;
+        freedTurtle.position.y =
+          -Math.min(0.26, drift * 0.11) +
+          (reduced ? 0 : Math.sin(now / 390) * 0.028);
+        freedTurtle.rotation.y =
+          freedTurtleHome.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      } else if (turtleFreedAt !== null) {
+        turtleFreedAt = null;
+        freedTurtle.position.set(freedTurtleHome.x, 0, freedTurtleHome.z);
+        freedTurtle.rotation.y =
+          freedTurtleHome.dir > 0 ? 1.2 : Math.PI - 1.2;
+      }
+    }
+    if (!heldTool && toolWrist) {
+      const held = cloneProp("shovel.glb", 0.8);
+      if (held) {
+        toolWrist.add(held);
+        // Bone space is not world scale; re-measure so the tool stays hand-sized.
+        const heldBox = new T.Box3().setFromObject(held, true),
+          heldSize = heldBox.getSize(new T.Vector3());
+        held.scale.multiplyScalar(
+          0.8 / Math.max(heldSize.x, heldSize.y, heldSize.z, 0.001)
+        );
+        held.position.set(0.01, 0.04, 0.01);
+        held.rotation.set(0.3, 0.2, 1.35);
+        held.visible = false;
+        heldTool = held;
+      }
+    }
+    if (heldTool) {
+      const site = stations[fixed];
+      heldTool.visible = Boolean(
+        !kayakState.boarded &&
+          site &&
+          site.kind === "plant" &&
+          canReach(position, site.id)
+      );
     }
     const recovery = fixed >= 12 ? 10.5 + ending * 1.5 : fixed;
     grove.update(recovery, next === "reduced", camera, position);

@@ -71,10 +71,15 @@ with sync_playwright() as p:
             finally:
                 page.keyboard.up('w')
         expect(action).to_contain_text('Inspect station')
+        if index in (0, 6, 9):
+            page.screenshot(path=str(output / f'near-{index+1}.png'))
         page.keyboard.press('e')
         expect(action).not_to_contain_text('Inspect station')
         page.keyboard.press('e')
         expect(main).to_have_attribute('data-repairs', str(index + 1))
+        if index in (0, 6, 9):
+            page.wait_for_timeout(1700)
+            page.screenshot(path=str(output / f'fixed-{index+1}.png'))
 
     if not args.partial_only:
         for i in range(12):

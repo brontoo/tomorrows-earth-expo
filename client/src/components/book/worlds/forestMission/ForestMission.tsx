@@ -7,12 +7,17 @@ import {
   BookOpen,
   Clock3,
   Compass,
+  Flag,
+  Grab,
   Leaf,
   Mouse,
   Pause,
   RotateCcw,
+  Scissors,
   Settings2,
+  Shovel,
   Sparkles,
+  Wrench,
   Zap,
 } from "lucide-react";
 import { Link } from "wouter";
@@ -33,6 +38,14 @@ import "./forest-mission.css";
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 const walkKeys = /^(Key[WASD]|Arrow(?:Up|Down|Left|Right))$/;
+// The field depot issues one tool per kind of repair work.
+const depotTools = [
+  { kind: "runoff", label: "Pipe wrench", Icon: Wrench },
+  { kind: "litter", label: "Litter picker", Icon: Grab },
+  { kind: "turtle", label: "Safety scissors", Icon: Scissors },
+  { kind: "plant", label: "Shovel", Icon: Shovel },
+  { kind: "habitat", label: "Marker flags", Icon: Flag },
+] as const;
 function format(ms: number) {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -379,6 +392,33 @@ export default function ForestMission() {
         </div>
         <progress max={100} value={health} aria-label="Forest health" />
       </aside>
+      {mission.phase === "active" && (
+        <aside
+          className="fm-depot"
+          aria-label="Tool depot"
+          data-testid="forest-depot"
+        >
+          <span className="fm-depot-title">
+            <Shovel size={15} /> Tool depot
+          </span>
+          <ul>
+            {depotTools.map(({ kind, label, Icon }) => {
+              const wanted = current?.kind === kind;
+              return (
+                <li
+                  key={kind}
+                  data-active={wanted}
+                  data-equipped={wanted && near}
+                >
+                  <Icon size={15} />
+                  <span>{label}</span>
+                  <b>{wanted ? (near ? "Equipped" : "Needed") : ""}</b>
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
+      )}
       <div className="fm-stations" aria-hidden="true">
         {stations.map(st => (
           <button
