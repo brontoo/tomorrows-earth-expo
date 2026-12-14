@@ -41,7 +41,8 @@ export function kayakMotion() {
 }
 
 export function paddleWater(world: T.Scene) {
-  const ringPool = Array.from({ length: 6 }, () => ({ x: 0, z: 0, life: 0 }));
+  // A small, preallocated wake pool: no geometries or meshes are created during paddling.
+  const ringPool = Array.from({ length: 16 }, () => ({ x: 0, z: 0, life: 0, strength: 1 }));
   const dropPool = Array.from({ length: 24 }, () => ({
     x: 0,
     y: 0,
@@ -89,6 +90,7 @@ export function paddleWater(world: T.Scene) {
         x,
         z,
         life: 0.8,
+        strength: 1,
       });
       for (let i = 0; i < 4; i++) {
         const angle = i * 2.4 + nextRing;
@@ -103,6 +105,16 @@ export function paddleWater(world: T.Scene) {
         });
       }
     },
+    // Gentle stern wake between strokes. Reuses the same batched ripple mesh
+    // without spawning the spray particles reserved for paddle contact.
+    wake(x: number, z: number) {
+      Object.assign(ringPool[nextRing++ % ringPool.length], {
+        x,
+        z,
+        life: 0.8,
+        strength: 0.38,
+      });
+    },
     update(dt: number) {
       let r = 0,
         d = 0;
@@ -110,9 +122,10 @@ export function paddleWater(world: T.Scene) {
         if ((p.life = Math.max(0, p.life - dt)) === 0) continue;
         const age = 1 - p.life / 0.8;
         dummy.position.set(p.x, WATERLINE + 0.009, p.z);
-        dummy.scale.setScalar(0.14 + 0.71 * age);
+        dummy.scale.setScalar((0.14 + 0.71 * age) * (p.strength < 1 ? 0.78 : 1));
         dummy.updateMatrix();
-        fade.setX(r, (1 - age) * 0.49);
+        // Soft ease-out makes the ripples dissolve rather than disappear abruptly.
+        fade.setX(r, (1 - age) * (1 - age) * 0.49 * p.strength);
         ring.setMatrixAt(r++, dummy.matrix);
       }
       for (const p of dropPool) {
