@@ -17,8 +17,8 @@ export function explorer() {
     idle: T.AnimationAction | undefined,
     walk: T.AnimationAction | undefined,
     act: T.AnimationAction | undefined;
-  let walked = false,
-    actionFrame = -1,
+  let actionFrame = -1,
+    locomotion = 0,
     reduce = false;
   return {
     root,
@@ -41,8 +41,9 @@ export function explorer() {
       idle = action("Idle_Neutral");
       walk = action("Walk");
       act = action("Interact");
-      idle?.play();
-      walk?.play().setEffectiveWeight(0);
+      idle?.reset().play().setEffectiveWeight(1);
+      walk?.reset().play().setEffectiveWeight(0);
+      locomotion = 0;
       act?.setLoop(T.LoopOnce, 1);
       if (act) act.clampWhenFinished = false;
       mixer.update(0.001);
@@ -54,13 +55,20 @@ export function explorer() {
       repairs: number
     ) {
       if (!mixer) return;
-      if (walked !== moving || reduce !== motionReduced) {
-        walked = moving;
-        reduce = motionReduced;
-        if (walk) walk.enabled = true;
-        if (idle) idle.enabled = true;
-        walk?.setEffectiveWeight(moving ? 1 : 0);
-        idle?.setEffectiveWeight(moving ? 0 : 1);
+      // Smooth the locomotion blend every tick rather than snapping the pose
+      // on a key transition. This keeps the original licensed rig/clips intact.
+      const delta = T.MathUtils.clamp(dt, 0, 0.05);
+      locomotion += ((moving ? 1 : 0) - locomotion) * (1 - Math.exp(-11 * delta));
+      if (Math.abs(locomotion - (moving ? 1 : 0)) < 0.001)
+        locomotion = moving ? 1 : 0;
+      reduce = motionReduced;
+      if (walk) {
+        walk.enabled = true;
+        walk.setEffectiveWeight(locomotion);
+      }
+      if (idle) {
+        idle.enabled = true;
+        idle.setEffectiveWeight(1 - locomotion);
       }
       if (actionFrame !== repairs) {
         if (
@@ -74,7 +82,10 @@ export function explorer() {
       }
       if (moving) act?.stop();
       // Reduced motion keeps essential walking while removing idle/gesture motion.
-      if (moving || !motionReduced) mixer.update(dt);
+      // Update during the blend-out even when motion is reduced, otherwise the
+      // last walking pose can freeze when the player stops.
+      if (moving || locomotion > 0.001 || !motionReduced)
+        mixer.update(delta);
     },
     dispose() {
       mixer?.stopAllAction();
