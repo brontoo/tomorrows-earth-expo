@@ -20,6 +20,7 @@ import {
 import { explorer } from "./player";
 import { createGrove } from "./vegetation";
 import { addAtmosphere, coastSand, coastWater, haze } from "./coast";
+import { damping, kayakMotion, paddleWater } from "./kayakMotion";
 
 import { createAutoQuality, type Quality, type RenderQuality } from "./quality";
 type Inputs = {
@@ -774,6 +775,10 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const kayakGroup = new T.Group();
   kayakGroup.position.set(kayakState.x, 0.17, kayakState.z);
   world.add(kayakGroup);
+  const ferryMotion = kayakMotion();
+  let paddleModel: T.Group | undefined;
+  let paddleFx: ReturnType<typeof paddleWater> | undefined;
+  const bladePoint = new T.Vector3();
   function buildKayak() {
     const hull = cloneProp("kayak.glb", 2.85);
     if (hull) kayakGroup.add(hull);
@@ -782,6 +787,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       paddle.position.set(0, 0.34, 0.1);
       paddle.rotation.set(0.5, 0.2, 1.25);
       kayakGroup.add(paddle);
+      paddleModel = paddle;
     }
   }
   const kayakGroupPrev = { x: kayakState.x, z: kayakState.z };
@@ -812,6 +818,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       }
       kayakState.boardSide = Math.sign(position.x - channel(position.z)) || -1;
       kayakState.boarded = true;
+      ferryMotion.reset(Math.atan2(kayakState.boardSide, 0));
       position = { x: kayakState.x, z: kayakState.z };
     }
     opts.onPosition({ ...position });
@@ -836,6 +843,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const playerPoint = new T.Vector3(),
     eye = new T.Vector3(),
     look = new T.Vector3(),
+    ferryLook = new T.Vector3(),
     markerPoint = new T.Vector3();
   let width = 1,
     height = 1;
@@ -911,7 +919,8 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const heading = () =>
     yaw +
     Math.atan2(channel(position.z - 0.6) - channel(position.z + 0.6), 1.2);
-  function orient(snap = false, ending = 0) {
+  let ferryCamera = false;
+  function orient(snap = false, ending = 0, ferry = false, dt = 0) {
     const ground = kayakState.boarded
       ? 0.2 + Math.sin(lastNow / 620) * 0.024
       : bank(position.x, position.z);
@@ -941,8 +950,13 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       look.lerp(overlook, fly);
     }
     if (snap) camera.position.copy(eye);
-    else camera.position.lerp(eye, 0.21);
-    camera.lookAt(look);
+    else camera.position.lerp(eye, ferry ? damping(11, dt) : 0.21);
+    if (ferry) {
+      if (!ferryCamera) ferryLook.copy(look);
+      else ferryLook.lerp(look, damping(14, dt));
+    }
+    ferryCamera = ferry;
+    camera.lookAt(ferry ? ferryLook : look);
     avatar.root.position.copy(playerPoint);
     contact.position.set(position.x, ground + 0.021, position.z);
   }
@@ -1042,12 +1056,49 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
           study.position.x - position.x,
           study.position.z - position.z
         ) < 10;
+    const previousX = position.x, previousZ = position.z;
     move(dt, now);
+    const ferryVisuals = kayakState.boarded && next !== "reduced" && !reduced;
     kayakGroup.visible = true;
     kayakGroup.position.set(kayakState.x, kayakState.boarded ? ground2(lastNow) : 0.17, kayakState.z);
-    kayakGroup.rotation.y = kayakState.boarded
-      ? Math.atan2(-(position.x - kayakGroupPrev.x), -(position.z - kayakGroupPrev.z)) || kayakState.angle
-      : kayakState.angle;
+    if (ferryVisuals) {
+      const dx = position.x - previousX, dz = position.z - previousZ;
+      const stroke = ferryMotion.advance(dx, dz, dt);
+      const wave = Math.sin(stroke.wave);
+      kayakGroup.rotation.set(
+        Math.cos(stroke.wave * 2) * 0.023 * stroke.strength,
+        stroke.yaw,
+        wave * 0.052 * stroke.strength,
+        "YXZ"
+      );
+      if (paddleModel) {
+        paddleModel.position.set(0, 0.48, 0.1);
+        paddleModel.rotation.set(0, Math.cos(stroke.wave) * 0.38 * stroke.strength, wave * 0.69 * stroke.strength, "YXZ");
+        if (next === "balanced" && stroke.contact && opts.isActive()) {
+          // The paddle spans the local X axis; hit at the blade, not at the hull center.
+          bladePoint
+            .set(stroke.contact * 0.89, 0, 0)
+            .applyQuaternion(paddleModel.quaternion)
+            .add(paddleModel.position);
+          kayakGroup.localToWorld(bladePoint);
+          if (canPaddle({ x: bladePoint.x, z: bladePoint.z })) {
+            paddleFx ??= paddleWater(world);
+            const length = Math.hypot(dx, dz) || 1;
+            paddleFx.splash(bladePoint.x, bladePoint.z, dx / length, dz / length);
+          }
+        }
+      }
+    } else {
+      kayakGroup.rotation.set(0, kayakState.boarded
+        ? Math.atan2(-(position.x - kayakGroupPrev.x), -(position.z - kayakGroupPrev.z)) || kayakState.angle
+        : kayakState.angle, 0, "XYZ");
+      if (paddleModel) {
+        paddleModel.position.set(0, 0.34, 0.1);
+        paddleModel.rotation.set(0.5, 0.2, 1.25, "XYZ");
+      }
+    }
+    if (next !== "balanced" || reduced) paddleFx?.clear();
+    else if (opts.isActive()) paddleFx?.update(dt);
     kayakGroupPrev.x = position.x;
     kayakGroupPrev.z = position.z;
     avatar.root.visible = !kayakState.boarded;
@@ -1060,7 +1111,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         : reduced
           ? 1
           : Math.min(1, (now - finishStart) / 3700);
-    orient(reduced, ending);
+    orient(reduced, ending, ferryVisuals, dt);
     const target =
       fixed < 4
         ? fixed * 0.087
@@ -1233,6 +1284,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       kayakState.x = channel(14.2) - (WATER_HALF - 0.5);
       kayakState.z = 14.2;
       kayakState.boarded = false;
+      paddleFx?.clear();
       kayakGroup.position.set(kayakState.x, 0.17, kayakState.z);
       yaw = 0;
       pitch = 0.21;
