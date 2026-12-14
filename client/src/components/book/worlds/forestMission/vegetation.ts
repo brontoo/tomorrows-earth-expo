@@ -4,6 +4,7 @@ import {
   forestChannel as channel,
 } from "../forestTerrain";
 import type { Position } from "./mission";
+import type { RenderQuality } from "./quality";
 
 function noise(n: number) {
   const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -77,7 +78,7 @@ export function createGrove(world: T.Scene) {
   const point = new T.Vector3(),
     last = new T.Vector3(Infinity, 0, 0);
   let lastCount = -1,
-    lastMode = false,
+    lastMode: RenderQuality | undefined,
     version = 0,
     lastVersion = -1;
 
@@ -133,6 +134,8 @@ export function createGrove(world: T.Scene) {
       };
       const mesh = new T.InstancedMesh(geom, material, spots.length);
       mesh.count = 0;
+      // Allocate instance colors before Three compiles even an empty LOD batch.
+      mesh.setColorAt(0, color);
       mesh.frustumCulled = false;
       // Full-quality devices light the grove with real sun shadows.
       mesh.castShadow = true;
@@ -144,7 +147,7 @@ export function createGrove(world: T.Scene) {
   }
   function update(
     recovery: number,
-    reduced: boolean,
+    quality: RenderQuality,
     camera: T.Camera,
     position: Position
   ) {
@@ -153,14 +156,15 @@ export function createGrove(world: T.Scene) {
     if (
       last.distanceToSquared(point) < 0.52 &&
       lastCount === healthSteps &&
-      lastMode === reduced &&
+      lastMode === quality &&
       version === lastVersion
     )
       return;
     last.copy(point);
     lastCount = healthSteps;
-    lastMode = reduced;
+    lastMode = quality;
     lastVersion = version;
+    const reduced = quality === "reduced";
     const density = Math.min(
       ranks.length,
       pre + Math.floor(recovery * (reduced ? 1.23 : 2.15))
@@ -177,7 +181,7 @@ export function createGrove(world: T.Scene) {
         );
       })
     );
-    const hasHero = !reduced && batches.some(b => b.lod === 2),
+    const hasHero = quality === "balanced" && batches.some(b => b.lod === 2),
       hasLow = !reduced && batches.some(b => b.lod === 1);
     for (const batch of batches) {
       let count = 0;
@@ -187,7 +191,7 @@ export function createGrove(world: T.Scene) {
         const desired =
           hasHero && j < 2 && dist < 13.5
             ? 2
-            : hasLow && j < 6 && dist < 24
+            : hasLow && j < (quality === "standard" ? 2 : 6) && dist < 24
               ? 1
               : 0;
         if (desired !== batch.lod) continue;
@@ -206,6 +210,7 @@ export function createGrove(world: T.Scene) {
         batch.mesh.setColorAt(count++, color);
       }
       batch.mesh.count = count;
+      batch.mesh.visible = count > 0;
       batch.mesh.instanceMatrix.needsUpdate = true;
       if (batch.mesh.instanceColor) batch.mesh.instanceColor.needsUpdate = true;
     }

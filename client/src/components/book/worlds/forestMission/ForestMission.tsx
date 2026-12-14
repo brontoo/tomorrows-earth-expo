@@ -33,7 +33,8 @@ import {
   type Command,
   type Position,
 } from "./mission";
-import { mountMissionScene, type Quality } from "./scene";
+import { mountMissionScene } from "./scene";
+import { initialQuality, type Quality } from "./quality";
 import "./forest-mission.css";
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
@@ -62,10 +63,7 @@ export default function ForestMission() {
   const [position, setPosition] = useState(START);
   const [kayak, setKayak] = useState({ near: false, boarded: false, canBeach: false });
   const [quality, setQuality] = useState<Quality>(() =>
-    matchMedia("(pointer: coarse)").matches ||
-    (navigator.hardwareConcurrency || 8) <= 4
-      ? "reduced"
-      : "balanced"
+    initialQuality(matchMedia("(pointer: coarse)").matches)
   );
   const [reduced, setReduced] = useState(
     () => matchMedia(reducedQuery).matches
@@ -132,6 +130,7 @@ export default function ForestMission() {
         canMove: () =>
           cached.current.phase === "active" && settings.current.movement,
         isFinished: () => cached.current.phase === "restored",
+        isActive: () => cached.current.phase === "active",
         stationElements: markerElements.current,
         onPosition(next: Position) {
           setPosition(next);
@@ -598,6 +597,7 @@ export default function ForestMission() {
                     value={quality}
                     onChange={e => setQuality(e.target.value as Quality)}
                   >
+                    <option value="auto">Auto</option>
                     <option value="balanced">Balanced</option>
                     <option value="reduced">Reduced</option>
                   </select>

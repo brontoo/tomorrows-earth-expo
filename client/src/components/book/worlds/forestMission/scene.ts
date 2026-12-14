@@ -21,13 +21,14 @@ import { explorer } from "./player";
 import { createGrove } from "./vegetation";
 import { addAtmosphere, coastSand, coastWater, haze } from "./coast";
 
-export type Quality = "balanced" | "reduced";
+import { createAutoQuality, type Quality, type RenderQuality } from "./quality";
 type Inputs = {
   getFixed(): number;
   getQuality(): Quality;
   motionReduced(): boolean;
   canMove(): boolean;
   isFinished(): boolean;
+  isActive(): boolean;
   stationElements: (HTMLElement | null)[];
   onPosition(position: Position): void;
   onIssue(message: string): void;
@@ -59,7 +60,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   // Shadow maps cost a second render of every caster, so only the full
   // quality tier pays for them; reduced keeps the painted blob shadows.
   renderer.shadowMap.enabled = opts.getQuality() === "balanced";
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.type = T.PCFShadowMap;
   host.appendChild(renderer.domElement);
   const hemisphere = new T.HemisphereLight(0xe9f2e2, 0x3a4a42, 1.07);
   const sun = new T.DirectionalLight(0xffe0a1, 2.79);
@@ -628,8 +629,8 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   let streamedLow = false,
     streamedHero = false,
     streamedRoots = false;
-  function loadDetail(fixed: number, balanced: boolean) {
-    if (balanced && !streamedLow) {
+  function loadDetail(fixed: number, detail: boolean, balanced: boolean) {
+    if (detail && !streamedLow) {
       streamedLow = true;
       void load("grey-mangrove-low.glb")
         .then(tree => {
@@ -825,7 +826,10 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     lastNow = 0,
     lastReact = 0,
     frame = 0,
-    quality: Quality | undefined;
+    quality: RenderQuality | undefined;
+  let selection: Quality | undefined,
+    auto = createAutoQuality(),
+    wasSampling = false;
   let clarity = 0,
     finishStart: number | null = null,
     poseAngle = 0;
@@ -883,6 +887,12 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     composer.addPass(new UnrealBloomPass(bloomSize, 0.34, 0.5, 0.92));
     composer.addPass(new OutputPass());
     return composer;
+  }
+  function disposeComposer() {
+    if (!composer) return;
+    for (const pass of composer.passes) pass.dispose();
+    composer.dispose();
+    composer = null;
   }
   function resize() {
     width = Math.max(1, host.clientWidth);
@@ -998,21 +1008,33 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   }
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
-    if (quality === "reduced" && now - lastNow < 32) return;
-    const dt = Math.min(0.18, (now - (lastNow || now)) / 1000);
+    const requested = opts.getQuality();
+    if (selection !== requested) {
+      selection = requested;
+      if (requested === "auto") auto = createAutoQuality();
+    }
+    const gap = lastNow ? now - lastNow : 0;
+    const sampling = requested === "auto" && !document.hidden && opts.isActive();
+    if (sampling && wasSampling) auto.observe(gap);
+    else if (wasSampling) auto.clearSample();
+    wasSampling = sampling;
+    const next = requested === "auto" ? auto.current() : requested;
+    if (quality === next && next === "reduced" && gap < 32) return;
+    const dt = Math.min(0.18, gap / 1000);
     lastNow = now;
-    const next = opts.getQuality();
     if (quality !== next) {
       quality = next;
+      renderer.domElement.dataset.renderQuality = next;
       renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, next === "reduced" ? 0.8 : 1.25)
+        Math.min(window.devicePixelRatio || 1, next === "reduced" ? 0.8 : next === "standard" ? 1 : 1.25)
       );
       applyShadowMode(next === "balanced");
+      if (next !== "balanced") disposeComposer();
       resize();
     }
     const fixed = opts.getFixed(),
       reduced = opts.motionReduced();
-    loadDetail(fixed, next === "balanced");
+    loadDetail(fixed, next !== "reduced", next === "balanced");
     if (study)
       study.visible =
         next === "balanced" &&
@@ -1131,7 +1153,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       );
     }
     const recovery = fixed >= 12 ? 10.5 + ending * 1.5 : fixed;
-    grove.update(recovery, next === "reduced", camera, position);
+    grove.update(recovery, next, camera, position);
     for (let i = 0; i < stations.length; i++) {
       debris[i].visible = i >= fixed;
       fixes[i].visible = i < fixed;
@@ -1233,7 +1255,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       avatar.dispose();
       environment.dispose();
-      composer?.dispose();
+      disposeComposer();
       disposeObjects([world, ...detached]);
       renderer.dispose();
       renderer.forceContextLoss();
