@@ -24,6 +24,9 @@ import { EXPO_PATH, GAME_PATH, readAuthDestination } from "@/lib/authDestination
 export default function Login() {
   const requested = readAuthDestination(useSearch());
   const destination = requested ?? GAME_PATH;
+  // The standalone forest mission is a public learning preview, not a dashboard.
+  // Offer a direct route for testers who arrived via an old login redirect.
+  const publicMissionPreview = destination === "/eco-journey/abu-dhabi-world/mission";
   const expo = destination === EXPO_PATH || destination === "/dashboard" ||
     destination.startsWith("/innovation-hub") || destination.startsWith("/project-submission");
   const signupHref = requested ? `/signup?redirectTo=${encodeURIComponent(requested)}` : "/signup";
@@ -195,6 +198,14 @@ export default function Login() {
                 )}
               </button>
             </form>
+            {publicMissionPreview && (
+              <div className="entry-signup" data-testid="public-mission-preview">
+                <Link href="/eco-journey/abu-dhabi-world/mission">
+                  Open the Abu Dhabi mission preview without signing in
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+            )}
             <p className="entry-signup">
               New to Tomorrow’s Earth?{" "}
               <Link href={signupHref}>
