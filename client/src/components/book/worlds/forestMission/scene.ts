@@ -778,6 +778,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const ferryMotion = kayakMotion();
   let paddleModel: T.Group | undefined;
   let paddleFx: ReturnType<typeof paddleWater> | undefined;
+  let wakeTravel = 0;
   const bladePoint = new T.Vector3();
   function buildKayak() {
     const hull = cloneProp("kayak.glb", 2.85);
@@ -1081,6 +1082,21 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         wave * 0.052 * stroke.strength,
         "YXZ"
       );
+      // Emit wake at distance intervals, not frame intervals. This avoids
+      // overdraw on 120 Hz displays and prevents sparse trails at 30 Hz.
+      const travelled = Math.hypot(dx, dz);
+      if (next === "balanced" && opts.isActive() && travelled > 0.0001) {
+        wakeTravel += travelled;
+        if (wakeTravel >= 0.72) {
+          wakeTravel %= 0.72;
+          paddleFx ??= paddleWater(world);
+          const stern = new T.Vector3(0, 0, 0.77)
+            .applyEuler(kayakGroup.rotation)
+            .add(kayakGroup.position);
+          if (canPaddle({ x: stern.x, z: stern.z }))
+            paddleFx.wake(stern.x, stern.z);
+        }
+      }
       if (paddleModel) {
         paddleModel.position.set(0, 0.48, 0.1);
         paddleModel.rotation.set(0, Math.cos(stroke.wave) * 0.38 * stroke.strength, wave * 0.69 * stroke.strength, "YXZ");
@@ -1099,6 +1115,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         }
       }
     } else {
+      wakeTravel = 0;
       kayakGroup.rotation.set(0, kayakState.boarded
         ? Math.atan2(-(position.x - kayakGroupPrev.x), -(position.z - kayakGroupPrev.z)) || kayakState.angle
         : kayakState.angle, 0, "XYZ");
@@ -1295,6 +1312,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       kayakState.z = 14.2;
       kayakState.boarded = false;
       paddleFx?.clear();
+      wakeTravel = 0;
       kayakGroup.position.set(kayakState.x, 0.17, kayakState.z);
       yaw = 0;
       pitch = 0.21;
