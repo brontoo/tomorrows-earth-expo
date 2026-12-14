@@ -950,7 +950,9 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       look.lerp(overlook, fly);
     }
     if (snap) camera.position.copy(eye);
-    else camera.position.lerp(eye, ferry ? damping(11, dt) : 0.21);
+    // Frame-rate-independent camera damping prevents different follow speeds
+    // on 30 Hz classroom laptops versus 60/120 Hz desktops.
+    else camera.position.lerp(eye, damping(ferry ? 11 : 13, dt));
     if (ferry) {
       if (!ferryCamera) ferryLook.copy(look);
       else ferryLook.lerp(look, damping(14, dt));
