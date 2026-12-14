@@ -780,6 +780,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   let paddleFx: ReturnType<typeof paddleWater> | undefined;
   let wakeTravel = 0;
   const bladePoint = new T.Vector3();
+  const sternPoint = new T.Vector3();
   function buildKayak() {
     const hull = cloneProp("kayak.glb", 2.85);
     if (hull) kayakGroup.add(hull);
@@ -1090,11 +1091,11 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         if (wakeTravel >= 0.72) {
           wakeTravel %= 0.72;
           paddleFx ??= paddleWater(world);
-          const stern = new T.Vector3(0, 0, 0.77)
+          sternPoint.set(0, 0, 0.77)
             .applyEuler(kayakGroup.rotation)
             .add(kayakGroup.position);
-          if (canPaddle({ x: stern.x, z: stern.z }))
-            paddleFx.wake(stern.x, stern.z);
+          if (canPaddle({ x: sternPoint.x, z: sternPoint.z }))
+            paddleFx.wake(sternPoint.x, sternPoint.z);
         }
       }
       if (paddleModel) {
