@@ -9,17 +9,19 @@ float ripple(vec2 p){return sin(p.x*1.8+p.y*3.1+field(p*1.3)*2.)*.54+sin(p.x*3.6
 const skyTone = /* glsl */ `
 vec3 skyTone(vec3 d){
   float height=max(0.,d.y);
-  vec3 line=vec3(.58,.67,.62), zenith=vec3(.30,.48,.59);
+  vec3 line=vec3(.72,.74,.66), zenith=vec3(.22,.42,.57);
   vec3 sunDir=normalize(vec3(-.54,.31,-.77));
+  float horizon=1.-smoothstep(.015,.48,height);
   float glow=pow(max(0.,dot(d,sunDir)),5.);
-  vec3 c=mix(line,zenith,smoothstep(0.,.61,height));
-  c=mix(c,vec3(.84,.76,.55),glow*.36);
-  float disc=pow(max(0.,dot(d,sunDir)),240.);
-  c+=vec3(1.,.94,.74)*disc*.85;
+  vec3 c=mix(line,zenith,smoothstep(0.,.73,height));
+  c=mix(c,vec3(.95,.64,.39),horizon*.25);
+  c=mix(c,vec3(1.,.76,.48),glow*.43);
+  float disc=pow(max(0.,dot(d,sunDir)),380.);
+  c+=vec3(1.,.88,.65)*disc*.92;
   return c;
 }
 `;
-export const haze = 0xb6ccc7;
+export const haze = 0xb7c8bd;
 export function addAtmosphere(world: T.Scene) {
   const background = new T.Mesh(
     new T.SphereGeometry(134, 20, 14),
@@ -27,13 +29,12 @@ export function addAtmosphere(world: T.Scene) {
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 d;${weather}
+      fragmentShader: `varying vec3 d;${weather}${skyTone}
       void main(){vec3 sky=normalize(d);float height=max(0.,sky.y);
-      vec3 line=vec3(.58,.67,.62), zenith=vec3(.30,.48,.59);
-      float glow=pow(max(0.,dot(sky,normalize(vec3(-.54,.31,-.77)))),5.);
-      vec3 c=mix(line,zenith,smoothstep(0.,.61,height));c=mix(c,vec3(.84,.76,.55),glow*.36);
-      float veil=field(sky.xz*9.+sky.y*8.)*field(sky.xz*22.+sky.y*8.);
-      c=mix(c,vec3(.77,.80,.66),smoothstep(.38,.68,veil)*smoothstep(.06,.38,height)*.34);
+      vec3 c=skyTone(sky);
+      float veil=field(sky.xz*7.+sky.y*5.)*field(sky.xz*19.+sky.y*9.);
+      float clouds=smoothstep(.36,.69,veil)*smoothstep(.08,.38,height)*.27;
+      c=mix(c,vec3(.91,.84,.69),clouds);
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -95,11 +96,12 @@ export function coastWater(sites: T.Vector2[]) {
       vec2 a=p.xz;float small=field(a*1.17+vec2(clock*.16,clock*.21));
       float soft=field(a*vec2(.67,.33)+vec2(clock*.09,-clock*.21));
       vec3 dirty=mix(vec3(.062,.085,.043),vec3(.20,.16,.080),soft*.88);
-      vec3 fresh=mix(vec3(.025,.50,.35),vec3(.015,.27,.27),smoothstep(.05,.96,depth));
+      vec3 fresh=mix(vec3(.045,.48,.38),vec3(.025,.26,.31),smoothstep(.05,.96,depth));
       vec3 c=mix(dirty,fresh,recovery);
       float wave1=ripple(a*.81+vec2(clock*.14,-clock*.3));
       float wave2=sin(a.x*4.5+a.y*11.+small*5.-clock*1.4);
-      vec3 n=normalize(vec3(-wave1*.054,1.,wave2*.034));
+      float micro=sin(a.x*13.1+a.y*7.7-clock*2.2)*sin(a.y*10.7-a.x*4.8+clock*1.3);
+      vec3 n=normalize(vec3(-wave1*.054+micro*.012,1.,wave2*.034+micro*.011));
       vec3 v=normalize(cameraPosition-p);float grazing=pow(1.-clamp(dot(n,v),0.,1.),3.);
       float foam=pow(.5+.5*sin(a.y*5.2+small*5.6+a.x*1.2-clock*.7),13.)*(.32+soft*.68);
       float lap=1.-smoothstep(.0,.10,depth);
@@ -110,7 +112,10 @@ export function coastWater(sites: T.Vector2[]) {
       vec3 mirror=skyTone(reflect(-v,n));
       c=mix(c,mirror,grazing*mix(.10,.46,recovery));
       c=mix(c,mirror*vec3(1.05,1.04,1.),grazing*grazing*mix(.04,.22,recovery));
-      c=mix(c,vec3(.90,.95,.89),(foam*.19+glint*.20)*(recovery*.8+.2));
+      float sunLane=pow(max(0.,dot(reflect(-normalize(vec3(-.54,.36,-.77)),n),v)),62.);
+      c=mix(c,vec3(.94,.97,.87),(foam*.17+glint*.19+sunLane*.10)*(recovery*.8+.2));
+      float shallow=smoothstep(.6,.03,depth)*recovery;
+      c+=vec3(.035,.065,.037)*shallow*(.4+.6*small);
       c+=recovery*quality*caustic*vec3(.23,.38,.32)*(1.-smoothstep(.2,1.2,depth));
       c=mix(c,vec3(.55,.64,.60),smoothstep(29.,104.,distance(p,cameraPosition))*.92);
       float alpha=mix(.99,mix(.13,.63,smoothstep(.0,1.17,depth)),recovery)+grazing*.06;
