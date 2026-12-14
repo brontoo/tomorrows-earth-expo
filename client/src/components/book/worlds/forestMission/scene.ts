@@ -48,7 +48,7 @@ function noise(n: number) {
 export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const world = new T.Scene();
   world.background = new T.Color(haze);
-  world.fog = new T.Fog(haze, 24, 111);
+  world.fog = new T.Fog(haze, 32, 108);
   addAtmosphere(world);
   const camera = new T.PerspectiveCamera(55, 1, 0.09, 250);
   const renderer = new T.WebGLRenderer({
@@ -57,15 +57,17 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.AgXToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.12;
   // Shadow maps cost a second render of every caster, so only the full
   // quality tier pays for them; reduced keeps the painted blob shadows.
   renderer.shadowMap.enabled = opts.getQuality() === "balanced";
   renderer.shadowMap.type = T.PCFShadowMap;
   host.appendChild(renderer.domElement);
-  const hemisphere = new T.HemisphereLight(0xe9f2e2, 0x3a4a42, 1.07);
-  const sun = new T.DirectionalLight(0xffe0a1, 2.79);
-  sun.position.set(-24, 16, 12);
+  // Warmer late-afternoon key lighting emphasizes foliage and the waterline.
+  // Reuse the existing light rig; additional shadow-casting lights are costly.
+  const hemisphere = new T.HemisphereLight(0xe0edf0, 0x53513b, 1.17);
+  const sun = new T.DirectionalLight(0xffd59c, 2.88);
+  sun.position.set(-30, 18, 8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 4;
@@ -87,7 +89,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   addAtmosphere(skyOnly);
   const environment = pmrem.fromScene(skyOnly, 0.04).texture;
   world.environment = environment;
-  world.environmentIntensity = 0.55;
+  world.environmentIntensity = 0.66;
   pmrem.dispose();
   const terrain = new T.PlaneGeometry(145, 84, 146, 84).rotateX(-Math.PI / 2);
   const vertices = terrain.getAttribute("position"),
@@ -894,7 +896,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     // HDR threshold: only sun glints on water and the sky dome get a halo.
     // Bloom works from a half-resolution chain; the halo is soft either way.
     const bloomSize = size.clone().multiplyScalar(0.5);
-    composer.addPass(new UnrealBloomPass(bloomSize, 0.34, 0.5, 0.92));
+    composer.addPass(new UnrealBloomPass(bloomSize, 0.28, 0.44, 0.94));
     composer.addPass(new OutputPass());
     return composer;
   }
