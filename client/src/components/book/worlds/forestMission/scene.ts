@@ -1019,7 +1019,15 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       }
     }
 
-    avatar.root.rotation.y = poseAngle;
+    // Interpolate along the shortest angle so reversing direction does not
+    // snap the explorer through a full rotation at low frame rates.
+    const facing = avatar.root.rotation.y;
+    const angularDelta = Math.atan2(
+      Math.sin(poseAngle - facing),
+      Math.cos(poseAngle - facing)
+    );
+    avatar.root.rotation.y =
+      facing + angularDelta * damping(opts.motionReduced() ? 20 : 12, dt);
     avatar.update(dt, moved, opts.motionReduced(), opts.getFixed());
   }
   function draw(now: number) {
