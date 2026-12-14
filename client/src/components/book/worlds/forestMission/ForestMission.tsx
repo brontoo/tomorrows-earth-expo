@@ -328,6 +328,24 @@ export default function ForestMission() {
           </div>
           <h1>The Hidden Forest</h1>
           <p>Find the damage. Restore the creek.</p>
+          <span
+            data-testid="last-tide-visual-build"
+            title="The Last Tide — Stage 2 cinematic lighting and water preview"
+            style={{
+              display: "inline-block",
+              marginTop: 8,
+              padding: "4px 9px",
+              border: "1px solid rgba(244, 215, 151, 0.55)",
+              borderRadius: 4,
+              background: "rgba(24, 55, 45, 0.65)",
+              color: "#f4dfa9",
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+            }}
+          >
+            THE LAST TIDE · VISUAL PREVIEW 02
+          </span>
         </div>
         <div className="fm-stats" aria-label="Mission statistics">
           <div className="fm-stat fm-time" data-testid="forest-timer">
