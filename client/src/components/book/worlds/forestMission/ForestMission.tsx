@@ -330,7 +330,7 @@ export default function ForestMission() {
           <p>Find the damage. Restore the creek.</p>
           <span
             data-testid="last-tide-visual-build"
-            title="The Last Tide — Stage 4 upgraded field explorer and visible kayak boarding preview"
+            title="The Last Tide — Stage 5 original Three.js character with joint-driven walking, seating and paddling"
             style={{
               display: "inline-block",
               marginTop: 8,
@@ -344,7 +344,7 @@ export default function ForestMission() {
               letterSpacing: "0.12em",
             }}
           >
-            THE LAST TIDE · EXPLORER PREVIEW 04
+            THE LAST TIDE · PROCEDURAL EXPLORER 05
           </span>
         </div>
         <div className="fm-stats" aria-label="Mission statistics">
