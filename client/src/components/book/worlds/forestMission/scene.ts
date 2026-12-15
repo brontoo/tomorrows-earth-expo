@@ -18,7 +18,7 @@ import {
   type Position,
 } from "./mission";
 import { explorer } from "./player";
-import { createGrove } from "./vegetation";
+import { createGrove, createShorelineLife } from "./vegetation";
 import { addAtmosphere, coastSand, coastWater, haze } from "./coast";
 import { damping, kayakMotion, paddleWater } from "./kayakMotion";
 
@@ -235,6 +235,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   }
 
   const grove = createGrove(world);
+  const shoreline = createShorelineLife(world);
   // Pneumatophore fields: dense breathing-root spikes along both waterlines,
   // the signature texture of a grey-mangrove creek at low tide.
   const spikeGeometry = new T.CylinderGeometry(0.011, 0.036, 0.34, 5).translate(
@@ -1158,9 +1159,12 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     water.uniforms.repaired.value = fixed;
     water.uniforms.quality.value = next === "balanced" ? 1 : 0.4;
     grove.sway(reduced ? 0 : now / 1000);
-    if (fixed >= 7) getWildlife();
+    shoreline.update(now / 1000, next, reduced);
+    // Stream wildlife after gameplay starts; a few ambient animals are
+    // visible from the beginning, while habitat recovery attracts more.
+    if (opts.isActive() && next !== "reduced") getWildlife();
     for (const { group, x, z, w, type, wings } of wildlife) {
-      const enabled = type === "bird" ? fixed >= 9 : fixed >= 8;
+      const enabled = w === 0 || (type === "bird" ? fixed >= 9 : fixed >= 8);
       group.visible =
         enabled && (w < 4 || (fixed >= 12 && quality !== "reduced"));
       const t = reduced ? 0 : now / 1000;
