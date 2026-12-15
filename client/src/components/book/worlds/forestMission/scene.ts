@@ -21,6 +21,7 @@ import { explorer } from "./player";
 import { createGrove, createShorelineLife } from "./vegetation";
 import { addAtmosphere, coastSand, coastWater, haze } from "./coast";
 import { damping, kayakMotion, paddleWater } from "./kayakMotion";
+import { boardExplorer, createKayakSeat, disembarkExplorer } from "./kayakSeat";
 
 import { createAutoQuality, type Quality, type RenderQuality } from "./quality";
 type Inputs = {
@@ -778,6 +779,10 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const kayakGroup = new T.Group();
   kayakGroup.position.set(kayakState.x, 0.17, kayakState.z);
   world.add(kayakGroup);
+  // Keep the same rig parented to a dedicated local seat, rather than hiding
+  // the player whenever the kayak is boarded.
+  const kayakSeat = createKayakSeat(kayakGroup);
+  let dismountTimer = 0;
   const ferryMotion = kayakMotion();
   let paddleModel: T.Group | undefined;
   let paddleFx: ReturnType<typeof paddleWater> | undefined;
@@ -812,6 +817,10 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         x: channel(kayakState.z) + side * (WATER_HALF + 0.42),
         z: kayakState.z,
       };
+      disembarkExplorer(avatar.root, world);
+      avatar.setBoarded(false);
+      avatar.setPaddle(0, 0);
+      dismountTimer = 0.65;
     } else {
       const edge = Math.abs(position.x - channel(position.z));
       if (Math.abs(edge - WATER_HALF) > 2.2) return false;
@@ -825,6 +834,10 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       kayakState.boarded = true;
       ferryMotion.reset(Math.atan2(kayakState.boardSide, 0));
       position = { x: kayakState.x, z: kayakState.z };
+      kayakGroup.position.set(kayakState.x, ground2(lastNow), kayakState.z);
+      boardExplorer(avatar.root, kayakSeat);
+      avatar.setBoarded(true);
+      dismountTimer = 0;
     }
     opts.onPosition({ ...position });
     return true;
@@ -964,7 +977,11 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     }
     ferryCamera = ferry;
     camera.lookAt(ferry ? ferryLook : look);
-    avatar.root.position.copy(playerPoint);
+    if (!kayakState.boarded) {
+      if (dismountTimer > 0 && !snap)
+        avatar.root.position.lerp(playerPoint, damping(10, dt));
+      else avatar.root.position.copy(playerPoint);
+    }
     contact.position.set(position.x, ground + 0.021, position.z);
   }
   const overlook = new T.Vector3(2.2, 1.35, -12.5);
@@ -1024,15 +1041,17 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       }
     }
 
-    // Interpolate along the shortest angle so reversing direction does not
-    // snap the explorer through a full rotation at low frame rates.
-    const facing = avatar.root.rotation.y;
-    const angularDelta = Math.atan2(
-      Math.sin(poseAngle - facing),
-      Math.cos(poseAngle - facing)
-    );
-    avatar.root.rotation.y =
-      facing + angularDelta * damping(opts.motionReduced() ? 20 : 12, dt);
+    // When walking, face the direction of travel. While aboard, the rig
+    // inherits the hull heading from its seat anchor instead.
+    if (!kayakState.boarded) {
+      const facing = avatar.root.rotation.y;
+      const angularDelta = Math.atan2(
+        Math.sin(poseAngle - facing),
+        Math.cos(poseAngle - facing)
+      );
+      avatar.root.rotation.y =
+        facing + angularDelta * damping(opts.motionReduced() ? 20 : 12, dt);
+    }
     avatar.update(dt, moved, opts.motionReduced(), opts.getFixed());
   }
   function draw(now: number) {
@@ -1079,6 +1098,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     if (ferryVisuals) {
       const dx = position.x - previousX, dz = position.z - previousZ;
       const stroke = ferryMotion.advance(dx, dz, dt);
+      avatar.setPaddle(stroke.strength, stroke.wave);
       const wave = Math.sin(stroke.wave);
       kayakGroup.rotation.set(
         Math.cos(stroke.wave * 2) * 0.023 * stroke.strength,
@@ -1120,6 +1140,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       }
     } else {
       wakeTravel = 0;
+      avatar.setPaddle(0, 0);
       kayakGroup.rotation.set(0, kayakState.boarded
         ? Math.atan2(-(position.x - kayakGroupPrev.x), -(position.z - kayakGroupPrev.z)) || kayakState.angle
         : kayakState.angle, 0, "XYZ");
@@ -1132,7 +1153,9 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     else if (opts.isActive()) paddleFx?.update(dt);
     kayakGroupPrev.x = position.x;
     kayakGroupPrev.z = position.z;
-    avatar.root.visible = !kayakState.boarded;
+    // Never hide or unmount the explorer on boarding. Its skinned rig stays
+    // alive under kayakSeat and remains visible above the hull at all times.
+    avatar.root.visible = true;
     contact.visible = !kayakState.boarded && !realShadows;
     if (opts.isFinished() && finishStart === null) finishStart = now;
     if (!opts.isFinished()) finishStart = null;
@@ -1142,7 +1165,8 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         : reduced
           ? 1
           : Math.min(1, (now - finishStart) / 3700);
-    orient(reduced, ending, ferryVisuals, dt);
+    orient(reduced, ending, kayakState.boarded, dt);
+    dismountTimer = Math.max(0, dismountTimer - dt);
     const target =
       fixed < 4
         ? fixed * 0.087
@@ -1318,6 +1342,10 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       kayakState.x = channel(14.2) - (WATER_HALF - 0.5);
       kayakState.z = 14.2;
       kayakState.boarded = false;
+      disembarkExplorer(avatar.root, world);
+      avatar.setBoarded(false);
+      avatar.setPaddle(0, 0);
+      dismountTimer = 0;
       paddleFx?.clear();
       wakeTravel = 0;
       kayakGroup.position.set(kayakState.x, 0.17, kayakState.z);
