@@ -1039,7 +1039,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       avatar.root.rotation.y =
         facing + angularDelta * damping(opts.motionReduced() ? 20 : 12, dt);
     }
-    avatar.update(dt, moved, opts.motionReduced(), opts.getFixed());
+    return moved;
   }
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
@@ -1078,7 +1078,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
           study.position.z - position.z
         ) < 10;
     const previousX = position.x, previousZ = position.z;
-    move(dt, now);
+    const moved = move(dt, now);
     const ferryVisuals = kayakState.boarded && next !== "reduced" && !reduced;
     kayakGroup.visible = true;
     kayakGroup.position.set(kayakState.x, kayakState.boarded ? ground2(lastNow) : 0.17, kayakState.z);
@@ -1124,6 +1124,9 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
         : kayakState.angle, 0, "XYZ");
 
     }
+    // Pose the avatar AFTER updating paddle motion so hands remain locked
+    // to the moving shaft on the same frame, including lower-FPS devices.
+    avatar.update(dt, moved, reduced, fixed);
     if (next !== "balanced" || reduced) paddleFx?.clear();
     else if (opts.isActive()) paddleFx?.update(dt);
     kayakGroupPrev.x = position.x;
