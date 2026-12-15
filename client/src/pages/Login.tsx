@@ -19,14 +19,14 @@ import { trpc } from "@/lib/trpc";
 import { supabase } from "@/lib/supabase";
 import { useAuthContext } from "@/contexts/AuthContext";
 
-import { EXPO_PATH, GAME_PATH, readAuthDestination } from "@/lib/authDestination";
+import { EXPO_PATH, GAME_PATH, PUBLIC_MISSION_PATH, isPublicGameDestination, readAuthDestination } from "@/lib/authDestination";
 
 export default function Login() {
   const requested = readAuthDestination(useSearch());
   const destination = requested ?? GAME_PATH;
   // The standalone forest mission is a public learning preview, not a dashboard.
   // Offer a direct route for testers who arrived via an old login redirect.
-  const publicMissionPreview = destination === "/eco-journey/abu-dhabi-world/mission";
+  const publicMissionPreview = isPublicGameDestination(requested);
   const expo = destination === EXPO_PATH || destination === "/dashboard" ||
     destination.startsWith("/innovation-hub") || destination.startsWith("/project-submission");
   const signupHref = requested ? `/signup?redirectTo=${encodeURIComponent(requested)}` : "/signup";
@@ -41,10 +41,16 @@ export default function Login() {
   const syncUserMutation = trpc.auth.syncUser.useMutation();
 
   useEffect(() => {
+    // Guests following an old sign-in redirect to the public game should
+    // never be asked for credentials. Only allowlisted routes are redirected.
+    if (publicMissionPreview) {
+      setLocation(destination, { replace: true });
+      return;
+    }
     if (authLoading || !isAuthenticated || isLoading) return;
 
     setLocation(destination, { replace: true });
-  }, [authLoading, isAuthenticated, isLoading, setLocation, destination]);
+  }, [authLoading, isAuthenticated, isLoading, setLocation, destination, publicMissionPreview]);
 
   const handleEmailLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -200,8 +206,8 @@ export default function Login() {
             </form>
             {publicMissionPreview && (
               <div className="entry-signup" data-testid="public-mission-preview">
-                <Link href="/eco-journey/abu-dhabi-world/mission">
-                  Open the Abu Dhabi mission preview without signing in
+                <Link href={requested ?? PUBLIC_MISSION_PATH}>
+                  Continue to the public gaming experience without signing in
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
