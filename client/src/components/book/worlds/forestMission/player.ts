@@ -3,7 +3,6 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { dampAngle, damping } from "./kayakMotion";
 
 const X = new T.Vector3(1, 0, 0);
-const Z = new T.Vector3(0, 0, 1);
 const ORIGIN = new T.Vector3();
 const SEATED_BONES = [
   ["UpperLeg.L", -1.05],
@@ -171,6 +170,7 @@ export function explorer() {
   let strokePower = 0;
   let strokePhase = 0;
   let loaded = false;
+  let rigMount: T.Group | undefined;
 
   return {
     root,
@@ -187,6 +187,7 @@ export function explorer() {
       mount.rotation.y = Math.PI;
       mount.add(model);
       root.add(mount);
+      rigMount = mount;
       mark.visible = false;
 
       model.traverse(object => {
@@ -225,6 +226,11 @@ export function explorer() {
         seatBlend = Number(seated);
       vest.visible = seatBlend > 0.02;
       vest.scale.setScalar(0.96 + seatBlend * 0.04);
+      // The existing rig is standing-height in bind pose. Lower the rig
+      // while knees flex to place its hips near the seat, not above the rail.
+      const seatedDrop = 0.54 * seatBlend;
+      if (rigMount) rigMount.position.y = -seatedDrop;
+      vest.position.y = 1.19 - seatedDrop;
 
       if (seated) {
         // The root is attached to the kayak seat by the scene controller.
