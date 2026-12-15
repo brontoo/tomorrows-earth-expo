@@ -330,7 +330,7 @@ export default function ForestMission() {
           <p>Find the damage. Restore the creek.</p>
           <span
             data-testid="last-tide-visual-build"
-            title="The Last Tide — Stage 2 cinematic lighting and water preview"
+            title="The Last Tide — Stage 3 shoreline life and animated wildlife preview"
             style={{
               display: "inline-block",
               marginTop: 8,
@@ -344,7 +344,7 @@ export default function ForestMission() {
               letterSpacing: "0.12em",
             }}
           >
-            THE LAST TIDE · VISUAL PREVIEW 02
+            THE LAST TIDE · VISUAL PREVIEW 03
           </span>
         </div>
         <div className="fm-stats" aria-label="Mission statistics">
