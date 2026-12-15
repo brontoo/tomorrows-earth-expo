@@ -17,7 +17,7 @@ import {
   WATER_HALF,
   type Position,
 } from "./mission";
-import { explorer } from "./player";
+import { createProceduralExplorer } from "./proceduralExplorer";
 import { createGrove, createShorelineLife } from "./vegetation";
 import { addAtmosphere, coastSand, coastWater, haze } from "./coast";
 import { damping, kayakMotion, paddleWater } from "./kayakMotion";
@@ -576,7 +576,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     });
   }
 
-  const avatar = explorer();
+  const avatar = createProceduralExplorer();
   world.add(avatar.root);
   const contact = prop(
     new T.CircleGeometry(0.4, 18).rotateX(-Math.PI / 2),
@@ -614,14 +614,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   async function load(file: string) {
     return (await fetchModel(file))?.scene;
   }
-  void fetchModel("mission/field-explorer.glb")
-    .then(model => {
-      if (model) avatar.install(model.scene, model.animations);
-    })
-    .catch(() => {
-      if (!disposed)
-        opts.onIssue("Explorer model unavailable. Reload to try again.");
-    });
+  // The original articulated explorer is built locally: no character GLB download.
   void load("grey-mangrove-far.glb")
     .then(tree => {
       if (tree) grove.add(tree, 0);
@@ -784,7 +777,6 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   const kayakSeat = createKayakSeat(kayakGroup);
   let dismountTimer = 0;
   const ferryMotion = kayakMotion();
-  let paddleModel: T.Group | undefined;
   let paddleFx: ReturnType<typeof paddleWater> | undefined;
   let wakeTravel = 0;
   const bladePoint = new T.Vector3();
@@ -792,13 +784,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
   function buildKayak() {
     const hull = cloneProp("kayak.glb", 2.85);
     if (hull) kayakGroup.add(hull);
-    const paddle = cloneProp("kayak-paddle.glb", 1.9);
-    if (paddle) {
-      paddle.position.set(0, 0.34, 0.1);
-      paddle.rotation.set(0.5, 0.2, 1.25);
-      kayakGroup.add(paddle);
-      paddleModel = paddle;
-    }
+    // The paddle is owned by the procedural explorer; hands and shaft share one rig.
   }
   const kayakGroupPrev = { x: kayakState.x, z: kayakState.z };
   const ground2 = (now: number) => 0.2 + Math.sin(now / 620) * 0.024;
@@ -809,6 +795,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     Math.abs(kayakState.x - channel(kayakState.z)) >= WATER_HALF - 1.1 &&
     Math.sign(kayakState.x - channel(kayakState.z)) === -kayakState.boardSide;
   function toggleKayak() {
+    if (avatar.isTransitioning()) return false;
     if (kayakState.boarded) {
       if (!kayakNearBank()) return false;
       const side = Math.sign(kayakState.x - channel(kayakState.z)) || -1;
@@ -993,7 +980,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
     const rt =
       Number(keys.has("KeyD") || keys.has("ArrowRight")) -
       Number(keys.has("KeyA") || keys.has("ArrowLeft"));
-    const go = opts.canMove() && Boolean(fw || rt);
+    const go = opts.canMove() && !avatar.isTransitioning() && Boolean(fw || rt);
     const span = Math.hypot(fw, rt) || 1;
     const course = heading();
     let x = (Math.sin(course) * fw + Math.cos(course) * rt) / span,
@@ -1121,21 +1108,12 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
             paddleFx.wake(sternPoint.x, sternPoint.z);
         }
       }
-      if (paddleModel) {
-        paddleModel.position.set(0, 0.48, 0.1);
-        paddleModel.rotation.set(0, Math.cos(stroke.wave) * 0.38 * stroke.strength, wave * 0.69 * stroke.strength, "YXZ");
-        if (next === "balanced" && stroke.contact && opts.isActive()) {
-          // The paddle spans the local X axis; hit at the blade, not at the hull center.
-          bladePoint
-            .set(stroke.contact * 0.89, 0, 0)
-            .applyQuaternion(paddleModel.quaternion)
-            .add(paddleModel.position);
-          kayakGroup.localToWorld(bladePoint);
-          if (canPaddle({ x: bladePoint.x, z: bladePoint.z })) {
-            paddleFx ??= paddleWater(world);
-            const length = Math.hypot(dx, dz) || 1;
-            paddleFx.splash(bladePoint.x, bladePoint.z, dx / length, dz / length);
-          }
+      if (next === "balanced" && stroke.contact && opts.isActive()) {
+        avatar.paddleBladeWorld(stroke.contact, bladePoint);
+        if (canPaddle({ x: bladePoint.x, z: bladePoint.z })) {
+          paddleFx ??= paddleWater(world);
+          const length = Math.hypot(dx, dz) || 1;
+          paddleFx.splash(bladePoint.x, bladePoint.z, dx / length, dz / length);
         }
       }
     } else {
@@ -1144,10 +1122,7 @@ export function mountMissionScene(host: HTMLElement, opts: Inputs) {
       kayakGroup.rotation.set(0, kayakState.boarded
         ? Math.atan2(-(position.x - kayakGroupPrev.x), -(position.z - kayakGroupPrev.z)) || kayakState.angle
         : kayakState.angle, 0, "XYZ");
-      if (paddleModel) {
-        paddleModel.position.set(0, 0.34, 0.1);
-        paddleModel.rotation.set(0.5, 0.2, 1.25, "XYZ");
-      }
+
     }
     if (next !== "balanced" || reduced) paddleFx?.clear();
     else if (opts.isActive()) paddleFx?.update(dt);
