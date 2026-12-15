@@ -239,3 +239,111 @@ export function createGrove(world: T.Scene) {
   }
   return { add, update, sway, shade: spotsShadow };
 }
+
+
+/**
+ * A lightweight, locally appropriate saltmarsh fringe for the upper banks.
+ * Geometry is shared between hundreds of clumps. Wind runs in the vertex
+ * shader instead of reallocating or uploading per-instance matrices.
+ *
+ * The exposed tidal mudflat and station paths intentionally stay clear.
+ */
+export function createShorelineLife(world: T.Scene) {
+  const vertices: number[] = [];
+  const indices: number[] = [];
+  for (let blade = 0; blade < 3; blade++) {
+    const angle = (blade * Math.PI) / 3;
+    const alongX = Math.cos(angle);
+    const alongZ = Math.sin(angle);
+    const base = vertices.length / 3;
+    const point = (lateral: number, y: number, bend: number) => {
+      vertices.push(
+        lateral * alongX + bend * alongZ,
+        y,
+        lateral * alongZ - bend * alongX
+      );
+    };
+    point(-0.086, 0, 0);
+    point(0.086, 0, 0);
+    point(-0.061, 0.30, 0.055);
+    point(0.061, 0.30, 0.055);
+    point(0, 0.68, 0.13);
+    indices.push(
+      base, base + 1, base + 2,
+      base + 1, base + 3, base + 2,
+      base + 2, base + 3, base + 4
+    );
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+
+  const breeze = { value: 0 };
+  const material = new T.MeshStandardMaterial({
+    side: T.DoubleSide,
+    roughness: 0.96,
+    metalness: 0,
+  });
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uMangroveBreeze = breeze;
+    shader.vertexShader =
+      "uniform float uMangroveBreeze;\n" + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\n" +
+      "float tuftPhase = instanceMatrix[3].x*.53 + instanceMatrix[3].z*.47;\n" +
+      "transformed.x += sin(uMangroveBreeze*1.12+tuftPhase)*.078*position.y;\n" +
+      "transformed.z += cos(uMangroveBreeze*.86+tuftPhase)*.045*position.y;"
+    );
+  };
+
+  const total = 860;
+  const mesh = new T.InstancedMesh(geometry, material, total);
+  mesh.frustumCulled = false;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.instanceMatrix.setUsage(T.StaticDrawUsage);
+  const dummy = new T.Object3D();
+  const colors = [
+    new T.Color(0x637e50),
+    new T.Color(0x8c9666),
+    new T.Color(0x687d62),
+    new T.Color(0xa39b65),
+    new T.Color(0x507468),
+  ];
+
+  for (let i = 0; i < total; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const z = -29.2 + noise(i * 19.73 + 63) * 50.8;
+    const distance = 8.7 + noise(i * 23.17 + 4) * 4.2;
+    const x = channel(z) + side * distance;
+    // Match the actual terrain ridges. Never position clumps on tidal roots.
+    const ridge =
+      T.MathUtils.smoothstep(distance, 8.3, 15) *
+      (0.38 * Math.sin(x * 0.64 + z * 0.25) +
+        0.22 * Math.sin(z * 0.88));
+    dummy.position.set(x, bank(x, z) + ridge - 0.02, z);
+    dummy.rotation.set(0, noise(i * 11.3 + 9) * Math.PI * 2, 0);
+    const size = 0.48 + noise(i * 37.1 + 24) * 0.98;
+    dummy.scale.set(size, size * (0.82 + noise(i + 163) * 0.54), size);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    mesh.setColorAt(i, colors[Math.floor(noise(i * 7.3 + 30) * colors.length)]);
+  }
+
+  mesh.count = 510;
+  world.add(mesh);
+  let lastQuality: RenderQuality | undefined;
+  return {
+    update(time: number, quality: RenderQuality, reducedMotion: boolean) {
+      if (lastQuality !== quality) {
+        lastQuality = quality;
+        mesh.count =
+          quality === "balanced" ? total :
+          quality === "standard" ? 510 : 170;
+      }
+      breeze.value = reducedMotion ? 0 : time;
+    },
+  };
+}
