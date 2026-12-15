@@ -4,7 +4,9 @@ import * as T from "three";
 export function createKayakSeat(kayak: T.Group) {
   const seat = new T.Group();
   seat.name = "ExplorerSeatAnchor";
-  seat.position.set(0, -0.65, -0.04);
+  // The hull waterline is approximately +0.17 m; raise the seated
+  // character's hip anchor above it instead of submerging the avatar.
+  seat.position.set(0, 0.29, -0.04);
   kayak.add(seat);
   return seat;
 }
