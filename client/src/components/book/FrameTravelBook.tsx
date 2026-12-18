@@ -355,6 +355,14 @@ export default function FrameTravelBook() {
                     </Link>
                   </>
                 )}
+                {active.id === "dubai" && (
+                  <Link
+                    className="book-forest-entry"
+                    href="/eco-journey/dubai-world/mission"
+                  >
+                    Play Live Grid Shift
+                  </Link>
+                )}
                 {education.loading ? (
                   <p>Loading optional mission details…</p>
                 ) : education.error ? (

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UAE Eco Missions — Abu Dhabi &amp; Dubai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0e1b29;
+      --card: rgba(19, 35, 52, 0.92);
+      --border: rgba(164, 194, 206, 0.24);
+      --teal: #348a86;
+      --teal-soft: #4fa9a3;
+      --gold: #c9a354;
+      --gold-soft: #e0be72;
+      --ivory: #f4efe6;
+      --muted: #c2cfd6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ivory);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(52, 138, 134, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(201, 163, 84, 0.16), transparent 42%),
+        linear-gradient(165deg, #0b1622, #132537 55%, #0e1b29);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+    .hub {
+      width: min(980px, 100%);
+    }
+    .hub-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .kicker {
+      display: inline-block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      background: rgba(201, 163, 84, 0.12);
+      border: 1px solid rgba(201, 163, 84, 0.34);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hub-header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(26px, 4vw, 38px);
+      margin-bottom: 8px;
+    }
+    .hub-header p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 620px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .mission-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 36px rgba(6, 14, 22, 0.4);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .mission-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(201, 163, 84, 0.55);
+    }
+    .mission-thumb {
+      height: 196px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .mission-thumb.ad {
+      background-image: linear-gradient(180deg, rgba(14, 27, 41, 0.08), rgba(14, 27, 41, 0.72)), url('./game/assets/envHealthy.jpg');
+    }
+    .mission-thumb.dxb {
+      background-image: linear-gradient(180deg, rgba(14, 27, 41, 0.08), rgba(14, 27, 41, 0.72)), url('./dubai/assets/skyline.webp');
+    }
+    .emirate-tag {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(14, 27, 41, 0.86);
+      border: 1px solid rgba(201, 163, 84, 0.4);
+      color: var(--gold-soft);
+    }
+    .mission-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .mission-body h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 21px;
+      margin-bottom: 8px;
+    }
+    .mission-body p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 18px;
+      flex: 1;
+    }
+    .launch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ivory);
+      background: linear-gradient(135deg, var(--teal), #266b68);
+      border: 1px solid rgba(114, 206, 200, 0.34);
+      transition: background 0.15s ease;
+    }
+    .launch-btn:hover {
+      background: linear-gradient(135deg, var(--teal-soft), var(--teal));
+    }
+    .launch-btn.gold {
+      background: linear-gradient(135deg, var(--gold), #a9843b);
+      color: #101c28;
+      border-color: rgba(242, 214, 148, 0.45);
+    }
+    .launch-btn.gold:hover {
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+    }
+    @media (max-width: 740px) {
+      .mission-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hub">
+    <header class="hub-header">
+      <div class="kicker">UAE SUSTAINABILITY ADVENTURES</div>
+      <h1>Select Your Emirate Mission</h1>
+      <p>Explore interactive environmental and smart-city missions across the UAE. Choose a mission below to launch directly.</p>
+    </header>
+
+    <section class="mission-grid">
+      <article class="mission-card">
+        <div class="mission-thumb ad">
+          <span class="emirate-tag">Abu Dhabi · Coastal Ecosystem</span>
+        </div>
+        <div class="mission-body">
+          <h2>Mangrove Guardians: Abu Dhabi</h2>
+          <p>Paddle across the coastal mangrove islands, restore water filtration, rescue trapped marine wildlife, and revive Abu Dhabi's blue-carbon ecosystem.</p>
+          <a class="launch-btn" href="./game/index.html">Launch Abu Dhabi Mission →</a>
+        </div>
+      </article>
+
+      <article class="mission-card">
+        <div class="mission-thumb dxb">
+          <span class="emirate-tag">Dubai · Smart Building Audit</span>
+        </div>
+        <div class="mission-body">
+          <h2>Energy Smart Check: Dubai</h2>
+          <p>Inspect a 3-story smart office building as a Junior Energy Auditor, log occupancy and load evidence, protect critical systems, and transform building efficiency.</p>
+          <a class="launch-btn gold" href="./dubai/index.html">Launch Dubai Mission →</a>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

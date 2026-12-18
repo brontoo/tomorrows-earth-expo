@@ -42,6 +42,9 @@ const MangroveLab = lazy(() => import("./components/experiments/mangrove/Mangrov
 const MangroveGuardiansMission = lazy(
   () => import("./components/book/worlds/MangroveGuardiansMission")
 );
+const DubaiEnergyMission = lazy(
+  () => import("./components/book/worlds/DubaiEnergyMission")
+);
 const AbuDhabiWorld = lazy(
   () => import("./components/book/worlds/AbuDhabiWorld")
 );
@@ -118,6 +121,10 @@ function Router() {
         <Route path="/eco-journey/abu-dhabi-world">
           {() => <AbuDhabiWorld />}
         </Route>
+        <Route
+          path="/eco-journey/dubai-world/mission"
+          component={DubaiEnergyMission}
+        />
         <Route path="/eco-journey" component={EcoJourneyPage} />
         {/* مسارات المهام والتلعيب (إضافية) */}
         <Route path="/missions" component={Missions} />
