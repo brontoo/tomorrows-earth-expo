@@ -234,6 +234,23 @@
 
   const canvas = document.getElementById('scene-canvas');
   const ctx = canvas.getContext('2d');
+  const mapIcons = {
+    chip: new Path2D(document.querySelector('#icon-sensor-chip path').getAttribute('d')),
+    protected: new Path2D(document.querySelector('#icon-protected path').getAttribute('d')),
+  };
+  const touchScan = document.querySelector('.pad-scan');
+
+  function drawMapIcon(icon, x, y, size, color) {
+    ctx.save();
+    ctx.translate(x - size / 2, y - size / 2);
+    ctx.scale(size / 24, size / 24);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke(icon);
+    ctx.restore();
+  }
 
   const imgs = {};
   const keys = {};
@@ -1382,8 +1399,7 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#4fa9a3';
-        ctx.fillRect(pos.x - 4, pos.y - 3 + bob, 8, 6);
+        drawMapIcon(mapIcons.chip, pos.x, pos.y + bob, 14, '#e0be72');
 
         if (near && near.id === n.id && !state.calibration) {
           drawPillTag(pos.x, pos.y - 24, '[E] Pick Up Sensor Chip', '#e0be72', true);
@@ -1458,8 +1474,11 @@
       ctx.font = '700 10.5px "Space Grotesk", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const glyph = n.kind === 'decoy' ? '!' : n.kind === 'sync' ? '★' : '⚡';
-      ctx.fillText(glyph, pos.x, pos.y + 0.5);
+      if (n.kind === 'decoy') {
+        drawMapIcon(mapIcons.protected, pos.x, pos.y, 14, '#79d0c9');
+      } else {
+        ctx.fillText(n.kind === 'sync' ? '★' : '⚡', pos.x, pos.y + 0.5);
+      }
 
       if (isNear && state.phase === 'playing' && !state.calibration) {
         const prompt =
@@ -1757,12 +1776,22 @@
       el.classList.toggle('lost', idx >= remaining);
     });
 
+    const shieldLabel = `${remaining} of ${MAX_STRIKES} safety shields remaining`;
+    if (dom.shieldsRow.getAttribute('aria-label') !== shieldLabel) {
+      dom.shieldsRow.setAttribute('aria-label', shieldLabel);
+    }
+
     // Faults & Sensor Chip
     dom.faultsVal.textContent = `${getResolvedTotalCount()} / 6`;
     dom.chipBox.classList.toggle('collected', state.chipCollected);
     dom.chipVal.textContent = state.chipCollected ? 'Ready ✓' : '1F Desk';
 
     // Scanner Battery
+    const scanPressed = String(state.scanLens);
+    if (dom.btnScanLens.getAttribute('aria-pressed') !== scanPressed) {
+      dom.btnScanLens.setAttribute('aria-pressed', scanPressed);
+      touchScan.setAttribute('aria-pressed', scanPressed);
+    }
     dom.battFill.style.width = `${Math.round(state.scanBattery)}%`;
     dom.battFill.style.background =
       state.scanCooldown > 0 ? '#d45d4c' : state.scanBattery < 28 ? '#f2a957' : '#4fa9a3';

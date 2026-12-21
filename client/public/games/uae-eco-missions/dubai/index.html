@@ -10,6 +10,22 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Original 24-unit line icons shared by the HUD and map markers. -->
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-scan-lens" viewBox="0 0 24 24">
+      <g id="scan-lens-housing">
+        <path d="M8 4H5a1 1 0 0 0-1 1v3m12-4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m12-4v3a1 1 0 0 1-1 1h-3" />
+        <path d="M15.5 8.5a5 5 0 0 0-7 0m0 7a5 5 0 0 0 7 0" />
+      </g>
+      <g id="scan-lens-line"><path d="M3 12h18" /></g>
+    </symbol>
+    <symbol id="icon-sensor-chip" viewBox="0 0 24 24">
+      <path d="M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3m-11-3 2-2 2 2-2 2Z" />
+    </symbol>
+    <symbol id="icon-protected" viewBox="0 0 24 24">
+      <path d="M12 3 5 6v5c0 4.2 2.5 7.5 7 10 4.5-2.5 7-5.8 7-10V6Zm0 5v4m0 3h.01" />
+    </symbol>
+  </svg>
   <div id="app">
     <canvas id="scene-canvas"></canvas>
     <div id="alarm-flash" class="alarm-flash" aria-hidden="true"></div>
@@ -91,10 +107,10 @@
 
             <div class="metric-box strikes-box">
               <span>Safety Shields</span>
-              <div class="shields-row" id="hud-shields" aria-label="Safety shields remaining">
-                <span class="shield active" data-i="0">🛡</span>
-                <span class="shield active" data-i="1">🛡</span>
-                <span class="shield active" data-i="2">🛡</span>
+              <div class="shields-row" id="hud-shields" role="img" aria-label="3 of 3 safety shields remaining">
+                <span class="shield active" data-i="0"><svg class="hud-icon" aria-hidden="true" focusable="false"><use href="#icon-protected" /></svg></span>
+                <span class="shield active" data-i="1"><svg class="hud-icon" aria-hidden="true" focusable="false"><use href="#icon-protected" /></svg></span>
+                <span class="shield active" data-i="2"><svg class="hud-icon" aria-hidden="true" focusable="false"><use href="#icon-protected" /></svg></span>
               </div>
             </div>
 
@@ -104,14 +120,14 @@
             </div>
 
             <div class="metric-box compact chip-box" id="hud-chip-box">
-              <span>Sensor Chip</span>
+              <span class="metric-icon-label"><svg class="hud-icon" aria-hidden="true" focusable="false"><use href="#icon-sensor-chip" /></svg>Sensor Chip</span>
               <strong id="hud-chip-val">1F Desk</strong>
             </div>
           </div>
 
           <div class="actions-cluster">
-            <button id="btn-scan-lens" class="btn btn-outline scan-btn" title="Toggle Scan Lens (F)">
-              <span class="dot-indicator"></span>
+            <button id="btn-scan-lens" class="btn btn-outline scan-btn" title="Toggle Scan Lens (F)" aria-pressed="false">
+              <svg class="hud-icon scan-lens-icon" aria-hidden="true" focusable="false"><use href="#icon-scan-lens" /></svg>
               <span>Scan <kbd>F</kbd></span>
               <span class="mini-batt-track"><span id="hud-batt-fill" class="mini-batt-fill"></span></span>
             </button>
@@ -146,7 +162,7 @@
           <button class="pad-btn" data-control="up" title="Climb Stairs (W / Up)">▲</button>
           <button class="pad-btn" data-control="down" title="Descend Stairs (S / Down)">▼</button>
           <button class="pad-btn pad-action" data-control="interact" title="Interact / Lock Timing (E)">E</button>
-          <button class="pad-btn pad-scan" data-control="scan" title="Toggle Scan Lens (F)">F</button>
+          <button class="pad-btn pad-scan" data-control="scan" title="Toggle Scan Lens (F)" aria-label="Toggle Scan Lens (F)" aria-pressed="false"><svg class="hud-icon" aria-hidden="true" focusable="false"><use href="#icon-scan-lens" /></svg><span aria-hidden="true">F</span></button>
         </div>
       </footer>
     </div>

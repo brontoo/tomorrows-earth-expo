@@ -286,16 +286,57 @@ kbd {
   border-color: var(--slate-border);
 }
 
-.dot-indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ivory-muted);
+.icon-library {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
-.btn-outline.active .dot-indicator {
-  background: var(--amber-soft);
-  box-shadow: 0 0 8px var(--amber);
+.hud-icon {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.metric-icon-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.metric-icon-label .hud-icon,
+.shield .hud-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.metric-icon-label .hud-icon {
+  color: var(--gold-soft);
+}
+
+.scan-btn.active .scan-lens-icon,
+.pad-scan[aria-pressed="true"] {
+  color: var(--amber-soft);
+}
+
+.pad-btn.pad-scan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+}
+
+.pad-scan .hud-icon {
+  width: 13px;
+  height: 13px;
 }
 
 .mini-batt-track {
