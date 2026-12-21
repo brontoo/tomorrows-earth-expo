@@ -239,6 +239,8 @@
     protected: new Path2D(document.querySelector('#icon-protected path').getAttribute('d')),
   };
   const touchScan = document.querySelector('.pad-scan');
+  const primaryPointerIsCoarse = window.matchMedia('(pointer: coarse)');
+  const interactPrompt = () => primaryPointerIsCoarse.matches ? 'Tap E' : '[E]';
 
   function drawMapIcon(icon, x, y, size, color) {
     ctx.save();
@@ -820,7 +822,8 @@
         node.consecutiveMisses = 0;
         applyStrike('cal_strike', 'Calibration Fault (-1 Shield)', 'Two misses in a row tripped a circuit breaker (+8% Grid Load).');
       } else {
-        showToast('cal_miss', 'Timing Missed (+8% Load)', 'Lock E inside the teal zone. Another miss costs 1 Shield.', 'warn', 2400);
+        const lockInstruction = primaryPointerIsCoarse.matches ? 'Tap E' : 'Press E';
+        showToast('cal_miss', 'Timing Missed (+8% Load)', `${lockInstruction} in the teal zone. Another miss costs 1 Shield.`, 'warn', 2400);
       }
 
       if (state.gridLoad >= 100) {
@@ -1303,17 +1306,17 @@
     drawPlayer(L);
     drawStairHintAndBursts(L);
 
-    // 6. Floating Precision Calibration Bar (if active)
-    if (state.calibration) {
-      drawCalibrationBar(L);
-    }
-
-    // 7. Foreground Street, Pedestrians & Vehicles (Calibrated Architectural Scale)
+    // 6. Foreground Street, Pedestrians & Vehicles (Calibrated Architectural Scale)
     drawStreetAndCityLife(L);
 
-    // 8. Thermal / Load Scan Lens Overlay
+    // 7. Thermal / Load Scan Lens Overlay
     if (state.scanLens) {
       drawScanLensOverlay(L);
+    }
+
+    // 8. Draw the active timing control over every scan label.
+    if (state.calibration) {
+      drawCalibrationBar(L);
     }
   }
 
@@ -1402,7 +1405,7 @@
         drawMapIcon(mapIcons.chip, pos.x, pos.y + bob, 14, '#e0be72');
 
         if (near && near.id === n.id && !state.calibration) {
-          drawPillTag(pos.x, pos.y - 24, '[E] Pick Up Sensor Chip', '#e0be72', true);
+          drawPillTag(pos.x, pos.y - 24, `${interactPrompt()} Pick Up Sensor Chip`, '#e0be72', true);
         }
         ctx.restore();
         continue;
@@ -1485,10 +1488,10 @@
           n.lockoutTimer > 0
             ? 'Resetting…'
             : n.kind === 'sync'
-            ? '[E] Master Grid Sync'
+            ? `${interactPrompt()} Master Grid Sync`
             : n.kind === 'decoy'
-            ? `[E] ${n.label}`
-            : `[E] Calibrate ${n.label}`;
+            ? `${interactPrompt()} ${n.label}`
+            : `${interactPrompt()} Calibrate ${n.label}`;
         // Clamp prompt X inside viewport so left-edge nodes never clip off-screen
         const clampedX = Math.max(95, Math.min(L.w - 95, pos.x));
         drawPillTag(clampedX, pos.y - 24, prompt, color, true);
@@ -1521,7 +1524,7 @@
     ctx.font = '700 10.5px "Space Grotesk", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('PRESS [E] IN TEAL ZONE', cx, y - 10);
+    ctx.fillText(primaryPointerIsCoarse.matches ? 'TAP E IN TEAL ZONE' : 'PRESS [E] IN TEAL ZONE', cx, y - 10);
 
     // Track background
     ctx.fillStyle = '#1b2e40';
@@ -1568,12 +1571,14 @@
     // Stairwell hint cleanly above auditor's head
     if (!player.onStairs && player.x > 0.74 && state.phase === 'playing' && !state.calibration) {
       const p = worldToScreen(0.885, FLOORS[player.floor].y - 0.165);
+      const up = primaryPointerIsCoarse.matches ? 'Hold ▲' : '▲ W';
+      const down = primaryPointerIsCoarse.matches ? 'Hold ▼' : '▼ S';
       const hint =
         player.floor === 0
-          ? '▲ W to 2F'
+          ? `${up} to 2F`
           : player.floor === 1
-          ? '▲ W (3F) · ▼ S (1F)'
-          : '▼ S to 2F';
+          ? `${up} (3F) · ${down} (1F)`
+          : `${down} to 2F`;
       drawPillTag(Math.min(L.w - 75, p.x), p.y, hint, '#4fa9a3', false);
     }
 
@@ -1821,7 +1826,8 @@
     } else {
       dom.objTag.textContent = 'SHIFT LIVE';
       dom.objTag.classList.remove('relapse');
-      dom.objText.textContent = 'Fix 5 room faults (press F to reveal hidden leaks), grab the 1F Sensor Chip, then sync the 1F Dashboard.';
+      const scanInstruction = primaryPointerIsCoarse.matches ? 'tap Scan' : 'press F';
+      dom.objText.textContent = `Fix 5 room faults (${scanInstruction} to reveal hidden leaks), grab the 1F Sensor Chip, then sync the 1F Dashboard.`;
     }
   }
 
