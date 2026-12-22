@@ -1,0 +1,9 @@
+/index.html
+/sequence/
+/frames/
+/studio/library/
+__pycache__/
+*.pcm
+/*.jpg
+/*.mp4
+/*.mp3

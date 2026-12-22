@@ -331,6 +331,14 @@ export default function FrameTravelBook() {
                 </p>
               </div>
               <div className="book-chapter-actions">
+                {active.id === "abu-dhabi" && (
+                  <a
+                    className="book-forest-entry"
+                    href="/games/troubled-waters/index.html"
+                  >
+                    Play Troubled Waters
+                  </a>
+                )}
                 {forestEntryReady && chapter === 0 && (
                   <>
                     {forestSeal && (
