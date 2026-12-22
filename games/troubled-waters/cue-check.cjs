@@ -23,6 +23,30 @@ const js = require("esbuild").buildSync({
    sim={p:V(0,0,1),speed:1,heading:0,reset(){this.speed=0;this.p.set(0,0,3)}}
    started=true;hud();track('paddle')
    subject='below';track('dive');subject='kayak';track('paddle')
+   sim.p.copy(sites[0]);collect()
+   if(frozen||panelId||readings.length)throw Error('Water analysis unlocked early')
+   const click=(selector)=>{const el=$(selector);if(!el||el.disabled)throw Error('Missing '+selector);el.click()}
+   for(const [i,path] of [[1],[1,0,1],[0],[2,0],[1],[0,2],[1,0],[2,1]].entries()){
+     sim.p.copy(field.site.point);sim.speed=0;update(.01)
+     click('[data-do=interact]');track('study')
+     if(i===3){
+       pickSpot(0)
+       if(field.hits.length)throw Error('Missing rescue team')
+       click('[data-do=rescue]')
+     }
+     pickSpot([0,0,1,1,2,1,2,0][i])
+     if(field.hits.length||!$('#hint').textContent)throw Error('Wrong target accepted')
+     for(const [j,n] of path.entries()){
+       click('.spots [data-pin="'+n+'"]')
+       if(j===0&&path.length>1){
+        click('[data-do=depart]');click('[data-do=interact]')
+        if(field.hits.length!==1)throw Error('Lost partial progress')
+       }
+     }
+     if(!field.complete)throw Error('Activity '+i+' incomplete')
+     click('[data-do=sail]')
+   }
+   if(field.active||readings.length)throw Error('Bad field transition')
    function sample(){
      sim.speed=0;sim.p.copy(sites[idx])
      collect();track('study')
@@ -42,7 +66,7 @@ const js = require("esbuild").buildSync({
    sample();track('success')
    if(readings.join(',')!=='4,16,6')throw Error('Simulation readings changed')
    leaveDesk();track('surface')
-   restart();track('opening')
+   restart();track('opening');if(field.step||readings.length||field.called)throw Error('Dirty restart')
    return {log,loops:engine.loops}
  }
  `,

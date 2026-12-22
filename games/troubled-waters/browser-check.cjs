@@ -91,6 +91,24 @@ server.listen(0, "127.0.0.1");
       await click("pause");
       await click("restart");
     }
+    for (const [i, steps] of [
+      [1],
+      [1, 0, 1],
+      [0],
+      [0, 2],
+      [1],
+      [0, 2],
+      [0, 1],
+      [1, 2],
+    ].entries()) {
+      if (!(await loc("interact").count())) await click("guide");
+      await click("interact");
+      if (i === 3) await click("rescue");
+      await shot("field" + i);
+      for (const pin of steps)
+        await p.locator('#pins [data-pin="' + pin + '"]').click();
+      await click("sail");
+    }
     for (let j = 0; j < 2; j++) {
       await click("guide");
       await loc("sample").waitFor();

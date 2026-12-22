@@ -41,7 +41,10 @@ export function cueFor({
   if (!started) return "opening";
   if (panelId === "done") return "success";
   if (subject === "below") return "dive";
-  if (menu === "journal" || ["sample", "compare", "fix"].includes(panelId))
+  if (
+    menu === "journal" ||
+    ["sample", "compare", "fix", "field"].includes(panelId)
+  )
     return "study";
   if (shade || story >= 2) return "surface";
   if (panelId === "solve" || panelId === "zoom" || atInlet) return "inlet";

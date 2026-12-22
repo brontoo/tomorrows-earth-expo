@@ -85,7 +85,8 @@ function init() {
   wind = grow(scene, low);
   rig = craft(scene);
   fx = ecology(scene);
-  sim = dynamics(rig, fx);
+  showShore = shoreline(scene);
+  sim = dynamics(rig, fx, shorelinePoints);
   reflect = sea(scene, camera, renderer);
 
   defaultLow = low;
@@ -377,6 +378,32 @@ function render() {
     look.set(q.x - side * 0.097, 0.51 * scale, q.z);
     desiredFov = (mobile ? 49 : 36) + 15 * (1 - zoomNow);
   }
+  const closeUp = panelId === "field";
+  if (closeUp) {
+    // Place the optical centre in the uncovered portion of the viewport.
+    const site = field.site;
+    const tall = field.step === 1 || field.step === 2;
+    const rise = field.step === 3 ? 2.22 : tall ? 1.02 : 1.62;
+    aft.copy(site.point).setY(site.height + rise);
+    aft.x += sin(site.yaw) * (field.step === 3 ? 1.38 : 2.33);
+    look.copy(site.point).setY(site.height);
+    const available = portrait
+      ? innerWidth
+      : panel.getBoundingClientRect().left;
+    const span = Math.max(
+      ((tall ? 2.6 : 2.48) * innerHeight) / available,
+      (tall ? 2.15 : 1.85) / (portrait ? 0.43 : 1),
+    );
+    desiredFov = (2 * Math.atan(span / (2 * aft.distanceTo(look))) * 180) / PI;
+    camera.setViewOffset(
+      innerWidth,
+      innerHeight,
+      (innerWidth - available) / 2,
+      portrait ? innerHeight * 0.28 : 0,
+      innerWidth,
+      innerHeight,
+    );
+  } else if (camera.view?.enabled) camera.clearViewOffset();
   if (Math.abs(camera.fov - desiredFov) > 0.005) {
     camera.fov = desiredFov;
     camera.updateProjectionMatrix();
@@ -386,15 +413,46 @@ function render() {
   camera.position.copy(tracking);
   camera.lookAt(aimPoint);
   camera.updateMatrixWorld();
+  const beacon = $("#beacon");
+  beacon.hidden = !field.active || closeUp || orbit;
+  if (!beacon.hidden) {
+    const goal = field.site.point
+      .clone()
+      .setY([0.72, 1.61, 1.35, 0.57, 1, 0.71, 1.17, 1.03][field.step]);
+    const pixel = goal.project(camera);
+    beacon.hidden = pixel.z > 1;
+    beacon.style.left = clamp((pixel.x + 1) * 50, 7, 93) + "%";
+    beacon.style.top = clamp((1 - pixel.y) * 50, 29, 69) + "%";
+    beacon.style.color = field.step % 2 ? "#ffd17b" : "#85ecff";
+  }
+  if (closeUp) {
+    const site = field.site;
+    for (const pin of document.querySelectorAll("#pins button")) {
+      const [x, y, z] = site.pins[+pin.dataset.pin];
+      const screen = V(x, y, z)
+        .applyAxisAngle(V(0, 1, 0), site.yaw)
+        .add(site.point)
+        .project(camera);
+      pin.style.left = (screen.x + 1) * 50 + "%";
+      pin.style.top = (1 - screen.y) * 50 + "%";
+    }
+  }
+  showShore(
+    field,
+    t,
+    closeUp || subject !== "kayak" || orbit,
+    reduceMotion.matches,
+  );
   scene.userData.focusDistance.value = max(
     0,
     tracking.distanceTo(
-      subject === "heron" || sampleMix > 0.45 ? aimPoint : b,
+      closeUp || subject === "heron" || sampleMix > 0.45 ? aimPoint : b,
     ) - 0.49,
   );
-  rig.boat.visible = rig.ao.visible = inspect < 0.45 && subject !== "heron";
+  rig.boat.visible = rig.ao.visible =
+    !closeUp && inspect < 0.45 && subject !== "heron";
   for (let f of scene.userData.buoys) {
-    f.g.visible = inspect < 0.45 && subject !== "heron";
+    f.g.visible = !closeUp && inspect < 0.45 && subject !== "heron";
     const a = Math.atan2(
       tracking.x - f.g.position.x,
       tracking.z - f.g.position.z,
@@ -416,7 +474,15 @@ function frame(ms) {
     steer = +keys.has("d") - keys.has("a");
   let n = Math.ceil(dt * 90);
   for (let i = 0; i < n; i++)
-    sim.step(dt / n, drive, steer, auto, idx, frozen || subject !== "kayak");
+    sim.step(
+      dt / n,
+      drive,
+      steer,
+      auto,
+      idx,
+      frozen || subject !== "kayak",
+      goal(),
+    );
   animateView(dt);
   viewYaw += angle(sim.heading - viewYaw) * smooth(5, dt);
   inspect = mix(
@@ -427,6 +493,7 @@ function frame(ms) {
   if (
     !low ||
     !frozen ||
+    panelId === "field" ||
     (sampleMix > 0 && sampleMix < 0.998) ||
     targetInspect ||
     abs(sim.speed) > 0.05 ||
@@ -439,6 +506,11 @@ function frame(ms) {
   update(dt);
   scoreUpdate();
 }
+import { expedition, fieldText, shorelinePoints } from "./fieldwork.js";
+import { shoreline } from "./shoreline.js";
+const field = expedition();
+let showShore;
+const goal = () => field.site?.point ?? sites[idx];
 import { icon } from "./icons.js";
 let defaultLow = false,
   ar = false,
@@ -699,8 +771,8 @@ function face() {
     "</h1>" +
     p(
       t(
-        "Join Noura in the mangroves. Why is the water cloudier near the inlet?",
-        "رافق نورة بين أشجار القرم. لماذا تبدو المياه أكثر عكارة قرب مدخل القناة؟",
+        "Restore the mangroves with Noura, rescue a turtle and discover why the inlet is cloudy.",
+        "رافق نورة لترميم موطن القرم وإنقاذ سلحفاة واكتشاف سبب عكارة المياه عند المدخل.",
       ),
     ) +
     '<div class="row">' +
@@ -728,6 +800,7 @@ function face() {
   hud();
 }
 function hud() {
+  $("#beacon").textContent = String(field.step + 1);
   let label = idx
     ? t("B   /   Inlet", "B   /   المدخل")
     : t("A   /   Open channel", "A   /   المجرى المفتوح");
@@ -735,13 +808,15 @@ function hud() {
     '<div class="glass objective">' +
     icon("seal") +
     "<div>" +
-    tag(t("Mangrove Guardians", "حرّاس القرم")) +
+    tag(field.active ? stageLabel() : t("Mangrove Guardians", "حرّاس القرم")) +
     "<b>" +
-    (story === 3
-      ? t("Explore freely", "استكشف بحرية")
-      : story === 2
-        ? t("Recheck the inlet", "أعد فحص المدخل")
-        : t("Sample", "خذ عيّنة") + " · " + label) +
+    (field.active
+      ? fieldText(t)[field.step].title
+      : story === 3
+        ? t("Explore freely", "استكشف بحرية")
+        : story === 2
+          ? t("Recheck the inlet", "أعد فحص المدخل")
+          : t("Sample", "خذ عيّنة") + " · " + label) +
     '</b></div></div><div class="row">' +
     button("view", t("Look around", "انظر حولك"), "camera", "icon") +
     button("journal", t("Field journal", "دفتر الملاحظات"), "book", "icon") +
@@ -788,13 +863,14 @@ function showMenu(which) {
     body =
       p(
         t(
-          "Paddle to buoy A, then B. Collect both samples at the same tide and investigate the difference.",
-          "جدّف إلى العوامة A ثم B. اجمع العيّنتين في حالة المد نفسها وابحث عن سبب الاختلاف.",
+          "Follow the arrow to each blue tool search and gold restoration site. Select numbered spots in the scene. After four restorations, compare samples from A and B at the same tide.",
+          "اتبع السهم إلى حلقات الأدوات الزرقاء ومواقع الترميم الذهبية. اختر الأرقام في المشهد. بعد أربع مهام قارن عينتَي A وB في حالة المدّ نفسها.",
         ),
       ) +
       row(t("Paddle or reverse", "التجديف أو الرجوع"), "W / S · ↑ ↓") +
       row(t("Turn", "الاستدارة"), "A / D · ← →") +
-      row(t("Sample nearby", "جمع عيّنة قريبة"), "E") +
+      row(t("Interact nearby", "تفاعل عن قرب"), "E") +
+      row(t("Select a spot", "اختر نقطة"), "1 / 2 / 3") +
       row(t("Guide / Journal", "التوجيه / الدفتر"), "G / J") +
       row(
         t("Kayak · Heron · Underwater", "القارب · البلشون · تحت الماء"),
@@ -803,8 +879,8 @@ function showMenu(which) {
       row(t("Pause", "إيقاف مؤقت"), "Esc") +
       p(
         t(
-          "Drag to orbit the kayak in camera view. Hold the on-screen arrows to move. Guided paddle steers to the buoy. Take over with any direction. All samples are simulated.",
-          "اسحب لتدوير الكاميرا حول القارب. اضغط مطولاً على الأسهم للحركة. التجديف الموجّه يقودك إلى العوامة. استعد التحكم بأي اتجاه. جميع القراءات افتراضية.",
+          "Drag to orbit the kayak in camera view. Hold the on-screen arrows to move. Guided paddle steers to the next objective. Take over with any direction. All samples are simulated.",
+          "اسحب لتدوير الكاميرا حول القارب. اضغط مطولاً على الأسهم للحركة. التجديف الموجّه يقودك إلى الهدف التالي. استعد التحكم بأي اتجاه. جميع القراءات افتراضية.",
         ),
       ) +
       gold("close", t("Got it", "فهمت"));
@@ -812,6 +888,7 @@ function showMenu(which) {
     name = t("Field journal", "دفتر الملاحظات");
     body =
       p(t("Abu Dhabi · Grey mangrove channel", "أبوظبي · قناة أشجار القرم")) +
+      fieldLog() +
       summary() +
       p(
         t(
@@ -837,6 +914,38 @@ function closeMenu() {
   paused = false;
   last = 0;
   scoreUpdate();
+}
+function stageLabel() {
+  return (
+    t("Restoration ", "ترميم ") +
+    (1 + Math.floor(field.step / 2)) +
+    "/4 · " +
+    fieldText(t)[field.step].place
+  );
+}
+function fieldLog() {
+  const tasks = fieldText(t);
+  return (
+    tasks
+      .map((task, i) =>
+        i % 2
+          ? ""
+          : row(
+              tasks[i + 1].title,
+              i + 1 < field.step
+                ? "✓"
+                : field.step === i + 1
+                  ? task.tool
+                  : field.step === i
+                    ? t("Searching", "بحث")
+                    : "—",
+            ),
+      )
+      .join("") +
+    (field.active
+      ? p(tasks[field.step].place + " · " + tasks[field.step].title)
+      : "")
+  );
 }
 function summary() {
   return (
@@ -882,8 +991,111 @@ function leaveDesk() {
   targetInspect = false;
   hud();
 }
+function shoreDesk() {
+  const tasks = fieldText(t),
+    task = tasks[field.step],
+    repair = field.step === 1;
+  const pins = $("#pins");
+  pins.replaceChildren();
+  const rescue = field.step === 3 && !field.called;
+  const completed = field.complete;
+  const status = repair
+    ? [
+        t("Pump on · Joint loose", "المضخة تعمل · الوصلة مفكوكة"),
+        t("Power off · Tighten the joint", "المضخة متوقفة · شدّ الوصلة"),
+        t("Joint secure · Restart pump", "الوصلة محكمة · شغّل المضخة"),
+      ][field.hits.length]
+    : "";
+  const gear = field.step % 2 ? tasks[field.step - 1].tool : "";
+  let body;
+  if (completed) {
+    const progress = Math.floor((field.step + 1) / 2);
+    body =
+      p(task.fact) +
+      (field.step % 2
+        ? tag(
+            t("Restoration tasks", "مهام الترميم") + " · " + progress + "/4",
+          ) +
+          '<div class="progress"><i style="width:' +
+          progress * 25 +
+          '%"></i></div>'
+        : "") +
+      gold(
+        "sail",
+        field.step === 7
+          ? t("Investigate buoy A", "افحص العوامة A")
+          : t("Continue paddling", "تابع التجديف"),
+        "nav",
+      );
+  } else {
+    body = p(field.step === 3 && field.called ? task.assist : task.clue);
+    if (rescue)
+      body += gold("rescue", t("Call the rescue team", "اتصل بفريق الإنقاذ"));
+    else {
+      if (gear)
+        body +=
+          '<div class="gear">' +
+          gear +
+          " · " +
+          (status || field.hits.length + " / 2") +
+          "</div>";
+      body +=
+        '<div class="spots">' +
+        task.labels
+          .map((label, i) => {
+            const used = repair
+              ? i === 0 && field.hits.length >= 2
+              : field.hits.includes(i);
+            if (!used)
+              pins.insertAdjacentHTML(
+                "beforeend",
+                '<button class="pin" data-pin="' +
+                  i +
+                  '" aria-label="' +
+                  label +
+                  '">' +
+                  (i + 1) +
+                  "</button>",
+              );
+            return (
+              '<button data-pin="' +
+              i +
+              '" ' +
+              (used ? "disabled" : "") +
+              "><b>" +
+              (used ? "✓" : i + 1) +
+              "</b>" +
+              label +
+              "</button>"
+            );
+          })
+          .join("") +
+        "</div>";
+    }
+    body += button("depart", t("Back to kayak", "عُد إلى القارب"));
+  }
+  desk("field", completed ? task.result : task.title, body, stageLabel());
+  panel.classList.add("field");
+}
+function pickSpot(i) {
+  if (panelId !== "field" || field.complete || paused || shade) return;
+  if (!field.select(i)) {
+    hint(fieldText(t)[field.step].miss);
+    return;
+  }
+  ping();
+  shoreDesk();
+}
+function depart() {
+  if (panelId !== "field") return;
+  $("#pins").replaceChildren();
+  if (field.complete) field.advance();
+  lastTrack = -5;
+  leaveDesk();
+  update(0);
+}
 function distanceNow() {
-  return Math.hypot(sim.p.x - sites[idx].x, sim.p.z - sites[idx].z);
+  return Math.hypot(sim.p.x - goal().x, sim.p.z - goal().z);
 }
 let measuring = false,
   shade = false;
@@ -897,6 +1109,17 @@ function collect() {
     subject !== "kayak"
   )
     return;
+  if (field.active) {
+    if (distanceNow() >= 4.1) {
+      notice(
+        t("Move within 4 m of the marker.", "اقترب لمسافة ٤ أمتار من العلامة."),
+      );
+      return;
+    }
+    lastTrack = -5;
+    shoreDesk();
+    return;
+  }
   if (distanceNow() > 4.1) {
     notice(
       t("Move within 4 m of buoy ", "اقترب لمسافة ٤ أمتار من العوامة ") +
@@ -1134,7 +1357,7 @@ function update(dt) {
     ping();
   }
   let near = distance < 4.1;
-  let key = [near, auto, idx, ar, story].join("/");
+  let key = [near, auto, idx, ar, story, field.step].join("/");
   if (status !== key) {
     status = key;
     $("#bearing").innerHTML =
@@ -1144,7 +1367,17 @@ function update(dt) {
           icon("nav") +
           '</span><bdi id="range"></bdi></div>' +
           (near
-            ? gold("sample", t("Sample", "عيّنة") + " · " + "AB"[idx], "sample")
+            ? field.active
+              ? gold(
+                  "interact",
+                  field.step % 2 ? t("Restore", "رمّم") : t("Search", "ابحث"),
+                  "nav",
+                )
+              : gold(
+                  "sample",
+                  t("Sample", "عيّنة") + " · " + "AB"[idx],
+                  "sample",
+                )
             : button(
                 "guide",
                 auto
@@ -1156,11 +1389,14 @@ function update(dt) {
   }
   if (story !== 3) {
     let offset = angle(
-      Math.atan2(sites[idx].x - sim.p.x, sim.p.z - sites[idx].z) - viewYaw,
+      Math.atan2(goal().x - sim.p.x, sim.p.z - goal().z) - viewYaw,
     );
     $("#arrow").style.transform = "rotate(" + offset + "rad)";
     $("#range").textContent =
-      "AB"[idx] + "  ·  " + Math.round(distance) + t(" m", " م");
+      (field.active ? field.step + 1 + "/8" : "AB"[idx]) +
+      "  ·  " +
+      Math.round(distance) +
+      t(" m", " م");
   }
 }
 function guide() {
@@ -1201,6 +1437,8 @@ function restart() {
   dispatch = 0;
   readings = [];
   idx = story = recovery = 0;
+  field.reset();
+  $("#pins").replaceChildren();
   started = true;
   scoreUpdate();
   game.hidden = false;
@@ -1299,6 +1537,13 @@ const actions = {
     scoreUpdate();
   },
   guide,
+  interact: collect,
+  depart,
+  sail: depart,
+  rescue() {
+    field.call();
+    shoreDesk();
+  },
   sample: collect,
   test() {
     measuring = true;
@@ -1346,6 +1591,11 @@ const actions = {
   },
 };
 document.addEventListener("click", (ev) => {
+  const pin = ev.target.closest("[data-pin]");
+  if (pin) {
+    pickSpot(+pin.dataset.pin);
+    return;
+  }
   const a = ev.target.closest("[data-do]")?.dataset.do;
   if (a && !shade) {
     if (!started && a !== "sound" && !engine) unlock();
@@ -1393,7 +1643,22 @@ window.addEventListener("keydown", (e) => {
   let a = e.key.toLowerCase(),
     k = map[a] || a;
   if (map[a]) e.preventDefault();
-  if (e.repeat || frozen) return;
+  if (e.repeat) return;
+  if (panelId === "field") {
+    if (
+      ["1", "2", "3"].includes(k) &&
+      !field.complete &&
+      !$("[data-do=rescue]")
+    )
+      pickSpot(Number(k) - 1);
+    if (k === "escape") depart();
+    if (k === "e") {
+      if (field.complete) depart();
+      else if ($("[data-do=rescue]")) actions.rescue();
+    }
+    return;
+  }
+  if (frozen) return;
   if (k === "v" || (k === "escape" && orbit)) lensMode(!orbit);
   else if (k === "escape") showMenu("pause");
   else if (k === "e") collect();

@@ -107,8 +107,19 @@ h1{font-size:clamp(51px,14vw,78px)}[dir=rtl] h1{font-size:12vw}
 .mixActions button{min-height:48px;font-size:.94em;padding:.68em .49em}
 #modal .mixActions button+button{margin:0}
 @media(max-height:530px){.track{margin:.5em 0;padding:.5em .8em}.mixrow{margin:.26em 0}.mixActions{margin-top:.62em}.mixrow input{height:1.8em}.mixActions button{min-height:38px}}
+
+#beacon{position:absolute;display:grid;place-items:center;transform:translate(-50%,-100%);background:#052d34ec;font-weight:700;width:2.2em;height:2.2em;border:2px solid;border-radius:50%;box-shadow:0 0 0 5px #ffffff47,0 4px 14px #0006}
+#beacon:after{content:"";position:absolute;bottom:-12px;border:6px solid transparent;border-top-color:currentColor;border-bottom:none}
+#game.study #beacon,#game.looking #beacon{display:none}
+#pins .pin,.spots b{border-radius:50%;color:var(--ink);background:var(--sun);font-weight:700;font-variant-numeric:tabular-nums}
+#pins .pin{position:absolute;top:-80px;transform:translate(-50%,-100%);min-height:40px;width:40px;padding:0;border:2px solid #fffae9;box-shadow:0 2px 12px #03191894,0 0 0 5px #fff6}
+#pins .pin:after{content:"";position:absolute;bottom:-11px;width:3px;height:10px;background:white}
+.spots{display:grid;gap:7px;margin:.8em 0}.spots button{margin:0!important;text-align:start;padding:.48em .67em;justify-content:flex-start;background:#134445;border-radius:12px}
+.spots b{font-size:.86em;display:grid;place-items:center;width:1.88em;height:1.88em;flex:none}.spots button:disabled{cursor:default}.spots button:disabled b{background:var(--aqua)}
+.gear{color:var(--aqua);font-size:.9em;font-weight:700}
+@media(max-width:670px) and (orientation:portrait) and (min-height:571px){.panel.field{max-height:53dvh}.spots{display:flex;gap:5px}.spots button{flex-direction:column;text-align:center;font-size:.89em;padding:.53em .34em;gap:.3em}.field p{font-size:.95em}}
 </style>
 <body><img id="noura" hidden src="data:image/png;base64,NOURAMAP"><img id="crowns" hidden src="data:image/png;base64,CROWNS"><canvas id="sea"></canvas><section id="home"></section>
-<main hidden id="game"><div id="lens" hidden></div><div class="bar"></div><div id="notice" role="status" hidden></div><div id="pad"></div><div id="bearing"></div><article class="panel" hidden></article></main>
+<main hidden id="game"><div id="lens" hidden></div><div class="bar"></div><div id="notice" role="status" hidden></div><div id="pad"></div><div id="bearing"></div><div hidden id="beacon" aria-hidden="true"></div><div id="pins"></div><article class="panel" hidden></article></main>
 <div id="cover"></div><dialog id="modal"></dialog>
 <script>/*GAME*/</script></body></html>

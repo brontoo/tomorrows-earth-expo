@@ -1,21 +1,34 @@
-# Troubled Waters · 0.5.0
+# Troubled Waters · 0.6.0
 
 The Seven Emirates · Abu Dhabi · Mangrove Guardians · Mission 01
 
 Open the [bundled game](../../client/public/games/troubled-waters/index.html) in a recent WebGL 2 browser with hardware acceleration. All runtime assets are embedded in that file. The title illustration is from the concept artwork. The lagoon, trees, paddler, boat, wildlife and reflections render in 3D during play.
 
+## Shoreline restoration
+
+The four activities follow the original Abu Dhabi journal in order. The eight stops are part of the same 3D lagoon. Noura approaches each site by kayak. The close-up lets students inspect and operate equipment by tapping a numbered marker, choosing its label or pressing 1–3. Blue markers identify searches and gold markers identify restoration sites.
+
+| Search | Restoration |
+| --- | --- |
+| Find the waterproof wrench in the roots at Tidal Sandbar | At Filtration Bank switch off the solar pump, tighten the joint and restart it |
+| Recover the cutters from the wooden post at Eastern Creek | Call the rescue team and guide them to the two loops outside the turtle’s flippers |
+| Open the old crate at Filtration Bank to get the scoop net | Remove the bottle and cup from Eastern Creek, leaving the breathing roots intact |
+| Collect two healthy seedlings at Nursery Point | Plant both in the ranger-marked mud pockets |
+
+Use **Back to kayak** or Esc to leave an unfinished activity. Collected items and partial work remain available during this run. The journal tracks tasks and the current tool. Each completed restoration fills one quarter of the task bar. This records work completed. It does not measure ecological health. Buoy A becomes available after planting. The separate inlet investigation still requires evidence from both buoys and a follow-up visit.
+
 ## Tidal Light · interactive music
 
 Click **Launch kayak** or open the speaker on the title screen. Browsers require a gesture to start sound. The speaker opens two independent sliders, with music at 56% and environment and effects at 74% by default. **M** toggles master mute. The pause menu also opens the mixer. The sliders are labelled in English and Arabic and work with touch or a keyboard. Preferences stay on the same browser when local storage is available. They fall back to the current session if storage is blocked.
 
-Try Guided paddle, visit the inlet at B and open the Underwater view. Take the two samples and investigate the drain. After taking corrective action, collect the follow-up reading to hear the resolution.
+Try Guided paddle, complete the restoration stops, visit the inlet at B and open the Underwater view. Take the two samples and investigate the drain. After taking corrective action, collect the follow-up reading to hear the resolution.
 
 | Moment | Sound |
 | --- | --- |
 | Opening and heron view | A rising plucked melody answers the strings |
 | Paddling | The hand drum and shaker enter under the melody |
 | Inlet and drain | A darker bass pattern takes the foreground |
-| Sampling and field journal | Piano and harp leave space for the questions |
+| Shoreline work, sampling and field journal | Piano and harp leave space for the questions |
 | Underwater | Filtered strings, soft high notes and a deeper water sound |
 | Follow-up | The melody returns over the strings |
 | Completion | A 12-second resolution plays once, then the score settles |
@@ -46,7 +59,7 @@ Start the mission and select Guided paddle, then press V or tap the camera icon.
 ## Reviewing Noura
 
 - Start the mission and tap the camera or press V for a three-quarter portrait. Drag horizontally to change angles. Choose Wide to inspect her posture, Close up to see her expression, or Orbit to rotate automatically. Escape, V or Back to kayak returns to navigation.
-- Choose Guided paddle before entering camera mode to see the paddle stroke. The guide continues toward the active buoy in the Kayak view. Movement keys return to the chase camera.
+- Choose Guided paddle before entering camera mode to see the paddle stroke. The guide continues toward the current site in the Kayak view. Movement keys return to the chase camera.
 - The pause menu cycles through Auto, Light and Full graphics. Full enables higher resolution, highlight glow and the color treatment in the motion clip. Light lowers the drawing resolution and skips the final color pass. Auto uses Light on detected SwiftShader and llvmpipe renderers.
 - The character is a 3D interpretation of the supplied front and side illustrations. The original sheet was used to estimate the silhouette, relative lengths and clothing fit. The generated face texture in assets/noura.png is projected onto the modeled face. Eyelids, lashes, the headscarf, vest, long sleeves, trousers and shoes are separate geometry. The game uses a seated pose and gripping hands. The studio sheet shows the same facial mesh and wardrobe in a standing pose with relaxed hands.
 - character.js defines the head, garment sections, cloth materials and footwear. kayak.js assembles Noura and drives the stroke. posture.js samples the rig at 96 Hz through forward and reverse strokes, turns and coasting. It checks the grips and segment lengths and estimates shaft clearance using tapered leg volumes. This checks the pose numerically. It does not simulate soft fabrics, human biomechanics or every triangle collision.
@@ -55,7 +68,7 @@ Start the mission and select Guided paddle, then press V or tap the camera icon.
 ## Playing
 
 - Hold W or Up to paddle. Use S or Down to reverse. A, D or the horizontal arrows turn the kayak. Hold the on-screen directions on a touch device.
-- G or Guided paddle steers to the active buoy. Manual steering cancels guidance. E opens the sample meter within 4.1 metres of the active buoy. Let the boat slow before taking a reading.
+- G or Guided paddle steers to the next stop. Manual steering cancels guidance. E opens the nearby activity or sampling meter within 4.1 metres. Let the boat slow before taking a reading.
 - J opens the field journal. Esc pauses during navigation. The pause menu includes a language switch. Questions and readings stay in the current session only.
 - Test open water and the inlet, compare the readings, inspect the drain and recommend a response. Return two simulated weeks later, recheck the inlet and continue in free exploration or start again.
 
@@ -78,7 +91,7 @@ Use Node.js 22 or newer. Run these commands in this directory.
     npm run build
     npm test
 
-The build bundles Three.js, the score, fonts, face and foliage textures and the title illustration into index.html. Font and Three.js licence notices are included. The simulation checks cover stroke depth, arm length, coast-down, 2,592 arm poses and 60 guided approaches. The contact tests also check alternating entries and exits, droplet timing, stopping, reverse drive, turning direction and reset state. pacing.js simulates the same six seconds of travel with seven frame schedules between 15 and 144 Hz. It checks the difference in distance and includes a guided arrival at each station for every schedule.
+The build bundles Three.js, the score, fonts, face and foliage textures and the title illustration into index.html. Font and Three.js licence notices are included. The simulation checks cover stroke depth, arm length, coast-down, 2,592 arm poses and 60 guided approaches. The route test checks the eight stops and both buoys at 24 and 60 fps, including an early interaction at the edge of each stop. The contact tests also check alternating entries and exits, droplet timing, stopping, reverse drive, turning direction and reset state. pacing.js simulates the same six seconds of travel with seven frame schedules between 15 and 144 Hz. It checks the difference in distance and includes a guided arrival at each station for every schedule.
 
 Optional browser checks use Playwright. Install with npm install --no-save --package-lock=false playwright and npx playwright install chromium. The script uses /usr/bin/chromium if present. To select another browser executable, set CHROMIUM_PATH. These checks start a temporary loopback server and save screenshots in the current directory.
 

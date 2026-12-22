@@ -17,7 +17,8 @@ import {
   atan2,
 } from "./world.js";
 export const angle = (a) => atan2(sin(a), cos(a));
-export function dynamics(rig, fx) {
+export function dynamics(rig, fx, landings = []) {
+  const obstacles = [...sites, ...landings];
   let heading = 0,
     turn = 0,
     speed = 0,
@@ -35,10 +36,17 @@ export function dynamics(rig, fx) {
     boat.rotation.y = 0;
   }
   reset();
-  function step(dt, drive, steer, auto, idx, freeze = false) {
+  function step(
+    dt,
+    drive,
+    steer,
+    auto,
+    idx,
+    freeze = false,
+    goal = sites[idx],
+  ) {
     time += dt;
-    let goal = sites[idx],
-      d = Math.hypot(p.x - goal.x, p.z - goal.z);
+    const d = Math.hypot(p.x - goal.x, p.z - goal.z);
     if (auto) {
       // Follow intermediate channel points on long runs. Ease off before the sampling radius.
       let dz = goal.z - p.z;
@@ -101,13 +109,14 @@ export function dynamics(rig, fx) {
         p.add(correction);
         hit = true;
       }
-      for (let b of sites) {
+      for (let b of obstacles) {
         let bx = test.x - b.x,
           bz = test.z - b.z,
           r = Math.hypot(bx, bz);
-        if (r < 0.74 && r > 0.0001) {
-          p.x += (bx * (0.74 - r)) / r;
-          p.z += (bz * (0.74 - r)) / r;
+        const clearance = sites.includes(b) ? 0.74 : 1.12;
+        if (r < clearance && r > 0.0001) {
+          p.x += (bx * (clearance - r)) / r;
+          p.z += (bz * (clearance - r)) / r;
           hit = true;
         }
       }
