@@ -331,6 +331,14 @@ export default function FrameTravelBook() {
                 </p>
               </div>
               <div className="book-chapter-actions">
+                {active.id === "abu-dhabi" && (
+                  <a
+                    className="book-forest-entry"
+                    href="/games/troubled-waters/index.html"
+                  >
+                    Play Troubled Waters
+                  </a>
+                )}
                 {forestEntryReady && chapter === 0 && (
                   <>
                     {forestSeal && (
@@ -350,7 +358,18 @@ export default function FrameTravelBook() {
                     >
                       Enter The Hidden Forest
                     </button>
+                    <Link className="book-forest-entry" href="/eco-journey/abu-dhabi-world/mission">
+                      Play the timed mission
+                    </Link>
                   </>
+                )}
+                {active.id === "dubai" && (
+                  <Link
+                    className="book-forest-entry"
+                    href="/eco-journey/dubai-world/mission"
+                  >
+                    Play Live Grid Shift
+                  </Link>
                 )}
                 {education.loading ? (
                   <p>Loading optional mission details…</p>

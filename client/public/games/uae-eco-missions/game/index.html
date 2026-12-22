@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>حُرّاس القرم · Mangrove Guardians: Abu Dhabi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Reem+Kufi:wght@500;700&family=Cinzel:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="stage"></div>
+
+    <!-- ============ LOADING ============ -->
+    <section id="loading" class="screen">
+      <div class="loading-emblem">
+        <svg viewBox="0 0 120 120" class="emblem-svg"><use href="#emblem" /></svg>
+      </div>
+      <div class="loading-title" data-i18n="loading">جارٍ تحميل عالم القرم…</div>
+      <div class="loading-track"><div id="loading-fill"></div></div>
+    </section>
+
+    <!-- ============ TITLE ============ -->
+    <section id="title" class="screen hidden">
+      <div class="title-bg">
+        <div class="title-layer withered"></div>
+        <div class="title-layer healthy"></div>
+      </div>
+      <div class="title-vignette"></div>
+      <div class="title-motes" id="title-motes"></div>
+
+      <div class="lang-switch">
+        <button class="chip" data-lang="ar">العربية</button>
+        <button class="chip" data-lang="en">English</button>
+      </div>
+
+      <div class="title-content">
+        <svg viewBox="0 0 120 120" class="title-emblem"><use href="#emblem" /></svg>
+        <div class="title-kicker" data-i18n="kicker">أبوظبي · مغامرة بيئية ثنائية ونصف الأبعاد</div>
+        <h1 class="title-main"><span class="t-ar">حُرّاس القُرْم</span><span class="t-en">MANGROVE GUARDIANS</span></h1>
+        <p class="title-tag" data-i18n="tagline">أنقذ غابات القرم في أبوظبي، أعد الحياة إلى البحيرة، وحرّر كائناتها.</p>
+        <div class="title-buttons">
+          <button id="btn-start" class="btn-gold"><span data-i18n="start">ابدأ المغامرة</span></button>
+          <button id="btn-howto" class="btn-ghost"><span data-i18n="howto">طريقة اللعب</span></button>
+        </div>
+        <div class="title-hint" data-i18n="titleHint">WASD / الأسهم للتحرك · E للتفاعل</div>
+      </div>
+    </section>
+
+    <!-- ============ STORY / HOW TO ============ -->
+    <section id="howto" class="screen dim hidden">
+      <div class="parchment">
+        <div class="parch-head">
+          <svg viewBox="0 0 120 120" class="mini-emblem"><use href="#emblem" /></svg>
+          <h2 data-i18n="howtoTitle">مهمتك يا حارس القرم</h2>
+        </div>
+        <p class="story" data-i18n="story">التلوث خنق جزر القرم الأربع. محطة التنقية معطّلة، سلحفاة عالقة في شباك الصيد، والبلاستيك يخنق الجذور التنفسية. جدّف بقاربك بين الجزر، ابحث عن الأدوات المخبّأة، وأعد للنظام البيئي عافيته.</p>
+        <div class="howto-grid">
+          <div class="howto-item"><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><span data-i18n="hMove">التجديف والمشي</span></div>
+          <div class="howto-item"><div class="keys"><kbd>E</kbd></div><span data-i18n="hInteract">اضغط مطوّلاً للبحث · اضغط للإصلاح</span></div>
+          <div class="howto-item"><div class="keys"><kbd>Shift</kbd></div><span data-i18n="hSprint">تجديف سريع</span></div>
+          <div class="howto-item"><div class="keys"><kbd>J</kbd><kbd>M</kbd></div><span data-i18n="hJournal">دفتر المهام · الخريطة</span></div>
+        </div>
+        <div class="howto-legend">
+          <div><i class="dot blue"></i><span data-i18n="legendSearch">دائرة زرقاء = مكان أداة مخبّأة</span></div>
+          <div><i class="dot gold"></i><span data-i18n="legendRestore">دائرة ذهبية = هدف إصلاح</span></div>
+          <div><i class="dot beam"></i><span data-i18n="legendBeam">عمود الضوء = هدفك التالي</span></div>
+        </div>
+        <button id="btn-howto-close" class="btn-gold"><span data-i18n="letsGo">هيا بنا!</span></button>
+      </div>
+    </section>
+
+    <!-- ============ HUD ============ -->
+    <div id="hud" class="hidden">
+      <header class="hud-top">
+        <div class="crest">
+          <svg viewBox="0 0 120 120"><use href="#emblem" /></svg>
+          <div>
+            <div class="crest-title t-ar-inline" data-i18n="gameName">حُرّاس القرم</div>
+            <div class="crest-sub" data-i18n="gameSub">أبوظبي</div>
+          </div>
+        </div>
+
+        <div class="eco-meter">
+          <div class="eco-row">
+            <span class="eco-label" data-i18n="ecoHealth">صحّة النظام البيئي</span>
+            <strong id="health-val">0%</strong>
+          </div>
+          <div class="eco-track">
+            <div id="health-fill"></div>
+            <div class="eco-ticks"><i></i><i></i><i></i></div>
+          </div>
+          <div class="eco-pips" id="eco-pips">
+            <span class="pip" data-m="0"></span><span class="pip" data-m="1"></span><span class="pip" data-m="2"></span><span class="pip" data-m="3"></span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-btn" id="btn-journal" title="Journal (J)">📜</button>
+          <button class="icon-btn" id="btn-sound" title="Sound">🔊</button>
+          <button class="icon-btn" id="btn-quality" title="Quality">✨</button>
+          <button class="icon-btn" id="btn-lang" title="Language">ع/E</button>
+        </div>
+      </header>
+
+      <div id="objective" class="objective">
+        <span class="obj-icon">✦</span>
+        <span id="objective-text"></span>
+      </div>
+
+      <aside id="journal" class="journal">
+        <h3 data-i18n="journal">دفتر المهام</h3>
+        <ol id="journal-list"></ol>
+      </aside>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <footer class="hud-bottom">
+        <div class="hotbar" id="hotbar"></div>
+        <div class="minimap-wrap">
+          <canvas id="minimap" width="220" height="220"></canvas>
+          <div class="minimap-ring"></div>
+          <div class="minimap-n">N</div>
+          <div class="mode-chip" id="mode-chip"></div>
+        </div>
+      </footer>
+
+      <div id="prompt" class="prompt hidden">
+        <div class="prompt-key">
+          <svg viewBox="0 0 44 44" class="prompt-ring"><circle cx="22" cy="22" r="19" class="ring-bg" /><circle cx="22" cy="22" r="19" class="ring-fg" id="prompt-ring-fg" /></svg>
+          <kbd>E</kbd>
+        </div>
+        <span id="prompt-label"></span>
+      </div>
+
+      <div id="target-arrow" class="target-arrow hidden"><div class="ta-inner">➤</div></div>
+
+      <div id="item-get" class="item-get hidden">
+        <div class="ig-rays"></div>
+        <img id="item-get-img" alt="" />
+        <div class="ig-text"><small data-i18n="found">عثرت على</small><strong id="item-get-name"></strong></div>
+      </div>
+
+      <!-- Touch controls -->
+      <div id="touch" class="touch hidden">
+        <div id="joy" class="joy"><div id="joy-knob" class="joy-knob"></div></div>
+        <button id="touch-act" class="touch-act">E</button>
+      </div>
+    </div>
+
+    <!-- ============ MISSION MODAL ============ -->
+    <section id="modal" class="screen dim hidden">
+      <div class="mission-card">
+        <div class="mc-hero">
+          <div class="mc-hero-img withered"></div>
+          <div class="mc-hero-img healthy" id="mc-healthy"></div>
+          <div class="mc-hero-shade"></div>
+          <img id="mc-sprite" class="mc-sprite" alt="" />
+          <div class="mc-tag" id="mc-tag"></div>
+        </div>
+        <div class="mc-body">
+          <h2 id="mc-title"></h2>
+          <p id="mc-desc"></p>
+          <div class="mc-fact">
+            <strong data-i18n="ecoFact">🔬 معلومة بيئية من أبوظبي</strong>
+            <p id="mc-fact"></p>
+          </div>
+          <div class="mc-gain"><span data-i18n="ecoHealth">صحّة النظام البيئي</span> <b id="mc-gain"></b></div>
+          <button id="mc-continue" class="btn-gold"><span data-i18n="continue">تابع الاستكشاف</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VICTORY ============ -->
+    <section id="victory" class="screen hidden">
+      <div class="victory-bg"></div>
+      <div class="title-vignette"></div>
+      <div class="victory-card">
+        <svg viewBox="0 0 120 120" class="title-emblem"><use href="#emblem" /></svg>
+        <div class="title-kicker" data-i18n="victoryKicker">النظام البيئي استعاد عافيته 100%</div>
+        <h1 class="victory-title" data-i18n="victoryTitle">أنت حارس القرم الحقيقي!</h1>
+        <p data-i18n="victoryDesc">عادت المياه صافية، وتحررت السلحفاة، ورجعت طيور النحام، ونمت شتلات القرم الجديدة على شواطئ أبوظبي.</p>
+        <div class="victory-stats">
+          <div><small data-i18n="statTime">الوقت</small><strong id="stat-time">0:00</strong></div>
+          <div><small data-i18n="statMissions">المهام</small><strong>4 / 4</strong></div>
+          <div><small data-i18n="statSpecies">كائنات عادت</small><strong>6</strong></div>
+        </div>
+        <div class="title-buttons">
+          <button id="btn-explore" class="btn-gold"><span data-i18n="exploreFree">استكشف بحرّية</span></button>
+          <button id="btn-replay" class="btn-ghost"><span data-i18n="replay">العب من جديد</span></button>
+        </div>
+      </div>
+    </section>
+
+    <div id="flash" class="flash"></div>
+    <div id="error-box" class="error-box hidden"></div>
+  </div>
+
+  <!-- Shared SVG emblem -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff1b8" />
+        <stop offset=".5" stop-color="#f4c049" />
+        <stop offset="1" stop-color="#b9781c" />
+      </linearGradient>
+      <linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7ef2b4" />
+        <stop offset="1" stop-color="#0d8f6a" />
+      </linearGradient>
+      <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5fe0f0" />
+        <stop offset="1" stop-color="#0a5f8c" />
+      </linearGradient>
+      <symbol id="emblem" viewBox="0 0 120 120">
+        <path d="M60 4 L104 22 V58 C104 86 84 106 60 116 C36 106 16 86 16 58 V22 Z" fill="#0b2b33" stroke="url(#g-gold)" stroke-width="5" />
+        <path d="M60 14 L95 28 V58 C95 80 79 97 60 106 C41 97 25 80 25 58 V28 Z" fill="url(#g-sea)" opacity=".9" />
+        <path d="M25 74 Q42 68 60 74 T95 74 V80 Q78 74 60 80 T25 80 Z" fill="#cdf6ff" opacity=".7" />
+        <path d="M60 78 C58 66 58 54 60 40" stroke="#5a3a22" stroke-width="4" fill="none" stroke-linecap="round" />
+        <path d="M60 70 C52 72 46 78 44 86 M60 70 C68 72 74 78 76 86 M60 62 C50 64 42 72 38 84 M60 62 C70 64 78 72 82 84" stroke="#5a3a22" stroke-width="2.6" fill="none" stroke-linecap="round" />
+        <path d="M60 22 C76 24 86 34 84 46 C72 50 62 44 60 34 C58 44 48 50 36 46 C34 34 44 24 60 22 Z" fill="url(#g-leaf)" />
+        <path d="M60 24 V46" stroke="#0a5c45" stroke-width="1.6" />
+        <circle cx="60" cy="18" r="3.2" fill="url(#g-gold)" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <script src="assets.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

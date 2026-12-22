@@ -1,0 +1,16 @@
+{
+  "name": "troubled-waters",
+  "version": "0.6.0",
+  "description": "Bilingual 3D mangrove investigation in Abu Dhabi",
+  "type": "module",
+  "scripts": {
+    "test": "node trial.js && node posture.js && node stress.js && node interaction-test.js && node pacing.js && node route-test.js",
+    "build": "node build.cjs",
+    "build:site": "node build.cjs --site"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "three": "^0.174.0"
+  }
+}

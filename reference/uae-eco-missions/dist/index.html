@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mangrove Guardians: Abu Dhabi</title>
+  <!-- ربط ملف التنسيق style.css -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="brand-box">
+        <span class="badge-live">3D / 2.5D WEBGL</span>
+        <h1>Mangrove Guardians: Abu Dhabi</h1>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span>Ecosystem Health</span>
+            <strong id="health-val">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="health-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="metric-card compact">
+          <span>Missions</span>
+          <strong id="missions-val">0 / 4</strong>
+        </div>
+
+        <div class="metric-card compact">
+          <span>Mode</span>
+          <strong id="mode-val">Kayak (Water)</strong>
+        </div>
+      </div>
+
+      <div class="actions-box">
+        <label class="btn btn-accent" for="asset-upload" title="Upload Dec 16 - 08_58.zip or PNG/JPG images">
+          📦 Load ZIP / Images
+        </label>
+        <input id="asset-upload" type="file" accept=".zip,image/*" multiple hidden />
+      </div>
+    </header>
+
+    <!-- Active Objective Banner -->
+    <div id="objective-pill" class="objective-pill">
+      <strong>Current Objective:</strong>
+      <span id="objective-text">Paddle (WASD / Arrows) to Island 2 (foreground sandbar) and press E to search for the Waterproof Wrench.</span>
+    </div>
+
+    <!-- Interaction Prompt -->
+    <div id="interact-prompt" class="interact-prompt hidden">
+      <kbd>E</kbd> <span id="interact-label">Search Roots</span>
+      <div id="search-bar-wrap" class="search-bar-wrap hidden">
+        <div id="search-bar-fill" class="search-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Inventory & Touch/Mouse Controls -->
+    <footer class="hud-bottom">
+      <div class="inventory-panel" id="inventory-panel">
+        <div class="inv-slot empty" data-tool="wrench"><span>1. Wrench</span></div>
+        <div class="inv-slot empty" data-tool="cutter"><span>2. Wire Cutter</span></div>
+        <div class="inv-slot empty" data-tool="net"><span>3. Scoop Net</span></div>
+        <div class="inv-slot empty" data-tool="sapling"><span>4. Saplings</span></div>
+      </div>
+
+      <div class="controls-pad">
+        <div class="dpad-row">
+          <button class="pad-btn" data-key="KeyW" title="Move Deeper (North)">▲</button>
+        </div>
+        <div class="dpad-row">
+          <button class="pad-btn" data-key="KeyA" title="Move Left (West)">◀</button>
+          <button class="pad-btn" data-key="KeyS" title="Move Closer (South)">▼</button>
+          <button class="pad-btn" data-key="KeyD" title="Move Right (East)">▶</button>
+          <button class="pad-btn action" id="btn-interact" title="Interact / Search">E</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Educational Eco-Fact Modal -->
+    <div id="eco-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-tag" id="modal-tag">MISSION COMPLETE (+25%)</div>
+        <h2 id="modal-title">Water Filtration Restored</h2>
+        <p id="modal-desc">Clean tidal circulation has returned to the western mangrove channel.</p>
+        <div class="eco-fact-box">
+          <strong>🔬 Abu Dhabi Eco-Fact:</strong>
+          <p id="modal-fact">Grey mangroves (Avicennia marina) store up to 4 times more carbon per hectare than terrestrial tropical forests.</p>
+        </div>
+        <button id="modal-continue" class="btn btn-primary">Continue Exploration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مكتبة Three.js ثم ربط ملف البرمجة script.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

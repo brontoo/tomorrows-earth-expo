@@ -179,6 +179,21 @@
   font-weight: 700;
   transition: background-color 0.18s ease;
 }
+.gateway-guest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  color: #e7f7e7;
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+.gateway-guest-link:hover {
+  color: #ffffff;
+}
 .gateway-action:hover {
   color: #153c30;
   background: #fffdf2;

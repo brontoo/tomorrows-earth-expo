@@ -174,7 +174,7 @@ export const forestAreas: Record<
         action: "watch-heron",
         label: "Watch the bird in flight",
         detail:
-          "Follow the bird as it banks over the canopy. The supplied model shows a small bird in a glide.",
+          "Follow the heron as it banks over the canopy. This stylised coastal heron is original geometry with flapping wings.",
         source: "bird",
       },
       {

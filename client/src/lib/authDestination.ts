@@ -1,5 +1,19 @@
 export const EXPO_PATH = "/expo";
 export const GAME_PATH = "/eco-journey";
+export const PUBLIC_MISSION_PATH = "/eco-journey/abu-dhabi-world/mission";
+
+// The book, Abu Dhabi world, and standalone mission have guest modes.
+// Keep this an explicit allowlist: Expo, dashboards and submissions still
+// require their own authentication/authorization checks.
+export function isPublicGameDestination(destination: string | null): boolean {
+  if (!destination) return false;
+  const pathname = destination.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
+  return [
+    GAME_PATH,
+    "/eco-journey/abu-dhabi-world",
+    PUBLIC_MISSION_PATH,
+  ].includes(pathname);
+}
 
 export function loginHref(destination: string) {
   return `/login?redirectTo=${encodeURIComponent(destination)}`;

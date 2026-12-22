@@ -1,7 +1,7 @@
 import { ArrowUpRight, Sprout } from "lucide-react";
 import { Link } from "wouter";
 import { useAuthContext } from "@/contexts/AuthContext";
-import { EXPO_PATH, GAME_PATH, loginHref } from "@/lib/authDestination";
+import { EXPO_PATH, GAME_PATH, PUBLIC_MISSION_PATH, loginHref } from "@/lib/authDestination";
 import "./gateway.css";
 
 const experiences = [
@@ -89,6 +89,15 @@ export default function Gateway() {
                   {experience.action}{" "}
                   <ArrowUpRight size={18} aria-hidden="true" />
                 </Link>
+                {experience.id === "game" && (
+                  <Link
+                    href={PUBLIC_MISSION_PATH}
+                    className="gateway-guest-link"
+                  >
+                    Preview Abu Dhabi Mission — no sign-in required
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </article>
           ))}

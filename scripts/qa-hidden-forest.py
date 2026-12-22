@@ -109,7 +109,7 @@ async def run(browser):
     await expect(page.get_by_role("button", name="Reset")).to_be_focused()
     await page.keyboard.press("Tab")
     await expect(page.get_by_role("button", name="Back to Book")).to_be_focused()
-    assert not [url for url in requests if url.endswith(("mangrove-hero.glb", "roots-study.glb", "flathead-mullet.glb", "mangrove-crab.glb", "archive-fish.glb", "scarlet-plant.glb"))]
+    assert not [url for url in requests if url.endswith(("grey-mangrove-hero.glb", "grey-mangrove-roots.glb", "flathead-mullet.glb", "mangrove-crab.glb", "archive-fish.glb", "scarlet-plant.glb"))]
     await expect(world).to_have_attribute("data-frame-ms", re.compile(r"[0-9]"), timeout=30000)
     await page.wait_for_timeout(6000)
     await screenshot(page, "canopy")
@@ -213,7 +213,7 @@ async def run(browser):
     page = await collect_page(detail)
     await page.goto(args.app + "/eco-journey/abu-dhabi-world", wait_until="domcontentloaded")
     await ready(page)
-    async with page.expect_response(lambda response: response.url.endswith("mangrove-hero.glb") and response.ok, timeout=15000):
+    async with page.expect_response(lambda response: response.url.endswith("grey-mangrove-hero.glb") and response.ok, timeout=15000):
         await world_action(page, "Inspect the grey mangrove")
     await page.get_by_role("button", name="Settings", exact=True).click()
     await page.get_by_role("button", name="Enable sound", exact=True).click()
@@ -237,7 +237,7 @@ async def run(browser):
     await page.get_by_role("button", name="Atlas", exact=True).click()
     await expect(page.get_by_text("1 / 12")).to_be_visible()
     await fallback.close()
-    assert {"little-bird.glb", "mangrove-crab.glb", "flathead-mullet.glb", "archive-fish.glb", "scarlet-plant.glb"} <= {
+    assert {"coastal-heron.glb", "mangrove-crab.glb", "flathead-mullet.glb", "archive-fish.glb", "scarlet-plant.glb"} <= {
         url.rsplit("/", 1)[-1] for url in downloads
     }
     assert not errors, errors

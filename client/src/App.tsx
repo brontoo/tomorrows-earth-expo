@@ -39,6 +39,12 @@ const ChooseRole = lazy(() => import("./pages/ChooseRole"));
 // تمت إضافة مسار اللعبة كتحميل متأخر (Lazy-load)
 const RestorationGame = lazy(() => import("./components/experiments/restoration/RestorationGame"));
 const MangroveLab = lazy(() => import("./components/experiments/mangrove/MangroveLab"));
+const MangroveGuardiansMission = lazy(
+  () => import("./components/book/worlds/MangroveGuardiansMission")
+);
+const DubaiEnergyMission = lazy(
+  () => import("./components/book/worlds/DubaiEnergyMission")
+);
 const AbuDhabiWorld = lazy(
   () => import("./components/book/worlds/AbuDhabiWorld")
 );
@@ -108,9 +114,17 @@ function Router() {
         {/* تمت إضافة مسار اللعبة هنا */}
         <Route path="/experiments/abu-dhabi-restoration" component={RestorationGame} />
         <Route path="/experiments/abu-dhabi-mangrove" component={MangroveLab} />
+        <Route
+          path="/eco-journey/abu-dhabi-world/mission"
+          component={MangroveGuardiansMission}
+        />
         <Route path="/eco-journey/abu-dhabi-world">
           {() => <AbuDhabiWorld />}
         </Route>
+        <Route
+          path="/eco-journey/dubai-world/mission"
+          component={DubaiEnergyMission}
+        />
         <Route path="/eco-journey" component={EcoJourneyPage} />
         {/* مسارات المهام والتلعيب (إضافية) */}
         <Route path="/missions" component={Missions} />
