@@ -67,7 +67,7 @@
         pose: 'adjustWall',
         radius: 0.072,
         hidden: false,
-        revealedTimer: 999,
+        revealed: true,
         needleSpeed: 1.18,
         zoneWidth: 0.26,
         resolved: false,
@@ -89,7 +89,7 @@
         pose: 'adjustWall',
         radius: 0.072,
         hidden: true, // Requires Scan Lens (F) to reveal
-        revealedTimer: 0,
+        revealed: false,
         needleSpeed: 1.32,
         zoneWidth: 0.22,
         resolved: false,
@@ -111,7 +111,7 @@
         pose: 'peekRoom',
         radius: 0.082,
         hidden: false,
-        revealedTimer: 999,
+        revealed: true,
         needleSpeed: 1.36,
         zoneWidth: 0.22,
         resolved: false,
@@ -133,7 +133,7 @@
         pose: 'scanTablet',
         radius: 0.072,
         hidden: false,
-        revealedTimer: 999,
+        revealed: true,
         needleSpeed: 1.65,
         zoneWidth: 0.18,
         resolved: false,
@@ -155,7 +155,7 @@
         pose: 'crouchCheck',
         radius: 0.068,
         hidden: true, // Requires Scan Lens (F) to reveal
-        revealedTimer: 0,
+        revealed: false,
         needleSpeed: 1.56,
         zoneWidth: 0.15,
         resolved: false,
@@ -229,7 +229,7 @@
   // =========================================================================
   // 2. ENGINE STATE & ASSETS
   // =========================================================================
-  const SHIFT_DURATION = 150; // 2:30 countdown
+  const SHIFT_DURATION = 240; // 4:00 countdown
   const MAX_STRIKES = 3;
 
   const canvas = document.getElementById('scene-canvas');
@@ -266,7 +266,7 @@
   const activeToasts = new Map(); // key -> { el, timerId }
 
   const state = {
-    phase: 'loading', // 'loading' | 'title' | 'playing' | 'ended'
+    phase: 'loading', // 'loading' | 'title' | 'playing' | 'help' | 'ended'
     time: 0,
     timeLeft: SHIFT_DURATION,
     gridLoad: 28,
@@ -586,11 +586,28 @@
     updateHud();
   }
 
+  function clearInput() {
+    Object.keys(keys).forEach(k => { keys[k] = false; });
+    Object.keys(touchCtrl).forEach(k => { touchCtrl[k] = false; });
+    document.querySelectorAll('.pad-btn.pressed').forEach(btn => btn.classList.remove('pressed'));
+    interactLatched = false;
+  }
+
+  function resumeShift() {
+    clearInput();
+    dom.btnStart.textContent = 'Start Shift';
+    dom.titleScreen.classList.add('hidden');
+    state.phase = 'playing';
+    canvas.focus();
+  }
+
   function startShift() {
+    clearInput();
     resetMissionState();
     state.phase = 'playing';
     dom.titleScreen.classList.add('hidden');
     dom.hud.classList.remove('hidden');
+    canvas.focus();
     updateHud();
   }
 
@@ -653,7 +670,7 @@
   function isNodeRevealed(n) {
     if (n.kind !== 'fault') return true;
     if (!n.hidden) return true;
-    return state.scanLens || n.revealedTimer > 0 || n.resolved;
+    return n.revealed || n.resolved;
   }
 
   function isNodeInteractable(n) {
@@ -676,13 +693,13 @@
     return false;
   }
 
-  function getNearestInteractableNode() {
+  function getNearestNode(filter = isNodeInteractable) {
     if (player.onStairs) return null;
     let best = null;
     let bestDist = Infinity;
     for (const n of nodes) {
       if (n.floor !== player.floor) continue;
-      if (!isNodeInteractable(n)) continue;
+      if (!filter(n)) continue;
       const d = Math.abs(player.x - n.x);
       if (d <= n.radius && d < bestDist) {
         best = n;
@@ -742,8 +759,21 @@
     }
 
     // 2. Otherwise check nearest interactable node (resolved faults are already excluded!)
-    const node = getNearestInteractableNode();
-    if (!node) return;
+    const node = getNearestNode();
+    if (!node) {
+      if (player.onStairs) {
+        showToast('interact_hint', 'Finish the stairs first', 'Reach the next floor before interacting.', 'info', 2000);
+      } else if (getNearestNode(n => n.kind === 'sync' && !n.resolved)) {
+        showToast('interact_hint', 'Master Sync is locked', 'Fix all five room faults and collect the Sensor Chip first.', 'info', 2400);
+      } else if (getNearestNode(n => n.kind === 'fault' && n.hidden && !isNodeRevealed(n))) {
+        const scan = primaryPointerIsCoarse.matches ? 'Tap Scan' : 'Press F';
+        showToast('interact_hint', 'Scan first', `${scan} to reveal hidden faults.`, 'info', 2200);
+      } else {
+        showToast('interact_hint', 'Nothing in reach', 'Move closer to a fault or the Sensor Chip on this floor.', 'info', 2000);
+      }
+      return;
+    }
+    dismissToast('interact_hint');
 
     if (node.kind === 'pickup') {
       node.collected = true;
@@ -767,11 +797,16 @@
     }
 
     if (node.kind === 'fault' || node.kind === 'sync') {
-      if (node.lockoutTimer > 0) return;
+      if (node.lockoutTimer > 0) {
+        showToast('interact_hint', 'Resetting calibration', 'Try again when the marker is no longer red.', 'info', 1600);
+        return;
+      }
       player.facing = node.faceDir;
-      const halfZone = node.zoneWidth * 0.5;
+      // Preserve each fault's needle speed, but give at least 220ms per pass.
+      const halfZone = Math.max(node.zoneWidth, node.needleSpeed * 0.22) * 0.5;
       state.calibration = {
         node,
+        moveCanCancel: !hasMovementIntent(),
         needle: Math.random() < 0.5 ? 0.08 : 0.92,
         dir: 1,
         zoneStart: 0.5 - halfZone,
@@ -807,6 +842,14 @@
         return;
       }
 
+      const fixes = {
+        fault_ac: 'Cooling adjusted to reduce overcooling.',
+        fault_blinds: 'Blinds adjusted to reduce unwanted solar heat.',
+        fault_lights: 'Unneeded corridor lights switched off.',
+        fault_monitors: 'Idle screens put to sleep.',
+        fault_strip: 'Unneeded standby load switched off.',
+      };
+      showToast('repair_success', `${node.label} fixed`, fixes[node.id], 'info', 2000);
       maybeTriggerRelapse();
       updateHud();
     } else {
@@ -848,6 +891,11 @@
       return;
     }
     state.scanLens = true;
+    // Mark what the player has scanned for this shift; turning off the lens
+    // still saves battery and hides detailed load tags.
+    for (const node of nodes) {
+      if (node.kind === 'fault' && node.hidden) node.revealed = true;
+    }
     dom.btnScanLens.classList.add('active');
   }
 
@@ -856,10 +904,11 @@
       // Strictly reject browser key-repeat spam
       if (e.repeat) return;
 
-      if (state.phase === 'title') {
+      if (state.phase === 'title' || state.phase === 'help') {
         if (e.code === 'Enter' || e.code === 'Space') {
           e.preventDefault();
-          startShift();
+          if (state.phase === 'help') resumeShift();
+          else startShift();
         }
         return;
       }
@@ -898,10 +947,9 @@
       keys[e.code] = false;
     });
 
-    window.addEventListener('blur', () => {
-      Object.keys(keys).forEach((k) => (keys[k] = false));
-      Object.keys(touchCtrl).forEach((k) => (touchCtrl[k] = false));
-      interactLatched = false;
+    window.addEventListener('blur', clearInput);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearInput();
     });
 
     // On-screen touch/click buttons
@@ -953,13 +1001,16 @@
       }
     });
 
-    dom.btnStart.addEventListener('click', startShift);
+    dom.btnStart.addEventListener('click', () => state.phase === 'help' ? resumeShift() : startShift());
     dom.btnPlayAgain.addEventListener('click', startShift);
     dom.btnScanLens.addEventListener('click', toggleScanLens);
     dom.btnHelp.addEventListener('click', () => {
       if (state.phase === 'playing') {
-        state.phase = 'title';
+        state.phase = 'help';
+        clearInput();
+        dom.btnStart.textContent = 'Resume Shift';
         dom.titleScreen.classList.remove('hidden');
+        dom.btnStart.focus();
       }
     });
 
@@ -980,6 +1031,10 @@
   }
   function isMoveDown() {
     return keys.KeyS || keys.ArrowDown || touchCtrl.down;
+  }
+
+  function hasMovementIntent() {
+    return isMoveLeft() || isMoveRight() || isMoveUp() || isMoveDown();
   }
 
   function startStairClimb(dir) {
@@ -1039,7 +1094,7 @@
 
     // 2. Rising Grid Load Pressure (scales with unresolved room faults)
     const unresolvedRoomFaults = 5 - getResolvedRoomFaultCount();
-    const loadRate = 0.28 + unresolvedRoomFaults * 0.24; // ~1.48%/s with 5 faults -> real tension!
+    const loadRate = 0.07 + unresolvedRoomFaults * 0.052; // At 5 faults, 28% to overload takes ~218s.
     state.gridLoad = Math.min(100, state.gridLoad + loadRate * dt);
     state.peakGridLoad = Math.max(state.peakGridLoad, state.gridLoad);
     if (state.gridLoad >= 100) {
@@ -1065,17 +1120,10 @@
       state.scanBattery = Math.min(100, state.scanBattery + 18 * dt);
     }
 
-    // 4. Node cooldowns & hidden-fault reveal persistence
+    // 4. Node cooldowns
     for (const n of nodes) {
       if (n.cooldown > 0) n.cooldown = Math.max(0, n.cooldown - dt);
       if (n.lockoutTimer > 0) n.lockoutTimer = Math.max(0, n.lockoutTimer - dt);
-      if (n.kind === 'fault' && n.hidden && !n.resolved) {
-        if (state.scanLens) {
-          n.revealedTimer = 3.0;
-        } else if (n.revealedTimer > 0) {
-          n.revealedTimer = Math.max(0, n.revealedTimer - dt);
-        }
-      }
     }
 
     // 5. Precision Calibration Needle Sweep
@@ -1089,10 +1137,10 @@
         cal.needle = 0;
         cal.dir = 1;
       }
-      // Allow moving away to cancel calibration
-      if (isMoveLeft() || isMoveRight() || isMoveUp() || isMoveDown()) {
-        state.calibration = null;
-      }
+      // A held movement key must not cancel an interaction before it renders.
+      // After releasing it, a fresh direction still lets the player walk away.
+      if (!hasMovementIntent()) cal.moveCanCancel = true;
+      else if (cal.moveCanCancel) state.calibration = null;
     }
 
     // 6. Pose override tick
@@ -1219,7 +1267,7 @@
       return { img: imgs[`${prefix}${f}`] || imgs.idle, flip: player.facing < 0 };
     }
 
-    const near = getNearestInteractableNode();
+    const near = getNearestNode();
     if (near && near.kind === 'fault' && imgs.peekRoom) {
       return { img: imgs.peekRoom, flip: near.faceDir < 0 };
     }
@@ -1379,7 +1427,7 @@
   }
 
   function drawNodeMarkers(L) {
-    const near = getNearestInteractableNode();
+    const near = getNearestNode();
     const pulse = 0.5 + 0.5 * Math.sin(state.time * 4.2);
 
     for (const n of nodes) {

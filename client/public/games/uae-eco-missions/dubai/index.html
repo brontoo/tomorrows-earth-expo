@@ -27,7 +27,7 @@
     </symbol>
   </svg>
   <div id="app">
-    <canvas id="scene-canvas"></canvas>
+    <canvas id="scene-canvas" tabindex="-1"></canvas>
     <div id="alarm-flash" class="alarm-flash" aria-hidden="true"></div>
 
     <!-- ============ LOADING OVERLAY ============ -->
@@ -48,8 +48,8 @@
         </div>
         <h1>Energy Smart Check: Dubai</h1>
         <p class="briefing-lead">
-          Stabilize a 3-story Dubai smart office before the <strong>2:30</strong> shift timer expires or <strong>Grid Load</strong> hits 100%.
-          Reveal hidden leaks with your <strong>Scan Lens</strong>, lock fixes with precision timing, grab the <strong>Sensor Chip</strong>, and avoid <strong>3 Safety Strikes</strong>.
+          Stabilize a 3-story Dubai smart office before the <strong>4:00</strong> shift timer expires or <strong>Grid Load</strong> hits 100%.
+          Reveal hidden leaks with your <strong>Scan Lens</strong>, lock fixes by using the timing bar, grab the <strong>Sensor Chip</strong>, and avoid <strong>3 Safety Strikes</strong>.
         </p>
 
         <div class="briefing-grid briefing-keyboard">
@@ -63,7 +63,7 @@
           </div>
           <div class="brief-item">
             <div class="key-group"><kbd>E</kbd> / <kbd>Space</kbd></div>
-            <span>Calibrate fault &amp; lock needle in teal zone</span>
+            <span>Press E near a fault, then press E again when the needle is in the teal zone</span>
           </div>
           <div class="brief-item">
             <div class="key-group"><kbd>F</kbd></div>
@@ -111,7 +111,7 @@
           <div class="metrics-cluster">
             <div class="metric-box timer-box" id="timer-box">
               <span>Shift Timer</span>
-              <strong id="hud-timer-val">02:30</strong>
+              <strong id="hud-timer-val">04:00</strong>
             </div>
 
             <div class="metric-box load-box" id="load-box">
