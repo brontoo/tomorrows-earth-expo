@@ -1,3 +1,4 @@
+import { cases } from "./cases.js";
 import {
   stations,
   floors,
@@ -156,15 +157,15 @@ function localize() {
     [
       "scan",
       L(
-        "Scan to reveal two hidden faults. Tap gold markers to fix all five.",
-        "استخدمي المسح لكشف عطلين مخفيين. اضغطي على العلامات الذهبية لإصلاح الأعطال الخمسة."
+        "Scan for hidden faults. Tap gold markers, check the room and choose a fix.",
+        "امسحي لكشف الأعطال المخفية. اضغطي على العلامات الذهبية وتفحّصي الغرف واختاري الحل."
       ),
     ],
     [
       "sync",
       L(
-        "Return to the lobby and sync the console.",
-        "عودي إلى البهو وزامني لوحة التحكم."
+        "After five fixes, sync the lobby console.",
+        "بعد خمسة إصلاحات، زامني لوحة البهو."
       ),
     ],
   ]
@@ -237,12 +238,70 @@ function burst(n) {
   $("effects").append(el);
   el.onanimationend = () => el.remove();
 }
+const audit = $("audit");
+function inspect() {
+  releaseInputs();
+  const n = s.choice.node,
+    info = cases[n.id];
+  const translate = pair => pair[Number(ar)];
+  text(
+    "room",
+    L("Floor ", "الطابق ") + (n.f + 1) + "   /   " + translate(info.title)
+  );
+  text("question", translate(info.question));
+  text("clue", translate(info.clue));
+  text("frozen", L("Clock paused", "الوقت متوقف"));
+  $("dismiss").setAttribute(
+    "aria-label",
+    L("Back to office", "عودة إلى المكتب")
+  );
+  $("reason").hidden = true;
+  $("deskTags").hidden = n.id !== "screens";
+  $("options").replaceChildren(
+    ...info.options.map((option, i) => {
+      const button = document.createElement("button");
+      button.textContent = translate(option);
+      button.onclick = () => act("choose", i);
+      return button;
+    })
+  );
+  audit.dataset.case = n.id;
+  art.draw(s, 0);
+  audit.showModal();
+  audit.scrollTop = 0;
+}
+$("dismiss").onclick = () => act("cancel");
+audit.oncancel = e => {
+  e.preventDefault();
+  act("cancel");
+};
 function events() {
   for (const { key, id } of s.events.splice(0)) {
     const n = stations.find(n => n.id === id);
     switch (key) {
       case "step":
         footfall(id === "stairs", Math.floor(s.stairs?.step ?? s.pace) % 2);
+        break;
+      case "inspect":
+        cue(405, 0.21, 0.09, 660);
+        $("toast").hidden = true;
+        inspect();
+        break;
+      case "reconsider":
+        cue(390, 0.14, 0.08, 320);
+        $("reason").hidden = false;
+        text("reason", cases[id].why[s.choice.wrong][Number(ar)]);
+        $("options").children[s.choice.wrong].classList.add("retry");
+        $("reason").scrollIntoView({ block: "nearest" });
+        break;
+      case "protected":
+        cue(556, 0.18, 0.11, 780);
+        toast(
+          L(
+            "Safety check passed. Power stays on.",
+            "تم فحص السلامة. بقي التيار موصولاً."
+          )
+        );
         break;
       case "calibrate":
         cue(430, 0.1);
@@ -355,6 +414,10 @@ function events() {
   }
 }
 function refresh() {
+  if (audit.open && !s.choice) {
+    audit.close();
+    last = 0;
+  }
   events();
   const seconds = Math.ceil(s.time),
     time =
@@ -367,7 +430,10 @@ function refresh() {
   $("fill").style.width = s.pressure + "%";
   $("fill").classList.toggle("danger", s.pressure > 75);
   text("power", (power(s) / 1000).toFixed(2) + " kW");
-  text("saved", "−" + (initialPower - power(s)) + " W");
+  text(
+    "saved",
+    (power(s) === initialPower ? "0" : "−" + (initialPower - power(s))) + " W"
+  );
   $("goalFill").style.width =
     (100 * (initialPower - power(s))) / (initialPower - 2664) + "%";
   if ($("shields").dataset.n !== String(s.shields)) {
@@ -436,7 +502,11 @@ function refresh() {
       el.disabled = done;
     }
     const ring = s.cal?.node === n && !!n.duration;
-    el.classList.toggle("attending", s.cal?.node === n);
+    el.classList.toggle("attending", (s.cal?.node || s.choice?.node) === n);
+    el.classList.toggle(
+      "firstStep",
+      n.id === "chip" && !s.seen && !done && !s.trip && !fixed
+    );
     el.classList.toggle("meter", ring);
     if (ring)
       el.style.setProperty(
@@ -510,7 +580,7 @@ function refresh() {
     title = label(s.gesture.n, true);
     hint = L("Applying…", "جارٍ التنفيذ…");
   } else if (travel) {
-    title = label(travel, true);
+    title = label(travel, s.solved.has(travel.id) || !cases[travel.id]);
     hint = L("On the way to floor ", "في الطريق إلى الطابق ") + (travel.f + 1);
   } else if (s.stairs) {
     title = L("Taking the stairs", "على الدرج");
@@ -525,7 +595,7 @@ function refresh() {
     title = L("Hidden energy leak", "هدر طاقة مخفي");
     hint = L("Use Scan to identify the source.", "استخدمي المسح لمعرفة المصدر");
   } else if (near && (near.id !== "sync" || unlocked(s))) {
-    title = label(near, true);
+    title = label(near, s.solved.has(near.id) || !cases[near.id]);
     hint =
       near.id === "chip"
         ? L(
@@ -616,6 +686,10 @@ function openPanel(type) {
       " " +
       $("time").textContent +
       "</p><p>" +
+      L("Correct first choices", "قرارات صحيحة من أول محاولة") +
+      " <b dir='ltr'>" +
+      [...s.solved].filter(id => !s.retried.has(id)).length +
+      "/5</b></p><p>" +
       (win
         ? L(
             "You reduced cooling, lighting and idle power while keeping essential systems online.",
@@ -638,8 +712,8 @@ function openPanel(type) {
       ) +
       "</p><p>" +
       L(
-        "<b>Scan (F)</b> reveals two hidden faults. <b>Use (E)</b> starts a repair nearby. For <b>Hold</b>, keep the button or E pressed until the bar fills. For <b>Lock</b>, tap it or E in the green zone. Two misses on a device cost a shield. A surge may reset one repair.",
-        "يكشف <b>المسح (F)</b> عطلين مخفيين. ابدئي الإصلاح بزر <b>تفاعل (E)</b> ثم اضغطي باستمرار حتى يمتلئ الشريط عند ظهور «استمرار»، أو اضغطي «تثبيت» عند وصول المؤشر للون الأخضر. محاولتان خاطئتان تكلفان درعاً. قد يعيد ارتفاع الحمل ضبط إصلاح واحد."
+        "<b>Scan (F)</b> reveals two hidden faults. <b>Use (E)</b> inspects a nearby device. The clock pauses while you decide. Choose a fix, then follow the prompt. For <b>Hold</b>, keep the button or E pressed until the bar fills. For <b>Lock</b>, tap it or E in the green zone. Two misses on a device cost a shield. A surge may reset one repair.",
+        "يكشف <b>المسح (F)</b> عطلين مخفيين. افحصي الجهاز بزر <b>تفاعل (E)</b>. يتوقف الوقت حتى تختاري الحل. ثم اضغطي باستمرار حتى يمتلئ الشريط عند ظهور «استمرار»، أو اضغطي «تثبيت» عند وصول المؤشر للون الأخضر. محاولتان خاطئتان تكلفان درعاً. قد يعيد ارتفاع الحمل ضبط إصلاح واحد."
       ) +
       "</p><p>" +
       L(
@@ -829,6 +903,13 @@ addEventListener("keydown", e => {
     e.altKey
   )
     return;
+  if (audit.open) {
+    if (/^[123]$/.test(e.key)) {
+      e.preventDefault();
+      $("options").children[Number(e.key) - 1]?.click();
+    }
+    return;
+  }
   const k = keyName(e);
   if (k === "shift") {
     s.run = true;
@@ -866,14 +947,14 @@ addEventListener("keyup", e => {
 });
 addEventListener("blur", releaseInputs);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && s.active && !s.paused) openPanel("pause");
+  if (document.hidden && s.active && !s.paused && !s.choice) openPanel("pause");
 });
 function frame(now) {
   const dt = last ? (now - last) / 1000 : 0;
   last = now;
-  if (!s.paused) {
+  if (!s.paused && !s.choice) {
     let remaining = Math.min(dt, 240);
-    while (remaining > 0 && !s.end) {
+    while (remaining > 0 && !s.end && !s.choice) {
       const step = Math.min(remaining, 1 / 90);
       tick(s, step);
       remaining -= step;
@@ -888,7 +969,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 const building = new Image(),
-  sprite = new Image();
+  sprite = new Image(),
+  staff = new Image();
+staff.src = STAFF;
 building.src = BUILDING;
 sprite.src = NOURA;
 s.paused = true;
@@ -897,10 +980,16 @@ brief.showModal();
 layout();
 refresh();
 new ResizeObserver(layout).observe(view);
-Promise.all([building.decode(), sprite.decode()]).then(() => {
-  art = renderer($("scene"), building, sprite);
-  art.draw(s, 0);
-  $("start").disabled = false;
-  if (!languageChanged) $("start").focus({ preventScroll: true });
-  requestAnimationFrame(frame);
-});
+Promise.all([building.decode(), sprite.decode(), staff.decode()])
+  .then(() => {
+    art = renderer($("scene"), building, sprite, staff);
+    art.draw(s, 0);
+    $("start").disabled = false;
+    if (!languageChanged) $("start").focus({ preventScroll: true });
+    requestAnimationFrame(frame);
+  })
+  .catch(() => {
+    text("begin", L("Reload mission", "إعادة تحميل المهمة"));
+    $("start").disabled = false;
+    $("start").onclick = () => location.reload();
+  });

@@ -1,11 +1,21 @@
 const fs = require("node:fs"),
   esbuild = require("../phase2/node_modules/esbuild");
+const web = process.argv.includes("--web");
+const output = web ? "dist/web" : "dist";
+fs.mkdirSync(output, { recursive: true });
+function publish(path) {
+  const name = path.split("/").pop();
+  fs.copyFileSync(path, output + "/" + name);
+  return name;
+}
 const text = f => fs.readFileSync(f, "utf8"),
   data = f =>
-    "data:image/" +
-    (f.endsWith(".png") ? "png" : "webp") +
-    ";base64," +
-    fs.readFileSync("assets/" + f).toString("base64");
+    web
+      ? publish("assets/" + f)
+      : "data:image/" +
+        (f.endsWith(".png") ? "png" : "webp") +
+        ";base64," +
+        fs.readFileSync("assets/" + f).toString("base64");
 const shared = "../../troubled-waters/assets/";
 const fonts = [1, 4, 6, 8]
   .map(
@@ -14,8 +24,11 @@ const fonts = [1, 4, 6, 8]
       (i < 6 ? "DM Sans" : "Noto Sans Arabic") +
       "';font-weight:" +
       (i === 1 || i === 6 ? 400 : 700) +
-      ";src:url(data:font/ttf;base64," +
-      fs.readFileSync(shared + i + ".ttf").toString("base64") +
+      ";src:url(" +
+      (web
+        ? publish(shared + i + ".ttf")
+        : "data:font/ttf;base64," +
+          fs.readFileSync(shared + i + ".ttf").toString("base64")) +
       ")}"
   )
   .join("");
@@ -28,6 +41,7 @@ const js = esbuild.buildSync({
   target: "es2020",
   define: {
     BUILDING: JSON.stringify(data("building.png")),
+    STAFF: JSON.stringify(data("staff.webp")),
     NOURA: JSON.stringify(data("noura.webp")),
   },
 }).outputFiles[0].text;
@@ -52,5 +66,4 @@ const html = text("index.html")
         .join("\n") +
       "\n--></html>"
   );
-fs.mkdirSync("dist", { recursive: true });
-fs.writeFileSync("dist/index.html", html);
+fs.writeFileSync(output + "/index.html", html);

@@ -1,8 +1,11 @@
+import { cases } from "./cases.js";
+import { office } from "./office.js";
 import { atlas } from "./atlas.js";
 import { clamp, smooth, floors, stations, power } from "./shift.js";
 const tau = 2 * Math.PI;
-export function renderer(canvas, building, sprite) {
+export function renderer(canvas, building, sprite, staff) {
   const c = canvas.getContext("2d");
+  const people = office(c, building, staff);
   const layer = document.createElement("canvas");
   layer.width = 1536;
   layer.height = 1024;
@@ -67,6 +70,7 @@ export function renderer(canvas, building, sprite) {
     }
     // Overlay only the affected parts of each office.
     for (const x of [427, 592, 753]) {
+      if (x === (s.desk === 1 ? 427 : 753)) continue;
       c.globalAlpha = 1 - fade.screens;
       glow(x + 38, 319, 72, "#a5ddff33");
       c.globalAlpha = fade.screens;
@@ -93,6 +97,12 @@ export function renderer(canvas, building, sprite) {
     glow(937, 370, 27, "#ce985774");
     c.globalAlpha = 1;
     const drop = fade.blinds * 72;
+    c.save();
+    c.beginPath();
+    c.rect(85, 482, 539, 110);
+    // The flowers on the table sit in front of the blind slats.
+    c.ellipse(406, 566, 32, 20, 0, 0, tau);
+    c.clip("evenodd");
     for (const [x, w] of [
       [96, 85],
       [189, 165],
@@ -105,18 +115,21 @@ export function renderer(canvas, building, sprite) {
       }
       if (drop > 0) box(x, 485 + drop, w, 3, "#79664e");
     }
-    c.globalAlpha = 0.21 * fade.blinds;
+    c.restore();
+    const occupied = people(s, t, fade);
+    const dim = fade.lights * (1 - 0.52 * occupied);
+    c.globalAlpha = 0.15 * fade.blinds;
     box(87, 424, 625, 219, "#132b55");
     c.globalAlpha = 1;
-    c.globalAlpha = 0.44 * fade.lights;
+    c.globalAlpha = 0.4 * dim;
     box(728, 422, 470, 218, "#102441");
     c.globalAlpha = 1;
     for (let i = 0; i < 4; i++) {
       const x = 858 + i * 75;
-      c.globalAlpha = 1 - fade.lights;
+      c.globalAlpha = 1 - dim;
       glow(x - 6, 452, 30, "#fff0b875");
       glow(x - 28, 530, 103, "#fff3c13d");
-      c.globalAlpha = 0.25 * (1 - fade.lights);
+      c.globalAlpha = 0.25 * (1 - dim);
       const beam = c.createLinearGradient(0, 448, 0, 621);
       beam.addColorStop(0, "#ffe996");
       beam.addColorStop(1, "#fff2aa00");
@@ -170,7 +183,7 @@ export function renderer(canvas, building, sprite) {
       box(412, 810, 26, 17, "#083348", 3);
       box(416, 814, 18, 9, "#acdbc5", 1);
     }
-    if (s.scan) {
+    if (s.scan && !s.choice) {
       box(70, 156, 1389, 762, "#193f4644");
       c.lineWidth = 1;
       c.strokeStyle = "#9ecabc40";
@@ -288,6 +301,12 @@ export function renderer(canvas, building, sprite) {
     c.clearRect(0, 0, 1536, 1024);
     c.drawImage(layer, 0, 0);
     equipment(s, dt);
+    if (s.choice) {
+      const evidence = document.getElementById("evidence");
+      evidence
+        .getContext("2d")
+        .drawImage(canvas, ...cases[s.choice.node.id].rect, 0, 0, 500, 225);
+    }
     actor(s);
     for (let i = sparks.length - 1; i >= 0; i--) {
       const p = sparks[i],

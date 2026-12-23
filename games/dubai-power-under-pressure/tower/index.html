@@ -131,6 +131,26 @@
         </div>
       </div>
     </dialog>
+    <dialog id="audit" aria-labelledby="question" aria-describedby="clue">
+      <div class="auditGrid">
+        <div class="scope">
+          <canvas id="evidence" width="500" height="225"></canvas>
+          <div id="deskTags" dir="ltr" hidden>
+            <span>1</span><span>2</span><span>3</span>
+          </div>
+        </div>
+        <section>
+          <div class="caseHead">
+            <small id="room"></small><span id="frozen"></span>
+            <button id="dismiss" type="button">×</button>
+          </div>
+          <h2 id="question"></h2>
+          <p id="clue"></p>
+          <div id="options"></div>
+          <p id="reason" role="status" hidden></p>
+        </section>
+      </div>
+    </dialog>
     <dialog id="modal">
       <div id="content"></div>
       <div id="choices">

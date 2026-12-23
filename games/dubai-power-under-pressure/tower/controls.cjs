@@ -119,6 +119,8 @@ async function play(browser, mobile) {
   await tap(target("chip"));
   await step(3.5);
   assert.equal(await el("#chip").getAttribute("class"), "got");
+  await shot("Office");
+  const inspected = new Set();
   for (const id of [
     "ac",
     "lights",
@@ -131,6 +133,48 @@ async function play(browser, mobile) {
     if (mobile && id === "screens") await tap("#quick button:nth-child(4)");
     else await tap(target(id));
     const timed = ["lights", "screens", "strip"].includes(id);
+    if (id !== "sync" && !inspected.has(id)) {
+      inspected.add(id);
+      await page.evaluate(() => {
+        for (let i = 0; i < 300 && !document.querySelector("#audit").open; i++)
+          step(1 / 12);
+      });
+      assert.equal(await el("#audit").getAttribute("data-case"), id);
+      await shot("Choice-" + id);
+      const time = await timer();
+      const activeLeft = await page.evaluate(() => {
+        const c = document.getElementById("evidence").getContext("2d");
+        const pixels = c.getImageData(62, 117, 78, 42).data;
+        let navy = 0;
+        for (let i = 0; i < pixels.length; i += 4)
+          if (pixels[i] < 55 && pixels[i + 2] - pixels[i] > 14) navy++;
+        return navy > 700;
+      });
+      const pick = {
+        ac: 2,
+        lights: 3,
+        blinds: 1,
+        screens: activeLeft ? 3 : 1,
+        strip: 2,
+      }[id];
+      if (id === "ac") {
+        await tap("#options button:first-child");
+        assert(await el("#reason").isVisible());
+        await shot("Retry");
+      }
+      if (id === "lights") {
+        await tap("#dismiss");
+        assert(!(await el("#audit").isVisible()));
+        await tap(target(id));
+        await step(0.4);
+      }
+      const frozen = await timer();
+      await step(10);
+      assert.equal(await timer(), frozen);
+      if (mobile) await tap("#options button:nth-child(" + pick + ")");
+      else await press(String(pick));
+      assert(!(await el("#audit").isVisible()), id + " wrong choice " + pick);
+    }
     const ready = await page.evaluate(timed => {
       for (let i = 0; i < 320; i++) {
         step(1 / 12);
@@ -216,6 +260,11 @@ async function play(browser, mobile) {
   await tap("#resume");
   await tap("#lang");
   assert.equal(await el("html").getAttribute("dir"), mobile ? "ltr" : "rtl");
+  await tap(target("exit"));
+  await step(10);
+  assert(await el("#audit").isVisible());
+  await tap("#options button:nth-child(2)");
+  assert.equal(await el("#shields").getAttribute("data-n"), "3");
   assert.deepEqual(errors, []);
   await page.close();
 }

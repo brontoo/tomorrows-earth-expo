@@ -1580,3 +1580,210 @@ dialog b {
   background: var(--mint);
   transition: width 0.5s;
 }
+
+/* Field of view and controls for a room inspection. */
+#audit {
+  margin: auto auto 3dvh;
+  padding: 0;
+  width: min(1040px, 95vw);
+  max-width: none;
+  background: linear-gradient(125deg, #324849, #1d3036);
+  border-color: #abc7be9c;
+  border-radius: 20px;
+  box-shadow: 0 18px 60px #101d27aa;
+}
+#audit::backdrop {
+  background: linear-gradient(#0a24294f, #081d24a6);
+  backdrop-filter: none;
+}
+.auditGrid {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: 20px;
+}
+.scope {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  box-shadow:
+    0 0 0 1px #eadccb77,
+    0 4px 16px #0004;
+}
+#evidence {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+  cursor: default;
+}
+#deskTags {
+  display: flex;
+  position: absolute;
+  inset: 5% 11.2% auto 16.5%;
+  justify-content: space-between;
+}
+#deskTags span {
+  display: grid;
+  place-items: center;
+  background: #203238;
+  color: #ffdfab;
+  border: 1px solid currentColor;
+  box-shadow: 0 2px 4px #0005;
+  width: clamp(19px, 2.25vw, 27px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.caseHead,
+#options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.caseHead small {
+  color: var(--gold);
+  font-size: 12px;
+}
+#frozen {
+  margin-inline-start: auto;
+  color: var(--mint);
+  font-weight: 700;
+  font-size: 13px;
+}
+#dismiss {
+  min-height: 32px;
+  min-width: 32px;
+  font-size: 21px;
+  border-radius: 50%;
+  padding: 0 5px;
+}
+#question {
+  font-size: clamp(18px, 2vw, 26px);
+  margin: 7px 0;
+  line-height: 1.26;
+}
+#audit p {
+  margin: 7px 0 17px;
+  font-size: 16px;
+  line-height: 1.42;
+  color: #dce8e6;
+}
+#options {
+  align-items: stretch;
+}
+#options button {
+  flex: 1;
+  min-height: 52px;
+  font-size: clamp(14px, 1.2vw, 17px);
+  padding: 6px;
+  line-height: 1.25;
+  color: #ffefd4;
+  background: linear-gradient(145deg, #485d5c, #32474a);
+  border: 1px solid #dcc094a1;
+}
+#options button:hover,
+#options button:focus-visible {
+  background: #e2c295;
+  color: #1d3036;
+  filter: none;
+}
+#options button.retry {
+  border-color: #d39578;
+  color: #ffcab7;
+  background: #4c3937;
+}
+#audit #reason {
+  color: #ffceb2;
+  margin: 13px 0 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #audit {
+    margin: auto;
+    width: min(440px, 94vw);
+  }
+  .auditGrid {
+    display: block;
+    padding: 16px;
+  }
+  .scope {
+    margin-bottom: 14px;
+  }
+  #audit p {
+    font-size: 14px;
+  }
+  #options {
+    gap: 6px;
+  }
+  #options button {
+    font-size: 13px;
+  }
+  .caseHead small {
+    letter-spacing: 0.02em;
+    font-size: 11px;
+  }
+  #frozen {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px),
+  (orientation: landscape) and (max-width: 800px) {
+  .auditGrid {
+    padding: 12px;
+    gap: 14px;
+    grid-template-columns: 33% 1fr;
+  }
+  #question {
+    font-size: 17px;
+  }
+  #audit p,
+  #audit #reason {
+    font-size: 13px;
+    margin: 6px 0;
+  }
+  #options {
+    gap: 6px;
+  }
+  #options button {
+    min-height: 41px;
+    font-size: 12px;
+  }
+  .caseHead small,
+  #frozen {
+    font-size: 10px;
+  }
+  #dismiss {
+    min-width: 26px;
+    min-height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .firstStep .coin:after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: -5px;
+    border: 2px solid #caf8dc;
+    border-radius: inherit;
+    animation: signal 1.9s ease-out infinite;
+  }
+  @keyframes signal {
+    0% {
+      scale: 0.95;
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.98;
+    }
+    100% {
+      scale: 1.65;
+      opacity: 0;
+    }
+  }
+}

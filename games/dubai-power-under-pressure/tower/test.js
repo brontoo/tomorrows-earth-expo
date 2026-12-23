@@ -1,3 +1,4 @@
+import { answer } from "./cases.js";
 import assert from "node:assert/strict";
 import {
   shift,
@@ -25,9 +26,25 @@ function until(s, test, dt = 1 / 60) {
   }
   assert(test(), "stuck " + JSON.stringify(s.trip));
 }
+function solve(s, id) {
+  assert.equal(s.choice.node.id, id);
+  const before = power(s),
+    time = s.time;
+  command(s, "use");
+  command(s, "walk", 1);
+  advance(s, 12);
+  assert.equal(s.time, time);
+  assert(!s.cal && !s.held);
+  command(s, "choose", (answer(s, id) + 1) % 3);
+  assert(s.retried.has(id) && s.choice && !s.done.has(id));
+  assert.equal(power(s), before);
+  command(s, "choose", answer(s, id));
+  assert(s.solved.has(id) && !s.choice);
+}
 function visit(s, id, dt = 1 / 60) {
   command(s, "node", id);
-  until(s, () => !!s.cal || !!s.gesture || !!s.end, dt);
+  until(s, () => !!s.choice || !!s.cal || !!s.gesture || !!s.end, dt);
+  if (s.choice) solve(s, id);
   assert.equal(nearest(s)?.id, id);
   if (id !== "chip") {
     assert.equal(s.cal.node.id, id);
@@ -89,7 +106,8 @@ command(s, "release");
 advance(s, 0.5);
 assert(s.x < 1150 && s.vel === 0);
 command(s, "node", "lights");
-until(s, () => Boolean(s.cal));
+until(s, () => s.choice);
+solve(s, "lights");
 command(s, "use");
 assert(!s.cal && !s.done.has("lights") && s.misses.lights === 1);
 advance(s, 1.1);
@@ -98,9 +116,13 @@ until(s, () => Boolean(s.cal));
 command(s, "use");
 assert.equal(s.shields, 2);
 command(s, "node", "exit");
-until(s, () => s.shields === 1);
+until(s, () => s.choice);
+assert.equal(s.shields, 2);
+command(s, "choose", 0);
+assert.equal(s.shields, 1);
 advance(s, 1.6);
 command(s, "use");
+command(s, "choose", 0);
 assert.equal(s.end, "safety");
 assert.equal(power(s), initialPower);
 for (const [k, ids] of [
@@ -109,6 +131,7 @@ for (const [k, ids] of [
   ["chip", "blinds", "ac", "lights", "strip", "screens"],
 ].entries()) {
   s = shift();
+  s.desk = k === 1 ? 1 : 3;
   command(s, "scan");
   for (const id of ids) visit(s, id, [1 / 30, 1 / 60, 1 / 120][k]);
   assert(s.recurred && s.relapse && !unlocked(s) && count(s) === 4);
@@ -144,13 +167,15 @@ command(s, "node", "lights");
 advance(s, 0.18);
 assert.equal(s.x, pickupX);
 assert.equal(s.trip.n.id, "lights");
-until(s, () => s.cal);
+until(s, () => s.choice);
+solve(s, s.choice.node.id);
 assert.equal(s.cal.node.id, "lights");
 console.log("Passed immediate chip-to-corridor selection.");
 
 s = shift();
 command(s, "node", "ac");
-until(s, () => s.cal);
+until(s, () => s.choice);
+solve(s, s.choice.node.id);
 command(s, "press");
 advance(s, 0.6);
 s.paused = true;
@@ -160,6 +185,19 @@ advance(s, 3);
 assert(!s.done.has("ac") && !s.cal.pressing);
 command(s, "node", "lights");
 assert(!s.cal);
-until(s, () => s.cal);
+until(s, () => s.choice);
+solve(s, s.choice.node.id);
 assert(!s.done.has("ac") && !s.cal.pressing && s.shields === 3);
 console.log("Passed partial holds, release, pause and route cancellation.");
+
+s = shift();
+command(s, "node", "server");
+until(s, () => s.choice);
+command(s, "cancel");
+assert(!s.choice && !s.solved.size);
+command(s, "node", "server");
+until(s, () => s.choice);
+command(s, "choose", 0);
+assert.equal(s.shields, 3);
+assert(!s.cal && !s.done.size && !s.choice);
+console.log("Passed decisions, protected systems, timer and retry checks.");

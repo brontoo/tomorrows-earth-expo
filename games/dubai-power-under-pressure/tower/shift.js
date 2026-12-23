@@ -1,3 +1,4 @@
+import { answer, cases } from "./cases.js";
 // Coordinates in the 1536 × 1024 cutaway, measured at the walking surface.
 export const floors = [906, 636, 385],
   landing = 1281;
@@ -30,6 +31,7 @@ export const initialPower = 4016;
 export function shift() {
   return {
     x: 773,
+    desk: Math.random() < 0.5 ? 1 : 3,
     f: 0,
     y: floors[0],
     dir: 1,
@@ -54,6 +56,9 @@ export function shift() {
     cooldown: 0,
     done: new Set(),
     cal: null,
+    choice: null,
+    solved: new Set(),
+    retried: new Set(),
     locks: {},
     misses: {},
     recurred: false,
@@ -158,13 +163,15 @@ function interact(s, n) {
   if (s.done.has(n.id)) return;
   if (s.locks[n.id] > s.clock) return tell(s, "wait", n.id);
   if (n.id === "sync" && !unlocked(s)) return tell(s, "locked");
-  if (n.safe) {
-    s.locks[n.id] = s.clock + 1.5;
-    return strike(s, n);
-  }
   s.vel = 0;
   s.held = 0;
   s.trip = null;
+  if (cases[n.id] && !s.solved.has(n.id)) {
+    s.walk = 0;
+    s.choice = { node: n, wrong: null };
+    tell(s, "inspect", n.id);
+    return;
+  }
   if (n.id === "chip") {
     s.gesture = { n, t: 0 };
     return;
@@ -180,6 +187,27 @@ function interact(s, n) {
   };
   tell(s, "calibrate", n.id);
 }
+function decide(s, index) {
+  const n = s.choice.node;
+  if (!Number.isInteger(index) || !cases[n.id].options[index]) return;
+  const correct = index === answer(s, n.id);
+  if (n.safe) {
+    s.choice = null;
+    s.locks[n.id] = s.clock + 1.5;
+    if (!correct) strike(s, n);
+    else tell(s, "protected", n.id);
+    return;
+  }
+  if (!correct) {
+    s.retried.add(n.id);
+    s.choice.wrong = index;
+    tell(s, "reconsider", n.id);
+    return;
+  }
+  s.choice = null;
+  s.solved.add(n.id);
+  interact(s, n);
+}
 // Click-to-walk and direct controls share proximity checks and the stair path.
 export function command(s, cmd, arg) {
   if (cmd === "lift") {
@@ -187,6 +215,11 @@ export function command(s, cmd, arg) {
     return;
   }
   if (s.paused || s.end) return;
+  if (s.choice) {
+    if (cmd === "choose") decide(s, arg);
+    if (cmd === "cancel") s.choice = null;
+    return;
+  }
   if (cmd === "press") {
     if (s.cal?.node.duration) s.cal.pressing = true;
     return;
@@ -331,7 +364,7 @@ function travel(s, dt) {
   if (Math.floor(old) !== Math.floor(s.pace)) tell(s, "step", "floor");
 }
 export function tick(s, dt) {
-  if (s.paused || s.end) return;
+  if (s.paused || s.end || s.choice) return;
   s.clock += dt;
   if (!s.active) return;
   s.time = Math.max(0, s.time - dt);
