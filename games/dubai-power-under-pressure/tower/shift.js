@@ -1,0 +1,344 @@
+// Coordinates in the 1536 × 1024 cutaway, measured at the walking surface.
+export const floors = [906, 636, 385],
+  landing = 1281;
+export const clamp = (x, l = 0, h = 1) => Math.max(l, Math.min(x, h));
+export const smooth = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
+export const stations = [
+  // id, floor, control X, pin Y, projected watts saved, calibration speed
+  ["ac", 1, 666, 477, 640, 1.18],
+  ["blinds", 1, 298, 493, 310, 1.32],
+  ["lights", 1, 984, 483, 192, 1.36],
+  ["screens", 2, 630, 262, 170, 1.65],
+  ["strip", 2, 919, 312, 40, 1.56],
+  ["chip", 0, 420, 773, 0, 0],
+  ["sync", 0, 1090, 748, 0, 1.62],
+  ["exit", 0, 142, 730, 0, 0],
+  ["server", 2, 1094, 251, 0, 0],
+].map(([id, f, x, y, save, speed]) => ({
+  id,
+  f,
+  x,
+  y,
+  save,
+  speed,
+  hidden: ["blinds", "strip"].includes(id),
+  safe: ["exit", "server"].includes(id),
+}));
+const index = Object.fromEntries(stations.map(n => [n.id, n]));
+export const initialPower = 4016;
+export function shift() {
+  return {
+    x: 773,
+    f: 0,
+    y: floors[0],
+    dir: 1,
+    turn: 0,
+    vel: 0,
+    pace: 0,
+    walk: 0,
+    trip: null,
+    stairs: null,
+    held: 0,
+    run: false,
+    active: false,
+    paused: false,
+    end: "",
+    clock: 0,
+    time: 240,
+    pressure: 28,
+    shields: 3,
+    scan: false,
+    seen: false,
+    battery: 100,
+    cooldown: 0,
+    done: new Set(),
+    cal: null,
+    locks: {},
+    misses: {},
+    recurred: false,
+    relapse: "",
+    gesture: null,
+    events: [],
+  };
+}
+export const count = s =>
+  stations.filter(n => n.save && s.done.has(n.id)).length;
+export const power = s =>
+  initialPower -
+  stations.reduce((w, n) => w + (s.done.has(n.id) ? n.save : 0), 0);
+export const unlocked = s => count(s) === 5 && s.done.has("chip");
+export const visible = (s, n) => !n.hidden || s.seen;
+export function nearest(s) {
+  if (s.stairs) return null;
+  return (
+    stations
+      .filter(n => s.f === n.f && !s.done.has(n.id) && Math.abs(n.x - s.x) < 91)
+      .sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0] || null
+  );
+}
+function tell(s, key, id) {
+  s.events.push({ key, id });
+}
+function stop(s, reason) {
+  s.end = reason;
+  s.held = 0;
+  s.scan = false;
+  s.cal = null;
+  s.trip = null;
+  s.gesture = null;
+  tell(s, reason);
+}
+function strike(s, n) {
+  s.shields--;
+  tell(s, "strike", n.id);
+  if (!s.shields) stop(s, "safety");
+}
+function face(s, d) {
+  if (s.turn || !d || s.dir === d) return;
+  s.turn = 0.2;
+  s.vel = 0;
+}
+function scan(s) {
+  if (s.scan) {
+    s.scan = false;
+    return;
+  }
+  if (s.battery < 8 || s.cooldown > 0) return tell(s, "charging");
+  s.scan = true;
+  s.seen = true;
+  tell(s, "scan");
+}
+function finish(s, n) {
+  s.done.add(n.id);
+  s.misses[n.id] = 0;
+  if (n.id === "chip") {
+    tell(s, "chip", n.id);
+    return;
+  }
+  s.pressure = Math.max(8, s.pressure - 12);
+  if (n.id === "sync") return stop(s, "won");
+  if (n.id === s.relapse) s.relapse = "";
+  tell(s, "fixed", n.id);
+  if (!s.recurred && count(s) >= 3) {
+    const id = ["ac", "lights"].find(k => s.done.has(k));
+    if (id) {
+      s.done.delete(id);
+      s.relapse = id;
+      s.recurred = true;
+      s.pressure = Math.min(96, s.pressure + 10);
+      tell(s, "relapse", id);
+    }
+  }
+  if (unlocked(s)) tell(s, "ready", "sync");
+}
+function lock(s) {
+  const { node: n, needle, half } = s.cal;
+  s.cal = null;
+  if (Math.abs(needle - 0.5) <= half) {
+    s.gesture = { n, t: 0 };
+    tell(s, "hit", n.id);
+  } else {
+    s.locks[n.id] = s.clock + 1;
+    s.pressure = Math.min(100, s.pressure + 8);
+    s.misses[n.id] = (s.misses[n.id] || 0) + 1;
+    tell(s, "miss", n.id);
+    if (s.misses[n.id] === 2) {
+      s.misses[n.id] = 0;
+      strike(s, n);
+    }
+    if (!s.end && s.pressure >= 100) stop(s, "overload");
+  }
+}
+function interact(s, n) {
+  if (!n) return tell(s, "closer");
+  if (!visible(s, n)) return tell(s, "hidden");
+  if (s.done.has(n.id)) return;
+  if (s.locks[n.id] > s.clock) return tell(s, "wait", n.id);
+  if (n.id === "sync" && !unlocked(s)) return tell(s, "locked");
+  if (n.safe) {
+    s.locks[n.id] = s.clock + 1.5;
+    return strike(s, n);
+  }
+  s.vel = 0;
+  s.held = 0;
+  s.trip = null;
+  if (n.id === "chip") {
+    s.gesture = { n, t: 0 };
+    return;
+  }
+  s.cal = {
+    node: n,
+    needle: 0.04,
+    half: Math.max(0.13, n.speed * 0.11),
+    dir: 1,
+  };
+  tell(s, "calibrate", n.id);
+}
+// Click-to-walk and direct controls share proximity checks and the stair path.
+export function command(s, cmd, arg) {
+  if (s.paused || s.end) return;
+  if (cmd === "release") {
+    s.held = 0;
+    return;
+  }
+  s.active = true;
+  if (cmd === "scan") return scan(s);
+  if (s.gesture) return;
+  if (cmd === "use") {
+    if (s.cal) return lock(s);
+    if (s.stairs) return;
+    const n = nearest(s);
+    if (n && visible(s, n) && !n.safe && !(n.id === "sync" && !unlocked(s))) {
+      s.trip = destination(n);
+      s.held = 0;
+      return;
+    }
+    return interact(s, n);
+  }
+  if (cmd === "cancel") {
+    s.cal = null;
+    s.trip = null;
+    s.held = 0;
+    return;
+  }
+  if (cmd === "node") {
+    const n = index[arg];
+    if (!n || s.done.has(n.id) || !visible(s, n)) return;
+    if (s.cal?.node === n) return lock(s);
+    if (n.id === "sync" && !unlocked(s)) return tell(s, "locked");
+    s.cal = null;
+    s.held = 0;
+    s.trip = destination(n);
+    return;
+  }
+  s.cal = null;
+  if (cmd === "walk") {
+    s.trip = null;
+    s.held = arg;
+    return;
+  }
+  s.held = 0;
+  if (cmd === "floor") {
+    const to = (s.stairs?.to ?? s.f) + arg;
+    if (to >= 0 && to <= 2) s.trip = { f: to, x: landing - 47 };
+  } else if (cmd === "point")
+    s.trip = { f: clamp(arg.f, 0, 2), x: clamp(arg.x, 116, landing) };
+}
+function destination(n) {
+  const d = ["exit", "blinds", "chip", "lights"].includes(n.id) ? -1 : 1;
+  return { f: n.f, x: n.x - d * 47, n, d };
+}
+function stair(s, dt) {
+  const a = s.stairs;
+  const up = a.to > s.f,
+    duration = up ? 1.73 : 1.64;
+  a.t += dt;
+  const flip = a.t > duration;
+  if (flip && a.t < duration + 0.21) {
+    a.facing = (a.t - duration) / 0.21;
+    return;
+  }
+  const k = clamp((a.t - (flip ? duration + 0.21 : 0)) / duration);
+  const v = k + 0.025 * Math.sin(2 * Math.PI * k) * -1;
+  const start = floors[s.f],
+    end = floors[a.to],
+    mid = (start + end) / 2 + (s.f + a.to === 1 ? -5 : 4);
+  a.facing = flip ? 1 : 0;
+  s.dir = flip ? -1 : 1;
+  s.x = landing + 134 * (flip ? 1 - v : v);
+  s.y = flip ? mid + (end - mid) * v : start + (mid - start) * v;
+  const stride = flip ? 6 : 7;
+  const prev = a.step;
+  a.step = (flip ? 7 : 0) + v * stride;
+  if (Math.floor(a.step) !== Math.floor(prev)) tell(s, "step", "stairs");
+  if (k >= 1 && flip) {
+    s.stairs = null;
+    s.f = a.to;
+    s.y = end;
+    s.x = landing;
+    s.pace = 0;
+    s.walk = 0;
+  }
+}
+function travel(s, dt) {
+  if (s.stairs) return stair(s, dt);
+  if (s.turn > 0) {
+    s.turn = Math.max(0, s.turn - dt);
+    if (!s.turn) s.dir *= -1;
+    return;
+  }
+  const dest = s.trip,
+    between = dest && dest.f !== s.f;
+  let gap = dest ? (between ? landing : dest.x) - s.x : 0;
+  if (dest && Math.abs(gap) < 0.65) {
+    s.vel = 0;
+    s.x += gap;
+    if (between) {
+      if (s.dir < 0) return face(s, 1);
+      s.stairs = {
+        to: s.f + Math.sign(dest.f - s.f),
+        t: 0,
+        step: 0,
+        facing: 0,
+      };
+      return;
+    }
+    if (dest.d && s.dir !== dest.d) return face(s, dest.d);
+    s.trip = null;
+    if (dest.n) interact(s, dest.n);
+    return;
+  }
+  const d = dest ? Math.sign(gap) : s.held;
+  if (d && d !== s.dir) return face(s, d);
+  const target = d
+    ? Math.min(
+        s.run ? 240 : 152,
+        dest ? Math.sqrt(2 * 1360 * Math.abs(gap)) : Infinity
+      )
+    : 0;
+  s.vel += clamp(target - s.vel, -1450 * dt, 1020 * dt);
+  const delta = Math.min(s.vel * dt, dest ? Math.abs(gap) : Infinity);
+  const next = clamp(s.x + delta * s.dir, 116, landing),
+    distance = Math.abs(next - s.x);
+  if (!distance) s.vel = 0;
+  const old = s.pace;
+  s.pace += distance / (s.run ? 58 : 49);
+  s.x = next;
+  if (Math.floor(old) !== Math.floor(s.pace)) tell(s, "step", "floor");
+}
+export function tick(s, dt) {
+  if (s.paused || s.end) return;
+  s.clock += dt;
+  if (!s.active) return;
+  s.time = Math.max(0, s.time - dt);
+  if (!s.time) return stop(s, "expired");
+  s.pressure = Math.min(100, s.pressure + (0.07 + (5 - count(s)) * 0.052) * dt);
+  if (s.pressure >= 100) return stop(s, "overload");
+  s.cooldown = Math.max(0, s.cooldown - dt);
+  s.battery = clamp(
+    s.battery + dt * (s.scan ? -14.5 : s.cooldown ? 22 : 18),
+    0,
+    100
+  );
+  if (!s.battery) {
+    s.scan = false;
+    s.cooldown = 2.5;
+  }
+  if (s.cal) {
+    const c = s.cal;
+    c.needle += c.dir * c.node.speed * dt;
+    if (c.needle > 1 || c.needle < 0) {
+      c.dir *= -1;
+      c.needle = c.needle > 1 ? 2 - c.needle : -c.needle;
+    }
+  } else if (s.gesture) {
+    const g = s.gesture;
+    g.t += dt;
+    if (g.t >= 0.38 && !g.applied) {
+      g.applied = true;
+      finish(s, g.n);
+    }
+    if (g.t >= 0.82) s.gesture = null;
+  } else travel(s, dt);
+  s.walk = clamp(s.walk + (s.vel > 0 && !s.turn ? dt : -dt) * 7);
+}

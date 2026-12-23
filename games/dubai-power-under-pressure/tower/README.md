@@ -1,0 +1,15 @@
+# Power Under Pressure · Dubai
+
+The Dubai mission uses one interactive three-storey cutaway throughout the shift. The timer starts on the first game input. Select equipment on any floor to route Noura there, tap the floor to walk, or use arrows or WASD. Up and down use the stairs. Hold Shift to hurry. Use E at equipment and again when the needle is in the green band. Scan with F. Escape cancels a destination or calibration, then pauses. Touch controls offer the same actions.
+
+## Shift rules
+
+Repair cooling, blinds, corridor lighting, screens and the standby strip in any order. Scanning reveals the blinds and strip for the rest of the shift. A surge resets one eligible repair after at least three fixes. Collect the sensor chip at reception and synchronize the lobby console after all five faults are resolved. The servers and exit light must stay online. Attempting to switch off either costs a shield. Two consecutive failed calibrations on one device also cost a shield. The shift ends after four minutes, three safety strikes or grid overload.
+
+The power reading represents an illustrative instantaneous load. The starting 4,016 W falls to 2,664 W after all five fixes. The separate grid load percentage represents game pressure. It is not a measured reading or an estimate of annual savings.
+
+## Build and test
+
+Use Node 20 or later. Install the shared dependencies with `npm ci --prefix ../phase2` and run `npm test` and `npm run build` in this folder. Copy `dist/index.html` to `client/public/games/dubai-power-under-pressure/index.html`. It embeds all art, motion frames, fonts and code. The earlier guided prototype remains in the sibling phase2 directory. The original Live Grid Shift files are unchanged.
+
+The cutaway and waterfront were generated for this mission. The action atlas contains 188 transparent frames rendered from the existing Noura rig with the CMU walk and stair data credited in `../phase2/assets/mocap.txt`. The standard build uses the included atlas. To render it again, make Playwright and Chromium available to Node and run `node bake-tower.cjs` from phase2. Set CHROMIUM to the browser executable if it differs from /usr/bin/chromium. The rendering script samples the 3D rig, including the contact poses for reaching, scanning and climbing. The game advances the walk frames by distance travelled.

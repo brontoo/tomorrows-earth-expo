@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Power Under Pressure • Dubai</title>
+    <style>
+      /*FONTS*/ /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="identity">
+          <i data-icon="bolt"></i>
+          <div><small id="emirate"></small><strong id="title"></strong></div>
+        </div>
+        <div id="stats">
+          <div class="stat">
+            <i data-icon="clock"></i>
+            <div>
+              <small id="timeLabel"></small><b id="time" dir="ltr">04:00</b>
+            </div>
+          </div>
+          <div class="stat load">
+            <i data-icon="gauge"></i>
+            <div>
+              <small><span id="loadLabel"></span><b id="load">28%</b></small>
+              <div class="bar"><div id="fill"></div></div>
+            </div>
+          </div>
+          <div class="stat">
+            <i data-icon="bulb"></i>
+            <div>
+              <small id="powerLabel"></small><b id="power" dir="ltr"></b>
+            </div>
+          </div>
+          <div class="stat safety">
+            <div>
+              <small id="safetyLabel"></small>
+              <div id="shields"></div>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="lang"></button><button id="sound"></button
+          ><button id="pause" data-icon="pause"></button>
+        </div>
+      </header>
+      <div id="view">
+        <div id="tower" dir="ltr">
+          <canvas width="1536" height="1024" id="scene"></canvas>
+          <div id="pins"></div>
+          <div id="effects"></div>
+        </div>
+        <div id="quick"></div>
+        <aside id="toast" role="status" hidden></aside>
+        <div id="progress">
+          <span id="chip" data-icon="chip"></span><span id="count"></span
+          ><span id="dots"></span><button id="help" data-icon="help"></button>
+        </div>
+      </div>
+      <footer>
+        <div id="walk" dir="ltr">
+          <button data-dir="-1" data-icon="left"></button
+          ><button data-dir="1" data-icon="right"></button
+          ><button data-floor="1" data-icon="up"></button
+          ><button data-floor="-1" data-icon="down"></button>
+        </div>
+        <div id="prompt" aria-live="polite">
+          <strong id="task"></strong><span id="hint"></span>
+        </div>
+        <div id="precision" hidden>
+          <b id="target"></b>
+          <div class="track">
+            <span id="zone"></span>
+            <div id="needle"></div>
+          </div>
+        </div>
+        <div id="tools">
+          <button id="scan">
+            <i data-icon="scan"></i><span id="scanLabel"></span><kbd>F</kbd
+            ><span id="battery"></span></button
+          ><button id="use">
+            <i data-icon="hand"></i><span id="act"></span><kbd>E</kbd>
+          </button>
+        </div>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div id="content"></div>
+      <div id="choices">
+        <button id="resume"></button><button id="again"></button
+        ><a id="hub" href="../uae-eco-missions/index.html"></a>
+      </div>
+    </dialog>
+    <script>
+      /*GAME*/
+    </script>
+  </body>
+</html>

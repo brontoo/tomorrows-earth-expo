@@ -1,0 +1,666 @@
+import {
+  stations,
+  floors,
+  command,
+  shift,
+  count,
+  unlocked,
+  nearest,
+  tick,
+  visible,
+  initialPower,
+  power,
+  clamp,
+} from "./shift.js";
+import { renderer } from "./render.js";
+import { icon } from "./icons.js";
+import { audio, ambience, cue, footfall } from "../phase2/sounds.js";
+const $ = id => document.getElementById(id),
+  text = (id, str) => {
+    if ($(id).textContent !== str) $(id).textContent = str;
+  };
+const tower = $("tower"),
+  view = $("view"),
+  modal = $("modal");
+let ar = new URLSearchParams(location.search).get("lang") === "ar",
+  muted = false,
+  s = shift(),
+  art,
+  last = 0,
+  toastUntil = 0,
+  modalType = "",
+  initialized = false;
+const L = (en, arabic) => (ar ? arabic : en);
+const labels = {
+  ac: ["Cooling", "التبريد", "Set AC to 24°C", "اضبط المكيف على ٢٤°"],
+  blinds: ["Solar heat", "حرارة الشمس", "Lower the blinds", "أغلق الستائر"],
+  lights: ["Corridor lights", "إنارة الممر", "Dim the LEDs", "خفّض الإضاءة"],
+  screens: [
+    "Idle screens",
+    "شاشات خاملة",
+    "Sleep idle screens",
+    "فعّل وضع السكون",
+  ],
+  strip: [
+    "Standby power",
+    "طاقة الاستعداد",
+    "Cut standby power",
+    "أوقف طاقة الاستعداد",
+  ],
+  chip: ["Sensor chip", "شريحة الاستشعار", "Collect the chip", "خذ الشريحة"],
+  sync: ["Lobby console", "لوحة التحكم", "Sync the building", "زامن المبنى"],
+  server: ["Keep servers on", "اترك الخوادم تعمل"],
+  exit: ["Keep exit lit", "اترك ضوء الطوارئ"],
+};
+const label = (n, action = false) =>
+  labels[n.id][(action && !n.safe ? 2 : 0) + Number(ar)];
+const pins = new Map(),
+  numbers = [],
+  quick = new Map();
+document
+  .querySelectorAll("[data-icon]")
+  .forEach(el => (el.innerHTML = icon(el.dataset.icon)));
+function place(el, x, y) {
+  el.style.left = x / 15.36 + "%";
+  el.style.top = y / 10.24 + "%";
+}
+for (const n of stations) {
+  if (n.save) {
+    const shortcut = document.createElement("button");
+    shortcut.onclick = () => act("node", n.id);
+    $("quick").append(shortcut);
+    quick.set(n, shortcut);
+  }
+  const el = document.createElement("button");
+  place(el, n.x, n.y);
+  el.dataset.id = n.id;
+  el.addEventListener("click", () => act("node", n.id));
+  $("pins").append(el);
+  pins.set(n, el);
+}
+floors.forEach((y, i) => {
+  const el = document.createElement("span");
+  el.className = "floorNo";
+  el.textContent = "0" + (i + 1);
+  place(el, 63, y - 102);
+  $("pins").append(el);
+  numbers.push(el);
+});
+function localize() {
+  document.documentElement.lang = ar ? "ar" : "en";
+  document.documentElement.dir = ar ? "rtl" : "ltr";
+  for (const [id, val] of Object.entries({
+    title: L("Power Under Pressure", "الطاقة تحت الضغط"),
+    emirate: L("Dubai  /  Mission 02", "دبي  /  المهمة ٠٢"),
+    timeLabel: L("Shift", "الوقت"),
+    powerLabel: L("Power", "القدرة"),
+    safetyLabel: L("Safety", "الأمان"),
+    loadLabel: L("Grid load", "حمل الشبكة"),
+    scanLabel: L("Scan", "مسح"),
+    lang: L("عربي", "EN"),
+    hub: L("Mission hub", "المهمات"),
+    again: L("Restart", "إعادة البدء"),
+    resume: L("Resume", "متابعة"),
+  }))
+    text(id, val);
+  for (const [id, title] of Object.entries({
+    sound: L("Toggle sound", "التحكم بالصوت"),
+    pause: L("Pause", "إيقاف مؤقت"),
+    help: L("How to play", "طريقة اللعب"),
+    scan: L("Scan for hidden faults • F", "اكشف الأعطال المخفية"),
+    chip: L("Sensor chip", "شريحة الاستشعار"),
+  })) {
+    $(id).title = title;
+    $(id).setAttribute("aria-label", title);
+  }
+  document
+    .querySelectorAll("#walk button")
+    .forEach((el, i) =>
+      el.setAttribute(
+        "aria-label",
+        L(
+          ["Left", "Right", "Upstairs", "Downstairs"][i],
+          ["يسار", "يمين", "صعود", "نزول"][i]
+        )
+      )
+    );
+  $("sound").innerHTML = icon(muted ? "mute" : "sound");
+  $("toast").hidden = true;
+}
+function layout() {
+  const w = view.clientWidth,
+    h = view.clientHeight;
+  view.classList.toggle("roomy", h - w * 0.68 > 170 && w < 850);
+  tower.style.width = Math.min(w * 1.02, h * 1.575) + "px";
+}
+function audible() {
+  audio();
+  ambience(!s.paused && !s.end, false, muted);
+  initialized = true;
+}
+function act(cmd, arg) {
+  if (!art || modal.open || s.end) return;
+  if (!initialized) audible();
+  command(s, cmd, arg);
+  refresh();
+}
+function toast(msg, warn = false) {
+  text("toast", msg);
+  $("toast").className = warn ? "warn" : "";
+  $("toast").hidden = false;
+  toastUntil = s.clock + 2.6;
+}
+function burst(n) {
+  art.pulse(n, s.clock);
+  const el = document.createElement("span");
+  el.className = "gain";
+  el.textContent = n.save ? "−" + n.save + " W" : L("Chip +1", "شريحة +١");
+  place(el, n.x, n.y);
+  $("effects").append(el);
+  el.onanimationend = () => el.remove();
+}
+function events() {
+  for (const { key, id } of s.events.splice(0)) {
+    const n = stations.find(n => n.id === id);
+    switch (key) {
+      case "step":
+        footfall(id === "stairs", Math.floor(s.stairs?.step ?? s.pace) % 2);
+        break;
+      case "calibrate":
+        cue(430, 0.1);
+        $("toast").hidden = true;
+        break;
+      case "scan":
+        cue(420, 0.31, 0.16, 1150);
+        toast(
+          L(
+            "Hidden faults revealed • Blinds and standby power",
+            "اكتشفت الستائر وطاقة الاستعداد"
+          )
+        );
+        break;
+      case "charging":
+        toast(L("Scanner recharging", "جارٍ شحن الماسح"));
+        break;
+      case "hidden":
+        toast(
+          L("Scan here to reveal a hidden fault.", "امسح هنا لاكتشاف عطل مخفي")
+        );
+        break;
+      case "closer":
+        toast(
+          L(
+            "Tap an equipment marker or walk closer.",
+            "اضغط على علامة الجهاز أو اقترب منه"
+          )
+        );
+        break;
+      case "locked":
+        toast(
+          L(
+            "Collect the chip and fix all five faults to sync.",
+            "اجمع الشريحة وأصلح الأعطال الخمسة للمزامنة"
+          )
+        );
+        break;
+      case "wait":
+        toast(L("Control resetting…", "انتظر عودة التحكم"));
+        break;
+      case "chip":
+        cue(650, 0.24, 0.15, 1200);
+        burst(n);
+        toast(L("Sensor chip collected", "جمعت شريحة الاستشعار"));
+        break;
+      case "hit":
+        cue(550, 0.16, 0.14, 760);
+        break;
+      case "fixed":
+        burst(n);
+        cue(831, 0.22, 0.16, 1080);
+        toast(label(n, true) + "   ✓   −" + n.save + " W");
+        break;
+      case "ready":
+        toast(
+          L(
+            "All five fixed! Return to the lobby console.",
+            "اكتملت الإصلاحات! عد إلى لوحة البهو"
+          )
+        );
+        break;
+      case "relapse":
+        cue(420, 0.27, 0.15, 260);
+        toast(
+          L("Power surge! Recheck ", "ارتفاع مفاجئ! افحص مجدداً ") + label(n),
+          true
+        );
+        break;
+      case "strike":
+        cue(223, 0.41, 0.25, 76);
+        toast(
+          (n.safe ? label(n) : L("Two misses", "محاولتان خاطئتان")) +
+            L(" • Lost 1 shield", " • خسرت درعاً"),
+          true
+        );
+        break;
+      case "miss":
+        cue(281, 0.23, 0.19, 99);
+        toast(
+          L(
+            "Missed • +8% grid load. Try again.",
+            "محاولة خاطئة • زاد الحمل ٨٪. حاول مجدداً"
+          ),
+          true
+        );
+        break;
+      default:
+        if (s.end) {
+          cue(key === "won" ? 580 : 315, 0.6, 0.25, key === "won" ? 1160 : 70);
+          openPanel("result");
+        }
+    }
+  }
+}
+function refresh() {
+  events();
+  const seconds = Math.ceil(s.time),
+    time =
+      String(Math.floor(seconds / 60)).padStart(2, "0") +
+      ":" +
+      String(seconds % 60).padStart(2, "0");
+  text("time", time);
+  $("time").style.color = seconds <= 30 ? "#ff8d76" : "";
+  text("load", Math.floor(s.pressure) + "%");
+  $("fill").style.width = s.pressure + "%";
+  $("fill").classList.toggle("danger", s.pressure > 75);
+  text("power", (power(s) / 1000).toFixed(2) + " kW");
+  if ($("shields").dataset.n !== String(s.shields)) {
+    $("shields").dataset.n = s.shields;
+    $("shields").innerHTML = [1, 2, 3]
+      .map(i => icon("shield", i > s.shields ? "lost" : ""))
+      .join("");
+    $("shields").setAttribute("aria-label", s.shields + "/3");
+  }
+  const fixed = count(s);
+  if ($("dots").dataset.n !== String(fixed)) {
+    $("dots").dataset.n = fixed;
+    $("dots").innerHTML = [1, 2, 3, 4, 5]
+      .map(i => '<i class="' + (fixed >= i ? "fixed" : "") + '"></i>')
+      .join("");
+  }
+  text(
+    "count",
+    L(
+      fixed + " / 5 fixes",
+      "إصلاحات " + fixed.toLocaleString("ar-EG") + " من ٥"
+    )
+  );
+  $("chip").classList.toggle("got", s.done.has("chip"));
+  $("scan").classList.toggle("on", s.scan);
+  $("scan").setAttribute("aria-pressed", String(s.scan));
+  $("battery").style.width = s.battery + "%";
+  $("pins").classList.toggle("scanning", s.scan);
+  for (const [n, el] of pins) {
+    const done = s.done.has(n.id),
+      locked = n.id === "sync" && !unlocked(s),
+      target = (s.trip?.n || s.cal?.node) === n;
+    const style = done
+      ? "done"
+      : s.relapse === n.id || s.locks[n.id] > s.clock
+        ? "faulted"
+        : n.safe
+          ? "safe"
+          : locked
+            ? "locked"
+            : n.id === "chip"
+              ? "chip"
+              : "";
+    const code = style + (target ? " target" : "") + ar + s.scan;
+    if (el.dataset.code !== code) {
+      el.dataset.code = code;
+      el.className = "pin " + style + (target ? " target" : "");
+      const mark = done
+        ? "check"
+        : style === "faulted"
+          ? "warning"
+          : n.safe
+            ? "shield"
+            : locked
+              ? "lock"
+              : n.id;
+      const tag =
+        label(n) + (s.scan && n.save && !done ? " • " + n.save + " W" : "");
+      el.innerHTML =
+        '<span class="coin">' +
+        icon(mark) +
+        '</span><span class="tag" dir="auto">' +
+        tag +
+        "</span>";
+      el.setAttribute("aria-label", tag);
+      el.disabled = done;
+    }
+    el.hidden = !visible(s, n);
+    el.classList.toggle("near", s.f === n.f && Math.abs(s.x - n.x) < 78);
+    if (n.save) {
+      const key = quick.get(n),
+        blocked = el.hidden;
+      const id = ar + "-" + blocked + "-" + done;
+      if (key.dataset.code !== id) {
+        key.dataset.code = id;
+        key.disabled = done || blocked;
+        key.classList.toggle("repaired", done);
+        key.innerHTML =
+          "<small>0" +
+          (n.f + 1) +
+          "</small>" +
+          icon(done ? "check" : blocked ? "scan" : n.id) +
+          "<span>" +
+          (blocked ? L("Scan", "مسح") : label(n)) +
+          "</span>";
+      }
+    }
+  }
+  numbers.forEach((el, i) => el.classList.toggle("on", i === s.f));
+  if (s.clock > toastUntil) $("toast").hidden = true;
+  const near = nearest(s),
+    travel = s.trip?.n;
+  $("precision").hidden = !s.cal;
+  $("prompt").hidden = !!s.cal;
+  if (s.cal) {
+    const c = s.cal;
+    text(
+      "target",
+      label(c.node, true) + L(" • Lock in green", " • اضغط في المنطقة الخضراء")
+    );
+    $("zone").style.left = (0.5 - c.half) * 100 + "%";
+    $("zone").style.width = 200 * c.half + "%";
+    $("needle").style.left = c.needle * 100 + "%";
+    text("act", L("Lock", "تثبيت"));
+    return;
+  }
+  let title = L("Find five energy faults", "ابحث عن خمسة أعطال"),
+    hint = L(
+      "Tap a marker to move Noura. Scan to reveal hidden faults.",
+      "اضغط على علامة لتحريك نورة. امسح لكشف الأعطال المخفية."
+    );
+  if (s.gesture) {
+    title = label(s.gesture.n, true);
+    hint = L("Applying…", "جارٍ التنفيذ…");
+  } else if (travel) {
+    title = label(travel, true);
+    hint = L("On the way to floor ", "في الطريق إلى الطابق ") + (travel.f + 1);
+  } else if (s.stairs) {
+    title = L("Taking the stairs", "على الدرج");
+    hint = L("Floor ", "الطابق ") + (s.stairs.to + 1);
+  } else if (near && near.safe) {
+    title = label(near);
+    hint = L(
+      "Protected equipment • Leave powered on",
+      "جهاز محمي • لا تقطع الطاقة"
+    );
+  } else if (near && !visible(s, near)) {
+    title = L("Hidden energy leak", "هدر طاقة مخفي");
+    hint = L("Use Scan to identify the source.", "استخدم المسح لمعرفة المصدر");
+  } else if (near && (near.id !== "sync" || unlocked(s))) {
+    title = label(near, true);
+    hint =
+      near.id === "chip"
+        ? L(
+            "Take it to the console after all five fixes.",
+            "أحضرها إلى اللوحة بعد الإصلاحات الخمسة"
+          )
+        : L(
+            "Tap the marker or press E to start.",
+            "اضغط العلامة أو زر E للبدء"
+          );
+  } else if (unlocked(s)) {
+    title = L("Sync the lobby console", "زامن لوحة البهو");
+    hint = L(
+      "Return to floor 1 to finish your shift.",
+      "عد للطابق الأول لإنهاء المهمة"
+    );
+  } else if (fixed === 5) {
+    title = L("Collect the sensor chip", "اجمع شريحة الاستشعار");
+    hint = L("Check the lobby reception desk.", "ابحث عند مكتب الاستقبال");
+  } else if (s.relapse) {
+    title =
+      L("Recheck ", "افحص مجدداً ") +
+      label(stations.find(n => n.id === s.relapse));
+    hint = L(
+      "A surge reset this control on floor 2.",
+      "تسبب ارتفاع الحمل بإعادة ضبط الجهاز بالطابق الثاني"
+    );
+  } else if (s.active && s.seen) {
+    title = L("Fix the amber markers", "أصلح العلامات الذهبية");
+    hint = L(
+      "Keep blue shields on. Collect the chip and sync in the lobby.",
+      "اترك الدروع الزرقاء تعمل واجمع الشريحة وزامن في البهو"
+    );
+  }
+  text("task", title);
+  text("hint", hint);
+  text("act", L("Use", "تفاعل"));
+}
+function openPanel(type) {
+  s.paused = true;
+  s.held = 0;
+  s.run = false;
+  modalType = type;
+  ambience(false, false, muted);
+  const result = type === "result",
+    win = s.end === "won";
+  const title = result
+    ? win
+      ? L("Building optimized!", "تم تحسين المبنى!")
+      : s.end === "expired"
+        ? L("Shift over", "انتهى الوقت")
+        : s.end === "overload"
+          ? L("Grid overload", "حمل زائد")
+          : L("Safety shutdown", "توقف وقائي")
+    : L("Your Dubai shift", "مهمتك في دبي");
+  const content = result
+    ? "<b>" +
+      L("Power reduced by ", "انخفضت القدرة بمقدار ") +
+      (initialPower - power(s)) +
+      " W • " +
+      Math.round((100 * (initialPower - power(s))) / initialPower) +
+      "%</b><p>" +
+      L("Simulated demand", "القدرة في المحاكاة") +
+      ' <b dir="ltr">4.016 kW → ' +
+      (power(s) / 1000).toFixed(3) +
+      " kW</b></p><p>" +
+      L("Repairs", "الإصلاحات") +
+      " " +
+      count(s) +
+      "/5 · " +
+      L("Shields", "الدروع") +
+      " " +
+      s.shields +
+      "/3 · " +
+      L("Time left", "الوقت المتبقي") +
+      " " +
+      $("time").textContent +
+      "</p><p>" +
+      (win
+        ? L(
+            "You reduced cooling, lighting and idle power while keeping essential systems online.",
+            "خفّضت استهلاك التبريد والإضاءة والأجهزة الخاملة مع حماية الأنظمة الأساسية."
+          )
+        : L(
+            "Use the scanner early. Protect the exit and server, and lock the needle in green.",
+            "استخدم الماسح مبكراً واحمِ المخرج والخادم وثبّت المؤشر في المنطقة الخضراء."
+          )) +
+      "</p>"
+    : "<p>" +
+      L(
+        "You have <b>4 minutes</b> to reduce power in all three offices. Start on any floor. Keep grid load below 100%.",
+        "لديك <b>٤ دقائق</b> لتقليل الاستهلاك في الطوابق الثلاثة. ابدأ بأي طابق وأبقِ حمل الشبكة دون ١٠٠٪."
+      ) +
+      "</p><p>" +
+      L(
+        "Tap a marker to walk there, or use the arrow keys or WASD. Hold Shift to hurry. Up and down route Noura via the stairs.",
+        "اضغط علامة للانتقال أو استخدم الأسهم. يوجّه السهمان لأعلى ولأسفل نورة عبر الدرج."
+      ) +
+      "</p><p>" +
+      L(
+        "<b>Scan (F)</b> reveals two hidden faults. <b>Use (E)</b> starts a repair nearby. Tap Lock or E while the needle is in green. Two misses on a device cost a shield. A surge may reset one repair.",
+        "يكشف <b>المسح (F)</b> عطلين مخفيين. ابدأ الإصلاح بزر <b>تفاعل (E)</b> ثم اضغط عند وصول المؤشر للون الأخضر. محاولتان خاطئتان تكلفان درعاً. قد يعيد ارتفاع الحمل ضبط إصلاح واحد."
+      ) +
+      "</p><p>" +
+      L(
+        "Leave blue shields powered on. Pick up the <b>sensor chip</b> at reception and sync the lobby console after five fixes. Power readings are simulated.",
+        "اترك أجهزة الدروع الزرقاء تعمل. خذ <b>شريحة الاستشعار</b> من الاستقبال وزامن لوحة البهو بعد خمسة إصلاحات. القراءات محاكاة."
+      ) +
+      "</p>";
+  $("content").innerHTML = "<h1>" + title + "</h1>" + content;
+  text(
+    "resume",
+    result
+      ? L("Play again", "العب مجدداً")
+      : s.active
+        ? L("Resume", "متابعة")
+        : L("Play", "العب")
+  );
+  $("again").hidden = result;
+  if (!modal.open) modal.showModal();
+}
+function closePanel(restart) {
+  if (restart) {
+    s = shift();
+    $("toast").hidden = true;
+    $("effects").replaceChildren();
+  }
+  s.paused = false;
+  modal.close();
+  modalType = "";
+  last = performance.now();
+  audible();
+  refresh();
+}
+$("resume").onclick = () => closePanel(!!s.end);
+$("again").onclick = () => closePanel(true);
+modal.oncancel = e => {
+  e.preventDefault();
+  if (!s.end) closePanel(false);
+};
+$("lang").onclick = () => {
+  ar = !ar;
+  localize();
+  refresh();
+};
+$("pause").onclick = $("help").onclick = () => openPanel("pause");
+$("sound").onclick = () => {
+  muted = !muted;
+  audible();
+  $("sound").innerHTML = icon(muted ? "mute" : "sound");
+  if (!muted) cue();
+};
+$("scan").onclick = () => act("scan");
+$("use").onclick = () => act("use");
+for (const el of document.querySelectorAll("#walk button")) {
+  let heldAt = 0,
+    startX = 0;
+  el.onpointerdown = e => {
+    heldAt = performance.now();
+    startX = s.x;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add("held");
+    if (el.dataset.dir) act("walk", +el.dataset.dir);
+    else act("floor", +el.dataset.floor);
+  };
+  el.onlostpointercapture = () => {
+    el.classList.remove("held");
+    if (el.dataset.dir) {
+      act("release");
+      if (
+        performance.now() - heldAt < 155 &&
+        !s.stairs &&
+        Math.abs(startX - s.x) < 29
+      )
+        act("point", { x: startX + 57 * el.dataset.dir, f: s.f });
+    }
+  };
+  el.onclick = e => {
+    if (!e.detail) {
+      if (el.dataset.dir)
+        act("point", { f: s.f, x: s.x + 125 * el.dataset.dir });
+      else act("floor", +el.dataset.floor);
+    }
+  };
+}
+$("scene").onclick = e => {
+  const rect = tower.getBoundingClientRect(),
+    x = (1536 * (e.clientX - rect.left)) / rect.width,
+    y = (1024 * (e.clientY - rect.top)) / rect.height;
+  if (y < 150 || y > 934) return;
+  const f = y < 412 ? 2 : y < 659 ? 1 : 0;
+  const n = stations.find(
+    n => n.f === f && Math.abs(n.x - x) < 65 && !s.done.has(n.id)
+  );
+  if (n && visible(s, n)) act("node", n.id);
+  else if (x > 1260 && f === s.f)
+    act("floor", f === 2 || (f === 1 && y > 565) ? -1 : 1);
+  else act("point", { x, f });
+};
+const keys = { a: -1, arrowleft: -1, d: 1, arrowright: 1 };
+addEventListener("keydown", e => {
+  if (e.repeat || modal.open) return;
+  const k = e.key.toLowerCase();
+  if (k === "shift") {
+    s.run = true;
+    return;
+  }
+  if (keys[k]) act("walk", keys[k]);
+  else if (k === "arrowup" || k === "w") act("floor", 1);
+  else if (k === "arrowdown" || k === "s") act("floor", -1);
+  else if (k === "f") act("scan");
+  else if (k === "e") act("use");
+  else if (k === "escape") {
+    if (s.cal || s.trip) act("cancel");
+    else openPanel("pause");
+  } else return;
+  e.preventDefault();
+});
+addEventListener("keyup", e => {
+  const k = e.key.toLowerCase();
+  if (k === "shift") s.run = false;
+  if (keys[k] === s.held) act("release");
+});
+addEventListener("blur", () => {
+  s.held = 0;
+  s.run = false;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && s.active && !s.paused) openPanel("pause");
+});
+function frame(now) {
+  const dt = last ? (now - last) / 1000 : 0;
+  last = now;
+  if (!s.paused) {
+    let remaining = Math.min(dt, 240);
+    while (remaining > 0 && !s.end) {
+      const step = Math.min(remaining, 1 / 90);
+      tick(s, step);
+      remaining -= step;
+    }
+    s.scanner = clamp(
+      (s.scanner || 0) +
+        (s.scan && !s.vel && !s.stairs && !s.gesture && !s.cal ? dt : -dt) * 2.4
+    );
+    art.draw(s, dt);
+    refresh();
+  }
+  requestAnimationFrame(frame);
+}
+const building = new Image(),
+  sprite = new Image();
+building.src = BUILDING;
+sprite.src = NOURA;
+localize();
+layout();
+refresh();
+new ResizeObserver(layout).observe(view);
+Promise.all([building.decode(), sprite.decode()]).then(() => {
+  art = renderer($("scene"), building, sprite);
+  requestAnimationFrame(frame);
+});
