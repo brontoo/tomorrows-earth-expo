@@ -768,7 +768,7 @@ export function extension({
   function camera(dt) {
     const a = cam.aspect,
       portrait = a < 0.89,
-      k = pose.body;
+      k = pose.cameraCentre;
     let from,
       to,
       fov = portrait ? 62 : 48;

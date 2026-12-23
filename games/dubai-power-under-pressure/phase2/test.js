@@ -3,6 +3,7 @@ import {
   lobbyRoute,
   stairRoute,
   roomRoute,
+  route as makeRoute,
   turnAtPanel,
   poseAt,
   evolve,
@@ -11,19 +12,46 @@ function same(a, b) {
   for (const c of ["x", "y", "z", "yaw"])
     assert.ok(Math.abs(a[c] - b[c]) < 1e-6, c + " discontinuity");
 }
-for (const route of [lobbyRoute, stairRoute, roomRoute, turnAtPanel]) {
+const studioWalk = () =>
+  makeRoute(
+    { x: -5.33, y: 0, z: 1.87, yaw: 0 },
+    { x: -0.33, y: 0, z: 1.87, yaw: 0 }
+  );
+for (const route of [
+  lobbyRoute,
+  stairRoute,
+  roomRoute,
+  turnAtPanel,
+  studioWalk,
+]) {
   const r = route();
   let previous;
   for (let i = 0; i < r.length - 1; i++) {
     const initial = poseAt(r, i, 0),
-      support = i % 2 === 0 ? 1 : 0;
+      support = (r[0].firstSide ?? -1) === -1 ? 1 - (i % 2) : i % 2;
     if (previous) {
       same(previous.body, initial.body);
+      same(previous.cameraCentre, initial.cameraCentre);
+      for (const key of ["turn", "passing", "activity", "lean"]) {
+        assert(
+          Math.abs(initial[key] - previous[key]) < 1e-6,
+          key + " discontinuity"
+        );
+      }
       previous.feet.forEach((p, j) => same(p, initial.feet[j]));
       assert(Math.abs(initial.swing - previous.swing) < 1e-9);
     }
-    for (let n = 0; n <= 50; n++) {
-      const { body: b, feet } = poseAt(r, i, n / 50);
+    let last = initial.body;
+    for (let n = 0; n <= 100; n++) {
+      const { body: b, feet } = poseAt(r, i, n / 100);
+      const dt = r[i + 1].duration / 100;
+      assert(Math.abs(b.y - last.y) / dt < 0.7, "abrupt vertical movement");
+      assert(Math.abs(b.yaw - last.yaw) / dt < 3, "abrupt pivot");
+      last = b;
+      assert(
+        Math.hypot(feet[0].x - feet[1].x, feet[0].z - feet[1].z) > 0.13,
+        "ankles crossed"
+      );
       same(feet[support], initial.feet[support]);
       feet.forEach((f, j) => {
         const s = j === 0 ? -1 : 1;
@@ -68,6 +96,24 @@ for (const route of [lobbyRoute, stairRoute, roomRoute, turnAtPanel]) {
   }
   assert(Math.abs(previous.swing) < 1e-9);
 }
+// No stationary pivot on the way to the stairs. The body keeps moving
+// through the bend, with the gaze leading the new heading.
+const approach = stairRoute();
+let cornerSamples = 0;
+for (let i = 1; i < approach.length - 1; i++) {
+  const { cameraCentre: a, turn } = poseAt(approach, i, 0);
+  const { cameraCentre: b } = poseAt(approach, i, 1);
+  if (a.z > 0.1 && a.x > 1 && b.yaw > a.yaw) {
+    assert(Math.hypot(b.x - a.x, b.z - a.z) > 0.25);
+    assert(turn > 0);
+    cornerSamples++;
+  }
+}
+assert(cornerSamples >= 3);
+const walk = lobbyRoute();
+assert(walk[1].duration > walk[2].duration);
+assert(poseAt(walk, 2, 0.22).feet[0].pitch < -0.3);
+assert(poseAt(walk, 2, 0.82).feet[0].pitch > 0.09);
 const stairs = stairRoute().filter(p => p.y > 0);
 assert.equal(stairs.filter((p, i) => !i || p.y > stairs[i - 1].y).length, 20);
 const run = (set, shade) => {

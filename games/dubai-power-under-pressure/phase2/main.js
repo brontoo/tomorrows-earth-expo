@@ -737,7 +737,7 @@ const eye = V(),
   focus = V();
 function camera(dt) {
   const narrow = cam.aspect < 0.86,
-    k = pose.body;
+    k = pose.cameraCentre;
   let from,
     to,
     fov = 47;
@@ -751,13 +751,24 @@ function camera(dt) {
       to = V(-0.73, 1.1, 0.96);
       fov = 43;
     } else {
-      from = V(-0.83, 1.58, 4.35);
-      to = V(1.51, 1.41, -0.73);
+      from = V(-0.52, 1.62, 5.36);
+      to = V(1.28, 1.18, -0.73);
       fov = 53;
     }
   } else if (stage === "climb" || stage === "landing") {
-    from = V(k.x + 0.61, k.y + 1.12, k.z + 3.29);
-    to = V(2.18, k.y + 0.76, k.z - 1.59);
+    // Keep both feet framed during the lateral walk, then raise the
+    // sightline smoothly toward the landing on the approach.
+    const approach = ease((1.35 - k.z) / 2.45);
+    from = V(
+      k.x + 0.61,
+      k.y + mix(0.91, 1.12, approach),
+      k.z + mix(3.86, 3.29, approach)
+    );
+    to = V(
+      narrow ? k.x + 0.52 : mix(k.x, 2.18, 0.78),
+      k.y + mix(0.4, 0.76, approach),
+      k.z - 1.59
+    );
     fov = 53;
   } else if (
     stage === "room" ||
@@ -806,8 +817,8 @@ function camera(dt) {
     }
     if (stage === "display") from.x = 0.16;
     if (stage === "stairs") {
-      from.x = 0.4;
-      to.x = 0.96;
+      from.x = -0.44;
+      to.x = -0.23;
     }
     if (stage === "display") from.z += 0.48;
   }

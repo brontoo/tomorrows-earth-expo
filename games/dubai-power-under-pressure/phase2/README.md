@@ -21,7 +21,8 @@ Use touch, a mouse or the keyboard. Tab and Enter activate buttons. E advances t
 
 ### Animation and scene review
 
-- The walking rig anchors the supporting shoe to each tread. The forward shoe lifts before it crosses the step edge. The arms swing opposite the legs, and the lower front of the jacket follows the rising thigh.
+- Noura takes shorter opening and closing steps and follows a curve through corners. Her gaze leads her shoulders. Her hips and shoulders rotate in opposite directions, and the forearms follow the swing of the upper arms. The camera follows her path independently of the weight shift on each step.
+- The walking rig anchors the supporting shoe. On level ground the free foot rolls from toe-off to heel-first contact. On stairs the knee lifts before the shoe crosses each step edge. The lower front of the jacket follows the rising thigh.
 - Each lobby and wall control has a contact point in world space. The finger extends toward it, with a short retraction between consecutive taps. Six fast increases can run in sequence.
 - The scanner travels between Noura’s belt and her hand. Both clues must be recorded before she stows it and walks to the wall panel.
 - The blinds unroll with a fixed bottom rail thickness. The weave and direct sunlight follow the moving fabric. Reflections come from a second, low-resolution camera beneath the floor. The two rooms share a distant skyline image and use separate lighting.

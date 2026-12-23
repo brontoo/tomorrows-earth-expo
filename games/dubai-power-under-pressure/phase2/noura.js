@@ -228,7 +228,7 @@ function arm(g, s, coat, skin) {
     0.013,
     2
   ).rotation.x = 0.56;
-  return (origin, wrist, reach, grasp) => {
+  return (origin, wrist, reach, grasp, pendulum) => {
     const joint = bend(origin, wrist, V(s * 0.38, -0.82, 1), 0.24, 0.264);
     shoulder.position.copy(origin);
     elbow.position.copy(joint);
@@ -236,7 +236,7 @@ function arm(g, s, coat, skin) {
     span(b, joint, wrist, 0.033);
     hand.position.copy(wrist);
     hand.rotation.set(
-      reach * PI * 0.5 + grasp * 1.48,
+      pendulum * (1 - reach) * (1 - grasp) + reach * PI * 0.5 + grasp * 1.48,
       0,
       -s * 0.062 * (1 - reach),
       "XYZ"
@@ -306,31 +306,53 @@ export function investigator(scene) {
   root.traverse(m => {
     if (m.isMesh && !m.material.transparent) m.castShadow = true;
   });
+  let lastTime = 0,
+    gaze = 0,
+    lead = 0;
   function update(p, t, reach = 0, target = null, hold = 0, look = 0) {
     root.visible = true;
     const { x, y, z, yaw } = p.body;
     root.position.set(x, y - 0.753, z);
     root.rotation.y = yaw;
     root.updateMatrixWorld(true);
-    const height = 0.753 + 0.0028 * sin(t * 3);
-    hips.position.y = height;
-    torso.position.set(0, height, 0);
+    // Attention leads a turn. Dampen changes of focus across interaction
+    // boundaries and steady the head while the shoulders counter-rotate.
+    const dt = Math.max(0, t - lastTime);
+    lastTime = t;
+    gaze = mix(gaze, look + 0.69 * p.turn, 1 - Math.exp(-dt * 10));
+    lead = mix(lead, 0.26 * p.turn, 1 - Math.exp(-dt * 8));
+    const breath = sin(2.28 * t + 0.24 * sin(t * 0.75));
+    const idle = (1 - p.activity) * (1 - reach) * (1 - hold);
+    const shift = 0.011 * idle * sin(t * 1.29);
+    const height = 0.753 + 0.0016 * breath * idle;
+    const twist = 0.091 * p.swing,
+      tilt = 0.036 * p.passing;
+    hips.position.set(shift, height, 0);
+    hips.rotation.set(0, twist, -tilt, "YXZ");
+    torso.position.copy(hips.position);
     torso.rotation.set(
-      -0.038 * p.step - 0.103 * reach - 1.18 * p.lean,
-      0.099 * p.swing + 0.043 * reach,
-      0.026 * p.swing - 0.014 * reach
+      -0.058 * p.activity - 0.104 * reach - 0.091 * p.lean + 0.006 * breath,
+      lead - 0.103 * p.swing + 0.043 * reach + 0.014 * idle * sin(t * 1.17),
+      0.032 * p.passing - 0.014 * reach - 0.63 * shift,
+      "YXZ"
     );
     torso.updateMatrix();
     head.rotation.set(
-      -0.08 - 0.23 * reach + 0.026 * sin(t * 1.7),
-      look + 0.04 * cos(t * 1.2),
-      0.02 * sin(t)
+      -0.062 -
+        0.22 * reach -
+        0.097 * p.lean -
+        0.48 * torso.rotation.x +
+        0.017 * sin(t * 1.71),
+      gaze - 0.8 * torso.rotation.y + 0.022 * idle * cos(t * 1.23),
+      -0.69 * torso.rotation.z + 0.012 * sin(t)
     );
     blink(t);
     limbs.forEach(({ s, arm, leg, ao }, i) => {
       const f = p.feet[i],
         foot = root.worldToLocal(V(f.x, f.y + 0.081, f.z)),
-        hip = V(s * 0.073, height, 0);
+        hip = V(s * 0.073, 0, 0)
+          .applyQuaternion(hips.quaternion)
+          .add(hips.position);
       const knee = bend(hip, foot, V(s * 0.04, 0, -1), 0.359, 0.356);
       leg(hip, knee, foot, f.yaw - yaw, f.pitch || 0);
       hem(s, knee);
@@ -340,13 +362,19 @@ export function investigator(scene) {
         0.56 * (1 - (f.clearance || 0) * (f.stepUp ? 1 : 0.72));
       ao.position.z -= 0.044;
       const origin = V(s * 0.153, 0.344, 0).applyMatrix4(torso.matrix);
+      // The upper arm leads the forearm, with more elbow flexion on
+      // the forward swing. Describe the wrist by angles to preserve reach.
+      const drive = -s * (p.swing - 0.1 * p.passing);
+      const upper = -0.156 + 0.325 * drive + 0.014 * breath;
+      const lower =
+        upper + 0.401 + 0.123 * drive + 0.098 * s * p.passing + 0.102 * p.lean;
       const wrist = origin
         .clone()
         .add(
           V(
-            s * 0.051,
-            -0.473 + 0.052 * Math.abs(p.swing),
-            -0.065 + 0.169 * s * p.swing
+            s * (0.051 + 0.012 * p.activity - 0.009 * drive),
+            -0.238 * cos(upper) - 0.259 * cos(lower),
+            -0.238 * sin(upper) - 0.259 * sin(lower)
           )
         );
       if (s === 1) {
@@ -379,7 +407,13 @@ export function investigator(scene) {
           0
         );
       }
-      arm(origin, wrist, s === 1 ? reach : 0, s === 1 ? ease(hold / 0.32) : 0);
+      arm(
+        origin,
+        wrist,
+        s === 1 ? reach : 0,
+        s === 1 ? ease(hold / 0.32) : 0,
+        0.63 * lower + 0.085 * s * p.passing
+      );
     });
   }
   return { root, update };
