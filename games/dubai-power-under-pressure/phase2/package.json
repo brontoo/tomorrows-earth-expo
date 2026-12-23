@@ -1,0 +1,14 @@
+{
+  "name": "dubai-power-under-pressure",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "three": "^0.174.0"
+  }
+}

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Power Under Pressure • Dubai</title>
+    <style>
+      /*FONTS*/
+      :root {
+        --gold: #ffd183;
+        --sea: #93e3d1;
+        --ink: #06242c;
+        --paper: #fff8ec;
+        --surface: rgba(4, 30, 39, 0.94);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--paper);
+        font:
+          16px/1.46 "DM Sans",
+          "Noto Sans Arabic",
+          Arial,
+          sans-serif;
+        overflow: hidden;
+      }
+      #app,
+      canvas,
+      #splash,
+      #curtain,
+      #targets {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #app {
+        isolation: isolate;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+      }
+      #splash {
+        background:
+          linear-gradient(
+            90deg,
+            #041b20ec,
+            rgba(1, 23, 28, 0.57) 44%,
+            transparent 86%
+          ),
+          linear-gradient(0deg, #0618216b, transparent 60%),
+          url(data:image/png;base64,COVER) center/cover;
+        display: flex;
+        align-items: center;
+        padding: 6.8%;
+        z-index: 3;
+      }
+      :dir(rtl) #splash {
+        box-shadow: inset -42vw 0 35vw -13vw #001b24dd;
+      }
+      #coverCopy {
+        max-width: 680px;
+      }
+      h1 {
+        font-size: clamp(50px, 7.7vw, 118px);
+        line-height: 0.96;
+        letter-spacing: -0.066em;
+        margin: 0.23em 0 0.3em;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--gold);
+      }
+      :lang(ar) h1 {
+        line-height: 1.28;
+        letter-spacing: 0;
+      }
+      p {
+        margin: 0;
+      }
+      #coverCopy p {
+        max-width: 42ch;
+        font-size: clamp(16px, 1.44vw, 22px);
+        margin-bottom: 28px;
+      }
+      #tools,
+      header,
+      .row,
+      .pane,
+      button,
+      .line,
+      #values,
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      #tools {
+        position: absolute;
+        top: max(18px, env(safe-area-inset-top));
+        z-index: 4;
+      }
+      header {
+        inset-inline-start: 2.35%;
+        background: var(--surface);
+        border-radius: 17px;
+        border: 1px solid #e8f8ef33;
+        padding: 11px 18px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      header svg {
+        color: var(--gold);
+        width: 34px;
+        height: 34px;
+      }
+      #tools {
+        inset-inline-end: 2.35%;
+      }
+      small,
+      .micro {
+        color: var(--sea);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        display: block;
+      }
+      :lang(ar) small,
+      :lang(ar) .micro {
+        letter-spacing: 0;
+      }
+      #splash .micro {
+        color: var(--gold);
+        letter-spacing: 0.2em;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        font-weight: 700;
+        padding: 10px 17px;
+        border: 1px solid #f2fffd42;
+        background: var(--surface);
+        min-width: 46px;
+        min-height: 46px;
+        border-radius: 30px;
+        justify-content: center;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: background 0.16s;
+      }
+      button:hover {
+        background: #18464d;
+      }
+      button:disabled {
+        cursor: wait;
+        opacity: 0.7;
+      }
+      button:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 3px;
+      }
+      button.primary {
+        background: var(--gold);
+        border: none;
+        color: var(--ink);
+        padding: 13px 23px;
+        gap: 15px;
+      }
+      button.primary:hover {
+        background: #ffe2ac;
+      }
+      #launch {
+        font-size: 18px;
+        min-height: 56px;
+      }
+      svg {
+        width: 21px;
+        height: 21px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        fill: none;
+        flex: none;
+      }
+      :dir(rtl) .arr {
+        transform: scaleX(-1);
+      }
+      #targets {
+        pointer-events: none;
+      }
+      .pin {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        pointer-events: auto;
+        padding: 0;
+        border: 2px solid #ffedbd;
+        box-shadow:
+          0 0 0 8px #0a252c37,
+          0 3px 13px #0823284a;
+        width: 48px;
+        height: 48px;
+        min-height: 44px;
+        min-width: 44px;
+        color: var(--gold);
+      }
+      .pin.log {
+        background: var(--sea);
+        color: var(--ink);
+      }
+      .pin:hover {
+        background: var(--gold);
+        color: #112a30;
+      }
+      .pin svg {
+        width: 26px;
+        height: 26px;
+      }
+      #guide {
+        position: absolute;
+        bottom: max(22px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(930px, 95%);
+        z-index: 2;
+      }
+      .pane {
+        background: var(--surface);
+        border: 1px solid #ffffff35;
+        padding: 18px 23px;
+        border-radius: 22px;
+        box-shadow: 0 14px 36px #071a223b;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      #guide h2 {
+        font-size: clamp(19px, 1.6vw, 25px);
+        margin: 2px 0 3px;
+        letter-spacing: -0.02em;
+        line-height: 1.24;
+      }
+      #guide p {
+        color: #dfefea;
+        max-width: 60ch;
+        font-size: 15px;
+      }
+      .row {
+        flex: none;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .row strong {
+        font-size: 20px;
+      }
+      .step {
+        gap: 5px;
+        width: 152px;
+        margin: 0 auto 10px;
+        direction: ltr;
+      }
+      .step i {
+        height: 4px;
+        flex: 1;
+        background: #08252b69;
+        box-shadow: 0 0 0 1px #ffffff63;
+        border-radius: 8px;
+      }
+      .step i.on {
+        background: var(--gold);
+      }
+      #values {
+        position: absolute;
+        top: 99px;
+        inset-inline-start: 2.35%;
+        background: var(--surface);
+        border: 1px solid #fff3;
+        border-radius: 16px;
+        gap: 17px;
+        padding: 10px 16px;
+      }
+      #values b {
+        display: block;
+        font-size: 20px;
+        font-variant-numeric: tabular-nums;
+      }
+      #values small {
+        font-size: 10px;
+      }
+      #curtain {
+        background: #082c31;
+        opacity: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+      #message {
+        position: absolute;
+        top: 24%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #03272ce8;
+        color: #fff6df;
+        padding: 9px 16px;
+        border-radius: 18px;
+        text-align: center;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 760px) {
+        header,
+        #tools {
+          top: max(11px, env(safe-area-inset-top));
+          gap: 5px;
+        }
+        header {
+          font-size: 14px;
+          padding: 8px 11px;
+          border-radius: 13px;
+        }
+        header svg {
+          display: none;
+        }
+        header small {
+          font-size: 10px;
+        }
+        #tools button {
+          padding: 6px 11px;
+          font-size: 14px;
+          min-width: 41px;
+          min-height: 42px;
+        }
+        #guide {
+          bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .pane {
+          flex-direction: column;
+          gap: 10px;
+          align-items: stretch;
+          padding: 13px 16px;
+          border-radius: 16px;
+        }
+        .row button {
+          min-height: 44px;
+          padding: 9px 17px;
+          font-size: 15px;
+        }
+        #guide p {
+          font-size: 14px;
+        }
+        #guide h2 {
+          font-size: 18px;
+        }
+        .micro {
+          font-size: 10px;
+        }
+        #values {
+          top: 74px;
+          padding: 7px 12px;
+        }
+        #values b {
+          font-size: 16px;
+        }
+        #splash {
+          align-items: flex-end;
+          padding: 8% 6%;
+          box-shadow: inset 0 -50vh 36vh -10vh #031722e8;
+        }
+        #coverCopy p {
+          margin-bottom: 16px;
+        }
+        h1 {
+          font-size: clamp(42px, 12vw, 74px);
+        }
+        .step {
+          margin-bottom: 7px;
+        }
+      }
+      @media (max-height: 530px) {
+        #guide {
+          bottom: 7px;
+        }
+        .pane {
+          flex-direction: row;
+          gap: 9px;
+          padding: 9px 15px;
+          align-items: center;
+        }
+        #guide h2 {
+          font-size: 16px;
+        }
+        #guide p {
+          font-size: 13px;
+        }
+        .step {
+          display: none;
+        }
+        .row {
+          gap: 5px;
+        }
+        .row button,
+        button.primary {
+          font-size: 14px;
+          padding: 8px 14px;
+          min-height: 41px;
+        }
+        header,
+        #tools {
+          top: 7px;
+        }
+        header {
+          font-size: 14px;
+          padding: 5px 12px;
+        }
+        #values {
+          top: 67px;
+          padding: 4px 11px;
+        }
+        #splash {
+          padding: 4% 6%;
+          align-items: center;
+        }
+        #coverCopy p {
+          font-size: 15px;
+          margin-bottom: 15px;
+        }
+        h1 {
+          font-size: 48px;
+        }
+      }
+      @media (max-width: 355px) {
+        #tools button {
+          min-width: 36px;
+          padding: 5px 8px;
+        }
+        header {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <img id="noura" hidden src="data:image/png;base64,FACE" alt="" />
+    <img id="sky" hidden src="data:image/png;base64,CITY" alt="" />
+    <main id="app">
+      <canvas aria-label="Dubai"></canvas>
+      <div id="targets"></div>
+      <header hidden></header>
+      <div id="values" hidden></div>
+      <div id="guide" hidden aria-live="polite"></div>
+      <div id="message" hidden role="status"></div>
+      <div id="curtain"></div>
+      <section id="splash"><div id="coverCopy"></div></section>
+      <div id="tools"></div>
+    </main>
+    <script>
+      /*GAME*/
+    </script>
+  </body>
+</html>
