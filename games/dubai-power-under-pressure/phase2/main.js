@@ -5,6 +5,7 @@ import { investigator } from "./noura.js";
 import {
   lobbyRoute,
   stairRoute,
+  turnAtPanel,
   roomRoute,
   poseAt,
   roomStart,
@@ -16,7 +17,7 @@ import {
   clamp,
   evolve,
 } from "./motion.js";
-import { audio, ambience, cue } from "./sounds.js";
+import { audio, ambience, cue, footfall } from "./sounds.js";
 const $ = s => document.querySelector(s),
   view = $("canvas"),
   hud = $("#guide"),
@@ -26,6 +27,9 @@ const $ = s => document.querySelector(s),
   values = $("#values"),
   splash = $("#splash");
 const pending = [];
+let armLift = 0,
+  handPoint = null,
+  doorOpened = false;
 let ar = false,
   mute = false,
   stage = "intro",
@@ -132,7 +136,9 @@ function renderGuide() {
   head.hidden = first;
   hud.hidden =
     first ||
-    ["approach", "climb", "landing", "walkPanel", "raise"].includes(stage);
+    ["approach", "climb", "landing", "walkPanel", "lower", "raise"].includes(
+      stage
+    );
   pins.replaceChildren();
   values.hidden = ![
     "thermo",
@@ -398,6 +404,10 @@ function begin() {
   world.room.visible = false;
   setHeat(false);
   introCam = true;
+  armLift = 0;
+  handPoint = null;
+  doorOpened = false;
+  world.directory.open(0);
   state = { shade: 0, set: 18, power: 2.6, air: 21 };
   world.office.updateSet(18);
   world.office.controls.forEach(b => (b.position.z = 0.101));
@@ -485,13 +495,14 @@ function walk(dt) {
     if (index === route.length - 1) {
       pose = rest(route.at(-1));
       route = null;
+      if (stage === "observe") return;
       if (stage === "climb") {
         goto("landing");
         hud.hidden = true;
       } else goto(stage === "approach" ? "display" : "thermo");
       return;
     }
-    cue(117, 0.105, 0.18, 48);
+    footfall(route[index].y > 0 && route[index].y < 3.4, index % 2);
   }
   pose = poseAt(route, index, stepTime / duration());
 }
@@ -566,7 +577,7 @@ function tap(id) {
     }
     if (id === "panel" && found.size === 2) {
       setHeat(false);
-      move(roomRoute(), "walkPanel");
+      goto("lower");
     }
   }
   if (stage === "thermo" && ["up", "down"].includes(id)) {
@@ -690,8 +701,8 @@ function camera(dt) {
     to,
     fov = 47;
   if (stage === "arrival" || stage === "approach") {
-    from = V(k.x + 0.92, 1.56, k.z + 2.98);
-    to = V(0.1, 1.03, k.z - 1.72);
+    from = V(k.x + 1.09, 1.48, k.z + 3.51);
+    to = V(0.05, 0.934, k.z - 1.72);
     fov = 49;
   } else if (stage === "display" || stage === "stairs") {
     if (stage === "display") {
@@ -707,9 +718,14 @@ function camera(dt) {
     from = V(k.x + 0.61, k.y + 1.12, k.z + 3.29);
     to = V(2.18, k.y + 0.76, k.z - 1.59);
     fov = 53;
-  } else if (stage === "room" || stage === "raise" || stage === "walkPanel") {
-    from = V(k.x + 0.975, 1.64, k.z + 2.41);
-    to = V(k.x + 1.52, 1.14, k.z - 1.69);
+  } else if (
+    stage === "room" ||
+    stage === "raise" ||
+    stage === "lower" ||
+    stage === "walkPanel"
+  ) {
+    from = V(k.x + 0.842, 1.52, k.z + 2.93);
+    to = V(k.x + 1.38, 1.018, k.z - 1.69);
     fov = 54;
     if (stage === "walkPanel") {
       from.x = k.x + 0.44;
@@ -724,18 +740,30 @@ function camera(dt) {
     to = V(2.21, 1.169, 1.58);
     fov = 46;
   } else {
-    from = V(0.135, 1.53, 4.92);
-    to = V(-0.633, 1.22, -0.21);
-    fov = 50;
+    if (stage === "result") {
+      from = V(1.86, 1.372, 4.445);
+      to = V(1.135, 1.124, 2.85);
+      fov = 42;
+    } else {
+      from = V(0.31, 1.51, 5.77);
+      to = V(0.096, 1.14, -0.21);
+      fov = 49;
+    }
   }
   if (narrow) {
     if (["display", "thermo", "blinds"].includes(stage))
       fov = stage === "display" ? 82 : 60;
     else fov = stage === "scan" ? 61 : 66;
-    if (["arrival", "approach", "room", "raise"].includes(stage)) {
+    if (["arrival", "approach", "room", "raise", "lower"].includes(stage)) {
       from.x = k.x + 0.41;
       to.x = k.x + 0.57;
     }
+    if (stage === "result") {
+      from = V(1.725, 1.36, 4.59);
+      to = V(1.473, 1.08, 2.85);
+      fov = 48;
+    }
+    if (stage === "display") from.x = 0.16;
     if (stage === "stairs") {
       from.x = 0.4;
       to.x = 0.96;
@@ -789,11 +817,30 @@ function update(dt) {
     goto("scan");
     introCam = true;
   }
-  const reach = animatePress(dt);
+  if (stage === "lower" && elapsed >= 0.86) move(roomRoute(), "walkPanel");
+  const contact = animatePress(dt);
+  if (press) {
+    if (armLift === 0 || !handPoint) handPoint = press.target.clone();
+    else handPoint.lerp(press.target, ease(press.t / 0.4));
+  }
+  // Keep the arm near the control between rapid taps. Retract only after
+  // the final contact, including the last queued thermostat change.
+  const nextReach = press ? Math.max(contact, Math.min(armLift, 0.84)) : 0;
+  armLift = Math.max(nextReach, armLift - dt * 2.5);
+  if (stage === "climb" || stage === "landing") {
+    const open = ease((-pose.body.z - 7.68) / 1.35);
+    world.directory.open(open);
+    if (open > 0 && !doorOpened) {
+      doorOpened = true;
+      cue(321, 0.36, 0.064, 119);
+    }
+  }
   if (stage === "rolling") {
     state.shade = ease(elapsed / 3.25);
     if (elapsed >= 3.25) {
       state.shade = 1;
+      route = turnAtPanel();
+      index = stepTime = 0;
       goto("observe");
     }
   }
@@ -803,19 +850,45 @@ function update(dt) {
     state.set > 18
   )
     evolve(state, dt);
-  world.office.shades.scale.y = 0.053 + state.shade * 2.54;
+  world.office.feed(state.shade);
+  for (const floor of world.polish) {
+    floor.visible =
+      !thermal && !["thermo", "blinds", "display", "result"].includes(stage);
+    floor.userData.settled =
+      elapsed > 2.45 &&
+      !route &&
+      !press &&
+      !["rolling", "climb", "raise"].includes(stage);
+  }
   world.sun.intensity = 3.27 - 1.58 * state.shade;
   world.office.sunshine.value = 1 - ease((state.shade - 0.25) / 0.47);
-  const raise = stage === "raise" ? ease(elapsed / 0.65) : 0;
+  // Reach for the belt clip, lift the imager, then reverse the motion
+  // on leaving its view before walking to the thermostat.
+  const raise =
+    stage === "raise"
+      ? clamp(elapsed / 0.76)
+      : stage === "lower"
+        ? 1 - clamp(elapsed / 0.81)
+        : 0;
   if (stage === "scan") noura.root.visible = false;
   else
     noura.update(
       pose,
       time,
-      reach,
-      press?.target,
+      armLift,
+      handPoint,
       raise,
-      stage === "stairs" ? -0.6 : stage === "arrival" ? -0.32 : 0
+      stage === "stairs"
+        ? -0.59
+        : stage === "arrival"
+          ? -0.32
+          : stage === "result"
+            ? 0.365
+            : stage === "observe"
+              ? -0.255 * ease(elapsed / 1.65)
+              : stage === "room"
+                ? 0.17
+                : 0
     );
   camera(dt);
   if (!values.hidden) {

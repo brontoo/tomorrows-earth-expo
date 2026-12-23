@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
-import { lobbyRoute, stairRoute, roomRoute, poseAt, evolve } from "./motion.js";
+import {
+  lobbyRoute,
+  stairRoute,
+  roomRoute,
+  turnAtPanel,
+  poseAt,
+  evolve,
+} from "./motion.js";
 function same(a, b) {
   for (const c of ["x", "y", "z", "yaw"])
     assert.ok(Math.abs(a[c] - b[c]) < 1e-6, c + " discontinuity");
 }
-for (const route of [lobbyRoute, stairRoute, roomRoute]) {
+for (const route of [lobbyRoute, stairRoute, roomRoute, turnAtPanel]) {
   const r = route();
   let previous;
   for (let i = 0; i < r.length - 1; i++) {
@@ -13,13 +20,42 @@ for (const route of [lobbyRoute, stairRoute, roomRoute]) {
     if (previous) {
       same(previous.body, initial.body);
       previous.feet.forEach((p, j) => same(p, initial.feet[j]));
-      assert.equal(Math.abs(initial.swing - previous.swing), 0);
+      assert(Math.abs(initial.swing - previous.swing) < 1e-9);
     }
     for (let n = 0; n <= 50; n++) {
       const { body: b, feet } = poseAt(r, i, n / 50);
       same(feet[support], initial.feet[support]);
       feet.forEach((f, j) => {
         const s = j === 0 ? -1 : 1;
+        if (route === stairRoute && f.z < -0.66) {
+          // Sample the sole after applying its actual pitch and toe-out.
+          const pitch = f.pitch ?? 0;
+          for (const [x, z] of [
+            [0, -0.172],
+            [0.036, -0.147],
+            [-0.036, -0.147],
+            [0, -0.06],
+            [0, 0.055],
+          ]) {
+            const depth = z * Math.cos(pitch) - 0.081 * Math.sin(pitch);
+            const heel =
+              f.z + depth * Math.cos(0.063) + s * x * Math.sin(0.063);
+            const y = f.y + 0.081 * (1 - Math.cos(pitch)) - z * Math.sin(pitch);
+            const level = Math.max(
+              0,
+              Math.min(20, 1 + Math.floor((-1.17 - heel) / 0.3))
+            );
+            assert(
+              y + 0.0001 >= level * 0.17,
+              "shoe intersected tread " +
+                level +
+                " at frame " +
+                n +
+                " of step " +
+                i
+            );
+          }
+        }
         const leg = Math.hypot(
           f.x - b.x - 0.073 * s * Math.cos(b.yaw),
           f.z - b.z + 0.073 * s * Math.sin(b.yaw),
@@ -30,7 +66,7 @@ for (const route of [lobbyRoute, stairRoute, roomRoute]) {
     }
     previous = poseAt(r, i, 1);
   }
-  assert.equal(Math.abs(previous.swing), 0);
+  assert(Math.abs(previous.swing) < 1e-9);
 }
 const stairs = stairRoute().filter(p => p.y > 0);
 assert.equal(stairs.filter((p, i) => !i || p.y > stairs[i - 1].y).length, 20);

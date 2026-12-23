@@ -1,6 +1,6 @@
 # Power Under Pressure • Dubai
 
-## Phase 2
+## Phase 2 · Motion and environment refinement
 
 Noura investigates excess cooling in a Dubai office. This guided 3D prototype covers the lobby, stair climb and second-floor meeting room. It has a standalone build and does not change the travel book, existing Dubai mission or Abu Dhabi mission.
 
@@ -13,7 +13,15 @@ Open the standalone HTML in a WebGL 2 browser. All assets and code are embedded.
 3. Tap the wall buttons or the on-screen controls to set the target for this meeting to 24°C. Lower the shades and check the change in demand.
 4. Review the result. The restart button resets all readings and returns to the lobby.
 
-Use touch, a mouse or the keyboard. Tab and Enter activate buttons. E advances the current guided action, F switches scanner modes and the arrow keys adjust the thermostat. Movement follows a fixed route between stations. The camera fades between floors at the landing.
+Use touch, a mouse or the keyboard. Tab and Enter activate buttons. E advances the current guided action, F switches scanner modes and the arrow keys adjust the thermostat. Movement follows a fixed route between stations. Approach the automatic doors at the top of the stairs to enter the meeting room. The camera fades as Noura passes the threshold.
+
+### Animation and scene review
+
+- The walking rig anchors the supporting shoe to each tread. The forward shoe lifts before it crosses the step edge. The arms swing opposite the legs, and the lower front of the jacket follows the rising thigh.
+- Each lobby and wall control has a contact point in world space. The finger extends toward it, with a short retraction between consecutive taps. Six fast increases can run in sequence.
+- The scanner travels between Noura’s belt and her hand. Both clues must be recorded before she stows it and walks to the wall panel.
+- The blinds unroll with a fixed bottom rail thickness. The weave and direct sunlight follow the moving fabric. Reflections come from a second, low-resolution camera beneath the floor. The two rooms share a distant skyline image and use separate lighting.
+- The camera and control layout adapt to portrait screens. A device with hardware-accelerated WebGL 2 is recommended for smooth motion.
 
 ### Interpretation
 
@@ -30,6 +38,6 @@ npm test
 npm run build
 ```
 
-The result is `dist/index.html`. The tests check foot contacts, leg reach, gait continuity, stair count and thermal response. The implementation reuses the earlier Noura portrait, garment geometry, utilities, face map and licensed fonts. The character adapter checks the shared garment topology so that changes to its mesh layout cannot silently move the wrong pieces.
+The result is `dist/index.html`. The tests check foot contacts, shoe clearance at five points on each sole, leg reach, gait continuity, the turn away from the thermostat, stair count and thermal response. The implementation reuses the earlier Noura portrait, garment geometry, utilities, face map and licensed fonts. The character adapter checks the shared garment topology so that changes to its mesh layout cannot silently move the wrong pieces.
 
 Remaining work for the full Dubai mission includes daylight controls, workstation sleep, standby loads, critical-system protection and final building synchronization.

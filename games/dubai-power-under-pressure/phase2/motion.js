@@ -32,13 +32,26 @@ export function stairRoute() {
   const r = route(dock, path(2.3, 1.5), path(2.3, -0.982));
   for (let i = 1; i <= 20; i++)
     r.push({ ...path(2.3, -0.982 - i * 0.3, 0, i * 0.17), duration: 0.43 });
-  r.push(path(2.3, -7.45, 0, 3.4), {
-    ...path(2.3, -7.45, 0, 3.4),
+  for (let i = 1; i <= 7; i++) r.push(path(2.3, -6.982 - 0.465 * i, 0, 3.4));
+  r.push({
+    ...r.at(-1),
     duration: 0.34,
   });
   return r;
 }
 export const roomRoute = () => route(roomStart, path(2.02, 3.35), panel);
+// Two small shuffles pivot each foot in turn, keeping a planted support.
+export function turnAtPanel() {
+  const r = Array.from({ length: 4 }, (_, i) => ({
+    ...panel,
+    yaw: i * 0.775,
+    duration: 0.298,
+  }));
+  for (let i = 1; i <= 3; i++)
+    r.push(path(panel.x - 0.182 * i, panel.z + 0.246 * i, 2.33 + i * 0.253));
+  r.push({ ...r.at(-1), duration: 0.32 });
+  return r;
+}
 export function poseAt(r, i, k) {
   const a = r[i],
     b = r[i + 1],
@@ -59,14 +72,33 @@ export function poseAt(r, i, k) {
   const stance = foot(a, -side),
     origin = foot(prev, side),
     end = foot(b, side);
-  const stride = move(origin, end, ease((k - 0.04) / 0.91));
+  const up = Math.max(0, end.y - origin.y),
+    rise = up > 0.001;
+  const length = Math.hypot(end.x - origin.x, end.z - origin.z);
+  const stride = move(
+    origin,
+    end,
+    rise ? ease((k - 0.265) / 0.675) : ease((k - 0.05) / 0.9)
+  );
   const lift = Math.sin(Math.PI * k),
-    up = end.y - origin.y;
-  stride.y = origin.y + up * ease(k * 1.9) + lift * (up ? 0.093 : 0.102);
+    effort = clamp(length / 0.72, 0.19, 1);
+  // Clear the leading nosing before advancing the toe. On level ground
+  // plantar flexion at toe-off reverses to a slight heel lead at contact.
+  stride.pitch = lift * (rise ? 0.09 : -0.29 * Math.cos(Math.PI * k)) * effort;
+  stride.y =
+    origin.y + up * ease(k / 0.47) + lift * (rise ? 0.068 : 0.062 * effort);
+  stride.clearance = lift;
+  stride.stepUp = rise;
   // Move the pelvis smoothly between the midpoints of successive supports.
   const body = move(move(prev, a, 0.5), move(a, b, 0.5), k);
-  body.y += 0.744 + 0.026 * lift;
-  if (up > 0) body.y -= 0.026 * lift;
+  const drop = (u, v) => 0.062 * clamp((v.y - u.y) / 0.17);
+  const upright = (u, v) =>
+    0.039 * (1 - clamp(Math.hypot(u.x - v.x, u.z - v.z) / 0.42));
+  body.y +=
+    0.744 +
+    mix(upright(prev, a), upright(a, b), ease(k)) -
+    mix(drop(prev, a), drop(a, b), k) +
+    lift * lift * (rise ? 0.012 : 0.026 * effort);
   body.yaw = mix(a.yaw, b.yaw, turning ? ease(k) : k);
   body.x += 0.022 * Math.cos(body.yaw) * lift * -side;
   body.z -= 0.022 * Math.sin(body.yaw) * lift * -side;
@@ -82,9 +114,10 @@ export function poseAt(r, i, k) {
       foot.y + 0.081 + Math.sqrt(Math.max(0, 0.708 ** 2 - dx ** 2 - dz ** 2))
     );
   });
-  const swing =
-    (k * (i === r.length - 2 ? 0 : 1) - (1 - k) * (i === 0 ? 0 : 1)) * side;
-  return { body, feet, swing, step: lift };
+  const arc = (u, v) => clamp(Math.hypot(u.x - v.x, u.z - v.z) / 0.47);
+  const swing = mix(-arc(prev, a), arc(a, b), ease(k)) * side;
+  const lean = mix(drop(prev, a), drop(a, b), k);
+  return { body, feet, swing, step: lift * effort, lean };
 }
 // Illustrative meeting-room electrical demand, kW. Minute-scale response,
 // simulated at 30x. Values describe this exercise only.

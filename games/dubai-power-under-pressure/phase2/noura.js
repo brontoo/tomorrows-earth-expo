@@ -1,4 +1,5 @@
 import * as T from "three";
+import { mix, ease } from "./motion.js";
 import {
   group,
   V,
@@ -26,8 +27,8 @@ const navy = 0x1b3141,
   gold = 0xee9a2b;
 function jacket(g, canvas, trim) {
   const contour = [
-    [0.162, -0.071],
-    [0.161, -0.041],
+    [0.165, -0.052],
+    [0.165, -0.036],
     [0.151, 0.045],
     [0.116, 0.139],
     [0.126, 0.205],
@@ -43,6 +44,26 @@ function jacket(g, canvas, trim) {
   );
   const coat = mesh(g, geo, canvas);
   coat.scale.z = 0.682;
+  // Bias the lower panels forward to leave room for the thigh as it
+  // comes up. Only the portion below the belt follows the leg.
+  const position = geo.attributes.position,
+    original = position.array.slice();
+  function hem(s, knee) {
+    const flex = Math.min(1, Math.max(0, -knee.z / 0.3));
+    for (let i = 0; i < position.count; i++) {
+      const x = original[i * 3],
+        y = original[i * 3 + 1],
+        z = original[i * 3 + 2];
+      if (x * s < -0.00001 || y > 0.086 || z >= 0) continue;
+      const weight = Math.max(0, (0.084 - y) / 0.136);
+      const lateral = Math.sin(Math.min(Math.PI / 2, Math.abs(x) * 15));
+      position.setZ(
+        i,
+        z - weight * (0.014 + flex * 0.078 * lateral) * Math.min(1, -z * 14)
+      );
+    }
+    position.needsUpdate = true;
+  }
   const yoke = mesh(
     g,
     new T.LatheGeometry(
@@ -65,6 +86,38 @@ function jacket(g, canvas, trim) {
     0.003
   );
   box(g, gold, 0, 0.325, -0.114, 0.009, 0.036, 0.008, 0.003);
+  // Tailored seams, belt loops and piping follow the jacket profile.
+  for (const side of [-1, 1]) {
+    tube(
+      g,
+      0xd4b68d,
+      contour.slice(0, 7).map(([r, y]) => [side * r * 0.56, y, 0.575 * r]),
+      0.0015
+    );
+    box(
+      g,
+      0x2b4652,
+      side * 0.064,
+      0.121,
+      0.08,
+      0.016,
+      0.058,
+      0.009,
+      0.003
+    ).rotation.y = side * 0.31;
+  }
+  for (const [r, y, tint] of [[0.162, 0.365, 0xe3b977]]) {
+    tube(
+      g,
+      tint,
+      Array.from({ length: 25 }, (_, j) => [
+        r * 1.008 * sin((j * PI) / 12),
+        y,
+        r * 0.694 * cos((j * PI) / 12),
+      ]),
+      0.002
+    );
+  }
   for (const s of [-1, 1]) {
     const pocket = group(g, s * 0.081, 0.286, -0.089);
     pocket.rotation.y = -s * 0.36;
@@ -87,6 +140,7 @@ function jacket(g, canvas, trim) {
       box(pocket, gold, 0, 0.035, -0.023, 0.012, 0.022, 0.007);
     }
   }
+  return hem;
 }
 function leg(parent, s) {
   // Split the shared standing garment at its existing seam rings into rigid segments.
@@ -109,7 +163,7 @@ function leg(parent, s) {
     }
   }
   parent.add(shoe);
-  return (a, b, c, angle) => {
+  return (a, b, c, angle, pitch) => {
     upper.position.copy(a);
     lower.position.copy(b);
     shoe.position.copy(c);
@@ -121,7 +175,7 @@ function leg(parent, s) {
       joint.scale.y = diff.length() / len;
       joint.quaternion.setFromUnitVectors(V(0, -1, 0), diff.normalize());
     }
-    shoe.rotation.y = angle - s * 0.063;
+    shoe.rotation.set(pitch, angle - s * 0.063, 0, "YXZ");
   };
 }
 function bend(a, b, pole, l1, l2) {
@@ -145,7 +199,8 @@ function arm(g, s, coat, skin) {
     .forEach((p, i) => (p.material = mat(i === 1 ? gold : teal)));
   const elbow = blob(g, coat, 0, 0, 0, 0.033, 0.036, 0.035, 2);
   const shoulder = blob(g, coat, 0, 0, 0, 0.048, 0.048, 0.048, 2);
-  const hand = group(g);
+  const hand = group(g),
+    fingers = [];
   blob(hand, skin, 0, -0.033, 0, 0.022, 0.048, 0.034, 3);
   for (let i = 0; i < 4; i++) {
     const digit = group(hand, 0, -0.061, -0.021 + 0.014 * i);
@@ -160,7 +215,7 @@ function arm(g, s, coat, skin) {
       0.008,
       2
     );
-    digit.rotation.z = -s * 0.19;
+    fingers.push(digit);
   }
   blob(
     hand,
@@ -180,7 +235,16 @@ function arm(g, s, coat, skin) {
     span(a, origin, joint, 0.046);
     span(b, joint, wrist, 0.033);
     hand.position.copy(wrist);
-    hand.rotation.x = reach * PI * 0.5 + grasp * 1.6;
+    hand.rotation.set(
+      reach * PI * 0.5 + grasp * 1.48,
+      0,
+      -s * 0.062 * (1 - reach),
+      "XYZ"
+    );
+    fingers.forEach((digit, i) => {
+      const bend = mix(0.24 + i * 0.084, i === 0 ? 0 : 1.04 + 0.1 * i, reach);
+      digit.rotation.z = -s * mix(bend, 1.12, grasp);
+    });
   };
 }
 function cameraProp(g) {
@@ -228,7 +292,7 @@ export function investigator(scene) {
     torso = group(root),
     coat = clothMat(0xffe6bf, 0.05, 0.055, 0.27),
     skin = clothMat(0xc78151);
-  jacket(torso, coat, clothMat(teal));
+  const hem = jacket(torso, coat, clothMat(teal));
   const { head, blink } = portrait(torso);
   blob(root, navy, 0, 0.745, 0, 0.133, 0.091, 0.086, 3);
   const hips = root.children.at(-1),
@@ -252,9 +316,9 @@ export function investigator(scene) {
     hips.position.y = height;
     torso.position.set(0, height, 0);
     torso.rotation.set(
-      -0.048 * p.step - 0.082 * reach,
-      0.084 * p.swing,
-      0.021 * p.swing
+      -0.038 * p.step - 0.103 * reach - 1.18 * p.lean,
+      0.099 * p.swing + 0.043 * reach,
+      0.026 * p.swing - 0.014 * reach
     );
     torso.updateMatrix();
     head.rotation.set(
@@ -268,11 +332,12 @@ export function investigator(scene) {
         foot = root.worldToLocal(V(f.x, f.y + 0.081, f.z)),
         hip = V(s * 0.073, height, 0);
       const knee = bend(hip, foot, V(s * 0.04, 0, -1), 0.359, 0.356);
-      leg(hip, knee, foot, f.yaw - yaw);
+      leg(hip, knee, foot, f.yaw - yaw, f.pitch || 0);
+      hem(s, knee);
       ao.position.copy(foot);
       ao.position.y -= 0.078;
       ao.material.opacity =
-        0.56 * (i === (p.swing > 0 ? 1 : 0) ? 1 - 0.67 * p.step : 1);
+        0.56 * (1 - (f.clearance || 0) * (f.stepUp ? 1 : 0.72));
       ao.position.z -= 0.044;
       const origin = V(s * 0.153, 0.344, 0).applyMatrix4(torso.matrix);
       const wrist = origin
@@ -287,15 +352,34 @@ export function investigator(scene) {
       if (s === 1) {
         if (target)
           wrist.lerp(
-            root.worldToLocal(target.clone()).add(V(0, 0.02, 0.103)),
+            root.worldToLocal(target.clone()).add(V(0, -0.021, 0.111)),
             reach
           );
-        wrist.lerp(V(0.138, 1.184, -0.373), hold);
-        camera.visible = hold > 0.015;
-        camera.position.copy(wrist);
-        camera.position.z -= 0.039;
+        wrist.y += 0.047 * Math.sin(PI * reach);
+        const clip = V(0.141, 0.726, 0.105).applyAxisAngle(
+          V(0, 1, 0),
+          torso.rotation.y
+        );
+        const grip = clip.clone().add(V(0, 0, 0.039));
+        const pickup = ease(hold / 0.3),
+          lift = ease((hold - 0.3) / 0.7);
+        wrist.lerp(grip, pickup);
+        wrist.lerp(V(0.112, 1.184, -0.373), lift);
+        wrist.x += 0.118 * sin(PI * lift) + 0.058 * sin(PI * pickup);
+        wrist.y += 0.067 * sin(PI * lift);
+        camera.scale.setScalar(0.81 + 0.19 * lift);
+        camera.position.copy(clip);
+        if (hold > 0.3) {
+          camera.position.copy(wrist);
+          camera.position.z -= 0.039;
+        }
+        camera.rotation.set(
+          -0.18 * sin(PI * lift),
+          torso.rotation.y * (1 - lift),
+          0
+        );
       }
-      arm(origin, wrist, s === 1 ? reach : 0, s === 1 ? hold : 0);
+      arm(origin, wrist, s === 1 ? reach : 0, s === 1 ? ease(hold / 0.32) : 0);
     });
   }
   return { root, update };

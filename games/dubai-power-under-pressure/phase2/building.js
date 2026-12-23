@@ -1,3 +1,4 @@
+import { polishedStone, olive as plant, lobbyAccents } from "./interiors.js";
 import * as T from "three";
 import {
   group,
@@ -75,44 +76,6 @@ function text(c, t, x, y, size, col = "#f4fff9") {
   c.textBaseline = "middle";
   c.fillText(t, x, y);
 }
-function plant(g, x, z, h) {
-  const pot = group(g, x, 0, z);
-  cyl(pot, cream, 0, h * 0.104, 0, h * 0.125, h * 0.096, h * 0.208, 36);
-  cyl(pot, bronze, 0, h * 0.202, 0, h * 0.128, h * 0.128, h * 0.008, 36);
-  cyl(pot, 0x4b3927, 0, h * 0.208, 0, h * 0.121, h * 0.121, 0.01, 36);
-  shadow(pot, 0, 0, h * 0.47, h * 0.47, 0.58);
-  const wood = 0x644130;
-  for (let j = 0; j < 7; j++) {
-    let a = j * 2.4,
-      r = h * (0.1 + 0.105 * rnd()),
-      b = V(cos(a) * r, h * (0.62 + 0.31 * rnd()), sin(a) * r);
-    const mid = V(0.016 * j, h * 0.44, 0);
-    rod(pot, wood, V(0, 0.2 * h, 0), mid, h * 0.011, h * 0.009);
-    rod(pot, wood, mid, b, h * 0.009, h * 0.004);
-    for (let k = 0; k < 9; k++) {
-      const angle = k * 2.4 + j,
-        p = mid.clone().lerp(b, 0.38 + k * 0.077),
-        q = p
-          .clone()
-          .add(V(cos(angle) * h * 0.094, h * 0.076, sin(angle) * h * 0.094));
-      rod(pot, wood, p, q, 0.008, 0.003);
-      for (let n = 0; n < 5; n++) {
-        const a = angle + n * 1.65;
-        const leaf = blob(
-          pot,
-          [0x456b30, 0x748c39, 0x285436, 0x30532c][Math.floor(rnd() * 4)],
-          q.x + h * 0.038 * sin(a),
-          q.y + h * 0.026 * rnd(),
-          q.z + h * 0.038 * cos(a),
-          h * 0.021,
-          h * 0.006,
-          h * 0.056
-        );
-        leaf.rotation.set(0.25 - rnd() * 0.8, a, 0.32, "YXZ");
-      }
-    }
-  }
-}
 function windowWall(g, width, h, z) {
   box(g, frame, 0, 0.084, z, width, 0.168, 0.19);
   for (let i = -4; i <= 4; i++) {
@@ -176,15 +139,15 @@ function skyline(g, x, y, z, width) {
 }
 function buildLobby(g, stone, oak) {
   const frozen = group(g);
-  floor(frozen, stone, 14, 22);
-  skyline(g, -4, 3.3, -14, 28);
-  windowWall(frozen, 14, 8, -10);
+  floor(frozen, stone, 14, 25.8);
+  skyline(g, -2.55, 3.18, -16, 26);
+  windowWall(frozen, 14, 8, -12.85);
   const left = group(frozen, -6.7, 0, 0);
   left.rotation.y = PI * 0.5;
-  windowWall(left, 21, 8, 0);
+  windowWall(left, 25.8, 8, 0);
   skyline(left, 0, 3.8, -10, 32);
-  box(frozen, stone, 6.7, 3, 0, 0.2, 8, 22);
-  box(frozen, stone, 0, 7.2, 0, 14, 0.18, 22);
+  box(frozen, stone, 6.7, 3, 0, 0.2, 8, 25.8);
+  box(frozen, stone, 0, 7.2, 0, 14, 0.18, 25.8);
   // Vertical fins catch the sun along the vestibule.
   for (let i = 0; i < 60; i++)
     box(
@@ -214,7 +177,8 @@ function buildLobby(g, stone, oak) {
     box(frozen, teal, x, 0.68, 1.62, 0.92, 0.61, 0.23, 0.11);
     shadow(frozen, x, 2, 1.6, 1.68);
   }
-  plant(frozen, -3.8, -1.6, 3.4);
+  plant(frozen, -3.43, -1.51, 3.53);
+  lobbyAccents(frozen, oak, bronze, lit);
   plant(frozen, 4.95, 0.37, 2.45);
   box(frozen, stone, -2.89, 0.47, -5.18, 4.7, 0.94, 1, 0.16);
   box(frozen, oak, -2.89, 0.97, -5.18, 4.7, 0.09, 1.05, 0.04);
@@ -248,10 +212,84 @@ function buildLobby(g, stone, oak) {
       );
   }
   box(frozen, stone, 0, 3.27, -8.65, 14, 0.26, 2.9);
-  box(frozen, stone, 2.3, 5.27, -9.72, 5, 3.74, 0.23);
+  const doors = [];
+  box(frozen, stone, 2.3, 6.58, -9.74, 5, 1.13, 0.25);
+  box(frozen, stone, 2.3, 3.34, -11.05, 2.5, 0.12, 2.9);
+  // Open sightline through the upper doors into the meeting space.
+  box(frozen, stone, 2.3, 6.09, -11.06, 2.6, 0.14, 2.73);
+  box(frozen, stone, 2.3, 3.33, -12.49, 5, 0.14, 2.85);
+  for (const s of [-1, 1]) {
+    box(frozen, lit, 2.3 + s * 0.82, 6.005, -11.01, 0.033, 0.01, 2.7);
+    box(frozen, oak, 2.3 + s * 0.52, 3.767, -12.16, 0.136, 0.696, 0.56);
+    chair(frozen, 2.3 + s * 0.732, -11.446, Math.PI + 0.082 * s, 3.4);
+  }
+  box(frozen, oak, 2.3, 4.134, -12.16, 2.225, 0.077, 0.742, 0.037);
+  box(frozen, bronze, 2.3, 5.323, -12.07, 1.831, 0.067, 0.061);
+  box(frozen, lit, 2.3, 5.286, -12.07, 1.82, 0.019, 0.05);
+  for (const s of [-1, 1])
+    rod(
+      frozen,
+      frame,
+      V(2.3 + s * 0.714, 5.36, -12.07),
+      V(2.3 + s * 0.714, 6, -12.07),
+      0.008
+    );
   for (let s of [-1, 1]) {
-    box(frozen, teal, 2.3 + 0.59 * s, 4.72, -9.56, 1.16, 2.64, 0.045);
-    box(frozen, bronze, 2.3 + 0.068 * s, 4.61, -9.49, 0.036, 0.54, 0.055);
+    box(frozen, stone, 2.3 + 1.835 * s, 4.71, -9.74, 1.33, 2.62, 0.25);
+    box(frozen, oak, 2.3 + 1.27 * s, 4.71, -10.98, 0.2, 2.62, 2.62);
+    box(frozen, lit, 2.3 + 1.18 * s, 4.71, -9.58, 0.024, 2.62, 0.06);
+    const slab = group(g, 2.3, 0, 0);
+    doors.push([slab, s]);
+    box(slab, teal, 0.59 * s, 4.72, -9.56, 1.18, 2.64, 0.06);
+    for (const y of [3.5, 5.92])
+      box(slab, bronze, 0.59 * s, y, -9.525, 1.16, 0.012, 0.022);
+    box(slab, bronze, 0.04 * s, 4.71, -9.525, 0.023, 2.62, 0.025);
+    for (let i = 0; i < 7; i++)
+      box(
+        slab,
+        0x21696b,
+        (0.92 + i * 0.028) * s,
+        4.7,
+        -9.522,
+        0.009,
+        2.38,
+        0.013
+      );
+    for (let j = 0; j < 5; j++)
+      box(frozen, lit, 2.3 + 1.14 * s, 3.54, -9.89 - 0.5 * j, 0.03, 0.03, 0.36);
+  }
+  // Cap the side rails on the upper landing.
+  for (const s of [-1, 1]) {
+    const length = s < 0 ? 8.12 : 3.48,
+      x = 2.3 + s * (1.15 + length / 2);
+    box(frozen, bronze, x, 4.416, -7.26, length, 0.04, 0.04);
+    box(
+      frozen,
+      new T.MeshBasicMaterial({
+        color: 0x388c8d,
+        transparent: true,
+        opacity: 0.21,
+        depthWrite: false,
+      }),
+      x,
+      3.91,
+      -7.26,
+      length,
+      1,
+      0.02
+    );
+    box(frozen, lit, x, 3.17, -7.19, length, 0.026, 0.02);
+    for (let j = 0; j < length; j += 1.16)
+      box(
+        frozen,
+        bronze,
+        2.3 + s * (1.15 + j),
+        3.897,
+        -7.26,
+        0.03,
+        1.035,
+        0.03
+      );
   }
   sign(frozen, 2.3, 6.38, -9.57, 2, 0.64, (c, w, h) => {
     c.fillStyle = "#123338";
@@ -288,10 +326,16 @@ function buildLobby(g, stone, oak) {
     }
   });
   bake(frozen);
-  return { touch: V(-0.73, 1.13, 1.007), screen: display };
+  return {
+    touch: V(-0.73, 1.13, 1.019),
+    screen: display,
+    open(t) {
+      for (const [slab, s] of doors) slab.position.x = 2.3 + s * 1.158 * t;
+    },
+  };
 }
-function chair(g, x, z, ang) {
-  const p = group(g, x, 0, z);
+function chair(g, x, z, ang, height = 0) {
+  const p = group(g, x, height, z);
   p.rotation.y = ang;
   shadow(p, 0, 0, 1.08, 1.13, 0.53);
   box(p, teal, 0, 0.465, 0, 0.51, 0.113, 0.51, 0.054);
@@ -299,6 +343,12 @@ function chair(g, x, z, ang) {
   back.rotation.x = 0.145;
   box(back, teal, 0, 0, 0, 0.526, 0.485, 0.116, 0.055);
   box(back, 0x28676b, 0, 0.014, -0.052, 0.475, 0.409, 0.035, 0.016);
+  box(back, 0x1a4850, 0, 0.002, 0.054, 0.433, 0.388, 0.025, 0.012);
+  box(back, bronze, 0, 0.136, 0.07, 0.118, 0.009, 0.004);
+  for (const side of [-1, 1]) {
+    box(back, frame, 0.157 * side, -0.172, 0.056, 0.022, 0.163, 0.024, 0.009);
+    box(p, frame, 0.157 * side, 0.393, 0, 0.022, 0.028, 0.402);
+  }
   cyl(p, frame, 0, 0.246, 0, 0.032, 0.04, 0.34);
   for (let i = 0; i < 5; i++) {
     const a = (i * TAU) / 5,
@@ -321,7 +371,10 @@ function thermalMaterial(heat) {
  #endif
  pos=(modelMatrix*p).xyz;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}`,
     fragmentShader: `uniform float source;varying vec3 pos; varying vec3 n;
- void main(){float s=source+.046*n.y+.025*n.x;
+ void main(){float s=source+.057*n.y+.034*n.x+.026*sin(pos.x*2.4+pos.z*1.61);
+ s+=.013*(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5);
+ if(source>.7) s+=.055*sin(pos.x*2.43)-.049*pos.y;
+ if(source>.3&&source<.5)s+=.081*cos(pos.z*1.44)*smoothstep(.1,2.,pos.y);
  if(source>.55 && source<.61){vec2 q=(pos.xz-vec2(-1.0,.15))*vec2(.83,1.24);s+=.48*exp(-dot(q,q)*1.56);}
  vec3 a=mix(vec3(.12,.86,1.),vec3(.12,.05,.39),smoothstep(.0,.25,s));
  a=mix(a,vec3(.69,.09,.67),smoothstep(.22,.5,s));
@@ -342,25 +395,38 @@ function buildRoom(g, stone, oak) {
   box(frozen, oak, 5.04, 1.8, 2, 0.21, 3.6, 14);
   windowWall(frozen, 10.5, 3.56, -3.41);
   const shades = group(g, 0, 3.42, -3.25);
+  const fabric = texture(128, 128, c => {
+    c.fillStyle = "#fff9f3";
+    c.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 128; i += 3) {
+      c.fillStyle = "#93693032";
+      c.fillRect(i, 0, 1, 128);
+      c.fillStyle = "#8b632623";
+      c.fillRect(0, i, 128, 1);
+    }
+  });
+  fabric.wrapS = fabric.wrapT = T.RepeatWrapping;
+  fabric.repeat.set(2, 4);
+  const shadeCloth = new T.MeshStandardMaterial({
+    map: fabric,
+    color: 0xffe5c2,
+    transparent: true,
+    opacity: 0.71,
+    emissive: 0x5e4429,
+    side: T.FrontSide,
+  });
+  for (const s of [-1, 1]) {
+    box(frozen, lit, s * 3.928, 3.499, 0.771, 0.031, 0.018, 8.5);
+    box(frozen, bronze, s * 3.98, 3.492, 0.771, 0.015, 0.029, 8.5);
+  }
+  for (let i = 0; i < 9; i++)
+    box(frozen, oak, 0, 3.475, -3.1 + i * 0.081, 10.05, 0.07, 0.046);
   for (let i = -4; i < 4; i++) {
     const x = ((i + 0.5) * 10.5) / 8;
-    const blind = box(
-      shades,
-      new T.MeshStandardMaterial({
-        color: 0xffebcc,
-        transparent: true,
-        opacity: 0.86,
-        side: T.DoubleSide,
-      }),
-      x,
-      -0.5,
-      0,
-      1.294,
-      1,
-      0.018
-    );
+    const blind = box(shades, shadeCloth, x, -0.5, 0, 1.294, 1, 0.018);
     blind.castShadow = true;
-    box(shades, bronze, x, -1, 0.012, 1.305, 0.021, 0.044);
+    const rail = box(shades, bronze, x, -1, 0.012, 1.305, 0.028, 0.044);
+    rail.userData.rail = true;
     cyl(frozen, cream, x, 3.431, -3.245, 0.069, 0.069, 1.302, 24).rotation.z =
       PI / 2;
   }
@@ -490,6 +556,14 @@ function buildRoom(g, stone, oak) {
   return {
     sunshine,
     shades,
+    feed(t) {
+      const length = 0.053 + 2.54 * t;
+      shades.scale.y = length;
+      fabric.repeat.y = length * 1.6;
+      fabric.offset.y = -fabric.repeat.y;
+      for (const m of shades.children)
+        if (m.userData.rail) m.scale.y = 0.028 / length;
+    },
     updateSet,
     controls,
     rocker,
@@ -515,7 +589,20 @@ export function building(scene) {
     });
   room.visible = false;
   scene.background = new T.Color(0xffecd0);
-  const sun = new T.DirectionalLight(0xffddaa, 3.27);
+  const sun = new T.DirectionalLight(0xffd397, 3.27);
+  const polish = [
+    polishedStone(lobby, 14, 25.8, 0),
+    polishedStone(room, 11, 12.3, 2.7),
+  ];
+  const warm = new T.PointLight(0xffb85b, 6.6, 5.4);
+  warm.position.set(-2.81, 2.39, -2.6);
+  lobby.add(warm);
+  const bounce = new T.PointLight(0xffd79c, 2.2, 4.6);
+  bounce.position.set(0.3, 2.51, 1.62);
+  room.add(bounce);
+  const brass = mat(bronze);
+  brass.metalness = 0.22;
+  brass.roughness = 0.335;
   sun.position.set(-4.1, 5.55, -11);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
@@ -530,13 +617,13 @@ export function building(scene) {
   sun.shadow.normalBias = 0.013;
   sun.shadow.bias = -0.00024;
   sun.shadow.radius = 2;
-  const fill = new T.DirectionalLight(0xffe7d0, 0.74);
+  const fill = new T.DirectionalLight(0xffedd8, 0.92);
   fill.position.set(3, 5, 5);
   scene.add(
     sun,
     sun.target,
     fill,
-    new T.HemisphereLight(0xfff6ec, 0xdbb499, 1.62)
+    new T.HemisphereLight(0xe0f2ff, 0xd69d76, 1.35)
   );
-  return { lobby, room, directory, office, sun };
+  return { lobby, room, directory, office, sun, polish };
 }
