@@ -245,6 +245,8 @@ export function poseAt(r, i, k) {
     cameraCentre,
     swing,
     passing,
+    hipYaw: 0.091 * swing,
+    hipRoll: -0.036 * passing,
     turn,
     activity,
     lean: climbing,

@@ -325,10 +325,8 @@ export function investigator(scene) {
     const idle = (1 - p.activity) * (1 - reach) * (1 - hold);
     const shift = 0.011 * idle * sin(t * 1.29);
     const height = 0.753 + 0.0016 * breath * idle;
-    const twist = 0.091 * p.swing,
-      tilt = 0.036 * p.passing;
     hips.position.set(shift, height, 0);
-    hips.rotation.set(0, twist, -tilt, "YXZ");
+    hips.rotation.set(0, p.hipYaw, p.hipRoll, "YXZ");
     torso.position.copy(hips.position);
     torso.rotation.set(
       -0.058 * p.activity - 0.104 * reach - 0.091 * p.lean + 0.006 * breath,

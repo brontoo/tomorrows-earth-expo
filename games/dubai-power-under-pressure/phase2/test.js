@@ -43,7 +43,7 @@ for (const route of [
     }
     let last = initial.body;
     for (let n = 0; n <= 100; n++) {
-      const { body: b, feet } = poseAt(r, i, n / 100);
+      const { body: b, feet, hipYaw, hipRoll } = poseAt(r, i, n / 100);
       const dt = r[i + 1].duration / 100;
       assert(Math.abs(b.y - last.y) / dt < 0.7, "abrupt vertical movement");
       assert(Math.abs(b.yaw - last.yaw) / dt < 3, "abrupt pivot");
@@ -84,6 +84,15 @@ for (const route of [
             );
           }
         }
+        // Also test the animated hip socket after the pelvis has rolled
+        // toward the supporting leg and turned with the leading knee.
+        const width = 0.073 * s * Math.cos(hipRoll);
+        const reach = Math.hypot(
+          f.x - b.x - width * Math.cos(b.yaw + hipYaw),
+          f.z - b.z + width * Math.sin(b.yaw + hipYaw),
+          f.y + 0.081 - b.y - 0.073 * s * Math.sin(hipRoll)
+        );
+        assert(reach < 0.713 && reach > 0.38, "rotated hip reach " + reach);
         const leg = Math.hypot(
           f.x - b.x - 0.073 * s * Math.cos(b.yaw),
           f.z - b.z + 0.073 * s * Math.sin(b.yaw),
