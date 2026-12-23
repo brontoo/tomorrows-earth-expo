@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Under Pressure · Dubai</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box}
+:root{--ink:#061e26;--paper:#fff6e6;--sun:#ffcf78;--sea:#9ee2d6;--muted:#b1c6c8;color-scheme:dark}
+body{background:#061c24;color:var(--paper);margin:0;font:16px/1.48 "DM Sans","Noto Sans Arabic",Arial,sans-serif;min-height:100vh;display:grid;align-items:center}
+button{background:none;color:inherit;cursor:pointer;border:0;font:inherit;font-weight:700;border-radius:12px;transition:background .2s,color .2s;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:hover{background:#ffffff16}
+button:disabled{opacity:.45;cursor:default}
+svg{width:22px;height:22px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(96%,1580px,calc((100svh - 168px)*1.7778));min-width:min(96%,860px);margin:auto}
+header,nav,.row,.pill,.primary,.frow,.brand{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;padding:12px 0 16px}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.5px}
+.brand svg{color:var(--sun);width:34px;height:34px}
+.micro,.stamp{font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:700;color:var(--sea)}
+.stamp{border-inline-start:1px solid #ffffff38;padding-inline-start:18px;margin-inline-start:6px}
+:lang(ar){letter-spacing:normal}
+.pill{padding:7px 15px;border:1px solid #ffffff3a;border-radius:30px;font-size:14px;justify-content:center}
+#frame{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#102e34;box-shadow:0 10px 45px #0003}
+#scene{position:relative;aspect-ratio:16/9;overflow:hidden}
+#image{width:100%;height:100%;display:block;object-fit:fill}
+#frame:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff30;pointer-events:none;z-index:4}
+#caption{position:absolute;inset:auto 0 0;padding:13% 4% 3.5%;pointer-events:none;background:linear-gradient(0deg,#03171af2,rgba(4,22,28,.73) 53%,transparent)}
+#caption>*{pointer-events:auto}
+#caption h1{font-size:clamp(32px,4.25vw,76px);font-weight:700;line-height:1.04;margin:8px 0 12px;letter-spacing:-.055em}
+#caption h1:lang(ar){line-height:1.35;letter-spacing:0}
+#caption p{margin:0;max-width:56ch;font-size:clamp(16px,1.24vw,21px);color:#f3f6ef}
+#caption .frow{justify-content:space-between;gap:20px;align-items:flex-end}
+.primary{background:var(--sun);color:#142a2c;border-radius:50px;padding:12px 22px;font-size:16px;justify-content:center;flex:none}
+.primary:hover{background:#ffe3a1}
+#caption .micro{color:var(--sun)}
+#frame.sheet #caption{position:static;padding:18px 26px;background:#123039}
+.sheet #caption h1{font-size:28px;margin:4px 0}
+.sheet #caption p{font-size:16px;max-width:74ch}
+.sheet #scene{max-height:max(calc(100svh - 334px),320px);background:#fff4e8}
+.sheet #image{object-fit:contain}
+#frame.sheet{display:flex;flex-direction:column;align-items:center;background:#fff3e5}
+.sheet #caption{width:100%}
+nav{padding:18px 0;gap:8px}
+nav button{flex:1;text-align:start;border-top:2px solid #29454a;border-radius:0;padding:11px 2px;color:var(--muted);font-size:15px}
+nav button span{font-variant-numeric:tabular-nums;margin-inline-end:10px;color:#87abae;font-size:12px}
+nav button[aria-current=true]{color:var(--paper);border-color:var(--sun)}
+nav button[aria-current=true] span{color:var(--sun)}
+#hud{position:absolute;inset:0;pointer-events:none;display:flex;align-items:flex-start;justify-content:space-between;padding:2.2%;gap:14px}
+#hud>*,#marks button{pointer-events:auto}
+#hud .row,.tag{background:#041c24ee;border:1px solid #ffffff4d;border-radius:14px;padding:10px 15px;box-shadow:0 5px 15px #0002}
+#hud .micro{font-size:11px}
+#hud .row{padding:5px;gap:2px}
+#hud button{padding:5px 14px;font-size:14px;min-height:38px}
+#hud button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-radius:10px}
+.mark{position:absolute;transform:translate(-50%,-50%);color:#fff;background:#041c24bf;border:2px solid white;box-shadow:0 0 0 8px #0825333b;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.mark:hover,.mark.done{background:var(--sea);color:var(--ink)}
+.mark.next{background:var(--sun);border-color:var(--ink);color:var(--ink)}
+#panel{display:flex;background:#11333c;padding:18px 24px;justify-content:space-between;align-items:center;gap:16px}
+#panel p{margin:3px 0 0;max-width:66ch;font-size:16px}
+#panel .micro{color:var(--sea)}
+#panel .row{flex:none;gap:8px}
+#panel strong{min-width:65px;text-align:center;font-size:21px}
+#panel .pill{font-size:16px}
+#frame.study #scene{max-height:max(calc(100svh - 312px),315px);margin:auto}
+#frame.study{background:#0a272f}
+[hidden]{display:none!important}
+[dir=rtl] .flip{transform:scaleX(-1)}
+@media (max-width:920px){
+ main{width:96%}.stamp{font-size:10px}.primary{font-size:14px;padding:10px 16px}
+ nav button{font-size:13px}nav button span{display:block}
+ #caption .frow,#panel{align-items:flex-start;flex-direction:column;gap:12px}
+ #caption{padding:9% 4% 4%}#caption h1{font-size:36px}
+ #caption p{max-width:60ch;font-size:15px}
+}
+@media (max-width:680px){
+ body{align-items:start}main{width:100%;margin:0 auto}header{padding:10px 13px}.brand{font-size:15px;gap:7px}.brand svg{width:26px}.stamp{display:none}
+ header .row{gap:5px}header .pill{font-size:13px;padding:5px 11px}
+ #frame{border-radius:0}#frame #caption,#frame.sheet #caption,#panel{position:static;padding:20px 18px;background:#102f39}
+ #caption h1,#frame.sheet h1{font-size:30px;line-height:1.2;margin-bottom:8px}
+ #caption p,#frame.sheet p,#panel p{font-size:15px}
+ .micro{font-size:11px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px}
+ nav button{padding:7px 0}nav button span{display:inline;margin-inline-end:5px}
+ #hud .tag{padding:7px 9px;font-size:12px}#hud .micro{display:none}
+ #hud button{font-size:12px;min-height:36px;padding:3px 10px}#hud .row{padding:2px}
+ .mark{width:38px;height:38px;min-height:38px}.mark svg{width:19px}
+ #panel .row{flex-wrap:wrap}.pill{padding:6px 12px}#panel .pill{font-size:14px}
+ #frame .primary{min-height:46px}
+}
+@media(max-width:420px){#hud{direction:ltr}#hud .tag{display:none}#hud .row{margin-left:auto}#hud button{padding:3px 7px}#panel .row{gap:6px}header .pill{padding:4px 8px}.brand{font-size:13px}}
+@media(min-width:921px){main:has(.study){width:min(96%,1580px,calc((100svh - 312px)*1.7778))}main:has(.sheet){width:min(96%,1580px,calc((100svh - 334px)*1.7778))}#panel{min-height:135px}#panel .row{flex-wrap:wrap;max-width:53%}}
+@media (max-height:550px) and (min-width:681px){
+ main{width:min(98%,850px);min-width:0}header{padding:4px 0}nav{padding:8px 0}
+ #frame.study #scene{max-height:60vh}#panel{padding:10px 16px;flex-direction:row}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 24h30M6 29h24M10 34h16M5 20a13 13 0 0 1 26 0M18 2v3M4 6l3 3M32 6l-3 3M13 20l6-9v7h4l-2 2"/></svg>Tomorrow’s Earth<span class="stamp" id="stamp"></span></div>
+<div class="row"><button id="language" class="pill"></button><button id="open" class="pill"></button></div>
+</header>
+<section id="frame">
+<div id="scene">
+<img id="image" alt="">
+<div id="marks"></div>
+<div id="hud" hidden></div>
+</div>
+<div id="caption"></div>
+<div id="panel" aria-live="polite" hidden></div>
+</section>
+<nav></nav>
+</main>
+<script>
+const art = /*ART*/{};
+const byId = id => document.getElementById(id);
+const [frame, scene, image, marks, hud, caption, panel, language, openStudy] =
+  ['frame','scene','image','marks','hud','caption','panel','language','open'].map(byId);
+const nav = document.querySelector('nav');
+const keys = ['exterior','lobby','character','tools','room','thermal','shaded'];
+const paths = {
+  arrow:'M4 12h16m-7-7 7 7-7 7',
+  aim:'M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5m9-8v8m-4-4h8',
+  check:'M4 12l5 5L20 6',
+  plus:'M5 12h14m-7-7v14',
+  minus:'M5 12h14',
+};
+const icon = name => '<svg aria-hidden="true" class="'+(name==='arrow'?'flip':'')+'" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>';
+let arabic = false, page = 0;
+const t = (en,ar) => arabic ? ar : en;
+const copy = [
+  [
+    ['Arrival','Lobby','Noura','Field kit','Meeting room','Thermal scan'],
+    ['Dubai   /   Mission 02','Power Under Pressure','A Dubai office is drawing more power than expected. Join Noura on a summer afternoon to find out why.','Enter the lobby'],
+    ['1F   /   Energy dashboard','A clue on the second floor','The lobby display highlights the second floor in amber. The next meeting starts soon, but the room is still empty.','Meet Noura'],
+    ['Character study','Noura, energy investigator','Noura trades her life vest for a light field jacket. Her tablet carries a floor plan and the building’s power readings.','Open the kit'],
+    ['Equipment study','Four tools, four clues','The camera shows warm surfaces. The tablet maps demand by floor. A wireless meter checks power draw, and a sensor detects movement.','Visit the room'],
+    ['2F   /   Conference room','Too cold in the sunshine?','The thermostat is set to 18°C. Sunlight pours across the table. Use the thermal camera to see where heat is building up.','Start thermal scan']
+  ],[
+    ['الوصول','الردهة','نورة','الأدوات','قاعة الاجتماعات','الفحص الحراري'],
+    ['دبي   /   المهمة الثانية','الطاقة تحت الضغط','يرتفع استهلاك الكهرباء في مبنى مكاتب بدبي بعد ظهر يوم صيفي. انضم إلى نورة لاكتشاف السبب.','ادخل الردهة'],
+    ['الطابق الأول   /   لوحة الطاقة','دليل في الطابق الثاني','تشير الإضاءة البرتقالية على الشاشة إلى ارتفاع الطلب على الكهرباء في الطابق الثاني. اقترب موعد الاجتماع والقاعة ما زالت خالية.','تعرّف إلى نورة'],
+    ['تصميم الشخصية','نورة، محققة الطاقة','ترتدي نورة سترة ميدانية خفيفة وتحمل جهازًا لوحيًا يعرض خريطة الطوابق وقراءات استهلاك الكهرباء.','استكشف الأدوات'],
+    ['معدات التحقيق','أربع أدوات وأربعة أدلة','تكشف الكاميرا الأسطح الدافئة، ويعرض الجهاز اللوحي الطلب على الكهرباء في كل طابق. يقيس العدّاد اللاسلكي القدرة الكهربائية ويرصد المستشعر الحركة.','ادخل القاعة'],
+    ['الطابق الثاني   /   قاعة الاجتماعات','شمس ساطعة وتبريد زائد؟','ضُبط المكيّف على ١٨ درجة مئوية. تغمر الشمس الطاولة. استخدم الكاميرا الحرارية لتحديد مواضع تراكم الحرارة.','ابدأ الفحص الحراري']
+  ]
+];
+function button(action, label, style='primary', extra='') {
+  return '<button class="'+style+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
+}
+let mode, hit, selected, temp, shade, before;
+function restart(){
+  mode='scan'; hit=new Set(); selected=''; temp=18; shade=false; before=false;
+}
+function go(n){
+  if(n===5 && page!==5) restart();
+  page=n;
+  render();
+}
+function render(){
+  document.documentElement.lang=t('en','ar');
+  document.documentElement.dir=t('ltr','rtl');
+  document.title=t('Power Under Pressure · Dubai','الطاقة تحت الضغط · دبي');
+  byId('stamp').textContent=t('Dubai  /  Concept study','دبي  /  التصوّر البصري');
+  language.textContent=t('العربية','English');
+  openStudy.textContent=page===5?t('Restart','إعادة المحاولة'):t('Try the scan','جرّب الفحص');
+  const labels=copy[+arabic];
+  nav.setAttribute('aria-label',t('Concept gallery','معرض التصاميم'));
+  nav.innerHTML=labels[0].map((s,i)=>button('p'+i,'<span>0'+(i+1)+'</span>'+s,'','aria-current="'+(page===i)+'"')).join('');
+  caption.hidden=page===5;
+  panel.hidden=hud.hidden=page!==5;
+  marks.replaceChildren();
+  frame.className=page===5?'study':page===2||page===3?'sheet':'';
+  if(page===5) return study();
+  const [label,title,text,action] = labels[page+1];
+  show(keys[page],title);
+  caption.innerHTML='<div class="micro">'+label+'</div><h1>'+title+'</h1><div class="frow"><p>'+text+'</p>'+button('p'+(page+1),action+icon('arrow'))+'</div>';
+}
+function show(key,alt) {
+  if(image.dataset.key!==key){
+    image.src=art[key] || 'art/'+key+'.png';
+    image.dataset.key=key;
+  }
+  image.alt=alt;
+}
+function study(){
+  const scan=mode==='scan', viewing=scan||mode==='visible', done=mode==='done';
+  const key=done&&!before?'shaded':scan?'thermal':'room';
+  show(key,scan?t('Thermal view with a bright tabletop and blue air vent','صورة حرارية لطاولة ساطعة وفتحة تكييف زرقاء'):
+    key==='room'?t('Open shades, thermostat set to 18°C','ستائر مرفوعة وضبط المكيّف على ١٨ درجة'):
+    t('Shades down and thermostat set to 24°C','ستائر منخفضة وضبط المكيّف على ٢٤ درجة'));
+  let title, text, actions='';
+  hud.innerHTML='<div class="tag"><div class="micro">'+t('Dubai  /  2F','دبي  /  الطابق الثاني')+'</div>'+t('Conference room','قاعة الاجتماعات')+'</div>';
+  if(viewing){
+    hud.innerHTML+='<div class="row">'+button('visible',t('Normal','عادي'),'','aria-pressed="'+!scan+'"')+button('scan',t('Thermal','حراري'),'','aria-pressed="'+scan+'"')+'</div>';
+    if(scan){
+      for(const [id,x,y,label] of [['table',40,63,t('Scan tabletop','افحص الطاولة')],['vent',54,15,t('Scan air vent','افحص فتحة التكييف')]]){
+        const logged=hit.has(id);
+        marks.innerHTML+=button(id,icon(logged?'check':'aim'),'mark '+(logged?'done':'next'),'style="left:'+x+'%;top:'+y+'%" aria-label="'+label+'" title="'+label+'"');
+      }
+    }
+    title=t('Surface clues  ·  ','أدلة الأسطح  ·  ')+hit.size+' / 2';
+    text=!scan?t('Compare the sunlight on the table with the thermal view. Switch back to scan the two surfaces.','قارن موضع أشعة الشمس على الطاولة بالصورة الحرارية. عُد إلى الفحص الحراري لتفحص السطحين.'):
+      selected==='table'?t('The yellow patch follows the sunlight on the table. Lowering the shades will cut the glare and reduce heat from the sun.','تطابق البقعة الصفراء ضوء الشمس على الطاولة. خفض الستائر يخفّف الوهج ويحدّ من حرارة الشمس.'):
+      selected==='vent'?t('The blue vent is cool. Check the thermostat for the AC setting. The camera measures surface temperature.','فتحة التكييف الزرقاء باردة. تحقّق من إعداد المكيّف، فالكاميرا تعرض حرارة الأسطح فقط.'):
+      t('Tap both targets to inspect the table and air vent. Yellow marks warmer surfaces and blue marks cooler ones.','اضغط على الهدفين لفحص الطاولة وفتحة التكييف. يشير الأصفر إلى الأسطح الأدفأ والأزرق إلى الأبرد.');
+    if(hit.size===2)actions=button('adjust',t('Set room controls','اضبط القاعة')+icon('arrow'));
+  } else if(!done) {
+    title=t('Proposed settings  ·  Next meeting','الإعدادات المقترحة  ·  الاجتماع القادم');
+    text=temp===24 && shade?t('Ready to apply. The light will change immediately. The air temperature will change gradually.','الإعدادات جاهزة. تتغيّر الإضاءة فورًا وتتغيّر حرارة الهواء تدريجيًا.'):
+      t('This office requests 24°C for the meeting. Set that target and lower the sun shades, then apply both changes.','المطلوب للاجتماع هو ٢٤ درجة مئوية. اضبط المكيّف واخفض الستائر ثم طبّق التغييرين.');
+    actions=button('minus',icon('minus'),'pill','aria-label="'+t('Decrease temperature','خفض الحرارة')+'" '+(temp===18?'disabled':''))+
+      '<strong dir="ltr">'+temp+'°C</strong>'+button('plus',icon('plus'),'pill','aria-label="'+t('Increase temperature','رفع الحرارة')+'" '+(temp===28?'disabled':''))+
+      button('shade',shade?icon('check')+t('Shades down','الستائر منخفضة'):t('Lower shades','اخفض الستائر'),'pill','aria-pressed="'+shade+'"')+
+      button('apply',t('Apply','تطبيق'),'primary',temp===24 && shade?'':'disabled');
+  } else {
+    title=before?t('Before  ·  18°C target','قبل التعديل  ·  ١٨ درجة'):t('After  ·  24°C target','بعد التعديل  ·  ٢٤ درجة');
+    text=before?t('The open shades let direct sunlight warm the table while the AC works toward a low target.','تسخّن أشعة الشمس الطاولة بينما يعمل المكيّف للوصول إلى درجة منخفضة.'):
+      t('The glare is gone. With less direct sun and a higher target, the room should need less cooling. A power meter can verify the change over time.','اختفى الوهج. يقلّ احتياج القاعة للتبريد مع حجب الشمس ورفع درجة الضبط. يمكن التحقق من النتيجة بمتابعة عدّاد القدرة مع الوقت.');
+    actions=button('compare',before?t('Show after','بعد التعديل'):t('Show before','قبل التعديل'),'primary');
+  }
+  panel.innerHTML='<div><div class="micro">'+title+'</div><p>'+text+'</p></div>'+(actions?'<div class="row">'+actions+'</div>':'');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  const a=b.dataset.action;
+  if(b===language){ arabic=!arabic; render(); return; }
+  if(b===openStudy){restart();go(5);return;}
+  if(/^p[0-5]$/.test(a)){go(+a[1]);return;}
+  if(page!==5)return;
+  if(a==='scan'||a==='visible') mode=a;
+  if(a==='table'||a==='vent'){hit.add(a);selected=a;}
+  if(a==='adjust')mode='controls';
+  if(a==='plus'||a==='minus')temp+=a==='plus'?1:-1;
+  if(a==='shade')shade=!shade;
+  if(a==='apply'&&temp===24&&shade)mode='done';
+  if(a==='compare')before=!before;
+  marks.replaceChildren();
+  study();
+  if(!e.detail) document.querySelector('[data-action="'+a+'"]')?.focus();
+});
+render();
+</script>
+</body>
+</html>
