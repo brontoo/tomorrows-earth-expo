@@ -26,7 +26,7 @@ const bronze = 0xb88751,
   teal = 0x165963,
   ink = 0x102e33,
   cream = 0xf0dfba;
-function grain(wood) {
+export function grain(wood) {
   const map = texture(512, 512, (c, w, h) => {
     c.fillStyle = wood ? "#cb965f" : "#e9d7b9";
     c.fillRect(0, 0, w, h);
@@ -55,12 +55,12 @@ function grain(wood) {
   map.repeat.set(4, 4);
   return new T.MeshStandardMaterial({ map, roughness: 0.61 });
 }
-function sign(g, x, y, z, w, h, draw) {
+export function sign(g, x, y, z, w, h, draw) {
   let canvas = texture(768, Math.round((768 * h) / w), draw);
   canvas.anisotropy = 4;
   return mesh(g, new T.PlaneGeometry(w, h), basic(0xffffff, canvas), x, y, z);
 }
-function screen(g, x, y, z, w, h) {
+export function screen(g, x, y, z, w, h) {
   const m = sign(g, x, y, z, w, h, () => {}),
     map = m.material.map;
   return paint => {
@@ -76,7 +76,7 @@ function text(c, t, x, y, size, col = "#f4fff9") {
   c.textBaseline = "middle";
   c.fillText(t, x, y);
 }
-function windowWall(g, width, h, z) {
+export function windowWall(g, width, h, z) {
   box(g, frame, 0, 0.084, z, width, 0.168, 0.19);
   for (let i = -4; i <= 4; i++) {
     const x = (i * width) / 8;
@@ -94,7 +94,7 @@ function windowWall(g, width, h, z) {
     }
   }
 }
-function floor(g, stone, w, d) {
+export function floor(g, stone, w, d) {
   const m = box(g, stone, 0, -0.077, 0, w, 0.15, d);
   for (let i = -9; i <= 9; i++) {
     if (Math.abs(i) * 1.35 < d / 2)
@@ -122,7 +122,7 @@ function glazing(g, x, y, z, w, h, dy = 0) {
   );
   p.rotation.x = dy;
 }
-function skyline(g, x, y, z, width) {
+export function skyline(g, x, y, z, width) {
   const map = new T.Texture(document.getElementById("sky"));
   map.colorSpace = T.SRGBColorSpace;
   map.needsUpdate = true;

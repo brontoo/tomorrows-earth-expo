@@ -1,3 +1,4 @@
+import { extension } from "./audit.js";
 import * as T from "three";
 import { V } from "../../troubled-waters/world.js";
 import { building } from "./building.js";
@@ -27,6 +28,7 @@ const $ = s => document.querySelector(s),
   values = $("#values"),
   splash = $("#splash");
 const pending = [];
+let audit;
 let armLift = 0,
   handPoint = null,
   doorOpened = false;
@@ -105,7 +107,7 @@ const words = () => ({
 function hudText(n, kicker, title, copy = "", actions = "") {
   hud.innerHTML =
     '<div class="step">' +
-    [1, 2, 3, 4, 5, 6]
+    Array.from({ length: 11 }, (_, i) => i + 1)
       .map(k => '<i class="' + (k <= n ? "on" : "") + '"></i>')
       .join("") +
     '</div><div class="pane"><div><div class="micro">' +
@@ -147,6 +149,10 @@ function renderGuide() {
     "observe",
     "result",
   ].includes(stage);
+  if (stage === "audit") {
+    audit.render();
+    return;
+  }
   if (first) {
     $("#coverCopy").innerHTML =
       '<div class="micro">' +
@@ -377,7 +383,7 @@ function renderGuide() {
             "The shades blocked direct sun and the AC now has a higher target.",
             "حجبت الستائر الشمس المباشرة وارتفعت درجة ضبط المكيّف."
           ),
-        button("restart", L("Play again", "العب مجددًا"))
+        arrow("corridor", L("Check lighting", "افحص الإضاءة"))
       );
       break;
   }
@@ -400,6 +406,7 @@ function resize() {
   cam.updateProjectionMatrix();
 }
 function begin() {
+  audit?.reset();
   world.lobby.visible = true;
   world.room.visible = false;
   setHeat(false);
@@ -540,6 +547,32 @@ function tap(id) {
     begin();
     return;
   }
+  if (stage === "audit") {
+    audit.tap(id);
+    return;
+  }
+  if (stage === "result" && id === "corridor") {
+    audit ??= extension({
+      scene,
+      world,
+      noura,
+      cam,
+      guide,
+      L,
+      button,
+      arrow,
+      svg,
+      hudText,
+      hud,
+      head,
+      pins,
+      values,
+      positionPins,
+    });
+    stage = "audit";
+    audit.begin(state.power);
+    return;
+  }
   if (press) {
     if (stage === "thermo" && ["up", "down"].includes(id) && pending.length < 5)
       pending.push(id);
@@ -600,6 +633,10 @@ document.addEventListener("click", e => {
 });
 view.addEventListener("pointerup", e => {
   if (!ready) return;
+  if (stage === "audit") {
+    audit.point(e.clientX, e.clientY);
+    return;
+  }
   const ray = new T.Raycaster();
   ray.setFromCamera(
     new T.Vector2(
@@ -645,6 +682,10 @@ view.addEventListener("pointerup", e => {
 addEventListener("keydown", e => {
   if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === "Enter" && document.activeElement.tagName === "BUTTON") return;
+  if (stage === "audit") {
+    audit.key(e.key);
+    return;
+  }
   const ids = {
     intro: "enter",
     arrival: "walk",
@@ -655,7 +696,7 @@ addEventListener("keydown", e => {
     thermo: "up",
     blinds: "shade",
     observe: "review",
-    result: "restart",
+    result: "corridor",
   };
   if (["Enter", "e", "E"].includes(e.key) && ids[stage]) tap(ids[stage]);
   if (stage === "thermo" && ["ArrowUp", "ArrowDown"].includes(e.key))
@@ -798,6 +839,10 @@ function positionPins() {
 function update(dt) {
   elapsed += dt;
   time += dt;
+  if (stage === "audit") {
+    audit.update(dt, time);
+    return;
+  }
   if (route) walk(dt);
   if (stage === "landing") {
     $("#curtain").style.opacity = ease(elapsed / 0.41);

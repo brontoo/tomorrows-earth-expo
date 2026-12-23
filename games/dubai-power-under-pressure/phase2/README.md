@@ -1,8 +1,8 @@
 # Power Under Pressure • Dubai
 
-## Phase 2 · Motion and environment refinement
+## Phase 3 · Building energy investigation
 
-Noura investigates excess cooling in a Dubai office. This guided 3D prototype covers the lobby, stair climb and second-floor meeting room. It has a standalone build and does not change the travel book, existing Dubai mission or Abu Dhabi mission.
+Noura investigates a sudden rise in electricity demand at a Dubai office. This bilingual, guided 3D prototype runs independently of the Expo site. The source stays in the existing phase2 directory so the previous build instructions and shared asset paths still work.
 
 Open the standalone HTML in a WebGL 2 browser. All assets and code are embedded. The sound button mutes the fan, motor, footsteps and instrument cues. The language switch preserves progress.
 
@@ -11,9 +11,13 @@ Open the standalone HTML in a WebGL 2 browser. All assets and code are embedded.
 1. Walk to the display. Compare each floor's share of its available capacity and select the highest one. Select the illuminated stairs.
 2. Raise the scanner. Toggle visible and thermal views to examine the room. Tap both the sunlit table and the cool vent, then walk to the controls.
 3. Tap the wall buttons or the on-screen controls to set the target for this meeting to 24°C. Lower the shades and check the change in demand.
-4. Review the result. The restart button resets all readings and returns to the lobby.
+4. Check the corridor sensor. Drag the dimmer or use the plus and minus buttons. Aim for 500–530 lux. When a cloud passes, compare the effect of a fixed setting with automatic dimming.
+5. Inspect the three studio computers. Use the screens and task information to decide which can sleep without interrupting work.
+6. Measure the router, printer and backup drive. Identify where eco mode can reduce standby demand while preserving the upload and backup.
+7. Protect the circuits that keep the evacuation route lit and the servers cool. Switch off the decorative light sculpture.
+8. Return to the lobby, review the changes and select **Sync building**. The display compares monitored power before and after the investigation. Restart resets the readings and returns to the initial lobby.
 
-Use touch, a mouse or the keyboard. Tab and Enter activate buttons. E advances the current guided action, F switches scanner modes and the arrow keys adjust the thermostat. Movement follows a fixed route between stations. Approach the automatic doors at the top of the stairs to enter the meeting room. The camera fades as Noura passes the threshold.
+Use touch, a mouse or the keyboard. Tab and Enter activate buttons. E advances the current guided action, F switches scanner modes and the arrow keys adjust the thermostat or dimmer. At the studio stations, tap the objects or their markers, or use 1, 2 and 3 to select them from left to right. Movement follows a fixed route between stations. Approach the automatic doors at the top of the stairs to enter the meeting room. The camera fades as Noura passes the threshold.
 
 ### Animation and scene review
 
@@ -26,6 +30,10 @@ Use touch, a mouse or the keyboard. Tab and Enter activate buttons. E advances t
 ### Interpretation
 
 The dashboard percentages compare the loads to each floor's own capacity. The room meter displays instantaneous simulated electrical power in kW. The temperature display separates the requested setpoint from the air reading. The educational model accelerates the air response. Its coefficients, percentages, thermal colours and power values are illustrative. They cannot establish actual building savings. The dynamic shades, thermal materials and character are real-time geometry. The distant skyline and opening illustration are image assets.
+
+The lighting task uses a fictional target for this sensor. In full daylight, 420 lux comes through the windows and the LEDs add up to 400 lux at 240 W. A cloud reduces daylight to 180 lux. The controller uses 192 W during the cloud and 48 W as daylight returns. The report uses the same daylight conditions for the two lighting readings.
+
+The lobby total includes only the five monitored groups. It starts at 4,016 W and uses the meeting room reading captured when you review the room. Time spent at the controls can change the final value. The percentage is the reduction in instantaneous demand for these groups. The exercise does not estimate annual energy use, cost or whole-building savings. Safety interlocks prevent the simulated player from cutting essential power.
 
 ### Build from source
 
@@ -40,4 +48,4 @@ npm run build
 
 The result is `dist/index.html`. The tests check foot contacts, shoe clearance at five points on each sole, leg reach, gait continuity, the turn away from the thermostat, stair count and thermal response. The implementation reuses the earlier Noura portrait, garment geometry, utilities, face map and licensed fonts. The character adapter checks the shared garment topology so that changes to its mesh layout cannot silently move the wrong pieces.
 
-Remaining work for the full Dubai mission includes daylight controls, workstation sleep, standby loads, critical-system protection and final building synchronization.
+The audit tests cover light levels and controller response, out-of-order actions, unsafe shutdown attempts, monitored power totals, starting a fresh run and repeated synchronization. The additional environments are created when the corridor is first opened and reused on replay.

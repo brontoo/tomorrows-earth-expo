@@ -446,6 +446,94 @@
           font-size: 12px;
         }
       }
+
+      .step {
+        width: min(245px, 60vw);
+      }
+      .dimmer {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .dimmer input {
+        width: clamp(74px, 10vw, 135px);
+        height: 35px;
+        accent-color: var(--gold);
+        cursor: pointer;
+      }
+      #guide .dimmer button {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+      }
+      #guide .dimmer strong {
+        font-size: 16px;
+        width: 46px;
+        text-align: center;
+      }
+      @media (max-width: 760px) {
+        .dimmer input {
+          width: clamp(52px, 18vw, 100px);
+        }
+        .dimmer {
+          gap: 4px;
+        }
+        .audit .row {
+          gap: 6px;
+        }
+      }
+      @media (max-height: 530px) and (max-width: 720px) {
+        .audit .row:has(.dimmer) {
+          max-width: 225px;
+        }
+      }
+      .auditPins .pin {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .auditPins .pin.selected {
+        background: var(--gold);
+        color: var(--ink);
+        box-shadow:
+          0 0 0 6px #ffc96654,
+          0 5px 15px #00182069;
+      }
+      .auditPins .pin.wide {
+        width: 74px;
+        font-size: 15px;
+      }
+      .ledger > div {
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        line-height: 1.64;
+      }
+      #values .ledger b {
+        font-size: 14px;
+      }
+      .ledger .total {
+        color: var(--sea);
+        border-top: 1px solid #ffffff50;
+        margin-top: 5px;
+        padding-top: 5px;
+      }
+      @media (max-height: 520px) {
+        .ledger > div:not(.total) {
+          display: none;
+        }
+      }
+      @media (max-width: 355px) {
+        .auditPins .pin.wide {
+          width: 62px;
+          font-size: 13px;
+        }
+        #values .ledger b,
+        .ledger > div {
+          font-size: 12px;
+        }
+      }
     </style>
   </head>
   <body>
