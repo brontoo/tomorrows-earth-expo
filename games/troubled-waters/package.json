@@ -1,6 +1,6 @@
 {
   "name": "troubled-waters",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Bilingual 3D mangrove investigation in Abu Dhabi",
   "type": "module",
   "scripts": {

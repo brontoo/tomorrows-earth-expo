@@ -112,7 +112,7 @@ const js = require("esbuild").buildSync({
       let result = await p.evaluate(() => window.runStudy());
       console.log(ar ? "ar" : "en", result);
       assert.deepEqual(errs, []);
-      assert.equal(result.loops, 5);
+      assert.equal(result.loops, 1);
       await p.close();
     }
   } finally {

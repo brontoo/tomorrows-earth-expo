@@ -4,6 +4,8 @@ In this bilingual investigation, students join Noura on a kayak, compare water s
 
 Choose **Play Troubled Waters** in the Abu Dhabi chapter or on the UAE Eco Missions page. For direct access on a running site, open `/games/troubled-waters/index.html`. The game supports English and Arabic. Press **V** for the kayak, heron and underwater cameras. The speaker icon opens independent controls for music and effects.
 
+The game plays **Jungle Adventure** (quiet version) continuously throughout the mission. The two Tidal Light links below document the previous soundtrack.
+
 ## Review material
 
 - [Gameplay with music, 36 seconds](Tidal-Light-Gameplay.mp4)

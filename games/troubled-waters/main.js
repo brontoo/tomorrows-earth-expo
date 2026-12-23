@@ -686,8 +686,8 @@ function unlock() {
     scoreUpdate();
     if (!loadPromise && !prefs.muted && prefs.music) {
       loadPromise = decodeMusic(audioContext)
-        .then((bank) => {
-          engine.begin(bank);
+        .then((track) => {
+          engine.begin(track);
           scoreUpdate();
         })
         .catch(() => {
@@ -731,7 +731,7 @@ function audioForm() {
     '<div class="track">' +
     icon("music") +
     "<div><strong>" +
-    t("Tidal Light", "ضوء المدّ") +
+    t("Jungle Adventure", "مغامرة في الأدغال") +
     '</strong><div id="musicMessage">' +
     (audioIssue
       ? t(
@@ -739,8 +739,8 @@ function audioForm() {
           "الموسيقى غير متاحة في هذا المتصفح.",
         )
       : t(
-          "Original score  ·  Changes as you explore",
-          "موسيقى أصلية تتغيّر أثناء الاستكشاف",
+          "Quiet version  ·  Loops throughout the mission",
+          "نسخة هادئة تتكرّر طوال المهمة",
         )) +
     "</div></div></div>" +
     slider("music", t("Background music", "الموسيقى الخلفية"), "music") +

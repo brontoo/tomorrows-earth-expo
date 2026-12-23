@@ -1,33 +1,7 @@
-// Tidal Light. Every looping part shares the same downbeat and the same 80 bpm grid.
-// Time is measured by AudioContext, independent of rendering and physics updates.
-import estuary from "./music/estuary.mp3";
-import courses from "./music/courses.mp3";
-import notebook from "./music/notebook.mp3";
-import pulse from "./music/pulse.mp3";
-import silt from "./music/silt.mp3";
-import arrival from "./music/arrival.mp3";
+// One continuous background track. Game events change the ambience independently.
+import jungleAdventure from "./music/Jungle-Adventure-quiet.mp3";
 
-const mp3 = { estuary, courses, notebook, pulse, silt, arrival };
-export const lengths = {
-  estuary: 48,
-  courses: 48,
-  notebook: 48,
-  pulse: 24,
-  silt: 24,
-  arrival: 12,
-};
 export const defaults = { music: 56, effects: 74, muted: false };
-const parts = ["estuary", "courses", "notebook", "pulse", "silt"];
-// Strings, plucked melody, piano & harp, hand percussion, darker ostinato.
-const balances = {
-  opening: [0.79, 0.77, 0.26, 0, 0],
-  paddle: [0.81, 0.85, 0.12, 0.53, 0],
-  inlet: [0.67, 0.12, 0.18, 0.22, 0.88],
-  study: [0.57, 0.14, 0.77, 0, 0.16],
-  dive: [0.79, 0.1, 0.73, 0, 0.16],
-  surface: [0.86, 0.71, 0.29, 0.16, 0],
-  success: [0, 0, 0, 0, 0],
-};
 export function cueFor({
   started,
   subject,
@@ -52,42 +26,29 @@ export function cueFor({
   return "paddle";
 }
 export async function decodeMusic(ctx) {
-  const result = {};
-  await Promise.all(
-    Object.entries(mp3).map(async ([key, b64]) => {
-      const raw = atob(b64);
-      const bytes = new Uint8Array(raw.length);
-      for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
-      const b = await ctx.decodeAudioData(bytes.buffer);
-      const expected = Math.round(lengths[key] * ctx.sampleRate);
-      if (Math.abs(b.length - expected) > 0.15 * ctx.sampleRate)
-        throw new Error("Unexpected music duration for " + key);
-      // Some MP3 decoders retain encoder priming despite the Xing tag.
-      let offset = 0;
-      if (b.length - expected > 0.02 * ctx.sampleRate)
-        offset = Math.min(
-          b.length - expected,
-          Math.round((1105 * ctx.sampleRate) / 32000),
-        );
-      const len = Math.min(expected, b.length - offset);
-      for (let i = 0; i < b.numberOfChannels; i++) {
-        const data = b.getChannelData(i);
-        // Feather a very short boundary to prevent clicks after sample-rate conversion.
-        const fade = Math.round(0.004 * ctx.sampleRate);
-        for (let j = 0; j < fade; j++) {
-          const g = 0.5 - 0.5 * Math.cos((Math.PI * j) / fade);
-          data[offset + j] *= g;
-          data[offset + len - 1 - j] *= g;
-        }
-      }
-      result[key] = {
-        buffer: b,
-        offset: offset / ctx.sampleRate,
-        length: len / ctx.sampleRate,
-      };
-    }),
+  const raw = atob(jungleAdventure);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  const buffer = await ctx.decodeAudioData(bytes.buffer);
+
+  // The recording resolves at 2:40, leaving a 12 s reverb tail. Mix the
+  // next intro into that tail in memory. Start the first pass at zero,
+  // then skip just the intro that was already heard at the end of each pass.
+  const overlap = Math.min(
+    12 * buffer.sampleRate,
+    Math.floor(buffer.length / 2),
   );
-  return result;
+  const end = buffer.length - overlap;
+  const rise = Math.min(overlap, Math.round(1.6 * buffer.sampleRate));
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const samples = buffer.getChannelData(ch);
+    for (let i = 0; i < overlap; i++) {
+      const intro = Math.sin(Math.PI * 0.5 * Math.min(1, i / rise));
+      const tail = Math.cos((Math.PI * 0.5 * i) / overlap);
+      samples[end + i] = samples[end + i] * tail + samples[i] * intro;
+    }
+  }
+  return { buffer, loopStart: overlap / buffer.sampleRate };
 }
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 export function mixer(ctx, initial = defaults, destination = ctx.destination) {
@@ -128,14 +89,9 @@ export function mixer(ctx, initial = defaults, destination = ctx.destination) {
     fx = gain(main, level(initial.effects));
   const musicPedal = gain(score),
     waterPedal = gain(fx);
-  const musicTone = filter(musicPedal, "lowpass", 13800);
   const ambientTone = filter(waterPedal, "lowpass", 12000);
-  const stems = parts.map(() => gain(musicTone, 0));
-  const loopNodes = [];
-  let bank = null,
-    phase = "",
-    start = 0,
-    finale = null;
+  let music = null,
+    phase = "";
   let paused = false;
   const fade = (param, val, time, s = 0.24) =>
     param.setTargetAtTime(val, time, s);
@@ -155,60 +111,22 @@ export function mixer(ctx, initial = defaults, destination = ctx.destination) {
     fade(waterPedal.gain, state ? 0.38 : 1, t, 0.14);
   }
   function cue(next, time = ctx.currentTime) {
-    if (!balances[next] || phase === next) return;
-    const former = phase;
+    if (phase === next) return;
     phase = next;
-    const when = Math.max(time, start);
-    const duration = next === "success" ? 0.097 : next === "dive" ? 0.22 : 0.34;
-    const update = balances[next];
-    stems.forEach((s, i) => fade(s.gain, update[i], when, duration));
-    fade(
-      musicTone.frequency,
-      next === "dive" ? 1280 : 13750,
-      when,
-      next === "dive" ? 0.13 : 0.26,
-    );
-    fade(ambientTone.frequency, next === "dive" ? 430 : 12000, when, 0.12);
-    fade(under.gain, next === "dive" ? 0.19 : 0, when, 0.18);
-    fade(current.gain, next === "inlet" ? 0.052 : 0, when, 0.23);
-    if (former === "success" && finale) {
-      fade(finale.gate.gain, 0, when, 0.19);
-      finale.source.stop(when + 1.1);
-      finale = null;
-    }
-    if (next === "success" && bank) {
-      const gate = gain(musicPedal, 0.94);
-      const source = playPart("arrival", gate, when, false);
-      finale = { gate, source };
-      source.onended = () => {
-        if (finale?.source !== source) return;
-        // The report may stay open indefinitely. Resolve only once.
-        stems.forEach((s, i) =>
-          fade(s.gain, balances.surface[i] * 0.77, ctx.currentTime, 0.52),
-        );
-      };
-    }
+    fade(ambientTone.frequency, next === "dive" ? 430 : 12000, time, 0.12);
+    fade(under.gain, next === "dive" ? 0.19 : 0, time, 0.18);
+    fade(current.gain, next === "inlet" ? 0.052 : 0, time, 0.23);
   }
-  function playPart(name, output, time, loop) {
-    const { buffer, offset, length } = bank[name];
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = loop;
-    source.loopStart = offset;
-    source.loopEnd = offset + length;
-    source.connect(output);
-    source.start(time, offset);
-    return source;
-  }
-  function begin(data, t = ctx.currentTime + 0.04) {
-    if (bank) return;
-    bank = data;
-    start = t;
-    for (let i = 0; i < parts.length; i++)
-      loopNodes.push(playPart(parts[i], stems[i], start, true));
-    const requested = phase || "opening";
-    phase = "";
-    cue(requested, t);
+  function begin({ buffer, loopStart }, t = ctx.currentTime + 0.04) {
+    if (music) return;
+    music = ctx.createBufferSource();
+    music.buffer = buffer;
+    music.loop = true;
+    music.loopStart = loopStart;
+    music.loopEnd = buffer.duration;
+    music.connect(musicPedal);
+    music.start(t);
+    if (!phase) cue("opening", t);
   }
   // A seeded mono noise source, filtered independently for each ambient layer.
   const noise = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);
@@ -327,10 +245,10 @@ export function mixer(ctx, initial = defaults, destination = ctx.destination) {
       return phase;
     },
     get running() {
-      return !!bank;
+      return !!music;
     },
     get loops() {
-      return loopNodes.length;
+      return music ? 1 : 0;
     },
   };
 }

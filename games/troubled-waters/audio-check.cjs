@@ -29,7 +29,10 @@ server.listen(0, "127.0.0.1");
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("console", (m) => {
-        if (m.type() === "error") errors.push(m.location().url.slice(0,128)+" "+m.text().slice(-350));
+        if (m.type() === "error")
+          errors.push(
+            m.location().url.slice(0, 128) + " " + m.text().slice(-350),
+          );
       });
       await page.addInitScript(() => {
         window.audioSources = [];
@@ -39,6 +42,9 @@ server.listen(0, "127.0.0.1");
             window.audioSources.push({
               duration: this.buffer.duration,
               at: args[0],
+              loopStart: this.loopStart,
+              loopEnd: this.loopEnd,
+              channels: this.buffer.numberOfChannels,
             });
             window.ctx = this.context;
           }
@@ -61,11 +67,20 @@ server.listen(0, "127.0.0.1");
       if (mobile) await tap("lang");
       await tap("sound");
       await page.waitForFunction(
-        () => audioSources.length === 5 && ctx.state === "running",
+        () => audioSources.length === 1 && ctx.state === "running",
       );
       const started = await page.evaluate(() => audioSources);
       console.log(mobile ? "Arabic" : "English", started);
-      assert.ok(started.every((e) => e.at === started[0].at));
+      assert.equal(started.length, 1);
+      const [track] = started;
+      assert.ok(Math.abs(track.duration - 172) < 0.2);
+      assert.equal(track.channels, 2);
+      assert.equal(track.loopStart, 12);
+      assert.equal(track.loopEnd, track.duration);
+      assert.equal(
+        await page.locator(".track strong").innerText(),
+        mobile ? "مغامرة في الأدغال" : "Jungle Adventure",
+      );
       await page.screenshot({
         path: mobile ? "ar-mixer.jpg" : "en-mixer.jpg",
         quality: 92,
@@ -91,7 +106,7 @@ server.listen(0, "127.0.0.1");
       await tap("sound");
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("#modal").open);
-      assert.equal(await page.evaluate(() => audioSources.length), 5);
+      assert.equal(await page.evaluate(() => audioSources.length), 1);
       if (!mobile && !process.argv.includes("--menus")) {
         await tap("play");
         await loc("guide").waitFor();
@@ -101,7 +116,7 @@ server.listen(0, "127.0.0.1");
         await tap("mixDone");
         await tap("close");
         await loc("guide").waitFor();
-        assert.equal(await page.evaluate(() => audioSources.length), 5);
+        assert.equal(await page.evaluate(() => audioSources.length), 1);
         assert.equal((await saved()).music, 0);
         console.log("In-game pause and resume passed");
       }
