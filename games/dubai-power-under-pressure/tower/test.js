@@ -116,3 +116,16 @@ assert.equal(s.end, "expired");
 console.log(
   "Passed travel, input, visibility, pause, scanner, safety, retries, relapse, power, loss and three complete shifts."
 );
+// A player can choose the next office as soon as the pickup registers.
+s = shift();
+command(s, "node", "chip");
+until(s, () => s.done.has("chip"));
+assert(s.gesture);
+const pickupX = s.x;
+command(s, "node", "lights");
+advance(s, 0.18);
+assert.equal(s.x, pickupX);
+assert.equal(s.trip.n.id, "lights");
+until(s, () => s.cal);
+assert.equal(s.cal.node.id, "lights");
+console.log("Passed immediate chip-to-corridor selection.");

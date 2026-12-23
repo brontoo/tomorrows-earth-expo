@@ -183,7 +183,12 @@ export function command(s, cmd, arg) {
   }
   s.active = true;
   if (cmd === "scan") return scan(s);
-  if (s.gesture) return;
+  // Record a new destination during the reach. Travel runs after hand retraction.
+  if (
+    s.gesture &&
+    (cmd === "use" || (cmd === "node" && arg === s.gesture.n.id))
+  )
+    return;
   if (cmd === "use") {
     if (s.cal) return lock(s);
     if (s.stairs) return;
