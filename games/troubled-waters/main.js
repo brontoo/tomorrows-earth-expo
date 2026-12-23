@@ -85,7 +85,7 @@ function init() {
   wind = grow(scene, low);
   rig = craft(scene);
   fx = ecology(scene);
-  showShore = shoreline(scene);
+  showShore = shoreline(scene, rig.hull);
   sim = dynamics(rig, fx, shorelinePoints);
   reflect = sea(scene, camera, renderer);
 
@@ -390,10 +390,44 @@ function render() {
     const available = portrait
       ? innerWidth
       : panel.getBoundingClientRect().left;
-    const span = Math.max(
+    let span = Math.max(
       ((tall ? 2.6 : 2.48) * innerHeight) / available,
       (tall ? 2.15 : 1.85) / (portrait ? 0.43 : 1),
     );
+    if (field.step === 1) {
+      const n = field.hits.length;
+      const detail =
+        n === 2
+          ? Math.min(1, field.motion * 1.35)
+          : n === 3
+            ? 1 - field.motion
+            : 0;
+      const reveal = n === 4 ? clamp((field.motion - 0.27) * 1.75, 0, 1) : 0;
+      const close = detail * detail * (3 - 2 * detail);
+      const flow = reveal * reveal * (3 - 2 * reveal);
+      const width = 2.04 - 0.87 * close + 0.5 * flow;
+      const height = 1.65 - 0.62 * close + 0.56 * flow;
+      span = Math.max(
+        (width * innerHeight) / available,
+        height / (portrait ? 0.43 : 1),
+      );
+      const aim = V(
+        0.035 + 0.145 * close - 0.09 * flow,
+        1.043 + 0.174 * close - 0.187 * flow,
+        0.453 + 0.155 * close + 0.135 * flow,
+      );
+      const eye = aim
+        .clone()
+        .add(
+          V(
+            -0.72 + 0.6 * close - 0.25 * flow,
+            0.53 - 0.39 * close + 0.35 * flow,
+            2.54 - 0.94 * close,
+          ),
+        );
+      aft.copy(eye.applyAxisAngle(V(0, 1, 0), site.yaw).add(site.point));
+      look.copy(aim.applyAxisAngle(V(0, 1, 0), site.yaw).add(site.point));
+    }
     desiredFov = (2 * Math.atan(span / (2 * aft.distanceTo(look))) * 180) / PI;
     camera.setViewOffset(
       innerWidth,
@@ -427,9 +461,17 @@ function render() {
   }
   if (closeUp) {
     const site = field.site;
-    for (const pin of document.querySelectorAll("#pins button")) {
-      const [x, y, z] = site.pins[+pin.dataset.pin];
-      const screen = V(x, y, z)
+    for (const pin of document.querySelectorAll(
+      "#pins [data-pin], #pins [data-arc]",
+    )) {
+      const screen = (
+        pin.dataset.arc !== undefined
+          ? pointOnTool(
+              pin.dataset.arc === "handle" ? field.turn : +pin.dataset.arc,
+              0.34,
+            )
+          : V(...site.pins[+pin.dataset.pin])
+      )
         .applyAxisAngle(V(0, 1, 0), site.yaw)
         .add(site.point)
         .project(camera);
@@ -442,6 +484,7 @@ function render() {
     t,
     closeUp || subject !== "kayak" || orbit,
     reduceMotion.matches,
+    closeUp,
   );
   scene.userData.focusDistance.value = max(
     0,
@@ -507,6 +550,7 @@ function frame(ms) {
   scoreUpdate();
 }
 import { expedition, fieldText, shorelinePoints } from "./fieldwork.js";
+import { pointOnTool } from "./solar.js";
 import { shoreline } from "./shoreline.js";
 const field = expedition();
 let showShore;
@@ -863,8 +907,8 @@ function showMenu(which) {
     body =
       p(
         t(
-          "Follow the arrow to each blue tool search and gold restoration site. Select numbered spots in the scene. After four restorations, compare samples from A and B at the same tide.",
-          "اتبع السهم إلى حلقات الأدوات الزرقاء ومواقع الترميم الذهبية. اختر الأرقام في المشهد. بعد أربع مهام قارن عينتَي A وB في حالة المدّ نفسها.",
+          "Follow the arrow to each blue tool search and gold restoration site. Select numbered spots. Drag the wrench or press E to turn it. After four restorations, compare samples from A and B at the same tide.",
+          "اتبع السهم إلى حلقات الأدوات الزرقاء ومواقع الترميم الذهبية. اختر الأرقام واسحب المفتاح أو اضغط E لإدارته. بعد أربع مهام قارن عينتَي A وB في حالة المدّ نفسها.",
         ),
       ) +
       row(t("Paddle or reverse", "التجديف أو الرجوع"), "W / S · ↑ ↓") +
@@ -942,6 +986,14 @@ function fieldLog() {
             ),
       )
       .join("") +
+    (field.step > 1
+      ? p(
+          t(
+            "Solar filter · Flow restored, no visible leak. The gauge measures flow only.",
+            "المرشّح الشمسي · عاد التدفّق ولا تسرّب ظاهر. المؤشر يقيس التدفّق فقط.",
+          ),
+        )
+      : "") +
     (field.active
       ? p(tasks[field.step].place + " · " + tasks[field.step].title)
       : "")
@@ -991,21 +1043,201 @@ function leaveDesk() {
   targetInspect = false;
   hud();
 }
+let dragTurn = null;
+const turnButton = () => t("Turn wrench 15°", "أدر المفتاح ١٥ درجة");
+function crank() {
+  if (panelId === "field" && field.turning) field.wind(field.requested + 0.25);
+}
+function repairDesk(task, pins) {
+  const n = field.hits.length;
+  const steps = t(
+    [
+      "Isolate power",
+      "Seat the coupling",
+      "Tighten the collar",
+      "Restart the pump",
+    ],
+    ["افصل الطاقة", "ثبّت الوصلة", "أحكم حلقة الربط", "أعد تشغيل المضخة"],
+  );
+  const copy = [
+    task.clue,
+    t(
+      "The pump is off. Push the loose coupling back against the seal and fit the wrench.",
+      "المضخة متوقفة. ادفع الوصلة نحو مانع التسرّب وثبّت المفتاح عليها.",
+    ),
+    t(
+      "Drag the gold handle down to the green mark. You can also turn it in 15° steps.",
+      "اسحب المقبض الذهبي للأسفل حتى العلامة الخضراء. يمكنك أيضاً إدارته بخطوات مقدارها ١٥ درجة.",
+    ),
+    t(
+      "The wrench is clear. Restore power and check that the gauge reaches the green band.",
+      "أُبعد المفتاح عن الوصلة. أعد تشغيل المضخة وتحقّق من وصول المؤشر إلى النطاق الأخضر.",
+    ),
+  ];
+  const waiting = t(
+    [
+      "",
+      "Switching off…",
+      "Fitting the wrench…",
+      "Removing the wrench…",
+      "Checking the flow…",
+    ],
+    [
+      "",
+      "جارٍ فصل الطاقة…",
+      "جارٍ تثبيت المفتاح…",
+      "جارٍ رفع المفتاح…",
+      "جارٍ فحص التدفّق…",
+    ],
+  );
+  let body =
+    '<div class="segments">' +
+    steps
+      .map(
+        (_, i) =>
+          '<i class="' +
+          (i < n ? "filled" : i === n ? "current" : "") +
+          '"></i>',
+      )
+      .join("") +
+    "</div>";
+  if (field.busy) {
+    body += p(waiting[n]);
+  } else if (field.testing) {
+    body +=
+      p(
+        t(
+          "Look at the gauge and the outlet. What can you record in the field journal?",
+          "انظر إلى المؤشر ومخرج الماء. ماذا يمكنك تدوينه في دفتر الملاحظات؟",
+        ),
+      ) +
+      textButton(
+        "safeWater",
+        t("The water is safe to drink.", "المياه صالحة للشرب."),
+      ) +
+      textButton(
+        "verifyFlow",
+        t(
+          "Flow has returned and the joint is dry.",
+          "عاد التدفّق وتوقّف التسرّب عند الوصلة.",
+        ),
+      ) +
+      button("depart", t("Back to kayak", "عُد إلى القارب"));
+  } else if (field.complete) {
+    body +=
+      '<div class="gear">✓ ' +
+      t("Steady flow · No visible leak", "تدفّق منتظم · لا تسرّب ظاهر") +
+      "</div>" +
+      p(
+        t(
+          "Observation saved. Later, compare samples from the channel and inlet to see how cloudy the water is.",
+          "حُفظت الملاحظة. قارن لاحقاً بين عيّنتَي القناة والمدخل لمعرفة درجة عكارة المياه.",
+        ),
+      ) +
+      gold("sail", t("Continue paddling", "تابع التجديف"), "nav");
+  } else {
+    body += p(copy[n]);
+    if (field.turning) {
+      pins.innerHTML =
+        Array.from(
+          { length: 13 },
+          (_, j) => '<i data-arc="' + j / 12 + '"></i>',
+        ).join("") +
+        '<button id="handle" data-arc="handle" aria-label="' +
+        turnButton() +
+        '">↓</button>';
+      body +=
+        '<div class="between gear"><span>' +
+        t("Wrench angle", "زاوية المفتاح") +
+        '</span><bdi id="degrees" dir="ltr"></bdi></div><div class="progress" dir="ltr"><i></i></div>' +
+        gold("crank", turnButton());
+    } else {
+      const labels =
+        n === 3
+          ? [
+              t("Inspect joint", "افحص الوصلة"),
+              t("Restart pump", "شغّل المضخة"),
+            ]
+          : task.labels;
+      body +=
+        '<div class="spots">' +
+        labels
+          .map((label, i) => {
+            pins.insertAdjacentHTML(
+              "beforeend",
+              '<button class="pin" data-pin="' +
+                i +
+                '" aria-label="' +
+                label +
+                '">' +
+                (i + 1) +
+                "</button>",
+            );
+            return (
+              '<button data-pin="' +
+              i +
+              '"><b>' +
+              (i + 1) +
+              "</b>" +
+              label +
+              "</button>"
+            );
+          })
+          .join("") +
+        "</div>";
+    }
+    body += button("depart", t("Back to kayak", "عُد إلى القارب"));
+  }
+  const title = field.complete
+    ? task.result
+    : field.testing
+      ? t("Check the flow", "تحقّق من التدفّق")
+      : steps[field.busy ? n - 1 : n];
+  desk(
+    "field",
+    title,
+    body,
+    t("Solar filter", "المرشّح الشمسي") +
+      "   /   " +
+      (field.complete
+        ? "✓"
+        : '<bdi dir="ltr">' +
+          Math.min(4, field.busy ? n : n + 1) +
+          " / 4</bdi>"),
+  );
+  panel.classList.add("field", "service");
+  if (field.turning) updateDegrees();
+}
+function updateDegrees() {
+  $("#degrees").textContent = Math.round(field.turn * 60) + "° / 60°";
+  $(".service .progress i").style.width = 100 * field.turn + "%";
+}
+function repairTick(dt) {
+  const previous = field.turn,
+    phase = field.motion,
+    n = field.hits.length;
+  const refresh = field.tick(dt, reduceMotion.matches);
+  if (Math.floor(previous * 12) !== Math.floor(field.turn * 12))
+    engine?.tool("turn");
+  if (phase < 0.22 && field.motion >= 0.22 && (n === 1 || n === 4))
+    engine?.tool("click");
+  if (phase < 0.85 && field.motion >= 0.85 && n === 2) engine?.tool("seat");
+  if (phase < 0.48 && field.motion >= 0.48 && n === 4)
+    engine?.splash(0.67, false, -0.5);
+  if (refresh) {
+    if (field.complete) ping();
+    shoreDesk();
+  } else if (field.turning && previous !== field.turn) updateDegrees();
+}
 function shoreDesk() {
   const tasks = fieldText(t),
-    task = tasks[field.step],
-    repair = field.step === 1;
+    task = tasks[field.step];
   const pins = $("#pins");
   pins.replaceChildren();
+  dragTurn = null;
+  if (field.step === 1) return repairDesk(task, pins);
   const rescue = field.step === 3 && !field.called;
   const completed = field.complete;
-  const status = repair
-    ? [
-        t("Pump on · Joint loose", "المضخة تعمل · الوصلة مفكوكة"),
-        t("Power off · Tighten the joint", "المضخة متوقفة · شدّ الوصلة"),
-        t("Joint secure · Restart pump", "الوصلة محكمة · شغّل المضخة"),
-      ][field.hits.length]
-    : "";
   const gear = field.step % 2 ? tasks[field.step - 1].tool : "";
   let body;
   if (completed) {
@@ -1037,15 +1269,13 @@ function shoreDesk() {
           '<div class="gear">' +
           gear +
           " · " +
-          (status || field.hits.length + " / 2") +
+          (field.hits.length + " / 2") +
           "</div>";
       body +=
         '<div class="spots">' +
         task.labels
           .map((label, i) => {
-            const used = repair
-              ? i === 0 && field.hits.length >= 2
-              : field.hits.includes(i);
+            const used = field.hits.includes(i);
             if (!used)
               pins.insertAdjacentHTML(
                 "beforeend",
@@ -1079,15 +1309,31 @@ function shoreDesk() {
 }
 function pickSpot(i) {
   if (panelId !== "field" || field.complete || paused || shade) return;
+  if (field.busy || field.turning || field.testing) return;
   if (!field.select(i)) {
-    hint(fieldText(t)[field.step].miss);
+    if (field.step === 1 && field.hits.length === 3)
+      hint(
+        t(
+          "The joint is secure. Use the red switch to test the pump.",
+          "الوصلة محكمة. استخدم المفتاح الأحمر لاختبار المضخة.",
+        ),
+      );
+    else if (field.step === 1 && field.hits.length === 1)
+      hint(
+        t(
+          "The coupling is still loose. Seat it before restarting.",
+          "الوصلة لا تزال مفكوكة. ثبّتها قبل إعادة التشغيل.",
+        ),
+      );
+    else hint(fieldText(t)[field.step].miss);
     return;
   }
-  ping();
+  if (field.step !== 1) ping();
   shoreDesk();
 }
 function depart() {
-  if (panelId !== "field") return;
+  if (panelId !== "field" || field.busy) return;
+  dragTurn = null;
   $("#pins").replaceChildren();
   if (field.complete) field.advance();
   lastTrack = -5;
@@ -1348,6 +1594,7 @@ function update(dt) {
     toastTime -= dt;
     if (toastTime <= 0) $("#notice").hidden = true;
   }
+  if (panelId === "field" && field.step === 1) repairTick(dt);
   if (panelId === "sample") meterTick(dt);
   if (panelId === "zoom" && (dispatch -= dt) <= 0) decision();
   if (frozen || subject !== "kayak") return;
@@ -1538,6 +1785,21 @@ const actions = {
   },
   guide,
   interact: collect,
+  crank,
+  safeWater() {
+    hint(
+      t(
+        "The gauge measures flow. Testing for germs or chemicals requires other equipment.",
+        "يقيس المؤشر التدفّق. يتطلّب فحص الجراثيم والمواد الكيميائية أجهزة أخرى.",
+      ),
+    );
+  },
+  verifyFlow() {
+    if (panelId !== "field" || !field.testing) return;
+    field.verify();
+    ping();
+    shoreDesk();
+  },
   depart,
   sail: depart,
   rescue() {
@@ -1590,7 +1852,36 @@ const actions = {
     );
   },
 };
+const overlay = $("#pins");
+overlay.addEventListener("pointerdown", (ev) => {
+  if (ev.target.id !== "handle" || dragTurn || !field.turning) return;
+  const y = (key) =>
+    overlay.querySelector('[data-arc="' + key + '"]').getBoundingClientRect()
+      .top;
+  dragTurn = {
+    id: ev.pointerId,
+    from: ev.clientY,
+    range: Math.max(48, y("1") - y("0")),
+    start: field.turn,
+    moved: false,
+  };
+  overlay.setPointerCapture(ev.pointerId);
+  ev.preventDefault();
+});
+overlay.addEventListener("pointermove", (ev) => {
+  if (ev.pointerId !== dragTurn?.id) return;
+  const dy = ev.clientY - dragTurn.from;
+  if (Math.abs(dy) > 4) dragTurn.moved = true;
+  if (dragTurn.moved) field.wind(dragTurn.start + dy / (dragTurn.range * 0.94));
+});
+overlay.addEventListener("pointerup", (ev) => {
+  if (ev.pointerId !== dragTurn?.id) return;
+  if (!dragTurn.moved) crank();
+  dragTurn = null;
+});
+overlay.addEventListener("lostpointercapture", () => (dragTurn = null));
 document.addEventListener("click", (ev) => {
+  if (ev.target.id === "handle" && ev.detail === 0) crank();
   const pin = ev.target.closest("[data-pin]");
   if (pin) {
     pickSpot(+pin.dataset.pin);
@@ -1645,6 +1936,15 @@ window.addEventListener("keydown", (e) => {
   if (map[a]) e.preventDefault();
   if (e.repeat) return;
   if (panelId === "field") {
+    if (field.testing && ["1", "2"].includes(k)) {
+      if (k === "1") actions.safeWater();
+      else actions.verifyFlow();
+      return;
+    }
+    if (field.turning && ["e", "arrowdown"].includes(a)) {
+      crank();
+      return;
+    }
     if (
       ["1", "2", "3"].includes(k) &&
       !field.complete &&

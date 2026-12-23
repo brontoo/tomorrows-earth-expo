@@ -278,6 +278,25 @@ export function mixer(ctx, initial = defaults, destination = ctx.destination) {
       }
     }
   }
+  function tool(kind) {
+    const [hz, duration] =
+      kind === "click"
+        ? [490, 0.045]
+        : kind === "seat"
+          ? [320, 0.16]
+          : [1190, 0.038];
+    const at = ctx.currentTime;
+    for (const ratio of [1, 2.54, 3.18]) {
+      const voice = ctx.createOscillator(),
+        v = gain(fx, 0);
+      voice.frequency.value = hz * ratio;
+      v.gain.setValueAtTime(0.048 / ratio, at);
+      v.gain.exponentialRampToValueAtTime(0.00001, at + duration);
+      voice.connect(v);
+      voice.start(at);
+      voice.stop(at + duration + 0.01);
+    }
+  }
   function ping(t = ctx.currentTime) {
     for (let i = 0; i < 2; i++) {
       const o = ctx.createOscillator(),
@@ -299,6 +318,7 @@ export function mixer(ctx, initial = defaults, destination = ctx.destination) {
     splash,
     voyage,
     ping,
+    tool,
     duck,
     main,
     score,

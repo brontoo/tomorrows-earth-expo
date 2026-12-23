@@ -105,8 +105,25 @@ server.listen(0, "127.0.0.1");
       await click("interact");
       if (i === 3) await click("rescue");
       await shot("field" + i);
-      for (const pin of steps)
+      for (const [k, pin] of steps.entries()) {
+        if (i === 1 && k === 2) {
+          await loc("crank").waitFor();
+          await shot("wrench");
+          if (mobile) {
+            for (let turn = 0; turn < 4; turn++)
+              await p.locator("#handle").tap();
+          } else {
+            const handle = await p.locator("#handle").boundingBox();
+            const end = await p.locator('[data-arc="1"]').boundingBox();
+            await p.mouse.move(handle.x + 24, handle.y + 24);
+            await p.mouse.down();
+            await p.mouse.move(end.x + 9, end.y + 12, { steps: 12 });
+            await p.mouse.up();
+          }
+        }
         await p.locator('#pins [data-pin="' + pin + '"]').click();
+      }
+      if (i === 1) await click("verifyFlow");
       await click("sail");
     }
     for (let j = 0; j < 2; j++) {

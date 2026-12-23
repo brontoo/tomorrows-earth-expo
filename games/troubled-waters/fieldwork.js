@@ -18,8 +18,8 @@ export const stops = [
     5.1,
     0.72,
     [
-      [-0.56, 0.61, 0.46],
-      [0.37, 0.83, 0.34],
+      [-0.047, 1.116, 0.695],
+      [0.268, 1.416, 0.44],
     ],
   ],
   [
@@ -121,16 +121,16 @@ export function fieldText(t) {
       place: bank,
       title: t("Repair the solar filter", "أصلح محطة الترشيح"),
       clue: t(
-        "The pipe joint is loose. Switch off the pump before using the wrench, then restart it.",
-        "وصلة الأنبوب مفكوكة. أوقف المضخة قبل استخدام المفتاح ثم أعد تشغيلها.",
+        "Water is leaking at the coupling. Which control makes it safe to work on the pipe?",
+        "يتسرّب الماء عند الوصلة. أي مفتاح يتيح لك إصلاح الأنبوب بأمان؟",
       ),
       labels: t(
-        ["Tighten joint", "Power switch"],
-        ["شدّ الوصلة", "مفتاح التشغيل"],
+        ["Seat coupling", "Power switch"],
+        ["ثبّت الوصلة", "مفتاح التشغيل"],
       ),
       miss: t(
-        "Keep the pump off while you secure the joint with the wrench.",
-        "تأكّد من توقف المضخة قبل شدّ الوصلة بالمفتاح.",
+        "Turn the pump off before touching the coupling.",
+        "تأكّد من توقف المضخة قبل ثبّت الوصلة بالمفتاح.",
       ),
       result: t("Flow restored", "عاد تدفّق الماء"),
       fact: t(
@@ -275,12 +275,58 @@ export function fieldText(t) {
 }
 
 // Ordered repair interlock. Other tasks accept valid targets in either order.
-const targets = [[1], [1, 0, 1], [0], [0, 2], [1], [0, 2], [0, 1], [1, 2]];
+const targets = [[1], [1, 0, 2, 1], [0], [0, 2], [1], [0, 2], [0, 1], [1, 2]];
 export function expedition() {
   let step = 0,
     hits = [],
-    called = false;
+    checked = false,
+    called = false,
+    turn = 0,
+    request = 0,
+    phase = 1;
+  // Timings include the reach, contact and release. The turn follows the player.
+  const durations = [0, 1.02, 1.28, 0.91, 2.36];
   return {
+    get testing() {
+      return step === 1 && hits.length === 4 && !this.busy && !checked;
+    },
+    verify() {
+      if (this.testing) checked = true;
+    },
+    get motion() {
+      return phase;
+    },
+    get busy() {
+      return step === 1 && phase < 1;
+    },
+    get turn() {
+      return turn;
+    },
+    get requested() {
+      return request;
+    },
+    get turning() {
+      return step === 1 && hits.length === 2 && !this.busy;
+    },
+    wind(value) {
+      if (this.turning) request = Math.max(request, Math.min(1, value));
+    },
+    tick(dt, reduced = false) {
+      if (step !== 1) return false;
+      if (this.busy) {
+        phase = reduced ? 1 : Math.min(1, phase + dt / durations[hits.length]);
+        return phase === 1;
+      }
+      if (this.turning) {
+        turn = reduced ? request : Math.min(request, turn + dt * 0.95);
+        if (turn === 1) {
+          hits.push(2);
+          phase = 0;
+          return true;
+        }
+      }
+      return false;
+    },
     get step() {
       return step;
     },
@@ -294,12 +340,20 @@ export function expedition() {
       return step < stops.length;
     },
     get complete() {
-      return this.active && hits.length === targets[step].length;
+      return (
+        this.active &&
+        !this.busy &&
+        !this.testing &&
+        hits.length === targets[step].length
+      );
     },
     get site() {
       return stops[step];
     },
     reset() {
+      checked = false;
+      phase = 1;
+      turn = request = 0;
       step = 0;
       hits = [];
       called = false;
@@ -310,6 +364,7 @@ export function expedition() {
     select(i) {
       if (!this.active || this.complete || (step === 3 && !called))
         return false;
+      if (step === 1 && (this.busy || i === 2)) return false;
       const required = targets[step];
       if (
         step === 1
@@ -317,6 +372,7 @@ export function expedition() {
           : !required.includes(i) || hits.includes(i)
       )
         return false;
+      if (step === 1) phase = 0;
       hits.push(i);
       return true;
     },

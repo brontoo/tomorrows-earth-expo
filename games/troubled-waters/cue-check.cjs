@@ -37,11 +37,25 @@ const js = require("esbuild").buildSync({
      pickSpot([0,0,1,1,2,1,2,0][i])
      if(field.hits.length||!$('#hint').textContent)throw Error('Wrong target accepted')
      for(const [j,n] of path.entries()){
+       if(i===1&&j===2){
+         if(!field.turning)throw Error('Wrench missing')
+         click('[data-do=crank]');update(.4)
+         click('[data-do=depart]');click('[data-do=interact]')
+         if(field.turn!==.25)throw Error('Lost tool progress')
+         for(let k=0;k<3;k++)window.dispatchEvent(new KeyboardEvent('keydown',{key:'e'}))
+         update(1.2);update(1)
+       }
        click('.spots [data-pin="'+n+'"]')
+       if(i===1) update(2.6)
        if(j===0&&path.length>1){
         click('[data-do=depart]');click('[data-do=interact]')
         if(field.hits.length!==1)throw Error('Lost partial progress')
        }
+     }
+     if(i===1){
+       click('[data-do=safeWater]')
+       if(field.complete||!$('#hint').textContent)throw Error('Gauge certified drinking water')
+       click('[data-do=verifyFlow]')
      }
      if(!field.complete)throw Error('Activity '+i+' incomplete')
      click('[data-do=sail]')
