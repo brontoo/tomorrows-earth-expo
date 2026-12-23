@@ -34,7 +34,7 @@ const js = esbuild.buildSync({
 const html = text("index.html")
   .replace("/*FONTS*/", () => fonts)
   .replace("/*STYLE*/", () =>
-    text("style.css").replace("SKYURL", data("dusk.png"))
+    text("style.css").replace("SKYURL", data("street.png"))
   )
   .replace("/*GAME*/", () => js.replace(/<\/script/gi, "<\\/script"))
   .replace(

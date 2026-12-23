@@ -131,7 +131,30 @@ function layout() {
   const w = view.clientWidth,
     h = view.clientHeight;
   view.classList.toggle("roomy", h - w * 0.68 > 170 && w < 850);
-  tower.style.width = Math.min(w * 1.02, h * 1.575) + "px";
+  // Leave the lobby clear when the progress counter sits below it.
+  const centered =
+    !view.classList.contains("roomy") &&
+    !matchMedia("(orientation: landscape) and (max-height: 580px)").matches;
+  const height = Math.min(
+    w * 0.68,
+    h * 1.02,
+    centered ? Math.max(1, h - 50) / 0.92 : h * 1.02
+  );
+  tower.style.width = height * 1.5 + "px";
+  tower.style.bottom = centered
+    ? Math.max(-h * 0.016, 50 - height * 0.08) + "px"
+    : "";
+  // Match the single curb to the street in the glass lobby doors. Use the
+  // actual cutaway rect because portrait mode reserves space for shortcuts.
+  const office = tower.getBoundingClientRect();
+  const pavement =
+    office.top -
+    view.getBoundingClientRect().top +
+    (office.height * 883) / 1024;
+  const scale = Math.max(w / 1672, pavement / 878);
+  view.style.setProperty("--street-width", 1672 * scale + "px");
+  view.style.setProperty("--street-top", pavement - 878 * scale + "px");
+  view.style.setProperty("--pavement", pavement + "px");
 }
 function audible() {
   audio();

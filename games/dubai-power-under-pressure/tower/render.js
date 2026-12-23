@@ -7,10 +7,10 @@ export function renderer(canvas, building, sprite) {
   layer.width = 1536;
   layer.height = 1024;
   const b = layer.getContext("2d");
-  // The backdrop moves independently from the architectural cutaway.
+  // Stop at the lobby threshold. The walkable pavement continues on both sides.
   b.clip(
     new Path2D(
-      "M38 994V922H54V152H38V114H48L46 86L95 69L138 89L145 68L157 89L119 110H129L159 34H941L947 106H964V73Q964 52 993 52H1034V33H1188V52H1216V30H1350V107H1372L1374 86L1437 72L1478 90V115H1491V151H1465V922H1493V994Z"
+      "M38 940V922H54V152H38V114L50 93L83 73L128 83L165 35H382L362 106H372L400 34H676L664 106H675L693 34H941L936 106H964V73Q964 52 1007 52V47L1032 32H1215V69H1230V44H1352V100L1370 73L1391 77L1406 64L1462 80L1487 107L1490 114V150L1473 159V922H1493V940Z"
     )
   );
   b.drawImage(building, 0, 0);
@@ -51,22 +51,22 @@ export function renderer(canvas, building, sprite) {
     for (const x of [427, 592, 753]) {
       c.globalAlpha = fade.screens;
       box(x, 291, 77, 39, "#071727", 1);
-      box(x + 66, 326, 6, 2, "#3efdc5");
+      box(x + 66, 326, 6, 2, "#90cfb7");
       c.globalAlpha = 1;
     }
     for (let j = 0; j < 3; j++) {
       const x = 1017 + 67 * j;
       for (let i = 0; i < 6; i++) {
         c.globalAlpha = 0.54 + 0.43 * Math.sin(i * 7.3 + t * 4 + j);
-        box(x, 241 + 21 * i, 4, 3, "#85ffcf");
+        box(x, 241 + 21 * i, 4, 3, "#adc7b1");
       }
     }
     c.globalAlpha = 1;
     box(872, 363, 77, 17, "#13243a", 6);
     for (let i = 0; i < 4; i++) box(882 + i * 12, 369, 5, 5, "#60768c", 1);
-    box(932, 367, 10, 9, fade.strip > 0.6 ? "#49ffba" : "#ff7928", 2);
+    box(932, 367, 10, 9, fade.strip > 0.6 ? "#96c6ac" : "#c98c58", 2);
     c.globalAlpha = 1 - fade.strip;
-    glow(937, 370, 27, "#ff7c47ad");
+    glow(937, 370, 27, "#ce985774");
     c.globalAlpha = 1;
     const drop = fade.blinds * 72;
     for (const [x, w] of [
@@ -76,10 +76,10 @@ export function renderer(canvas, building, sprite) {
       [548, 74],
     ]) {
       for (let y = 0; y < drop; y += 5) {
-        box(x, 485 + y, w, Math.min(5, drop - y), "#c8955d");
-        box(x, 485 + y, w, 1.8, "#f8ca83");
+        box(x, 485 + y, w, Math.min(5, drop - y), "#ac916e");
+        box(x, 485 + y, w, 1.8, "#e6d0b7");
       }
-      if (drop > 0) box(x, 485 + drop, w, 3, "#946138");
+      if (drop > 0) box(x, 485 + drop, w, 3, "#79664e");
     }
     c.globalAlpha = 0.21 * fade.blinds;
     box(87, 424, 625, 219, "#132b55");
@@ -103,7 +103,7 @@ export function renderer(canvas, building, sprite) {
     }
     c.globalAlpha = 1;
     box(640, 521, 53, 33, "#142435", 5);
-    c.fillStyle = fade.ac > 0.5 ? "#66ffcf" : "#ffce69";
+    c.fillStyle = fade.ac > 0.5 ? "#b1ddc6" : "#f1d19f";
     c.font = 'bold 20px "DM Sans"';
     c.textAlign = "center";
     c.fillText(Math.round(18 + fade.ac * 6) + "°", 666, 545);
@@ -120,10 +120,10 @@ export function renderer(canvas, building, sprite) {
       c.stroke();
     }
     c.globalAlpha = 1;
-    box(1080, 710, 111, 63, "#062728e6", 5);
+    box(1080, 710, 111, 63, "#233c38ee", 5);
     for (let i = 0; i < 7; i++) {
       const y = ((18 + 3 * i + Math.sin(t * 2 + i) * 6) * power(s)) / 4016;
-      box(1089 + 14 * i, 764 - y, 8, y, "#46f8cc", 2);
+      box(1089 + 14 * i, 764 - y, 8, y, "#a5c6a6", 2);
     }
     // Reachable wall switches and the chip at the reception desk.
     for (const [x, y, id] of [
@@ -132,17 +132,17 @@ export function renderer(canvas, building, sprite) {
     ]) {
       box(x - 10, y - 13, 20, 26, "#30425a", 4);
       box(x - 6, y - 9, 12, 18, "#dce0d8", 2);
-      box(x - 4, y - 6, 8, 4, s.done.has(id) ? "#149b77" : "#ff8b00", 2);
+      box(x - 4, y - 6, 8, 4, s.done.has(id) ? "#149b77" : "#ce9d57", 2);
     }
     if (!s.done.has("chip")) {
-      glow(428, 820, 30, "#45ffddb5");
+      glow(428, 820, 30, "#85b8a285");
       box(412, 810, 26, 17, "#083348", 3);
-      box(416, 814, 18, 9, "#5cffe1", 1);
+      box(416, 814, 18, 9, "#acdbc5", 1);
     }
     if (s.scan) {
-      box(70, 156, 1389, 762, "#00365b55");
+      box(70, 156, 1389, 762, "#193f4644");
       c.lineWidth = 1;
-      c.strokeStyle = "#50ffdf4a";
+      c.strokeStyle = "#9ecabc40";
       c.beginPath();
       for (let y = 158; y < 918; y += 9) {
         c.moveTo(70, y);
@@ -151,10 +151,10 @@ export function renderer(canvas, building, sprite) {
       c.stroke();
       const x = 70 + ((s.clock * 496) % 1380);
       const g = c.createLinearGradient(x - 100, 0, x, 0);
-      g.addColorStop(0, "#41ffd000");
-      g.addColorStop(1, "#41ffd066");
+      g.addColorStop(0, "#8ccfbd00");
+      g.addColorStop(1, "#8ccfbd66");
       box(x - 100, 156, 100, 762, g);
-      box(x, 156, 3, 762, "#adffe6");
+      box(x, 156, 3, 762, "#b5e3d1");
     }
   }
   function actor(s) {
@@ -221,7 +221,7 @@ export function renderer(canvas, building, sprite) {
       c.strokeStyle = "#103246";
       c.lineWidth = 5;
       c.stroke();
-      c.fillStyle = "#5dffcf";
+      c.fillStyle = "#abdfcc";
       c.fill();
     }
   }
@@ -244,7 +244,7 @@ export function renderer(canvas, building, sprite) {
         p.y + r * Math.sin(p.a) + 35 * u * u,
         7,
         7,
-        i % 2 ? "#ffdd68" : "#6affc5",
+        i % 2 ? "#e1c791" : "#9ed3ba",
         2
       );
     }

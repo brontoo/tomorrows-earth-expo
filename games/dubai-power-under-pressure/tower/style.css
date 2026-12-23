@@ -2,13 +2,13 @@
   box-sizing: border-box;
 }
 :root {
-  --gold: #ffcd57;
-  --mint: #5df4ca;
-  --pale: #d8e8fe;
-  --navy: #09172c;
+  --gold: #e4c493;
+  --mint: #a1d7c8;
+  --pale: #c8d6da;
+  --navy: #202e32;
   font-family: "DM Sans", "Noto Sans Arabic", sans-serif;
   color: white;
-  background: #071324;
+  background: #1c292f;
 }
 body {
   margin: 0;
@@ -42,9 +42,9 @@ button {
   justify-content: center;
   gap: 8px;
   border-radius: 13px;
-  background: linear-gradient(#274164, #172d49);
+  background: linear-gradient(#415357, #314448);
   box-shadow:
-    0 3px #040e21,
+    0 3px #152123,
     inset 0 1px #ffffff1c;
   min-height: 42px;
   min-width: 42px;
@@ -105,12 +105,12 @@ footer {
   z-index: 3;
   justify-content: space-between;
   gap: 12px;
-  background: linear-gradient(115deg, #101f39, #0b1930 50%, #0f2039);
+  background: linear-gradient(115deg, #25353a, #1d2c31 50%, #24353a);
   padding: 0 2.1vw;
 }
 header {
   height: clamp(66px, 8.9vh, 88px);
-  border-bottom: 1px solid #527299;
+  border-bottom: 1px solid #506368;
   box-shadow: 0 5px 15px #03112e66;
 }
 .identity {
@@ -119,9 +119,9 @@ header {
 .identity i {
   width: 42px;
   height: 47px;
-  background: linear-gradient(145deg, #fff079, #ff9d12);
+  background: linear-gradient(145deg, #f1dfbe, #c39a61);
   clip-path: polygon(50% 0, 98% 22%, 98% 75%, 50% 100%, 2% 76%, 2% 22%);
-  color: #122644;
+  color: #243437;
   font-size: 23px;
 }
 .identity svg {
@@ -142,7 +142,7 @@ small {
   letter-spacing: 0.12em;
   font-weight: 800;
   font-size: clamp(10px, 0.77vw, 13px);
-  color: #afc4e1;
+  color: #bccbcd;
   line-height: 1.4;
 }
 .identity small {
@@ -184,7 +184,7 @@ small {
 .bar {
   height: 12px;
   border-radius: 4px;
-  background: #31425e;
+  background: #516268;
   box-shadow: 0 0 0 2px #040f24;
   overflow: hidden;
   margin: 6px 0 4px;
@@ -202,7 +202,7 @@ small {
   );
 }
 #fill {
-  background: linear-gradient(#ffea7a, #ffae31);
+  background: linear-gradient(#ead5ad, #cfa774);
   height: 100%;
   transition: width 0.22s;
 }
@@ -212,7 +212,7 @@ small {
   margin-top: 2px;
 }
 #shields svg {
-  fill: #259e91;
+  fill: #447d71;
   stroke-width: 1.7;
 }
 .lost {
@@ -238,18 +238,39 @@ small {
   overflow: hidden;
   display: grid;
   place-items: center;
-  background:
-    linear-gradient(180deg, #0c224128, #050b2050),
-    url(SKYURL) center/100% 100%;
+  background: #d8c5af url(SKYURL) no-repeat;
+  background-position: center var(--street-top);
+  background-size: var(--street-width) auto;
   touch-action: none;
+}
+/* Continue the paving below the street without repeating the skyline. */
+#view::before {
+  content: "";
+  position: absolute;
+  inset: var(--pavement) 0 0;
+  /* Show the bottom 63 rows of the 941px street illustration here. */
+  background-image: inherit;
+  background-size: var(--street-width) calc(100% * 941 / 63);
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+#tower::before {
+  content: "";
+  position: absolute;
+  top: 91%;
+  left: 2.3%;
+  width: 95.2%;
+  height: 1.8%;
+  background: #44362bab;
+  filter: blur(3px);
 }
 #tower {
   position: absolute;
   aspect-ratio: 1.5;
   isolation: isolate;
-  top: 50%;
+  bottom: -1.6%;
   left: 50%;
-  transform: translate(-50%, -49%);
+  transform: translateX(-50%);
   container-type: inline-size;
 }
 canvas,
@@ -268,8 +289,8 @@ canvas {
   pointer-events: none;
 }
 .pin {
-  --accent: #ffca45;
-  --core: #99510a;
+  --accent: #ecd099;
+  --core: #624e3388;
   position: absolute;
   transform: translate(-50%, -50%);
   background: none;
@@ -290,11 +311,11 @@ canvas {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(150deg, #263453, #0a1427 76%);
+  background: linear-gradient(150deg, #354648, #18282d 76%);
   border: clamp(2px, 0.29cqw, 4px) solid var(--accent);
   color: var(--accent);
   box-shadow:
-    0 0 0 2px #0c182ed9,
+    0 0 0 2px #233132d9,
     0 3px 5px #000a,
     0 0 13px var(--core);
   animation: breathe 2.7s ease-in-out infinite;
@@ -316,15 +337,15 @@ canvas {
   background: var(--accent);
 }
 .pin.chip {
-  --accent: #70ffe2;
-  --core: #1de4be;
+  --accent: #a6dbc7;
+  --core: #45826e;
 }
 .chip .coin {
   border-radius: 30%;
 }
 .pin.safe {
-  --accent: #87caff;
-  --core: #3587bf;
+  --accent: #adcadd;
+  --core: #597484;
 }
 .safe .coin,
 .locked .coin {
@@ -338,7 +359,7 @@ canvas {
   display: none;
 }
 .pin.locked {
-  --accent: #ceddf6;
+  --accent: #d3dadd;
   --core: #172235;
 }
 .pin.done {
@@ -374,7 +395,7 @@ canvas {
   line-height: 1.25;
   white-space: nowrap;
   color: white;
-  background: #09172cf5;
+  background: #202e32f5;
   padding: 0.38em 0.7em;
   border-radius: 7px;
   border: 1px solid var(--accent);
@@ -394,7 +415,7 @@ canvas {
 }
 .floorNo {
   color: #d6eaff;
-  background: linear-gradient(#223f61, #10203c);
+  background: linear-gradient(#405256, #273c41);
   border: 1px solid #6788aa;
   box-shadow: 0 3px 5px #02102370;
   font-weight: 900;
@@ -408,7 +429,7 @@ canvas {
   place-items: center;
 }
 .floorNo.on {
-  background: linear-gradient(#79ffe0, #32d4b0);
+  background: linear-gradient(#b7ded1, #87bcae);
   color: #092d37;
   border-color: #b0ffec;
 }
@@ -419,7 +440,7 @@ canvas {
   left: 50%;
   transform: translateX(-50%);
   border: 1px solid #6784a5;
-  background: #07162df2;
+  background: #1c3034f2;
   border-radius: 22px;
   font-size: 14px;
   font-weight: bold;
@@ -478,11 +499,11 @@ canvas {
 }
 @keyframes breathe {
   50% {
-    transform: translateY(-6%);
+    transform: translateY(-3%);
     box-shadow:
-      0 0 0 2px #0c182e,
-      0 0 0 6px #fff3,
-      0 0 19px var(--accent);
+      0 0 0 2px #233132,
+      0 0 0 4px #fff2,
+      0 0 8px var(--core);
   }
 }
 .gain {
@@ -513,7 +534,7 @@ canvas {
 }
 footer {
   height: clamp(80px, 10.6vh, 110px);
-  border-top: 1px solid #527299;
+  border-top: 1px solid #506368;
   box-shadow: 0 -4px 20px #04142f85;
 }
 footer button {
@@ -549,12 +570,12 @@ footer button {
   position: relative;
   color: var(--mint);
   overflow: hidden;
-  border-color: #469a9d;
-  background: linear-gradient(#103e50, #0e2e41);
+  border-color: #6e918d;
+  background: linear-gradient(#344e50, #263f40);
 }
 #scan.on {
-  box-shadow: 0 0 16px #19c6ad80;
-  background: #096351;
+  box-shadow: 0 0 16px #8fb5a880;
+  background: #486c62;
 }
 #battery {
   position: absolute;
@@ -565,11 +586,11 @@ footer button {
 }
 #use,
 #resume {
-  background: linear-gradient(#ffdf77, #ffb331);
+  background: linear-gradient(#ecd6b2, #d3af77);
   color: #192a42;
-  border-color: #ffea87;
+  border-color: #f1ddb8;
   box-shadow:
-    0 3px #b47411,
+    0 3px #95744f,
     inset 0 2px #fff5;
 }
 kbd {
@@ -600,8 +621,8 @@ kbd {
   position: absolute;
   background: repeating-linear-gradient(
     120deg,
-    #4be0be 0 7px,
-    #33c9a3 7px 12px
+    #86d1b5 0 7px,
+    #63b297 7px 12px
   );
   border-inline: 2px solid #adffee;
 }
@@ -622,7 +643,7 @@ dialog {
   padding: clamp(17px, 3vw, 34px);
   border-radius: 25px;
   border: 1px solid #6082a7;
-  background: linear-gradient(150deg, #193457, #0a152a);
+  background: linear-gradient(150deg, #30484b, #1e3034);
   box-shadow: 0 30px 90px #0009;
 }
 dialog::backdrop {
@@ -744,11 +765,9 @@ dialog b {
     display: grid;
     align-content: center;
   }
-  #view {
-    background-size: auto, cover;
-  }
+
   #progress {
-    bottom: 5%;
+    bottom: 7px;
     font-size: 13px;
   }
   #toast {
@@ -899,18 +918,8 @@ dialog b {
 #fill.danger {
   background: linear-gradient(#ffa680, #ff5745);
 }
-#view.roomy {
-  background-size:
-    100% 100%,
-    auto calc(100% - 120px);
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-color: #0a1930;
-}
 .roomy #tower {
-  top: auto;
-  bottom: calc(144px - 2vw);
-  transform: translateX(-50%);
+  bottom: 136px;
 }
 .roomy #progress {
   bottom: 97px;
@@ -930,8 +939,8 @@ dialog b {
   align-items: end;
   gap: 1.35vw;
   height: 145px;
-  background: linear-gradient(170deg, #182e4b, #0d1930);
-  border-top: 3px solid #3d5879;
+  background: linear-gradient(170deg, #283c40, #192a2f);
+  border-top: 3px solid #496065;
   padding: 0 2vw 8px;
 }
 #quick button {
