@@ -118,6 +118,14 @@ h1{font-size:clamp(51px,14vw,78px)}[dir=rtl] h1{font-size:12vw}
 .spots b{font-size:.86em;display:grid;place-items:center;width:1.88em;height:1.88em;flex:none}.spots button:disabled{cursor:default}.spots button:disabled b{background:var(--aqua)}
 .gear{color:var(--aqua);font-size:.9em;font-weight:700}
 @media(max-width:670px) and (orientation:portrait) and (min-height:571px){.panel.field{max-height:53dvh}.spots{display:flex;gap:5px}.spots button{flex-direction:column;text-align:center;font-size:.89em;padding:.53em .34em;gap:.3em}.field p{font-size:.95em}}
+
+.segments{display:flex;gap:5px;margin:1.15em 0}.segments i{height:5px;flex:1;border-radius:8px;background:#ffffff2b}.segments .current{background:var(--sun)}.segments .filled{background:var(--aqua)}
+#pins [data-arc]{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#fff8df;width:6px;height:6px;box-shadow:0 0 0 2px #052d34a8}
+#pins [data-arc="1"]{background:#72fbb3;width:18px;height:18px;border:3px solid #11342f}
+#pins #handle{touch-action:none;width:48px;height:48px;min-height:0;background:var(--sun);padding:0;color:var(--ink);font-size:24px;cursor:grab;border:2px solid white;box-shadow:0 0 0 6px #ffffff54,0 3px 14px #0006}
+#pins #handle:active{cursor:grabbing}
+.service .gear{margin-bottom:.48em}.service .progress i{background:linear-gradient(90deg,#eeaa47,#acf5d5)}
+@media(max-height:570px){.service .segments{margin:.6em 0}.service button{min-height:38px}}
 </style>
 <body><img id="noura" hidden src="data:image/png;base64,NOURAMAP"><img id="crowns" hidden src="data:image/png;base64,CROWNS"><canvas id="sea"></canvas><section id="home"></section>
 <main hidden id="game"><div id="lens" hidden></div><div class="bar"></div><div id="notice" role="status" hidden></div><div id="pad"></div><div id="bearing"></div><div hidden id="beacon" aria-hidden="true"></div><div id="pins"></div><article class="panel" hidden></article></main>

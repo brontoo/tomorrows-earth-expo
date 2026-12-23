@@ -1,3 +1,4 @@
+import { solarStation, ringSpanner } from "./solar.js";
 import * as T from "three";
 import {
   V,
@@ -64,86 +65,6 @@ function scoop(parent, x, y, z) {
   bake(net);
   return net;
 }
-function pump(g) {
-  for (let s of [-1, 1]) {
-    cyl(g, bark, s * 0.69, 0.21, 0, 0.065, 0.08, 0.93);
-    cyl(g, steel, s * 0.69, 0.53, 0, 0.072, 0.072, 0.08);
-  }
-  box(g, deep, 0, 0.29, 0, 1.63, 0.15, 0.79, 0.04);
-  box(g, 0x33837c, 0, 0.68, 0, 1.21, 0.71, 0.48, 0.08);
-  box(g, 0xede5c9, 0, 0.68, 0.23, 1.14, 0.62, 0.068, 0.03);
-  const pv = group(g, 0, 1.17, 0);
-  pv.rotation.x = 0.38;
-  box(pv, steel, 0, 0, 0, 1.6, 0.077, 0.94, 0.026);
-  for (let j = -3; j <= 3; j++)
-    for (let k of [-1, 0, 1])
-      box(pv, 0x143966, j * 0.218, 0.042, k * 0.294, 0.207, 0.018, 0.282);
-  for (let x of [-0.56, -0.1]) {
-    tube(
-      g,
-      steel,
-      [
-        [x, 0.03, 0.46],
-        [x, 0.49, 0.46],
-        [x, 0.68, 0.425],
-        [x, 0.68, 0.24],
-      ],
-      0.061,
-    );
-    cyl(g, deep, x, 0.48, 0.46, 0.079, 0.079, 0.072);
-  }
-  const nut = cyl(g, bronze, -0.56, 0.56, 0.46, 0.104, 0.104, 0.098, 6);
-  box(g, deep, 0.37, 0.67, 0.28, 0.24, 0.37, 0.055, 0.02);
-  const lever = box(g, red, 0.37, 0.67, 0.33, 0.15, 0.23, 0.097, 0.03);
-  const lamp = blob(g, red, 0.11, 0.87, 0.28, 0.049, 0.049, 0.023);
-  const flow = group(g, -0.1, 0.13, 0.46);
-  for (let j = 0; j < 3; j++) {
-    const r = hoop(
-      flow,
-      new T.MeshBasicMaterial({
-        color: 0xeafffc,
-        transparent: true,
-        depthWrite: false,
-      }),
-      0,
-      0,
-      0,
-      1,
-      0.018,
-    );
-    r.rotation.x = -PI / 2;
-  }
-  // Flanged outlet and pump housing
-  for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 2; j++) {
-      const x = 0.025 + i * 0.061;
-      box(g, deep, x, 0.532 + j * 0.054, 0.27, 0.04, 0.023, 0.011);
-    }
-  for (let s of [-1, 1])
-    for (let j of [0.4, 0.951])
-      blob(g, steel, s * 0.516, j, 0.27, 0.021, 0.021, 0.012);
-  for (let j = -3; j <= 3; j++)
-    for (let k of [-1, 0, 1])
-      box(pv, 0x6595b2, j * 0.218, 0.052, k * 0.294, 0.003, 0.003, 0.282);
-
-  bake(pv);
-  return (n, time, dial) => {
-    lever.rotation.x = n === 1 || n === 2 ? -0.49 : 0.49;
-    nut.rotation.y = n >= 2 ? dial * PI * 0.61 : 0;
-    lamp.material = n === 3 ? green : n ? off : warning;
-    flow.visible = n === 3;
-    flow.position.y = 0.027;
-    flow.children.forEach((circle, i) => {
-      const cycle = (time * 0.84 + i / 3) % 1;
-      circle.scale.setScalar(0.09 + cycle * 0.39);
-      circle.material.opacity = 0.8 * (1 - cycle);
-      circle.position.z = cycle * 0.194;
-    });
-  };
-}
-const green = new T.MeshBasicMaterial({ color: 0x80ff96 }),
-  warning = new T.MeshBasicMaterial({ color: 0xff6345 }),
-  off = new T.MeshStandardMaterial({ color: deep });
 function rescue(g) {
   const turtle = group(g, 0, 0.084, 0),
     flippers = [],
@@ -266,7 +187,7 @@ function rescue(g) {
   };
 }
 
-export function shoreline(scene) {
+export function shoreline(scene, hull) {
   const landings = stops.map(({ point, yaw }) => {
     const g = group(scene, point.x, 0, point.z);
     g.rotation.y = yaw;
@@ -319,18 +240,10 @@ export function shoreline(scene) {
     );
   blob(roots, 0x8dae40, 0.58, 0.18, 0.21, 0.16, 0.035, 0.064).rotation.z = 0.25;
   const wrench = group(roots, 0, 0.16, 0.28);
-  wrench.rotation.z = -0.37;
-  box(wrench, steel, 0, 0.207, 0, 0.05, 0.36, 0.038, 0.012);
-  box(wrench, bronze, 0, 0.114, 0, 0.073, 0.216, 0.063, 0.018);
-  mesh(
-    wrench,
-    new T.TorusGeometry(0.063, 0.023, 8, 24, 4.63),
-    steel,
-    0,
-    0.416,
-    0,
-  ).rotation.z = 2.36;
-  const repair = pump(station),
+  const found = ringSpanner(wrench);
+  found.position.set(0.098, 0.37, 0);
+  found.rotation.z = -1.89;
+  const repair = solarStation(station, hull),
     release = rescue(channel);
   cyl(post, bark, 0, 0.45, 0, 0.145, 0.17, 1.43, 18);
   cyl(post, bronze, 0, 1.125, 0, 0.149, 0.149, 0.095, 18);
@@ -496,7 +409,7 @@ export function shoreline(scene) {
   };
   let step, has, reduce, time;
 
-  return (field, clock, studying, reduced = false) => {
+  return (field, clock, studying, reduced = false, closeUp = false) => {
     step = field.step;
     time = clock;
     reduce = reduced;
@@ -505,7 +418,7 @@ export function shoreline(scene) {
     wrench.visible = grab < 1;
     wrench.position.y = 0.16 + 0.58 * grab;
     wrench.rotation.z = -0.37 + 0.37 * grab;
-    repair(step > 1 ? 3 : step === 1 ? field.hits.length : 0, time, ease(1, 0));
+    repair(field, time, closeUp && step === 1, reduced);
     const lift = ease(2, 0);
     kit.visible = lift < 1;
     kit.position.y = 0.75 + 0.43 * lift;

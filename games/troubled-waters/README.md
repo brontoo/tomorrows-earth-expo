@@ -1,4 +1,4 @@
-# Troubled Waters · 0.6.0
+# Troubled Waters · 0.7.0
 
 The Seven Emirates · Abu Dhabi · Mangrove Guardians · Mission 01
 
@@ -10,12 +10,25 @@ The four activities follow the original Abu Dhabi journal in order. The eight st
 
 | Search | Restoration |
 | --- | --- |
-| Find the waterproof wrench in the roots at Tidal Sandbar | At Filtration Bank switch off the solar pump, tighten the joint and restart it |
+| Find the waterproof wrench in the roots at Tidal Sandbar | At Filtration Bank isolate the pump, seat the coupling, tighten it, restart and check the flow |
 | Recover the cutters from the wooden post at Eastern Creek | Call the rescue team and guide them to the two loops outside the turtle’s flippers |
 | Open the old crate at Filtration Bank to get the scoop net | Remove the bottle and cup from Eastern Creek, leaving the breathing roots intact |
 | Collect two healthy seedlings at Nursery Point | Plant both in the ranger-marked mud pockets |
 
 Use **Back to kayak** or Esc to leave an unfinished activity. Collected items and partial work remain available during this run. The journal tracks tasks and the current tool. Each completed restoration fills one quarter of the task bar. This records work completed. It does not measure ecological health. Buoy A becomes available after planting. The separate inlet investigation still requires evidence from both buoys and a follow-up visit.
+
+### Filtration Bank
+
+The camera cuts from the kayak to Noura on the service platform. The kayak is moored beside her. She has a fixed stance on the platform. Boarding and walking are outside this scene.
+
+1. Look for the drip at the joint. Select the red switch to stop the simulated pump.
+2. Select the coupling. Noura seats it against the seal and fits the ring spanner.
+3. Drag the gold handle down to the green mark. Alternatively tap the handle, select **Turn wrench 15°**, or press **E** or **Down** four times. You can leave and resume a partial turn. The 60° target is specific to this puzzle.
+4. Once Noura removes the tool, restart the pump. Watch the gauge and return stream. Select the observation the evidence supports to log the repair. Flow alone cannot establish whether the water is safe to drink.
+
+The red switch and coupling are part of a classroom simulation. Only trained staff should service real pumps. The later turbidity study is a separate activity.
+
+The service scene uses the same face, garments, arm geometry and hull as the paddling scene. In solar.js the grip, collar and wrench share a pivot and angle. The pose solver keeps both arm segments at their modelled lengths. The service-test.js checks exercise 1,205 pose samples, the power and tool sequence, partial turns, reduced motion and replay. The bilingual cue check covers the observation question and the transition to the other restoration sites and water investigation.
 
 ## Tidal Light · interactive music
 

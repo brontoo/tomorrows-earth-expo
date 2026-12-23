@@ -64,63 +64,7 @@ export function craft(scene) {
   blades(paddle);
   let arms = [];
   for (let s of [-1, 1]) {
-    // One grip frame for each hand. Knuckles curl around the shaft, and the
-    // opposed thumb wraps onto its lower face.
-    const grip = group(paddle, s * 0.307, 0, 0);
-    blob(grip, skin, 0, 0.004, 0.012, 0.035, 0.026, 0.023, 3);
-    for (let i = 0; i < 4; i++) {
-      let x = s * (-0.022 + i * 0.0145);
-      let k = 1 - 0.081 * Math.abs(i - 1);
-      tube(
-        grip,
-        skin,
-        [
-          [x, 0.009, 0.019],
-          [x, 0.021, 0.004],
-          [x, 0.018, -0.008],
-          [x, 0.009, -0.017],
-          [x, -0.008 * k, -0.017],
-        ],
-        0.0078 * k,
-      );
-      blob(grip, skin, x, -0.008 * k, -0.017, 0.0077 * k, 0.008, 0.007, 2);
-    }
-    tube(
-      grip,
-      skin,
-      [
-        [-s * 0.019, 0.005, 0.021],
-        [-s * 0.027, -0.011, 0.01],
-        [-s * 0.022, -0.017, -0.003],
-        [-s * 0.01, -0.017, -0.009],
-      ],
-      0.01,
-    );
-    let hand = V(),
-      elbow = V(),
-      a = rod(boat, sleeve, V(), V(0, 1, 0), 0.042, 0.03, 16),
-      b = rod(boat, sleeve, V(), V(0, 1, 0), 0.034, 0.023, 16),
-      c = blob(boat, sleeve, 0, 0, 0, 0.034, 0.033, 0.034, 2),
-      d = blob(boat, sleeve, 0, 0, 0, 0.042, 0.042, 0.042, 3);
-    cuff(a, sleeve, false);
-    cuff(b, sleeve, true, skin);
-    arms.push({
-      s,
-      a,
-      b,
-      c,
-      d,
-      hand,
-      elbow,
-      grip,
-      tip: V(),
-      inWater: false,
-      previous: V(),
-      local: V(),
-      drips: [],
-      ready: false,
-      next: 0,
-    });
+    arms.push(makeArm(boat, paddle, s, skin, sleeve));
   }
   const ao =
     typeof document === "undefined"
@@ -360,4 +304,65 @@ export function craft(scene) {
     return load;
   }
   return { boat, hull, pose, arms, torso, head, paddle, driveState, reset, ao };
+}
+
+// The service platform and kayak share the same sleeves, hands and grip dimensions.
+export function makeArm(boat, paddle, s, skin, sleeve) {
+  // One grip frame for each hand. Knuckles curl around the shaft, and the
+  // opposed thumb wraps onto its lower face.
+  const grip = group(paddle, s * 0.307, 0, 0);
+  blob(grip, skin, 0, 0.004, 0.012, 0.035, 0.026, 0.023, 3);
+  for (let i = 0; i < 4; i++) {
+    let x = s * (-0.022 + i * 0.0145);
+    let k = 1 - 0.081 * Math.abs(i - 1);
+    tube(
+      grip,
+      skin,
+      [
+        [x, 0.009, 0.019],
+        [x, 0.021, 0.004],
+        [x, 0.018, -0.008],
+        [x, 0.009, -0.017],
+        [x, -0.008 * k, -0.017],
+      ],
+      0.0078 * k,
+    );
+    blob(grip, skin, x, -0.008 * k, -0.017, 0.0077 * k, 0.008, 0.007, 2);
+  }
+  tube(
+    grip,
+    skin,
+    [
+      [-s * 0.019, 0.005, 0.021],
+      [-s * 0.027, -0.011, 0.01],
+      [-s * 0.022, -0.017, -0.003],
+      [-s * 0.01, -0.017, -0.009],
+    ],
+    0.01,
+  );
+  let hand = V(),
+    elbow = V(),
+    a = rod(boat, sleeve, V(), V(0, 1, 0), 0.042, 0.03, 16),
+    b = rod(boat, sleeve, V(), V(0, 1, 0), 0.034, 0.023, 16),
+    c = blob(boat, sleeve, 0, 0, 0, 0.034, 0.033, 0.034, 2),
+    d = blob(boat, sleeve, 0, 0, 0, 0.042, 0.042, 0.042, 3);
+  cuff(a, sleeve, false);
+  cuff(b, sleeve, true, skin);
+  return {
+    s,
+    a,
+    b,
+    c,
+    d,
+    hand,
+    elbow,
+    grip,
+    tip: V(),
+    inWater: false,
+    previous: V(),
+    local: V(),
+    drips: [],
+    ready: false,
+    next: 0,
+  };
 }
