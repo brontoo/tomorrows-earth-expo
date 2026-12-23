@@ -21,6 +21,7 @@ export const stations = [
   y,
   save,
   speed,
+  duration: { ac: 1.6, blinds: 1.8, sync: 2 }[id] || 0,
   hidden: ["blinds", "strip"].includes(id),
   safe: ["exit", "server"].includes(id),
 }));
@@ -113,6 +114,7 @@ function finish(s, n) {
   s.misses[n.id] = 0;
   if (n.id === "chip") {
     tell(s, "chip", n.id);
+    if (unlocked(s)) tell(s, "ready", "sync");
     return;
   }
   s.pressure = Math.max(8, s.pressure - 12);
@@ -132,6 +134,7 @@ function finish(s, n) {
   if (unlocked(s)) tell(s, "ready", "sync");
 }
 function lock(s) {
+  if (s.cal.node.duration) return tell(s, "hold", s.cal.node.id);
   const { node: n, needle, half } = s.cal;
   s.cal = null;
   if (Math.abs(needle - 0.5) <= half) {
@@ -168,6 +171,9 @@ function interact(s, n) {
   }
   s.cal = {
     node: n,
+    pressing: false,
+    reach: 0,
+    elapsed: 0,
     needle: 0.04,
     half: Math.max(0.13, n.speed * 0.11),
     dir: 1,
@@ -176,7 +182,15 @@ function interact(s, n) {
 }
 // Click-to-walk and direct controls share proximity checks and the stair path.
 export function command(s, cmd, arg) {
+  if (cmd === "lift") {
+    if (s.cal) s.cal.pressing = false;
+    return;
+  }
   if (s.paused || s.end) return;
+  if (cmd === "press") {
+    if (s.cal?.node.duration) s.cal.pressing = true;
+    return;
+  }
   if (cmd === "release") {
     s.held = 0;
     return;
@@ -216,6 +230,14 @@ export function command(s, cmd, arg) {
     s.trip = destination(n);
     return;
   }
+  if (cmd === "floor") {
+    const to = (s.stairs?.to ?? s.f) + arg;
+    if (to < 0 || to > 2) return tell(s, "limit");
+    s.cal = null;
+    s.held = 0;
+    s.trip = { f: to, x: landing - 47 };
+    return;
+  }
   s.cal = null;
   if (cmd === "walk") {
     s.trip = null;
@@ -223,10 +245,7 @@ export function command(s, cmd, arg) {
     return;
   }
   s.held = 0;
-  if (cmd === "floor") {
-    const to = (s.stairs?.to ?? s.f) + arg;
-    if (to >= 0 && to <= 2) s.trip = { f: to, x: landing - 47 };
-  } else if (cmd === "point")
+  if (cmd === "point")
     s.trip = { f: clamp(arg.f, 0, 2), x: clamp(arg.x, 116, landing) };
 }
 function destination(n) {
@@ -331,6 +350,19 @@ export function tick(s, dt) {
   }
   if (s.cal) {
     const c = s.cal;
+    if (c.node.duration) {
+      // Partial work survives a release at this station. A new route cancels it.
+      c.reach = clamp(c.reach + (c.pressing ? dt : -dt) / 0.32);
+      if (!c.pressing) return;
+      c.elapsed = Math.min(c.node.duration, c.elapsed + dt);
+      if (c.elapsed >= c.node.duration - 1e-8) {
+        s.cal = null;
+        s.gesture = { n: c.node, t: 0.38, applied: true };
+        tell(s, "hit", c.node.id);
+        finish(s, c.node);
+      }
+      return;
+    }
     c.needle += c.dir * c.node.speed * dt;
     if (c.needle > 1 || c.needle < 0) {
       c.dir *= -1;

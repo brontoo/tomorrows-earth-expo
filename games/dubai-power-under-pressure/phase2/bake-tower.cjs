@@ -12,10 +12,11 @@ const scene=new T.Scene(),actor=investigator(scene);
 const cam=new T.OrthographicCamera(-.755,.755,1.76,-.254,.01,12);
 cam.position.set(0,0,5);
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-renderer.setSize(192,256);
+// Render at twice the atlas resolution to preserve cloth and facial detail.
+renderer.setSize(384,512);
 const light=(color,int,x,y,z)=>{const l=new T.DirectionalLight(color,int);l.position.set(x,y,z);scene.add(l)};
-scene.add(new T.HemisphereLight(0xfff8eb,0xcdddfa,1.75));
-light(0xffe1b4,2.5,4,5,4);light(0xffc582,3,-3,4,-3);light(0x96eaff,1.4,-4,1,2);
+scene.add(new T.HemisphereLight(0xfff8eb,0xcdddfa,1.32));
+light(0xffebd3,2.1,4,5,4);light(0xffc582,3,-3,4,-3);light(0xb1e2ff,1.1,-4,1,2);
 const walk=lobbyRoute(),stairs=stairRoute();
 window.pose=(mode,k,clock)=>{
  const step=2*k, idx=Math.floor(step), u=step-idx;
@@ -77,6 +78,7 @@ window.pose=(mode,k,clock)=>{
       sheet.height = 256 * 16;
       const ctx = sheet.getContext("2d"),
         parts = {};
+      ctx.imageSmoothingQuality = "high";
       let frame = 0;
       for (const [name, n] of Object.entries({
         idle: 20,
@@ -99,11 +101,17 @@ window.pose=(mode,k,clock)=>{
             frame * 0.04
           );
           await img.decode();
-          ctx.drawImage(img, (frame % 12) * 192, Math.floor(frame / 12) * 256);
+          ctx.drawImage(
+            img,
+            (frame % 12) * 192,
+            Math.floor(frame / 12) * 256,
+            192,
+            256
+          );
           frame++;
         }
       }
-      return [parts, sheet.toDataURL("image/webp", 0.95).split(",")[1]];
+      return [parts, sheet.toDataURL("image/webp", 0.99).split(",")[1]];
     });
     fs.writeFileSync(
       "../tower/assets/noura.webp",

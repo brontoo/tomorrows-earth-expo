@@ -56,6 +56,14 @@
           <div id="pins"></div>
           <div id="effects"></div>
         </div>
+        <aside id="goalCard">
+          <i data-icon="bolt"></i>
+          <div>
+            <small id="goalText"></small><strong dir="ltr">2.66 kW</strong>
+          </div>
+          <b id="saved" dir="ltr"></b>
+          <div class="rail"><div id="goalFill"></div></div>
+        </aside>
         <div id="quick"></div>
         <aside id="toast" role="status" hidden></aside>
         <div id="progress">
@@ -76,6 +84,7 @@
         <div id="precision" hidden>
           <b id="target"></b>
           <div class="track">
+            <div id="charge"></div>
             <span id="zone"></span>
             <div id="needle"></div>
           </div>
@@ -90,6 +99,38 @@
         </div>
       </footer>
     </main>
+    <dialog id="brief" aria-labelledby="mission">
+      <div class="briefGrid">
+        <div class="portrait">
+          <img src="PORTRAIT" alt="" />
+          <div class="badge">
+            <i data-icon="bolt"></i>
+            <div><strong id="name"></strong><small id="role"></small></div>
+          </div>
+        </div>
+        <div class="orders">
+          <div class="region">
+            <small id="briefRegion"></small><button id="language"></button>
+          </div>
+          <h1 id="mission"></h1>
+          <p id="intro"></p>
+          <div class="goal" dir="ltr">
+            <i data-icon="gauge"></i><span>4.02 kW</span
+            ><i data-icon="right"></i><b>2.66 kW</b
+            ><span class="duration"><i data-icon="clock"></i>04:00</span>
+          </div>
+          <ol id="steps"></ol>
+          <div class="protection">
+            <i data-icon="shield"></i><span id="protect"></span>
+          </div>
+          <div class="launch">
+            <button id="start" autofocus disabled>
+              <span id="begin"></span><i data-icon="right"></i></button
+            ><a id="back" href="../uae-eco-missions/index.html"></a>
+          </div>
+        </div>
+      </div>
+    </dialog>
     <dialog id="modal">
       <div id="content"></div>
       <div id="choices">

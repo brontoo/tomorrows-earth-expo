@@ -32,6 +32,7 @@ const js = esbuild.buildSync({
   },
 }).outputFiles[0].text;
 const html = text("index.html")
+  .replace("PORTRAIT", () => data("engineer.webp"))
   .replace("/*FONTS*/", () => fonts)
   .replace("/*STYLE*/", () =>
     text("style.css").replace("SKYURL", data("street.png"))

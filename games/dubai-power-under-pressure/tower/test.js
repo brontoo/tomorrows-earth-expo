@@ -31,6 +31,24 @@ function visit(s, id, dt = 1 / 60) {
   assert.equal(nearest(s)?.id, id);
   if (id !== "chip") {
     assert.equal(s.cal.node.id, id);
+    if (s.cal.node.duration) {
+      const duration = s.cal.node.duration;
+      command(s, "use");
+      assert(!s.cal.pressing && !s.done.has(id));
+      command(s, "press");
+      advance(s, duration / 2, dt);
+      command(s, "lift");
+      const retained = s.cal.elapsed;
+      advance(s, 0.4, dt);
+      assert.equal(s.cal.elapsed, retained);
+      assert(!s.done.has(id));
+      command(s, "press");
+      advance(s, duration / 2, dt);
+      assert(s.done.has(id));
+      command(s, "lift");
+      advance(s, 0.6, dt);
+      return;
+    }
     until(s, () => Math.abs(s.cal.needle - 0.5) < 0.04, dt);
     command(s, "use");
   }
@@ -129,3 +147,19 @@ assert.equal(s.trip.n.id, "lights");
 until(s, () => s.cal);
 assert.equal(s.cal.node.id, "lights");
 console.log("Passed immediate chip-to-corridor selection.");
+
+s = shift();
+command(s, "node", "ac");
+until(s, () => s.cal);
+command(s, "press");
+advance(s, 0.6);
+s.paused = true;
+command(s, "lift");
+s.paused = false;
+advance(s, 3);
+assert(!s.done.has("ac") && !s.cal.pressing);
+command(s, "node", "lights");
+assert(!s.cal);
+until(s, () => s.cal);
+assert(!s.done.has("ac") && !s.cal.pressing && s.shields === 3);
+console.log("Passed partial holds, release, pause and route cancellation.");

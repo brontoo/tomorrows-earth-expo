@@ -1048,3 +1048,535 @@ dialog b {
     opacity: 0.48;
   }
 }
+
+/* Shift briefing */
+#brief {
+  width: min(925px, 94vw);
+  max-width: none;
+  padding: 0;
+  border: 1px solid #aec4b782;
+  background: radial-gradient(ellipse at 40% 0%, #345052, #1b3035 67%);
+  box-shadow:
+    0 28px 80px #041a21aa,
+    inset 0 1px #fcfff12a;
+}
+#brief::backdrop {
+  background: #0e2026b3;
+  backdrop-filter: blur(7px) saturate(0.78);
+}
+.briefGrid {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+}
+.portrait {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #26454a;
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 23%;
+  z-index: -1;
+}
+.badge {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 80px 8% 8%;
+  background: linear-gradient(#172b2e00, #132427d9 68%, #132427fa);
+}
+.badge strong {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+.badge i {
+  background: linear-gradient(135deg, #fff2cf, #d29d55);
+  color: #23383a;
+  clip-path: polygon(50% 0, 98% 23%, 98% 75%, 50% 100%, 2% 75%, 2% 23%);
+  width: 44px;
+  height: 49px;
+  font-size: 24px;
+}
+.badge svg {
+  fill: currentColor;
+}
+.badge small {
+  font-size: 12px;
+  color: #f5ddb5;
+}
+.orders {
+  padding: clamp(20px, 2.7vw, 40px);
+  align-self: center;
+}
+.region,
+.goal,
+.launch,
+.protection,
+.duration,
+#steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.region {
+  justify-content: space-between;
+}
+.region small {
+  font-size: 12px;
+  color: var(--gold);
+  letter-spacing: 0.16em;
+}
+#language {
+  font-size: 14px;
+  min-height: 35px;
+  padding: 0 15px;
+}
+#mission {
+  color: #fffaf0;
+  letter-spacing: -0.046em;
+  font-size: clamp(27px, 3vw, 41px);
+  line-height: 1.13;
+  margin: 12px 0;
+}
+#intro {
+  color: #d3e0df;
+  font-size: clamp(15px, 1.24vw, 18px);
+  line-height: 1.45;
+  margin: 0;
+}
+.goal {
+  margin: 21px 0;
+  padding: 14px 0;
+  border-block: 1px solid #bdd8d333;
+  color: #ccdadb;
+  font-weight: 700;
+  font-size: clamp(15px, 1.39vw, 20px);
+  gap: 10px;
+  white-space: nowrap;
+}
+.goal i:first-child,
+.duration {
+  color: var(--gold);
+}
+.duration {
+  margin-left: auto;
+  gap: 7px;
+}
+.duration svg {
+  width: 1.12em;
+}
+#steps {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+  display: grid;
+  gap: 13px;
+  font-size: clamp(14px, 1.13vw, 17px);
+  line-height: 1.38;
+}
+#steps i {
+  width: 36px;
+  height: 36px;
+  background: #83cfbc18;
+  color: var(--mint);
+  border-radius: 10px;
+  border: 1px solid #8cbeb343;
+}
+#steps li:nth-child(2) i {
+  color: var(--gold);
+  background: #cdb38414;
+  border-color: #cdaf7b44;
+}
+.protection {
+  font-size: 14px;
+  margin: 17px 0 0;
+  color: #c8dbe4;
+  gap: 8px;
+}
+.protection i {
+  width: 36px;
+}
+.launch {
+  margin-top: 24px;
+  gap: 24px;
+}
+#start {
+  min-height: 52px;
+  min-width: 54%;
+  border: 1px solid #ffedc8;
+  background: linear-gradient(170deg, #f7e1b9, #dcb579);
+  color: #1a3033;
+  box-shadow:
+    inset 0 2px #fff4,
+    0 3px #9d7442,
+    0 6px 18px #0f252955;
+  font-size: 17px;
+  gap: 15px;
+}
+#start:disabled {
+  opacity: 0.55;
+}
+#back {
+  font-size: 14px;
+  color: #d4e5e3;
+}
+#back:hover {
+  text-decoration: underline;
+}
+[dir="rtl"] #start i {
+  transform: scaleX(-1);
+}
+[dir="rtl"] #mission,
+[dir="rtl"] .region small {
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+#use {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+#use.durationTask {
+  color: #13322e;
+  background: linear-gradient(#c7ebde, #90cdb9);
+  border-color: #d5f9ea;
+  box-shadow:
+    0 3px #618e82,
+    inset 0 1px white;
+}
+#use.pressing {
+  scale: 0.96;
+  filter: brightness(1.04);
+  box-shadow: 0 0 19px #b2ffdc55;
+}
+#charge,
+.durationTask #needle,
+.durationTask #zone {
+  display: none;
+}
+.durationTask .track {
+  overflow: hidden;
+  background: #14272b;
+  box-shadow: 0 0 0 1px #829d9b;
+}
+.durationTask #charge {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    120deg,
+    #9bdbc1 0 9px,
+    #82c5ad 9px 16px
+  );
+  border-radius: 8px;
+}
+.pin .coin {
+  background: radial-gradient(ellipse at 44% 0%, #526364, #1b3036 65%);
+  box-shadow:
+    inset 0 1px 3px #ffffff45,
+    0 0 0 2px #1b3136e0,
+    0 4px 6px #19150e77,
+    0 0 13px var(--core);
+}
+.pin.done .coin {
+  background: linear-gradient(#4e9884, #1e5a54);
+}
+.pin.target .coin {
+  box-shadow:
+    0 0 0 2px #253638,
+    0 0 0 5px #fff3c654,
+    0 5px 13px #0d2026ac;
+}
+.pin.safe .coin {
+  background: linear-gradient(#475963, #2c404e);
+}
+.pin .tag {
+  pointer-events: none;
+}
+@media (max-width: 850px) {
+  .briefGrid {
+    grid-template-columns: 35% 1fr;
+  }
+  .orders {
+    padding: 20px;
+  }
+  #steps {
+    gap: 10px;
+  }
+  .goal {
+    margin: 14px 0;
+    padding: 11px 0;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .briefGrid {
+    display: block;
+  }
+  .portrait {
+    height: clamp(103px, 22dvh, 200px);
+  }
+  .portrait img {
+    object-position: 50% 19%;
+  }
+  .badge {
+    padding: 40px 5% 10px;
+    gap: 8px;
+  }
+  .badge strong {
+    font-size: 20px;
+  }
+  .badge i {
+    font-size: 15px;
+    width: 30px;
+    height: 34px;
+  }
+  .badge small {
+    font-size: 9px;
+  }
+  .orders {
+    padding: 14px 5% 21px;
+  }
+  #mission {
+    font-size: clamp(21px, 6.5vw, 29px);
+    margin: 6px 0;
+  }
+  #steps {
+    font-size: 14px;
+  }
+  #steps i,
+  .protection i {
+    width: 30px;
+    height: 30px;
+  }
+  .protection {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .goal {
+    gap: 6px;
+    font-size: clamp(13px, 4vw, 16px);
+  }
+  .goal > i:first-child {
+    display: none;
+  }
+  .launch {
+    gap: 16px;
+    margin-top: 12px;
+  }
+  #start {
+    min-height: 45px;
+    font-size: 15px;
+    gap: 8px;
+  }
+  #language {
+    min-height: 30px;
+  }
+  #intro {
+    font-size: 14px;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .briefGrid {
+    grid-template-columns: 30% 1fr;
+  }
+  .orders {
+    padding: 10px 18px 13px;
+  }
+  #mission {
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  #intro,
+  #steps,
+  .goal,
+  #back,
+  .protection {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  #language {
+    min-height: 27px;
+    font-size: 12px;
+  }
+  .goal {
+    padding: 7px 0;
+    margin: 8px 0;
+  }
+  #steps {
+    gap: 5px;
+  }
+  #steps i,
+  .protection i {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+  .protection {
+    margin-top: 5px;
+  }
+  .launch {
+    margin-top: 8px;
+  }
+  #start {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .badge strong {
+    font-size: 18px;
+  }
+  .badge small {
+    font-size: 9px;
+  }
+  .badge i {
+    display: none;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .portrait {
+    height: 92px;
+  }
+  .portrait img {
+    object-position: 50% 18%;
+  }
+  .orders {
+    padding: 8px 4.5% 15px;
+  }
+  #steps {
+    gap: 5px;
+  }
+  #steps,
+  #intro,
+  .protection {
+    font-size: 12px;
+  }
+  .goal {
+    padding: 7px 0;
+    margin: 8px 0;
+  }
+}
+.pin.meter .coin::after {
+  content: "";
+  position: absolute;
+  inset: -27%;
+  border-radius: 50%;
+  background: conic-gradient(#9ceaca var(--done), #213639bf 0);
+  mask: radial-gradient(circle, transparent 58%, black 60%);
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .portrait img {
+    object-position: 50% 11%;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .portrait {
+    height: clamp(100px, 20dvh, 130px);
+  }
+  .portrait img {
+    object-position: 50% 14%;
+  }
+  .badge {
+    padding: 10px 4%;
+    background: linear-gradient(0deg, #162f35a6, transparent);
+  }
+  .badge i {
+    display: none;
+  }
+  .badge strong,
+  .badge small {
+    text-shadow: 0 2px 3px #172e35;
+  }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  #brief {
+    max-height: 98dvh;
+  }
+  .orders {
+    padding: 7px 12px 10px;
+  }
+  #mission {
+    font-size: 19px;
+  }
+  .region small,
+  #intro,
+  #steps,
+  .goal,
+  #back,
+  .protection {
+    font-size: 12px;
+  }
+  .goal {
+    margin: 5px 0;
+    padding: 4px 0;
+  }
+  #steps {
+    gap: 3px;
+  }
+  #steps i,
+  .protection i {
+    width: 22px;
+    height: 22px;
+  }
+  .launch {
+    margin-top: 5px;
+  }
+}
+.pin.attending {
+  translate: 0 var(--clearance);
+}
+.pin.attending .coin {
+  scale: 0.9;
+}
+.pin.attending:focus-visible {
+  outline: none;
+}
+.pin.attending:focus-visible .coin {
+  border-color: white;
+}
+.pin.attending .tag {
+  bottom: 98%;
+}
+#goalCard {
+  display: none;
+}
+.skyGoal #goalCard {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  top: 22px;
+  background: linear-gradient(115deg, #33494c, #1c3034);
+  padding: 12px 18px 15px;
+  border: 1px solid #ccd9cb;
+  border-radius: 16px;
+  box-shadow: 0 8px 16px #1b303622;
+  width: min(86vw, 380px);
+  overflow: hidden;
+}
+#goalCard i {
+  color: var(--gold);
+  font-size: 20px;
+}
+#goalCard small {
+  font-size: 10px;
+}
+#goalCard b {
+  margin-inline-start: auto;
+  color: var(--mint);
+}
+.rail {
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: #52656a;
+}
+#goalFill {
+  height: 100%;
+  background: var(--mint);
+  transition: width 0.5s;
+}

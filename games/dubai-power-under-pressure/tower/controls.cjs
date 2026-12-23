@@ -1,0 +1,238 @@
+// Run after npm run build. Set SHOTS to an existing directory for screenshots.
+const { chromium } = require("playwright"),
+  fs = require("node:fs"),
+  assert = require("node:assert/strict");
+async function play(browser, mobile) {
+  const page = await browser.newPage({
+    viewport: mobile
+      ? { width: 390, height: 844 }
+      : { width: 1440, height: 900 },
+    hasTouch: mobile,
+  });
+  const input = await page.context().newCDPSession(page);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message.slice(0, 200)));
+  await page.addInitScript(() => {
+    // Keep browser events native and advance only the game clock.
+    let cb,
+      now = 0;
+    window.requestAnimationFrame = f => {
+      cb = f;
+    };
+    window.step = seconds => {
+      if (!now) now = performance.now();
+      const frames = Math.ceil(seconds * 12);
+      for (let i = 0; i < frames; i++) cb((now += (seconds * 1000) / frames));
+    };
+  });
+  await page.route("http://localhost:8789/", r =>
+    r.fulfill({
+      contentType: "text/html",
+      body: fs.readFileSync("dist/index.html"),
+    })
+  );
+  await page.goto("http://localhost:8789/");
+  await page.waitForFunction(
+    () => !document.querySelector("#start").disabled,
+    undefined,
+    { polling: 40, timeout: 5000 }
+  );
+  const step = t => page.evaluate(t => step(t), t);
+  const el = sel => page.locator(sel);
+  const center = async sel => {
+    const r = await el(sel).boundingBox();
+    assert(r, sel + " missing");
+    const x = r.x + r.width / 2,
+      y = r.y + r.height / 2;
+    assert(
+      await el(sel).evaluate(
+        (btn, { x, y }) => btn.contains(document.elementFromPoint(x, y)),
+        { x, y }
+      ),
+      sel + " blocked"
+    );
+    return { x, y };
+  };
+  const tap = async sel => {
+    const { x, y } = await center(sel);
+    if (mobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+  };
+  const down = async sel => {
+    const { x, y } = await center(sel);
+    if (mobile)
+      await input.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      });
+    else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+    }
+  };
+  const up = async (cancel = false) => {
+    if (mobile)
+      await input.send("Input.dispatchTouchEvent", {
+        type: cancel ? "touchCancel" : "touchEnd",
+        touchPoints: [],
+      });
+    else await page.mouse.up();
+  };
+  const shot = async name => {
+    if (process.env.SHOTS)
+      await page.screenshot({
+        path:
+          process.env.SHOTS + "/" + (mobile ? "phone" : "desk") + name + ".jpg",
+        quality: 94,
+      });
+  };
+  const target = id => '[data-id="' + id + '"]';
+  const power = () => el("#power").innerText();
+  const progress = () => el("#charge").evaluate(e => parseFloat(e.style.width));
+  const timer = () => el("#time").innerText();
+  const floor = () => el(".floorNo.on").innerText();
+  const press = k => page.keyboard.press(k);
+  if (mobile) await tap("#language");
+  await step(12);
+  assert.equal(await timer(), "04:00");
+  assert.equal(await el("html").getAttribute("dir"), mobile ? "rtl" : "ltr");
+  await shot("Intro");
+  await tap("#start");
+  await step(0.1);
+  assert(!(await el("#brief").isVisible()));
+  await tap("#sound");
+  assert.equal(await el("#sound").getAttribute("aria-pressed"), "false");
+  await tap("#sound");
+  assert.equal(await el("#sound").getAttribute("aria-pressed"), "true");
+  await tap("#help");
+  const prev = await timer();
+  await step(8);
+  assert.equal(await timer(), prev);
+  await tap("#resume");
+  await tap(target("sync"));
+  assert(await el("#toast").isVisible());
+  if (mobile) await tap("#quick button:nth-child(2)");
+  else await press("f");
+  assert(await el(target("blinds")).isVisible());
+  await tap("#scan");
+  assert.equal(await el("#scan").getAttribute("aria-pressed"), "false");
+  await tap(target("chip"));
+  await step(3.5);
+  assert.equal(await el("#chip").getAttribute("class"), "got");
+  for (const id of [
+    "ac",
+    "lights",
+    "blinds",
+    "ac",
+    "screens",
+    "strip",
+    "sync",
+  ]) {
+    if (mobile && id === "screens") await tap("#quick button:nth-child(4)");
+    else await tap(target(id));
+    const timed = ["lights", "screens", "strip"].includes(id);
+    const ready = await page.evaluate(timed => {
+      for (let i = 0; i < 320; i++) {
+        step(1 / 12);
+        if (document.querySelector("#precision").hidden) continue;
+        if (!timed) return true;
+        const x = parseFloat(document.querySelector("#needle").style.left);
+        if (x > 43 && x < 57) return true;
+      }
+      return false;
+    }, timed);
+    assert(ready, "No task " + id);
+    const before = await power();
+    if (timed) {
+      if (mobile || id === "strip") await tap("#use");
+      else await press("e");
+    } else {
+      const key = !mobile && id !== "blinds";
+      const start = () => (key ? page.keyboard.down("e") : down("#use"));
+      const stop = cancel => (key ? page.keyboard.up("e") : up(cancel));
+      await start();
+      await step(0.8);
+      const pct = await progress();
+      assert(pct > 30 && pct < 60, id + " progress " + pct);
+      await shot(id);
+      await stop(id === "blinds");
+      if (id === "ac") {
+        await tap("#pause");
+        await step(2);
+        await tap("#resume");
+      }
+      await step(0.7);
+      assert.equal(await progress(), pct);
+      assert.equal(await power(), before);
+      await start();
+      await step(1.4);
+      await stop();
+    }
+    await step(1.2);
+    if (id !== "sync") assert.notEqual(await power(), before, id);
+    console.log(mobile ? "Touch" : "Desktop", id, await power());
+  }
+  assert.match(await el("#modal").innerText(), /1352/);
+  assert.equal(await power(), "2.66 kW");
+  await shot("Win");
+  await tap("#resume");
+  await step(0.1);
+  assert.equal(await power(), "4.02 kW");
+  await down('[data-dir="-1"]');
+  await step(2.3);
+  await up();
+  await tap("#use");
+  await step(1.4);
+  assert.equal(await el("#chip").getAttribute("class"), "got");
+  await down('[data-dir="1"]');
+  await step(1.1);
+  await up();
+  await tap('[data-floor="1"]');
+  await step(10);
+  assert.equal(await floor(), "02");
+  await tap('[data-floor="-1"]');
+  await step(6);
+  assert.equal(await floor(), "01");
+  await tap("#pause");
+  await tap("#again");
+  assert(!(await el("#modal").isVisible()));
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("ArrowRight");
+  await step(1.8);
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.up("Shift");
+  await press("w");
+  await step(5);
+  assert.equal(await floor(), "02");
+  await press("ArrowDown");
+  await step(5);
+  assert.equal(await floor(), "01");
+  await tap(target("ac"));
+  await press("Escape");
+  await step(8);
+  assert.equal(await floor(), "01");
+  await press("Escape");
+  assert(await el("#modal").isVisible());
+  await tap("#resume");
+  await tap("#lang");
+  assert.equal(await el("html").getAttribute("dir"), mobile ? "ltr" : "rtl");
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+    args: ["--disable-dev-shm-usage"],
+  });
+  try {
+    await Promise.all([play(browser, false), play(browser, true)]);
+    console.log(
+      "Passed keyboard, mouse and touch controls, holds and two complete missions."
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch(e => {
+  console.error(e.stack.slice(0, 800));
+  process.exitCode = 1;
+});

@@ -14,6 +14,20 @@ export function renderer(canvas, building, sprite) {
     )
   );
   b.drawImage(building, 0, 0);
+  // Soft ambient occlusion under slabs, and daylight spilling through the lobby.
+  for (const y of [168, 430, 680]) {
+    const shadow = b.createLinearGradient(0, y, 0, y + 48);
+    shadow.addColorStop(0, "#37291e38");
+    shadow.addColorStop(1, "#37291e00");
+    b.fillStyle = shadow;
+    b.fillRect(76, y, 1375, 48);
+  }
+  const daylight = b.createRadialGradient(745, 855, 10, 745, 855, 212);
+  daylight.addColorStop(0, "#ffdfad24");
+  daylight.addColorStop(1, "#ffdfad00");
+  b.globalCompositeOperation = "screen";
+  b.fillStyle = daylight;
+  b.fillRect(531, 680, 427, 244);
   const fade = {},
     sparks = [];
   function box(x, y, w, h, color, r = 0) {
@@ -42,15 +56,25 @@ export function renderer(canvas, building, sprite) {
   function equipment(s, dt) {
     const t = s.clock;
     for (const n of stations) {
-      const v = s.done.has(n.id) ? 1 : 0;
+      const v = s.done.has(n.id)
+        ? 1
+        : n.duration && s.cal?.node === n
+          ? smooth((s.cal.elapsed - 0.26) / (n.duration - 0.26))
+          : 0;
       fade[n.id] = !s.active
         ? v
         : (fade[n.id] || 0) + (v - (fade[n.id] || 0)) * (1 - Math.exp(-dt * 5));
     }
     // Overlay only the affected parts of each office.
     for (const x of [427, 592, 753]) {
+      c.globalAlpha = 1 - fade.screens;
+      glow(x + 38, 319, 72, "#a5ddff33");
       c.globalAlpha = fade.screens;
       box(x, 291, 77, 39, "#071727", 1);
+      const sheen = c.createLinearGradient(x, 291, x + 40, 330);
+      sheen.addColorStop(0, "#a0b6bd4d");
+      sheen.addColorStop(0.7, "#6382990a");
+      box(x, 291, 77, 39, sheen, 1);
       box(x + 66, 326, 6, 2, "#90cfb7");
       c.globalAlpha = 1;
     }
@@ -89,6 +113,9 @@ export function renderer(canvas, building, sprite) {
     c.globalAlpha = 1;
     for (let i = 0; i < 4; i++) {
       const x = 858 + i * 75;
+      c.globalAlpha = 1 - fade.lights;
+      glow(x - 6, 452, 30, "#fff0b875");
+      glow(x - 28, 530, 103, "#fff3c13d");
       c.globalAlpha = 0.25 * (1 - fade.lights);
       const beam = c.createLinearGradient(0, 448, 0, 621);
       beam.addColorStop(0, "#ffe996");
@@ -124,6 +151,10 @@ export function renderer(canvas, building, sprite) {
     for (let i = 0; i < 7; i++) {
       const y = ((18 + 3 * i + Math.sin(t * 2 + i) * 6) * power(s)) / 4016;
       box(1089 + 14 * i, 764 - y, 8, y, "#a5c6a6", 2);
+    }
+    if (fade.sync) {
+      box(1089, 767, 91 * fade.sync, 3, "#bcf4d5", 1);
+      glow(1136, 747, 94, "#9afcc324");
     }
     // Reachable wall switches and the chip at the reception desk.
     for (const [x, y, id] of [
@@ -177,6 +208,9 @@ export function renderer(canvas, building, sprite) {
     } else if (s.gesture) {
       mode = s.gesture.n.id === "strip" ? "low" : "tap";
       v = clamp(Math.min(s.gesture.t / 0.38, (0.82 - s.gesture.t) / 0.35));
+    } else if (s.cal?.node.duration && s.cal.reach > 0) {
+      mode = "tap";
+      v = s.cal.reach;
     } else if (s.walk > 0.45) {
       mode = "walk";
       v = (s.pace * 0.5) % 1;
@@ -191,9 +225,34 @@ export function renderer(canvas, building, sprite) {
       frame = base + Math.min(len - 1, Math.floor(v * len));
     c.save();
     c.translate(s.x, s.y);
-    c.fillStyle = "#110b1a80";
+    // Contact shadow and a short reflection on the polished tile.
+    if (!a && !s.f) {
+      c.save();
+      c.beginPath();
+      c.rect(-68, 0, 136, 16);
+      c.clip();
+      c.scale(sign, -0.47);
+      c.globalAlpha = 0.145;
+      c.drawImage(
+        sprite,
+        (frame % 12) * 192,
+        Math.floor(frame / 12) * 256,
+        192,
+        256,
+        -75,
+        -175,
+        150,
+        200
+      );
+      c.restore();
+    }
+    c.save();
+    c.scale(a ? 0.55 : 1, 0.19);
+    glow(0, 0, 52, "#1e1421b8");
+    c.restore();
+    c.fillStyle = "#241d244d";
     c.beginPath();
-    c.ellipse(0, 0, a ? 21 : 41, 6, 0, 0, tau);
+    c.ellipse(0, 0, a ? 14 : 24, 3, 0, 0, tau);
     c.fill();
     c.scale(sign, 1);
     c.shadowColor = "#10091299";
