@@ -364,6 +364,14 @@ export default function FrameTravelBook() {
                   </>
                 )}
                 {active.id === "dubai" && (
+                  <a
+                    className="book-forest-entry"
+                    href="/games/dubai-power-under-pressure/index.html"
+                  >
+                    Play Power Under Pressure
+                  </a>
+                )}
+                {active.id === "dubai" && (
                   <Link
                     className="book-forest-entry"
                     href="/eco-journey/dubai-world/mission"

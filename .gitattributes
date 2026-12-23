@@ -6,3 +6,4 @@ media/seven-emirates/manifest.json text eol=lf
 # Keep the embedded game and vendored font licences byte-identical on checkout.
 client/public/games/troubled-waters/index.html -text -diff linguist-generated=true
 games/troubled-waters/assets/*.txt -text
+client/public/games/dubai-power-under-pressure/index.html -text -diff linguist-generated=true

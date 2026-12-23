@@ -580,6 +580,14 @@ function BookJourney({
                 </p>
               </div>
               <div className="book-chapter-actions">
+                {chapter.id === "dubai" && (
+                  <a
+                    className="book-forest-entry"
+                    href="/games/dubai-power-under-pressure/index.html"
+                  >
+                    Play Power Under Pressure
+                  </a>
+                )}
                 {chapter.id === "abu-dhabi" && (
                   <a
                     className="book-forest-entry"
