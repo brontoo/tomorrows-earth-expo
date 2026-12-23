@@ -50,3 +50,11 @@ npm run build
 The result is `dist/index.html`. The tests check foot contacts, shoe clearance at five points on each sole, leg reach, gait continuity, the turn away from the thermostat, stair count and thermal response. The implementation reuses the earlier Noura portrait, garment geometry, utilities, face map and licensed fonts. The character adapter checks the shared garment topology so that changes to its mesh layout cannot silently move the wrong pieces.
 
 The audit tests cover light levels and controller response, out-of-order actions, unsafe shutdown attempts, monitored power totals, starting a fresh run and repeated synchronization. The additional environments are created when the corridor is first opened and reused on replay.
+
+### Walking and stairs
+
+The level walk uses CMU trial [07_02](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/007/07_02.bvh). The climb uses [83_32](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/083/83_32.bvh). Each clip contributes one complete cycle. The samples drive weight transfer, pelvis and shoulder angles, individual arm swings, head movement, ankle travel and foot pitch. The route controls direction and step length. Inverse kinematics keeps the support foot planted and fits the free foot to each tread. Noura's gaze, pivots, finger gestures and equipment handling remain procedural.
+
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Bruce Hahne produced the BVH conversion. See the [usage terms](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/READMEFIRST.txt).
+
+The build embeds the attribution and the compact curves in the standalone page. It needs no external animation requests. To regenerate the curves locally, save the two linked raw BVH files as `07_02.bvh` and `83_32.bvh` in the same directory, then run `node import-gait.mjs /path/to/recordings` from this folder. The converter samples the two halves of each cycle separately, removes translation and posture offsets, filters the loop seam and writes `gait-data.js`.

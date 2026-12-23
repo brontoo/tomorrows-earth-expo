@@ -321,6 +321,7 @@ export function investigator(scene) {
     lastTime = t;
     gaze = mix(gaze, look + 0.69 * p.turn, 1 - Math.exp(-dt * 10));
     lead = mix(lead, 0.26 * p.turn, 1 - Math.exp(-dt * 8));
+    const gait = p.recorded;
     const breath = sin(2.28 * t + 0.24 * sin(t * 0.75));
     const idle = (1 - p.activity) * (1 - reach) * (1 - hold);
     const shift = 0.011 * idle * sin(t * 1.29);
@@ -329,14 +330,19 @@ export function investigator(scene) {
     hips.rotation.set(0, p.hipYaw, p.hipRoll, "YXZ");
     torso.position.copy(hips.position);
     torso.rotation.set(
-      -0.058 * p.activity - 0.104 * reach - 0.091 * p.lean + 0.006 * breath,
-      lead - 0.103 * p.swing + 0.043 * reach + 0.014 * idle * sin(t * 1.17),
-      0.032 * p.passing - 0.014 * reach - 0.63 * shift,
+      gait.pitch -
+        0.058 * p.activity -
+        0.104 * reach -
+        0.091 * p.lean +
+        0.006 * breath,
+      lead + gait.shoulderYaw + 0.043 * reach + 0.014 * idle * sin(t * 1.17),
+      gait.shoulderRoll - 0.014 * reach - 0.63 * shift,
       "YXZ"
     );
     torso.updateMatrix();
     head.rotation.set(
-      -0.062 -
+      gait.nod -
+        0.062 -
         0.22 * reach -
         0.097 * p.lean -
         0.48 * torso.rotation.x +
@@ -360,17 +366,19 @@ export function investigator(scene) {
         0.56 * (1 - (f.clearance || 0) * (f.stepUp ? 1 : 0.72));
       ao.position.z -= 0.044;
       const origin = V(s * 0.153, 0.344, 0).applyMatrix4(torso.matrix);
-      // The upper arm leads the forearm, with more elbow flexion on
-      // the forward swing. Describe the wrist by angles to preserve reach.
-      const drive = -s * (p.swing - 0.1 * p.passing);
-      const upper = -0.156 + 0.325 * drive + 0.014 * breath;
-      const lower =
-        upper + 0.401 + 0.123 * drive + 0.098 * s * p.passing + 0.102 * p.lean;
+      // Keep the recorded arm asymmetry and elbow timing. Reconstruct
+      // the wrist on Noura's bone lengths before applying hand targets.
+      const armPose = gait.arms[i];
+      const upper = -0.156 + armPose.upper + 0.014 * breath;
+      const lower = Math.max(
+        upper + 0.155,
+        0.245 + armPose.lower + 0.1 * p.lean + 0.014 * breath
+      );
       const wrist = origin
         .clone()
         .add(
           V(
-            s * (0.051 + 0.012 * p.activity - 0.009 * drive),
+            s * (0.051 + 0.012 * p.activity - 0.026 * armPose.upper),
             -0.238 * cos(upper) - 0.259 * cos(lower),
             -0.238 * sin(upper) - 0.259 * sin(lower)
           )

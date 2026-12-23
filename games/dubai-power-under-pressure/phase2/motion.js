@@ -1,3 +1,4 @@
+import { walk, stairs } from "./gait-data.js";
 // World units are metres. Alternate support feet at each step, with double
 // support at both ends. Every tread gets a contact point on its horizontal face.
 export const clamp = (x, l = 0, h = 1) => Math.min(h, Math.max(l, x));
@@ -52,10 +53,10 @@ export function route(...points) {
       u.yaw = heading;
       u.duration =
         open && j === 0
-          ? 0.487
+          ? 0.531
           : finish && j === n - 1
-            ? 0.451
-            : 0.424 + 0.012 * Math.sin(r.length * 2.1);
+            ? 0.505
+            : 0.477 + 0.012 * Math.sin(r.length * 2.1);
       r.push(u);
     }
   }
@@ -78,7 +79,7 @@ export function route(...points) {
     for (const t of [0.31, 0.69, 1]) {
       const p = between(entry, b, t),
         q = between(b, exit, t);
-      r.push({ ...between(p, q, t), yaw: direction(p, q), duration: 0.415 });
+      r.push({ ...between(p, q, t), yaw: direction(p, q), duration: 0.466 });
     }
   }
   r.push({ ...last, duration: 0.396 });
@@ -91,12 +92,12 @@ export function stairRoute() {
   for (let i = 1; i <= 20; i++)
     r.push({
       ...path(2.3, -0.982 - i * 0.3, 0, i * 0.17),
-      duration: 0.446 + 0.012 * Math.cos(i * 1.54) + (i === 1 ? 0.046 : 0),
+      duration: 0.517 + 0.012 * Math.cos(i * 1.54) + (i === 1 ? 0.046 : 0),
     });
   for (let i = 1; i <= 7; i++)
     r.push({
       ...path(2.3, -6.982 - 0.465 * i, 0, 3.4),
-      duration: i === 1 ? 0.469 : 0.423,
+      duration: i === 1 ? 0.512 : 0.475,
     });
   r.push({ ...r.at(-1), duration: 0.396 });
   return r;
@@ -147,6 +148,42 @@ function track(r, i, k) {
   }
   return p;
 }
+// Anchor two-step cycles to the alternating foot contacts. Blend using
+// continuous route state so stair transitions never reset the upper body.
+function capture(side, k, activity, climbing) {
+  const n = walk.sway.length;
+  const pos = ((k + (side > 0 ? 1 : 0)) * n) / 2;
+  const j = Math.floor(pos),
+    t = pos - j;
+  const weight = clamp(activity + 0.42 * climbing);
+  const channel = key => {
+    const at = i => mix(walk[key][i % n], stairs[key][i % n], climbing);
+    return 0.001 * weight * mix(at(j), at(j + 1), t);
+  };
+  const arms = ["Left", "Right"].map(s => ({
+    upper: 0.78 * channel(s + "Upper"),
+    lower: 0.76 * channel(s + "Lower"),
+  }));
+  return {
+    arms,
+    hipYaw: channel("hipYaw"),
+    hipRoll: 0.51 * channel("hipRoll"),
+    shoulderYaw: 0.89 * channel("shoulderYaw"),
+    shoulderRoll: 0.76 * channel("shoulderRoll"),
+    nod: 0.5 * channel("nod"),
+    pitch: 0.68 * channel("lean"),
+    sway: 0.043 * channel("sway"),
+    height: 0.021 * channel("height"),
+  };
+}
+
+// Foot channels are one-shot curves. Their endpoints describe different
+// treads, so they must never wrap like the torso curves.
+function footChannel(curve, k) {
+  const x = k * (curve.length - 1),
+    i = Math.floor(x);
+  return 0.001 * mix(curve[i], curve[Math.ceil(x)], x - i);
+}
 export function poseAt(r, i, k) {
   const a = r[i],
     b = r[i + 1],
@@ -167,15 +204,22 @@ export function poseAt(r, i, k) {
   const phase = Math.PI * k,
     lift = Math.sin(phase),
     effort = clamp(distance(end, origin) / 0.91, 0.28, 1);
+  const limb = side < 0 ? "Left" : "Right";
+  const clip = rise ? stairs : walk;
+  const forward = footChannel(clip[limb + "Foot"], k);
+  const pitch = footChannel(clip[limb + "Pitch"], k);
+  const ground = rise ? ease((k - 0.268) / 0.712) : ease((k - 0.082) / 0.891);
+  // Fade in recorded travel after toe-off and out before heel strike.
+  const free = ease(k / 0.29) * ease((1 - k) / 0.19);
   const stride = between(
     origin,
     end,
-    rise ? ease((k - 0.268) / 0.712) : ease((k - 0.082) / 0.891)
+    mix(ground, forward, free * (rise ? 0.32 : 0.72))
   );
   stride.yaw = mix(origin.yaw, end.yaw, ease(k));
   if (rise) {
     // Flex the knee early enough for the toe to clear the stair nosing.
-    stride.pitch = 0.085 * lift * lift;
+    stride.pitch = 0.085 * lift * lift + 0.19 * pitch * free;
     stride.y = origin.y + up * ease(k / 0.468) + 0.065 * lift * lift;
   } else {
     // Roll off the toe. The ankle arcs around the toe before the shin
@@ -183,7 +227,7 @@ export function poseAt(r, i, k) {
     const push = ease(k / 0.24) * (1 - ease((k - 0.24) / 0.355)) * effort;
     const heel =
       ease((k - 0.49) / 0.34) * (1 - ease((k - 0.83) / 0.17)) * effort;
-    stride.pitch = -0.414 * push + 0.139 * heel;
+    stride.pitch = -0.28 * push + 0.139 * heel + 0.16 * pitch * free * effort;
     const roll = Math.max(0, -stride.pitch);
     const advance = 0.172 * (1 - Math.cos(roll)) + 0.081 * Math.sin(roll);
     stride.x -= Math.sin(origin.yaw) * advance;
@@ -192,7 +236,7 @@ export function poseAt(r, i, k) {
       origin.y +
       0.172 * Math.sin(roll) -
       0.081 * (1 - Math.cos(roll)) +
-      0.055 * Math.sin(0.139 * heel) +
+      0.055 * Math.sin(Math.max(0, stride.pitch)) +
       0.033 * lift * lift * effort;
   }
   // The chord across a bend can cut through the supporting ankle.
@@ -213,12 +257,14 @@ export function poseAt(r, i, k) {
     cameraCentre = { ...body };
   const activity = clamp(body.stride),
     climbing = clamp(body.stair);
-  const transfer = -side * lift * (0.019 + 0.011 * climbing) * effort;
+  const recorded = capture(side, k, activity, climbing);
+  const transfer = recorded.sway - side * lift * 0.006 * effort;
   body.x += Math.cos(body.yaw) * transfer;
   body.z -= Math.sin(body.yaw) * transfer;
-  body.y += lift * lift * activity * (0.036 - 0.023 * climbing);
+  body.y +=
+    recorded.height + lift * lift * activity * (0.028 - 0.018 * climbing);
   // Ease the weight off the trailing shoe before rising on the planted leg.
-  body.y -= 0.012 * climbing * Math.sin(2 * phase);
+  body.y -= 0.006 * climbing * Math.sin(2 * phase);
   // Ease into the reach limit instead of locking the trailing knee.
   feet.forEach((f, j) => {
     const s = j === 0 ? -1 : 1;
@@ -229,13 +275,7 @@ export function poseAt(r, i, k) {
     const soft = Math.max(0, 0.009 - Math.abs(body.y - cap));
     body.y = Math.min(body.y, cap) - (soft * soft) / 0.036;
   });
-  const swing =
-    side *
-    mix(
-      -clamp(distance(prev, a) / 0.52),
-      clamp(distance(a, b) / 0.52),
-      0.5 - 0.5 * Math.cos(phase)
-    );
+  const swing = recorded.arms[0].upper - recorded.arms[1].upper;
   const passing = side * lift * activity;
   const ahead = i < r.length - 2 ? track(r, i + 1, k) : track(r, i, 1);
   const turn = clamp(ahead.yaw - body.yaw, -1.05, 1.05);
@@ -245,8 +285,9 @@ export function poseAt(r, i, k) {
     cameraCentre,
     swing,
     passing,
-    hipYaw: 0.091 * swing,
-    hipRoll: -0.036 * passing,
+    recorded,
+    hipYaw: recorded.hipYaw,
+    hipRoll: recorded.hipRoll,
     turn,
     activity,
     lean: climbing,

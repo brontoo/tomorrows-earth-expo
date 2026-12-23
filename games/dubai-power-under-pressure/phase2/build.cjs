@@ -28,6 +28,7 @@ const fonts = [1, 4, 6, 8]
   )
   .join("");
 const notices = [
+  "assets/mocap.txt",
   shared + "dmsans.txt",
   shared + "notosansarabic.txt",
   "node_modules/three/LICENSE",

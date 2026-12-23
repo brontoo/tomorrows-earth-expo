@@ -30,6 +30,16 @@ for (const route of [
     const initial = poseAt(r, i, 0),
       support = (r[0].firstSide ?? -1) === -1 ? 1 - (i % 2) : i % 2;
     if (previous) {
+      // Every recorded signal, including both arms, must agree across
+      // adjacent steps even at the first and last treads.
+      const channels = p =>
+        Object.values(p.recorded).flatMap(v =>
+          Array.isArray(v) ? v.flatMap(arm => Object.values(arm)) : [v]
+        );
+      const before = channels(previous);
+      channels(initial).forEach((v, j) =>
+        assert(Math.abs(v - before[j]) < 1e-7, "capture seam")
+      );
       same(previous.body, initial.body);
       same(previous.cameraCentre, initial.cameraCentre);
       for (const key of ["turn", "passing", "activity", "lean"]) {
@@ -123,6 +133,24 @@ const walk = lobbyRoute();
 assert(walk[1].duration > walk[2].duration);
 assert(poseAt(walk, 2, 0.22).feet[0].pitch < -0.3);
 assert(poseAt(walk, 2, 0.82).feet[0].pitch > 0.09);
+// With the right foot ahead, the left arm leads. The opposing arm is
+// independent and the stair capture has a shorter swing.
+const rightContact = poseAt(walk, 2, 0);
+const leftContact = poseAt(walk, 3, 0);
+assert(rightContact.swing > 0.3 && leftContact.swing < -0.3);
+const [left, right] = rightContact.recorded.arms;
+assert(left.upper > 0.2 && right.upper < -0.1);
+assert(Math.abs(left.upper + right.upper) > 0.03);
+assert(poseAt(walk, 2, 0.5).recorded.sway > 0.01);
+assert(poseAt(walk, 3, 0.5).recorded.sway < -0.01);
+const ascent = approach.findIndex(p => p.y > 0.5);
+assert(Math.abs(poseAt(approach, ascent, 0).swing) < 0.25);
+for (const r of [walk, approach, studioWalk()]) {
+  for (const p of [poseAt(r, 0, 0), poseAt(r, r.length - 2, 1)]) {
+    for (const arm of p.recorded.arms)
+      assert(Math.abs(arm.upper) + Math.abs(arm.lower) < 1e-7);
+  }
+}
 const stairs = stairRoute().filter(p => p.y > 0);
 assert.equal(stairs.filter((p, i) => !i || p.y > stairs[i - 1].y).length, 20);
 const run = (set, shade) => {
