@@ -1,4 +1,4 @@
-# Troubled Waters · 0.7.0
+# Troubled Waters · 0.7.1
 
 The Seven Emirates · Abu Dhabi · Mangrove Guardians · Mission 01
 
@@ -30,35 +30,17 @@ The red switch and coupling are part of a classroom simulation. Only trained sta
 
 The service scene uses the same face, garments, arm geometry and hull as the paddling scene. In solar.js the grip, collar and wrench share a pivot and angle. The pose solver keeps both arm segments at their modelled lengths. The service-test.js checks exercise 1,205 pose samples, the power and tool sequence, partial turns, reduced motion and replay. The bilingual cue check covers the observation question and the transition to the other restoration sites and water investigation.
 
-## Tidal Light · interactive music
+## Jungle Adventure · background music
 
 Click **Launch kayak** or open the speaker on the title screen. Browsers require a gesture to start sound. The speaker opens two independent sliders, with music at 56% and environment and effects at 74% by default. **M** toggles master mute. The pause menu also opens the mixer. The sliders are labelled in English and Arabic and work with touch or a keyboard. Preferences stay on the same browser when local storage is available. They fall back to the current session if storage is blocked.
 
-Try Guided paddle, complete the restoration stops, visit the inlet at B and open the Underwater view. Take the two samples and investigate the drain. After taking corrective action, collect the follow-up reading to hear the resolution.
+The game embeds the supplied stereo recording `music/Jungle-Adventure-quiet.mp3`. A single Web Audio source plays across paddling, shoreline tasks, underwater views, sampling, the final report and free exploration. The original MP3 stays intact. At playback, the recording’s quiet 12-second tail blends with the opening, then playback continues from the end of that overlap. Entering another scene or adjusting the volume keeps the playhead in place.
 
-| Moment | Sound |
-| --- | --- |
-| Opening and heron view | A rising plucked melody answers the strings |
-| Paddling | The hand drum and shaker enter under the melody |
-| Inlet and drain | A darker bass pattern takes the foreground |
-| Shoreline work, sampling and field journal | Piano and harp leave space for the questions |
-| Underwater | Filtered strings, soft high notes and a deeper water sound |
-| Follow-up | The melody returns over the strings |
-| Completion | A 12-second resolution plays once, then the score settles |
+The pause menu lowers both music and effects. Switching away from the page suspends audio. When you return, it resumes from the same point. No streaming connection is needed.
 
-The five backing tracks share a downbeat at 80 bpm. Three run for 48 seconds and two run for 24 seconds. Web Audio keeps them synchronized while each changes volume independently. The 12-second conclusion uses a separate buffer. Opening another view or changing the volume does not start a second set of loops. Backgrounding the page suspends the audio context. The page makes no streaming requests.
+### Earlier soundtrack
 
-The 102-second listening track is an arrangement of the interactive music. The 36-second preview uses the same audio graph and staged camera shots from the game, with accelerated changes in water clarity to make the comparison easy to hear and see. In the game, the simulated improvement happens after the two-week follow-up. The motion preview uses the original kayak shot between the new scenes.
-
-### Score production
-
-The instrumental composition and arrangement were created for this mission. The plucked melody uses synthesized oud-like double courses and qanun-like triple courses. The high shimmer, percussion accents and moving water are synthesized. The string sections, piano, harp, hand drum and shaker use recordings from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) under CC0 1.0. Recordings by Sam Gossner and Simon Dalzell, with sample cutting by Elan Hickler of Soundemote. See studio/VSCO-CC0.txt and studio/instruments.json for credits, individual filenames and digests.
-
-The ready-to-play music/ tracks ship with the project. To change the composition, use Python 3 with NumPy and SciPy, FFmpeg with libmp3lame, and curl. Only the optional fetch step needs the sample library download. It retrieves about 85 MB. The game and normal build need no raw samples.
-
-    python3 studio/fetch.py
-    python3 studio/compose.py
-    npm run build
+The recordings in the [review archive](../../docs/troubled-waters/README.md) feature the earlier Tidal Light score. Its production files and six original clips are retained for reference. They are excluded from the current game bundle. Its orchestral samples come from VSCO 2 Community Edition under CC0 1.0, by Sam Gossner and Simon Dalzell with sample cutting by Elan Hickler of Soundemote. See studio/VSCO-CC0.txt and studio/instruments.json. These credits concern Tidal Light only.
 
 ## Kayak and camera update
 
@@ -119,11 +101,11 @@ The following extra checks require Playwright and Chromium, as described above.
 
     node audio-check.cjs
     node cue-check.cjs
-    node review/audio.cjs check
+    node review/audio.cjs check loop
 
-The first opens the built game, verifies that the five parts start together, checks the sliders and mute, and checks saved values after a reload. The second moves the kayak directly between stations and exercises mission logic in both languages without drawing the GPU scene. The last test measures the offline mix for isolated music, isolated effects, muted output and resumption.
+The first opens the built game, checks that a single stereo music source starts, checks the sliders and mute, and checks saved values after a reload. The second moves the kayak directly between stations and exercises mission logic in both languages without drawing the GPU scene. The last tests measure isolated music, isolated effects, mute and resumption, then render 177 seconds to check continuity across the loop.
 
-To render the 102-second suite and 36-second preview from source, use these commands. The shots run at 24 fps. Sequence rendering can take several minutes on software graphics. The last step uses Bash and FFmpeg with libx264 and AAC.
+To render a new 102-second excerpt and 36-second preview with the current soundtrack, use these commands. The shots run at 24 fps. Sequence rendering can take several minutes on software graphics. The last step uses Bash and FFmpeg with libx264 and AAC.
 
     node render-study.cjs motion
     node render-study.cjs sequence

@@ -73,14 +73,20 @@ async function run() {
       const results = await page.evaluate(
         async ({ events, mode }) => {
           const rate = 32000,
-            length = { film: 36, suite: 102, check: 14 }[mode];
+            length = { film: 36, suite: 102, check: 14, loop: 177 }[mode];
           const ctx = new OfflineAudioContext(2, rate * length, rate);
           const prefs = lib.defaults,
             engine = lib.mixer(ctx, prefs);
-          const clips = await lib.decodeMusic(ctx);
-          engine.begin(clips, 0);
+          const track = await lib.decodeMusic(ctx);
+          engine.begin(track, 0);
+          engine.begin(track, 0); // Repeated unlocks must not stack music.
           engine.cue("opening", 0);
-          if (mode === "film") {
+          if (mode === "loop") {
+            engine.fx.gain.value = 0;
+            engine.cue("dive", 72);
+            engine.cue("success", 155);
+            engine.cue("paddle", 171);
+          } else if (mode === "film") {
             for (let [sec, key] of [
               [3, "paddle"],
               [10.5, "inlet"],
@@ -138,6 +144,31 @@ async function run() {
           const audio = await ctx.startRendering();
           let l = audio.getChannelData(0),
             r = audio.getChannelData(1);
+          if (mode === "loop") {
+            // Compare two seconds of playback across the wrap to the same
+            // passage in the opening. Exclude all water and tool effects.
+            const period = track.buffer.length - track.loopStart * rate;
+            let error = 0,
+              signal = 0,
+              quietest = 1;
+            for (const channel of [l, r]) {
+              for (let i = 11 * rate; i < 13 * rate; i++) {
+                error += (channel[i + period] - channel[i]) ** 2;
+                signal += channel[i] ** 2;
+              }
+              for (let j = 158 * rate; j < 176 * rate; j += rate / 4) {
+                let energy = 0;
+                for (let i = j; i < j + rate / 4; i++)
+                  energy += channel[i] ** 2;
+                quietest = Math.min(quietest, Math.sqrt((energy * 4) / rate));
+              }
+            }
+            return {
+              relativeError: Math.sqrt(error / signal),
+              quietest,
+              loops: engine.loops,
+            };
+          }
           const raw = new Float32Array(l.length * 2),
             rms = [];
           let peak = 0;
@@ -157,19 +188,24 @@ async function run() {
             rms,
             peak,
             size: raw.byteLength,
-            clips: Object.values(clips).map((f) => f.length),
+            duration: track.buffer.duration,
+            loopStart: track.loopStart,
             loops: engine.loops,
           };
         },
         { mode, events },
       );
       console.log(mode, results);
+      if (mode === "loop") {
+        assert.equal(results.loops, 1);
+        assert.ok(results.quietest > 0.0005);
+        assert.ok(results.relativeError < 0.05);
+        continue;
+      }
       assert.ok(results.peak < 0.97 && results.peak > 0.06);
-      assert.equal(results.loops, 5);
-      assert.deepEqual(
-        results.clips.sort((a, b) => a - b),
-        [12, 24, 24, 48, 48, 48],
-      );
+      assert.equal(results.loops, 1);
+      assert.ok(Math.abs(results.duration - 172) < 0.2);
+      assert.equal(results.loopStart, 12);
       if (mode === "check") {
         const r = results.rms;
         assert.ok(
