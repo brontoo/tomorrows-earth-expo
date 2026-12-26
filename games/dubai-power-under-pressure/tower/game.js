@@ -1,3 +1,4 @@
+import { showVictory, playComparison } from "./finale.js";
 import { cases } from "./cases.js";
 import {
   stations,
@@ -24,6 +25,9 @@ const tower = $("tower"),
   view = $("view"),
   modal = $("modal"),
   brief = $("brief");
+if (location.protocol === "file:") {
+  $("back").hidden = $("hub").hidden = true;
+}
 let ar = new URLSearchParams(location.search).get("lang") === "ar",
   muted = false,
   s = shift(),
@@ -654,14 +658,27 @@ function openPanel(type) {
   ambience(false, false, muted);
   const result = type === "result",
     win = s.end === "won";
+  modal.classList.toggle("win", win);
+  $("victory").hidden = !win;
+  $("content").hidden = win;
+  $("again").hidden = result;
+  $("passport").hidden = true;
+  if (win) {
+    showVictory(s, art, L);
+    text("resume", L("Play again", "العبي مجدداً"));
+    modal.setAttribute("aria-labelledby", "awardTitle");
+    modal.showModal();
+    $("awardTitle").focus({ preventScroll: true });
+    modal.scrollTop = 0;
+    return;
+  }
+  modal.removeAttribute("aria-labelledby");
   const title = result
-    ? win
-      ? L("Building optimized!", "تم تحسين المبنى!")
-      : s.end === "expired"
-        ? L("Shift over", "انتهى الوقت")
-        : s.end === "overload"
-          ? L("Grid overload", "حمل زائد")
-          : L("Safety shutdown", "توقف وقائي")
+    ? s.end === "expired"
+      ? L("Shift over", "انتهى الوقت")
+      : s.end === "overload"
+        ? L("Grid overload", "حمل زائد")
+        : L("Safety shutdown", "توقف وقائي")
     : L("Your Dubai shift", "مهمتك في دبي");
   const content = result
     ? "<b>" +
@@ -690,15 +707,10 @@ function openPanel(type) {
       " <b dir='ltr'>" +
       [...s.solved].filter(id => !s.retried.has(id)).length +
       "/5</b></p><p>" +
-      (win
-        ? L(
-            "You reduced cooling, lighting and idle power while keeping essential systems online.",
-            "خفّضت استهلاك التبريد والإضاءة والأجهزة الخاملة مع حماية الأنظمة الأساسية."
-          )
-        : L(
-            "Scan early. Protect the exit and servers. Follow the Hold or Lock prompt for each repair.",
-            "استخدمي المسح مبكراً واحمي ضوء الطوارئ والخوادم. اتبعي تعليمات الضغط أو التثبيت لكل إصلاح."
-          )) +
+      L(
+        "Scan early. Protect the exit and servers. Follow the Hold or Lock prompt for each repair.",
+        "استخدمي المسح مبكراً واحمي ضوء الطوارئ والخوادم. اتبعي تعليمات الضغط أو التثبيت لكل إصلاح."
+      ) +
       "</p>"
     : "<p>" +
       L(
@@ -707,8 +719,8 @@ function openPanel(type) {
       ) +
       "</p><p>" +
       L(
-        "Tap a marker to walk there, or use the arrow keys or WASD. Hold Shift to hurry. Up and down route Noura via the stairs.",
-        "اضغطي على علامة للانتقال أو استخدمي الأسهم. يوجّه السهمان لأعلى ولأسفل نورة عبر الدرج."
+        "Complete the sync to earn your first star. Protect essential systems and get all five decisions right on the first try for two more. Tap a marker to walk there, or use the arrow keys or WASD. Hold Shift to hurry. Up and down route Noura via the stairs.",
+        "أتمّي المزامنة لكسب النجمة الأولى. احمي الأنظمة الأساسية وأجيبي عن الأسئلة الخمسة من أول محاولة لكسب نجمتين إضافيتين. اضغطي على علامة للانتقال أو استخدمي الأسهم. يوجّه السهمان لأعلى ولأسفل نورة عبر الدرج."
       ) +
       "</p><p>" +
       L(
@@ -742,6 +754,8 @@ function closePanel(restart) {
   s.paused = false;
   s.active = true;
   modal.close();
+  $("victory").hidden = true;
+  modal.classList.remove("win");
   modalType = "";
   last = 0;
   audible();
@@ -952,6 +966,7 @@ document.addEventListener("visibilitychange", () => {
 function frame(now) {
   const dt = last ? (now - last) / 1000 : 0;
   last = now;
+  if (s.end === "won") playComparison(dt);
   if (!s.paused && !s.choice) {
     let remaining = Math.min(dt, 240);
     while (remaining > 0 && !s.end && !s.choice) {

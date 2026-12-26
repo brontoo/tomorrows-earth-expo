@@ -50,6 +50,7 @@ export function shift() {
     time: 240,
     pressure: 28,
     shields: 3,
+    safetyFault: false,
     scan: false,
     seen: false,
     battery: 100,
@@ -95,6 +96,7 @@ function stop(s, reason) {
   tell(s, reason);
 }
 function strike(s, n) {
+  if (n.safe) s.safetyFault = true;
   s.shields--;
   tell(s, "strike", n.id);
   if (!s.shields) stop(s, "safety");

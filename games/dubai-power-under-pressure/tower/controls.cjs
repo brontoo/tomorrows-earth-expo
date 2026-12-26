@@ -8,6 +8,7 @@ async function play(browser, mobile) {
       ? { width: 390, height: 844 }
       : { width: 1440, height: 900 },
     hasTouch: mobile,
+    reducedMotion: mobile ? "reduce" : "no-preference",
   });
   const input = await page.context().newCDPSession(page);
   const errors = [];
@@ -25,17 +26,19 @@ async function play(browser, mobile) {
       for (let i = 0; i < frames; i++) cb((now += (seconds * 1000) / frames));
     };
   });
-  await page.route("http://localhost:8789/", r =>
-    r.fulfill({
-      contentType: "text/html",
-      body: fs.readFileSync("dist/index.html"),
-    })
-  );
-  await page.goto("http://localhost:8789/");
+  const url = process.env.GAME_URL;
+  if (!url)
+    await page.route("http://localhost:8789/", r =>
+      r.fulfill({
+        contentType: "text/html",
+        body: fs.readFileSync("dist/index.html"),
+      })
+    );
+  await page.goto(url || "http://localhost:8789/");
   await page.waitForFunction(
     () => !document.querySelector("#start").disabled,
     undefined,
-    { polling: 40, timeout: 5000 }
+    { polling: 40, timeout: 25000 }
   );
   const step = t => page.evaluate(t => step(t), t);
   const el = sel => page.locator(sel);
@@ -157,7 +160,7 @@ async function play(browser, mobile) {
         screens: activeLeft ? 3 : 1,
         strip: 2,
       }[id];
-      if (id === "ac") {
+      if (id === "ac" && mobile) {
         await tap("#options button:first-child");
         assert(await el("#reason").isVisible());
         await shot("Retry");
@@ -218,8 +221,39 @@ async function play(browser, mobile) {
   }
   assert.match(await el("#modal").innerText(), /1352/);
   assert.equal(await power(), "2.66 kW");
+  const stars = mobile ? 2 : 3;
+  const best = () =>
+    page.evaluate(() =>
+      localStorage.getItem("sevenEmirates:powerUnderPressure:best:v1")
+    );
+  assert.equal(await best(), String(stars));
+  assert.equal(await el("#medals .earned").count(), stars);
+  assert.equal(await el("#merits .met").count(), stars);
+  assert.equal(await el("#percent").innerText(), "34%");
+  if (mobile) assert.equal(await el("#divide").inputValue(), "32");
+  await step(3.4);
+  assert.equal(await el("#divide").inputValue(), "32");
+  if (process.env.SHOTS) await page.waitForTimeout(1650);
   await shot("Win");
+  await el("#divide").focus();
+  await press("End");
+  assert.equal(await el("#divide").inputValue(), "100");
+  await press("Home");
+  assert.equal(await el("#divide").inputValue(), "0");
+  await tap("#divide");
+  assert(Math.abs(Number(await el("#divide").inputValue()) - 50) <= 2);
+  await tap("#stampTab");
+  assert(await el("#mapCard").isVisible());
+  assert.equal(
+    await el("#stampStars").innerText(),
+    "★".repeat(stars) + "☆".repeat(3 - stars)
+  );
+  if (process.env.SHOTS) await page.waitForTimeout(650);
+  await shot("Stamp");
+  await tap("#compareTab");
+  assert(await el("#sceneCard").isVisible());
   await tap("#resume");
+  assert.equal(await best(), String(stars));
   await step(0.1);
   assert.equal(await power(), "4.02 kW");
   await down('[data-dir="-1"]');

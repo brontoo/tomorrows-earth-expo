@@ -45,7 +45,13 @@ const js = esbuild.buildSync({
     NOURA: JSON.stringify(data("noura.webp")),
   },
 }).outputFiles[0].text;
+const outline = text("../../../client/public/new uae.svg");
+const map = outline
+  .slice(outline.indexOf("<svg"))
+  .replace(/ style="[^"]*"/g, "");
 const html = text("index.html")
+  .replace("<!--EMIRATES-->", () => map)
+  .replace("/*AWARD_STYLE*/", () => text("finale.css"))
   .replace("PORTRAIT", () => data("engineer.webp"))
   .replace("/*FONTS*/", () => fonts)
   .replace("/*STYLE*/", () =>

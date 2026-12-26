@@ -1132,3 +1132,34 @@
   min-height: 44px;
   padding: 6px 14px;
 }
+
+.book-dubai-game {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  font: 600 12px/1.3 "DM Sans", sans-serif;
+  color: #245247;
+  background: #f3ead1;
+  border: 1px solid #b49a60;
+  border-radius: 7px;
+}
+.book-dubai-game > span { color:#875710; letter-spacing: 1px; }
+.book-stamp.has-game-stamp:not(.is-collected) {
+  border: 2px solid #b3935d;
+  background: #c8a9631a;
+  color: #73501f;
+}
+.book-stamp.has-game-stamp img { opacity: 1; filter: sepia(.55); }
+.book-local-stars {
+  position:absolute;
+  inset: -7px auto auto;
+  font-size:13px;
+  letter-spacing:1px;
+  color:#f8d896;
+  background:#234e47;
+  border:1px solid #c39f63;
+  border-radius:16px;
+  padding:1px 6px;
+  line-height:1.2;
+}

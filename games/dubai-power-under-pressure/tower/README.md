@@ -10,11 +10,17 @@ The meeting room is occupied, the corridor uses motion-sensitive lighting after 
 
 The power reading represents an illustrative instantaneous load. The starting 4,016 W falls to 2,664 W after all five fixes. The separate grid load percentage represents game pressure. It is not a measured reading or an estimate of annual savings.
 
+## Stars and Dubai stamp
+
+Completing the console sync earns one star. Keep both protected systems online for a second star. Answer all five energy decisions correctly on the first attempt for another star. A missed calibration or interrupted hold never changes the decision score. An unfinished shift earns no stars.
+
+The results show the same rooms and occupants before and after the changes. Drag the comparison or focus it and use the arrow keys. Reduced motion skips the automatic reveal. The Dubai stamp records the highest completed score on this browser when storage is available. Anyone sharing the browser can see this score. The travel book shows it separately from the seven verified challenges.
+
 ## Build and test
 
 Use Node 20 or later. Install the shared dependencies with `npm ci --prefix ../phase2` and run `npm test` and `npm run build` in this folder. The standalone `dist/index.html` embeds all art, motion frames, fonts and code. For production, run `node build.cjs --web` and copy the contents of `dist/web/` to `client/public/games/dubai-power-under-pressure/`. The web build serves reusable assets alongside the HTML. The earlier guided prototype remains in the sibling phase2 directory. The original Live Grid Shift files are unchanged.
 
-Run `node controls.cjs` after building to play through both languages with Playwright and Chromium. This checks pointer, keyboard and emulated touch input, including interrupted holds. Set `CHROMIUM` to change the browser executable.
+Run `node controls.cjs` after building to play through both languages with Playwright and Chromium. This checks pointer, keyboard and emulated touch input, including interrupted holds, the comparison slider, the Dubai stamp and replay. Set GAME_URL to test a hosted build. Set `CHROMIUM` to change the browser executable.
 
 The engineer portrait, office cutaway and daylight street were generated for this mission. The exterior curb follows the lobby floor on resize, including when portrait shortcuts are visible. The action atlas contains 188 transparent frames rendered from the existing Noura rig with the CMU walk and stair data credited in `../phase2/assets/mocap.txt`. The standard build uses the included atlas. To render it again, make Playwright and Chromium available to Node and run `node bake-tower.cjs` from phase2. Set CHROMIUM to the browser executable if it differs from /usr/bin/chromium. The rendering script supersamples at 384 × 512 per frame and downsamples into 192 × 256 cells. It samples the 3D rig, including the contact poses for reaching, scanning and climbing. The game advances the walk frames by distance travelled.
 

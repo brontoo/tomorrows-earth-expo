@@ -328,5 +328,28 @@ export function renderer(canvas, building, sprite, staff) {
     }
     c.globalAlpha = 1;
   }
-  return { draw, pulse };
+  // Compose aligned views at the same instant and desk assignment. Leave
+  // the walkable foreground and the office's live fades untouched.
+  function capture(s, before, after) {
+    const saved = { ...fade };
+    for (const panel of [before, after]) {
+      c.drawImage(layer, 0, 0);
+      equipment(
+        {
+          ...s,
+          active: false,
+          scan: false,
+          cal: null,
+          done: panel === before ? new Set() : s.done,
+        },
+        0
+      );
+      panel
+        .getContext("2d")
+        .drawImage(canvas, 80, 158, 1120, 490, 0, 0, 1120, 490);
+    }
+    Object.assign(fade, saved);
+    draw(s, 0);
+  }
+  return { draw, pulse, capture };
 }

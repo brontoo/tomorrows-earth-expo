@@ -11,6 +11,7 @@ import {
 import { Link } from "wouter";
 import { BookOpen, Sprout } from "lucide-react";
 import { chapters, chapterProgress } from "./chapters";
+import { DubaiGameStamp, useDubaiGameStamp } from "./DubaiGameStamp";
 import { useBookProgress } from "./useBookProgress";
 import { readBook, saveBook } from "./persistence";
 import { useFrameManifest } from "./frames/useFrameManifest";
@@ -86,6 +87,7 @@ class ForestEntryBoundary extends Component<
 /** /eco-journey only. Education consumes displayed chapter; it never controls the timeline. */
 export default function FrameTravelBook() {
   const education = useBookProgress();
+  const gameStars = useDubaiGameStamp();
   useEffect(() => {
     startBookDiagnostics();
     return stopBookDiagnostics;
@@ -312,6 +314,9 @@ export default function FrameTravelBook() {
                 onClick={() => jump(i)}
               >
                 {c.name}
+                {c.id === "dubai" && gameStars > 0 && (
+                  <span aria-label="Dubai game stamp earned"> ★</span>
+                )}
               </button>
             ))}
           </nav>
@@ -363,6 +368,7 @@ export default function FrameTravelBook() {
                     </Link>
                   </>
                 )}
+                {active.id === "dubai" && <DubaiGameStamp stars={gameStars} />}
                 {active.id === "dubai" && (
                   <a
                     className="book-forest-entry"

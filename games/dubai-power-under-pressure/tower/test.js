@@ -1,3 +1,4 @@
+import { report } from "./rewards.js";
 import { answer } from "./cases.js";
 import assert from "node:assert/strict";
 import {
@@ -115,11 +116,13 @@ command(s, "use");
 until(s, () => Boolean(s.cal));
 command(s, "use");
 assert.equal(s.shields, 2);
+assert(!s.safetyFault);
 command(s, "node", "exit");
 until(s, () => s.choice);
 assert.equal(s.shields, 2);
 command(s, "choose", 0);
 assert.equal(s.shields, 1);
+assert(s.safetyFault);
 advance(s, 1.6);
 command(s, "use");
 command(s, "choose", 0);
@@ -141,7 +144,19 @@ for (const [k, ids] of [
   assert.equal(count(s), 5);
   assert(unlocked(s));
   assert.equal(power(s), 2664);
+  assert.equal(report(s).stars, 0);
   visit(s, "sync");
+  assert.deepEqual(report(s).awards, [true, true, false]);
+  assert.equal(report(s).watts, 1352);
+  assert.equal(report(s).percent, 34);
+  assert.equal(report({ ...s, safetyFault: true }).stars, 1);
+  const clean = { ...s, retried: new Set() };
+  assert.equal(report(clean).stars, 3);
+  assert.deepEqual(report({ ...clean, safetyFault: true }).awards, [
+    true,
+    false,
+    true,
+  ]);
   assert.equal(s.end, "won");
   assert.equal(s.shields, 3);
 }

@@ -8,7 +8,7 @@
     />
     <title>Power Under Pressure • Dubai</title>
     <style>
-      /*FONTS*/ /*STYLE*/
+      /*FONTS*/ /*STYLE*/ /*AWARD_STYLE*/
     </style>
   </head>
   <body>
@@ -153,8 +153,58 @@
     </dialog>
     <dialog id="modal">
       <div id="content"></div>
+      <div id="victory" hidden>
+        <section class="impact">
+          <div class="plate">
+            <div class="switcher">
+              <button id="compareTab" aria-controls="sceneCard"></button>
+              <button id="stampTab" aria-controls="mapCard"></button>
+            </div>
+            <div id="sceneCard">
+              <div id="wipe" dir="ltr">
+                <canvas id="afterFrame" width="1120" height="490"></canvas>
+                <canvas id="beforeFrame" width="1120" height="490"></canvas>
+                <span id="oldLabel"></span><span id="newLabel"></span>
+                <div id="handle"><i>‹ ›</i></div>
+                <input id="divide" type="range" min="0" max="100" value="50" />
+              </div>
+              <span id="dragHint"></span>
+            </div>
+            <div id="mapCard" hidden>
+              <div id="stampMap" dir="ltr">
+                <!--EMIRATES--><i class="mapDot"></i>
+                <div class="mark">
+                  <small id="stampPlace"></small>
+                  <svg viewBox="0 0 90 52" aria-hidden="true">
+                    <path
+                      d="M2 48H88M6 46V33H14V46M18 46V26L25 20V46M30 46V34H37V46M39 46L41 25L43 22L45 2L47 22L49 25L51 46M55 46V26H63V46M68 46V17L77 26V46M82 46V35H87V46"
+                    />
+                  </svg>
+                  <b id="stampStars"></b>
+                </div>
+              </div>
+              <span id="stampNote"></span>
+            </div>
+          </div>
+          <div class="demand">
+            <div class="savings">
+              <b id="percent"></b><span id="reduction"></span>
+            </div>
+            <div id="powerBars"></div>
+          </div>
+        </section>
+        <section class="honours">
+          <small id="awardRegion"></small>
+          <div id="medals" dir="ltr" role="img"></div>
+          <h1 id="awardTitle" tabindex="-1"></h1>
+          <ol id="merits"></ol>
+          <div id="shiftStats"></div>
+        </section>
+      </div>
       <div id="choices">
-        <button id="resume"></button><button id="again"></button
+        <button id="resume"></button
+        ><a id="passport" href="/my-journey" hidden></a
+        ><button id="again"></button
         ><a id="hub" href="../uae-eco-missions/index.html"></a>
       </div>
     </dialog>
