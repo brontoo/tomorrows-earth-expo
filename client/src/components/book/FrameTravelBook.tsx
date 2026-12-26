@@ -11,7 +11,7 @@ import {
 import { Link } from "wouter";
 import { BookOpen, Sprout } from "lucide-react";
 import { chapters, chapterProgress } from "./chapters";
-import { DubaiGameStamp, useDubaiGameStamp } from "./DubaiGameStamp";
+import { GameStamp, useDubaiGameStamp, useSharjahGameStamp } from "./GameStamp";
 import { useBookProgress } from "./useBookProgress";
 import { readBook, saveBook } from "./persistence";
 import { useFrameManifest } from "./frames/useFrameManifest";
@@ -88,6 +88,7 @@ class ForestEntryBoundary extends Component<
 export default function FrameTravelBook() {
   const education = useBookProgress();
   const gameStars = useDubaiGameStamp();
+  const sharjahStars = useSharjahGameStamp();
   useEffect(() => {
     startBookDiagnostics();
     return stopBookDiagnostics;
@@ -314,6 +315,9 @@ export default function FrameTravelBook() {
                 onClick={() => jump(i)}
               >
                 {c.name}
+                {c.id === "sharjah" && sharjahStars > 0 && (
+                  <span aria-label="Sharjah game stamp earned"> ★</span>
+                )}
                 {c.id === "dubai" && gameStars > 0 && (
                   <span aria-label="Dubai game stamp earned"> ★</span>
                 )}
@@ -363,12 +367,28 @@ export default function FrameTravelBook() {
                     >
                       Enter The Hidden Forest
                     </button>
-                    <Link className="book-forest-entry" href="/eco-journey/abu-dhabi-world/mission">
+                    <Link
+                      className="book-forest-entry"
+                      href="/eco-journey/abu-dhabi-world/mission"
+                    >
                       Play the timed mission
                     </Link>
                   </>
                 )}
-                {active.id === "dubai" && <DubaiGameStamp stars={gameStars} />}
+                {active.id === "sharjah" && (
+                  <>
+                    <GameStamp stars={sharjahStars} name="Sharjah" />
+                    <a
+                      className="book-forest-entry"
+                      href="/games/sharjah-waste-warriors/index.html"
+                    >
+                      Play Waste Warriors
+                    </a>
+                  </>
+                )}
+                {active.id === "dubai" && (
+                  <GameStamp stars={gameStars} name="Dubai" />
+                )}
                 {active.id === "dubai" && (
                   <a
                     className="book-forest-entry"

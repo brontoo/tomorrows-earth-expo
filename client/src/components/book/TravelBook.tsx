@@ -9,7 +9,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import gsap from "gsap";
-import { DubaiGameStamp, useDubaiGameStamp } from "./DubaiGameStamp";
+import { GameStamp, useDubaiGameStamp, useSharjahGameStamp } from "./GameStamp";
 import { useBookProgress } from "./useBookProgress";
 import { resolveBookEngine } from "./frames/engineConfig";
 import { useFrameManifest } from "./frames/useFrameManifest";
@@ -64,6 +64,7 @@ function BookJourney({
 }: Props) {
   const progress = chapterProgress(missions, states);
   const gameStars = useDubaiGameStamp();
+  const sharjahStars = useSharjahGameStamp();
   const saved = useRef(readBook(profile));
   const requested = chapters.findIndex(
     c => c.id === new URLSearchParams(window.location.search).get("chapter")
@@ -521,36 +522,45 @@ function BookJourney({
                 </p>
               </div>
               <div className="book-stamp-grid">
-                {chapters.map((c, i) => (
-                  <button
-                    key={c.id}
-                    className={`book-stamp ${progress.completed[i] ? "is-collected" : ""} ${c.id === "dubai" && gameStars ? "has-game-stamp" : ""}`}
-                    disabled={busy}
-                    data-book-gesture="chapter"
-                    onClick={() => select(i)}
-                    aria-label={`${c.name}. ${progress.completed[i] ? "Mission stamp earned." : "No verified mission stamp."} ${c.id === "dubai" && gameStars ? "Game stamp earned on this browser with " + gameStars + " stars." : ""} Explore chapter`}
-                  >
-                    {c.id === "dubai" && gameStars > 0 && (
-                      <span className="book-local-stars" aria-hidden="true">
-                        {"★".repeat(gameStars)}{"☆".repeat(3 - gameStars)}
-                      </span>
-                    )}
-                    <img src={c.stamp} alt="" />
-                    <strong>{c.name}</strong>
-                    <small>
-                      {progress.completed[i]
-                        ? "MISSION COMPLETE"
-                        : c.id === "dubai" && gameStars
-                          ? "GAME STAMP"
-                          : "NOT YET COLLECTED"}
-                    </small>
-                  </button>
-                ))}
+                {chapters.map((c, i) => {
+                  const stars =
+                    c.id === "dubai"
+                      ? gameStars
+                      : c.id === "sharjah"
+                        ? sharjahStars
+                        : 0;
+                  return (
+                    <button
+                      key={c.id}
+                      className={`book-stamp ${progress.completed[i] ? "is-collected" : ""} ${stars ? "has-game-stamp" : ""}`}
+                      disabled={busy}
+                      data-book-gesture="chapter"
+                      onClick={() => select(i)}
+                      aria-label={`${c.name}. ${progress.completed[i] ? "Mission stamp earned." : "No verified mission stamp."} ${stars ? "Game stamp earned on this browser with " + stars + " stars." : ""} Explore chapter`}
+                    >
+                      {stars > 0 && (
+                        <span className="book-local-stars" aria-hidden="true">
+                          {"★".repeat(stars)}
+                          {"☆".repeat(3 - stars)}
+                        </span>
+                      )}
+                      <img src={c.stamp} alt="" />
+                      <strong>{c.name}</strong>
+                      <small>
+                        {progress.completed[i]
+                          ? "MISSION COMPLETE"
+                          : stars
+                            ? "GAME STAMP"
+                            : "NOT YET COLLECTED"}
+                      </small>
+                    </button>
+                  );
+                })}
               </div>
               <p className="book-small-print">
                 {countText} ·{" "}
-                {gameStars
-                  ? "Dubai game stars stay on this browser. Only completed or verified challenges count here."
+                {gameStars || sharjahStars
+                  ? "Game stars stay on this browser. Only completed or verified challenges count here."
                   : "Only verified or completed challenges earn stamps."}
               </p>
               <div className="book-collection-actions">
@@ -592,7 +602,20 @@ function BookJourney({
                 </p>
               </div>
               <div className="book-chapter-actions">
-                {chapter.id === "dubai" && <DubaiGameStamp stars={gameStars} />}
+                {chapter.id === "sharjah" && (
+                  <>
+                    <GameStamp stars={sharjahStars} name="Sharjah" />
+                    <a
+                      className="book-forest-entry"
+                      href="/games/sharjah-waste-warriors/index.html"
+                    >
+                      Play Waste Warriors
+                    </a>
+                  </>
+                )}
+                {chapter.id === "dubai" && (
+                  <GameStamp stars={gameStars} name="Dubai" />
+                )}
                 {chapter.id === "dubai" && (
                   <a
                     className="book-forest-entry"

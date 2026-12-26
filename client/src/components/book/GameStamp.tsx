@@ -16,7 +16,20 @@ export function useDubaiGameStamp() {
   return useSyncExternalStore(subscribe, dubaiBest, () => 0);
 }
 
-export function DubaiGameStamp({ stars }: { stars: number }) {
+function sharjahBest() {
+  try {
+    const value = localStorage.getItem("sevenEmirates:wasteWarriors:best:v1");
+    return value && /^[123]$/.test(value) ? Number(value) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function useSharjahGameStamp() {
+  return useSyncExternalStore(subscribe, sharjahBest, () => 0);
+}
+
+export function GameStamp({ stars, name }: { stars: number; name: string }) {
   if (!stars) return null;
   return (
     <span className="book-dubai-game">
@@ -24,7 +37,7 @@ export function DubaiGameStamp({ stars }: { stars: number }) {
         {"★".repeat(stars)}
         {"☆".repeat(3 - stars)}
       </span>
-      Dubai game stamp · {stars}/3 on this browser
+      {name} game stamp · {stars}/3 on this browser
     </span>
   );
 }

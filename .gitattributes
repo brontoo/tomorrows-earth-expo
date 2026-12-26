@@ -7,3 +7,4 @@ media/seven-emirates/manifest.json text eol=lf
 client/public/games/troubled-waters/index.html -text -diff linguist-generated=true
 games/troubled-waters/assets/*.txt -text
 client/public/games/dubai-power-under-pressure/index.html -text -diff linguist-generated=true
+client/public/games/sharjah-waste-warriors/index.html -text -diff linguist-generated=true

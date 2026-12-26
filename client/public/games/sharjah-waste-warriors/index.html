@@ -1,0 +1,1663 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Waste Warriors · Sharjah</title>
+    <style>
+      @font-face{font-family: DM;font-weight:400;src:url("1.ttf")}@font-face{font-family: DM;font-weight:700;src:url("4.ttf")}@font-face{font-family: Arabic;font-weight:400;src:url("6.ttf")}@font-face{font-family: Arabic;font-weight:700;src:url("8.ttf")}:root {
+  color-scheme: dark;
+  --ink: #0b2029;
+  --gold: #ffc05e;
+  --mint: #8ce7cb;
+  --light: #f3f4eb;
+  --muted: #c0d3d7;
+  --line: #b1cdd037;
+  font:
+    16px DM,
+    Arabic,
+    Arial,
+    sans-serif;
+  background: #081a22;
+  color: var(--light);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+body {
+  overscroll-behavior: none;
+}
+button,
+a {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    filter 0.14s,
+    transform 0.14s;
+}
+button {
+  font-weight: 700;
+  border: 1px solid #b2dae542;
+  padding: 0.75em 1em;
+  background: linear-gradient(#2d4850, #21383f);
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 44px;
+  box-shadow:
+    inset 0 1px #fff1,
+    0 3px 6px #00161f29;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #fff6c8;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled),
+  a:hover {
+    filter: brightness(1.16);
+  }
+}
+button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+svg {
+  height: 1.3em;
+  width: 1.3em;
+  flex: none;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1,
+h2,
+strong,
+button {
+  letter-spacing: -0.02em;
+}
+.eyebrow,
+.label,
+#region,
+.kicker {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 12px;
+  color: var(--gold);
+}
+#app {
+  height: 100vh;
+  height: 100dvh;
+  isolation: isolate;
+  position: relative;
+  overflow: auto;
+  background: #0a2029;
+}
+nav {
+  position: absolute;
+  top: 0;
+  right: 2.3vw;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: clamp(78px, 10vh, 102px);
+  direction: ltr;
+  z-index: 3;
+}
+nav button,
+#speed {
+  padding: 0 11px;
+  font-size: 15px;
+  box-shadow:
+    0 2px 4px #0313184d,
+    inset 0 1px #d9fff212;
+}
+nav button {
+  border-radius: 50%;
+  min-width: 44px;
+  height: 44px;
+}
+#lang {
+  border-radius: 13px;
+  color: #f8d99e;
+  padding-inline: 14px;
+}
+#intro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+  isolation: isolate;
+  padding: clamp(84px, 10vh, 118px) 6vw 5vh;
+  direction: ltr;
+}
+#poster {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 22%,
+      #081d291a 36%,
+      #071e29e3 60%,
+      #061a24 100%
+    ),
+    linear-gradient(0deg, #0a222aaa, transparent 25%),
+    url(noora.webp) 13% 22% / cover no-repeat;
+}
+.brief {
+  width: min(43vw, 640px);
+  margin-left: auto;
+  text-align: start;
+}
+#intro:lang(ar) .brief {
+  direction: rtl;
+}
+#region {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: clamp(11px, 1.05vw, 16px);
+}
+#region svg,
+#brand svg {
+  width: 2.6em;
+  height: 2.6em;
+  padding: 7px;
+  border-radius: 14px;
+  background: linear-gradient(#aff4db, #53c49f);
+  color: #143d3d;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 3px 6px #101d2450;
+  stroke-width: 2;
+}
+h1 {
+  font-size: clamp(46px, 6.4vw, 100px);
+  line-height: 0.99;
+  letter-spacing: -0.063em;
+  margin: 0.25em 0 0.13em;
+  text-shadow: 0 4px 12px #09131d55;
+}
+h1 span {
+  color: var(--gold);
+}
+h2 {
+  font-size: clamp(19px, 1.85vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+#subtitle {
+  color: var(--mint);
+}
+#story {
+  font-size: clamp(16px, 1.38vw, 23px);
+  margin: 1.1em 0;
+  color: #f5f6ef;
+  line-height: 1.5;
+  max-width: 36em;
+}
+#steps {
+  display: grid;
+  gap: 12px;
+  margin: 1.6em 0;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #e2eceb;
+  font-size: clamp(14px, 1.15vw, 20px);
+  line-height: 1.35;
+}
+.step svg {
+  color: var(--mint);
+  width: 1.55em;
+  height: 1.55em;
+}
+.gold {
+  background: linear-gradient(#ffdb8d, #ffb13c);
+  color: #142b32;
+  border-color: #ffde9e;
+  box-shadow:
+    inset 0 1px #fff8,
+    0 4px #ac621f,
+    0 6px 23px #0b111c40;
+  font-size: 17px;
+  padding: 0.83em 1.6em;
+}
+.gold:active:not(:disabled) {
+  box-shadow: 0 1px #a06226;
+}
+.gold:disabled {
+  filter: grayscale(1);
+}
+#start {
+  font-size: clamp(17px, 1.38vw, 23px);
+}
+.textButton {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: #e2f4ee;
+  font-size: 15px;
+}
+#practice {
+  margin-inline-start: 9px;
+}
+#game {
+  height: 100%;
+  min-height: 450px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  user-select: none;
+  -webkit-user-select: none;
+  direction: ltr;
+}
+header,
+#deck {
+  background: linear-gradient(125deg, #1e3a42, #0d252e 56%, #122d37);
+  box-shadow: 0 4px 17px #02182066;
+}
+header {
+  height: clamp(78px, 10vh, 102px);
+  display: flex;
+  gap: 3.6vw;
+  align-items: center;
+  padding: 0 calc(184px + 2.3vw) 0 2.5vw;
+  z-index: 2;
+  border-bottom: 1px solid #769295;
+}
+#brand,
+#safe,
+#clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#brand {
+  margin-right: auto;
+}
+#brand svg {
+  height: 44px;
+  width: 44px;
+}
+header strong,
+#brand b {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(18px, 1.55vw, 27px);
+  line-height: 1.28;
+  letter-spacing: -0.04em;
+}
+#brand b {
+  font-size: clamp(17px, 1.52vw, 26px);
+}
+#brand small,
+.stat small,
+#goal {
+  font-weight: 700;
+  display: block;
+  font-size: clamp(10px, 0.87vw, 14px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#brand small {
+  color: var(--gold);
+}
+.stat svg {
+  height: 1.73em;
+  width: 1.73em;
+  color: var(--mint);
+}
+#clock svg {
+  color: var(--gold);
+}
+#clock strong {
+  font-variant-numeric: tabular-nums;
+}
+#clock.urgent *,
+#clock.urgent svg {
+  color: #ff997f;
+}
+#progress {
+  width: clamp(160px, 19vw, 370px);
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 3px;
+}
+#progress strong {
+  text-align: right;
+  font-size: clamp(15px, 1.2vw, 21px);
+  color: var(--mint);
+}
+#segments {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 3px;
+  direction: ltr;
+}
+#segments i {
+  display: block;
+  border-radius: 2px;
+  height: 10px;
+  background: #395159;
+  flex: 1;
+}
+#segments i:nth-child(12) {
+  box-shadow: 0 0 0 1px var(--gold);
+}
+#segments .full {
+  background: linear-gradient(#adf4d4, #5cbfa9);
+  box-shadow: 0 0 9px #49ce9a3b;
+}
+#line {
+  position: relative;
+  min-height: 0;
+}
+#bay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(#05161e26, #091b230f 20%, #05162061 55%, #00101acc),
+    url(plant.webp) center 45% / cover no-repeat;
+}
+#bay:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 63%,
+    #071a22c4 0%,
+    #091d2459 22%,
+    transparent 57%
+  );
+}
+#machine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+#mentor,
+#scan {
+  position: absolute;
+  top: 6%;
+  z-index: 1;
+  background: linear-gradient(120deg, #193940f7, #0c232df7);
+  box-shadow:
+    0 5px 19px #03131558,
+    inset 0 1px #ffeec023;
+  border: 1px solid #badac579;
+  border-radius: 19px;
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 14px;
+}
+#mentor {
+  left: 2.5vw;
+  padding: 12px 18px 12px 12px;
+  width: min(32vw, 420px);
+}
+.face {
+  width: clamp(48px, 5.4vw, 85px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  background: url(noora.webp) 9.5% 13%/395% auto;
+  border: 2px solid #efc588;
+}
+#speaker {
+  font-size: clamp(13px, 1.1vw, 19px);
+  color: var(--gold);
+}
+#tip {
+  font-size: clamp(13px, 1.13vw, 19px);
+  line-height: 1.35;
+  display: block;
+  margin-top: 0.25em;
+}
+#scan {
+  right: 2.5vw;
+  padding: 14px 21px;
+  border-color: #86e3c5aa;
+  color: var(--mint);
+  font-size: clamp(15px, 1.24vw, 21px);
+}
+#scan svg {
+  height: 1.65em;
+  width: 1.65em;
+}
+#scan small {
+  display: block;
+  font-size: 12px;
+  color: #ccdcdd;
+  font-weight: 400;
+  margin-top: 2px;
+}
+#grab {
+  touch-action: none;
+  position: absolute;
+  z-index: 3;
+  cursor: grab;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+#grab:active {
+  cursor: grabbing;
+}
+#deck {
+  padding: 0 2.4vw clamp(15px, 2.9vh, 36px);
+  box-shadow: inset 0px 1px #729295;
+}
+#status {
+  height: clamp(56px, 8.2vh, 90px);
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 8px;
+}
+#speed {
+  justify-self: start;
+  min-height: 40px;
+  gap: 8px;
+  color: #dceeed;
+}
+#now {
+  font-size: clamp(17px, 1.6vw, 28px);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+#now span,
+#combo {
+  font-size: clamp(13px, 1.07vw, 19px);
+  color: var(--mint);
+}
+#now span {
+  margin-inline-end: 14px;
+  color: var(--gold);
+}
+#combo {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: end;
+  font-weight: 700;
+}
+#bins {
+  display: grid;
+  gap: 1.1vw;
+  grid-template-columns: repeat(6, 1fr);
+}
+.bin {
+  --tint: #7cb4dd;
+  position: relative;
+  height: clamp(92px, 15.3vh, 176px);
+  background: linear-gradient(
+    162deg,
+    color-mix(in srgb, var(--tint) 48%, #142a32),
+    color-mix(in srgb, var(--tint) 17%, #122630)
+  );
+  border-color: color-mix(in srgb, var(--tint) 72%, #223238);
+  box-shadow:
+    0 4px 0 #08171e,
+    0 7px 13px #00131a4a,
+    inset 0 3px 2px #ffffff25,
+    inset 0 -6px 10px #071a2240;
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+  font-size: clamp(16px, 1.42vw, 24px);
+  padding: 0 2px;
+  border-radius: 13px;
+  justify-content: center;
+}
+.bin:before {
+  content: "";
+  width: calc(100% - 24px);
+  height: 8%;
+  border-radius: 14px;
+  background: linear-gradient(#020a0e, #14242a);
+  border-bottom: 2px solid #e3ffff40;
+  box-shadow: 0 -2px 1px #0a171a66;
+  position: absolute;
+  top: 7%;
+}
+.bin svg {
+  height: 36%;
+  width: 50%;
+  margin-top: 9%;
+  color: var(--tint);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 3px 3px #06141944);
+}
+.bin kbd,
+.bin small {
+  position: absolute;
+  top: 27%;
+  font: 700 13px DM;
+  opacity: 0.8;
+  right: 10%;
+}
+.bin small {
+  left: 10%;
+  right: auto;
+  color: var(--tint);
+}
+.bin.selected,
+.bin.flash {
+  outline: 3px solid var(--tint);
+  filter: brightness(1.35);
+  box-shadow: 0 0 25px color-mix(in srgb, var(--tint) 44%, transparent);
+}
+dialog {
+  padding: 0;
+  border: 1px solid #7a9b99;
+  background: radial-gradient(ellipse at 0% 0%, #2a4c51, #102a34 72%);
+  border-radius: 22px;
+  width: min(94vw, 530px);
+  max-height: 94dvh;
+  color: var(--light);
+  box-shadow: 0 25px 90px #05171bae;
+  text-align: center;
+}
+dialog::backdrop {
+  background: #021319ad;
+  backdrop-filter: blur(5px);
+}
+#inside {
+  padding: clamp(19px, 3vw, 38px);
+  display: grid;
+  gap: 17px;
+  justify-items: center;
+}
+#inside h2 {
+  font-size: clamp(24px, 2.3vw, 36px);
+  line-height: 1.14;
+}
+#inside p {
+  color: #dce8e8;
+  font-size: clamp(15px, 1.22vw, 19px);
+  line-height: 1.48;
+}
+#inside .kicker {
+  color: var(--mint);
+}
+#inside .photo {
+  width: clamp(84px, 17vh, 156px);
+  background: radial-gradient(#bce4ce32, #5d878600 70%);
+  filter: drop-shadow(0 5px 6px #07131880);
+}
+#inside .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+#inside button {
+  font-size: 16px;
+}
+.actions.vertical button,
+#inside .gold {
+  width: 100%;
+}
+#inside .hint {
+  font-size: 14px;
+  color: #ffcc89;
+  line-height: 1.4;
+}
+#inside .hint:empty {
+  display: none;
+}
+.medal {
+  font-size: 46px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  line-height: 1.1;
+}
+#inside a {
+  align-self: center;
+  font-size: 15px;
+  color: #c1e7da;
+  padding: 9px;
+}
+#press {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#press:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #81e5bd;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  z-index: -1;
+}
+.product {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--mint);
+  font-weight: bold;
+}
+.product svg {
+  width: 60px;
+  height: 60px;
+}
+.product svg:nth-child(2) {
+  width: 28px;
+}
+:lang(ar):is(h1, h2, b, strong, button, small, span, div) {
+  letter-spacing: 0;
+}
+:lang(ar):is(h1, h2) {
+  line-height: 1.35;
+}
+:lang(ar):is(#mentor, #scan, #brand, #now, .stat, #combo) {
+  direction: rtl;
+}
+:lang(ar) .product {
+  direction: ltr;
+}
+:lang(ar) .gold svg {
+  transform: scaleX(-1);
+}
+@media (max-width: 1050px) {
+  header {
+    gap: 2.4vw;
+    padding-right: 184px;
+  }
+  #brand svg,
+  .stat svg {
+    display: none;
+  }
+  #mentor {
+    width: 36vw;
+    gap: 8px;
+    padding: 9px;
+  }
+  #scan {
+    padding: 12px 15px;
+  }
+  #bins {
+    gap: 10px;
+  }
+}
+@media (max-width: 1100px) and (orientation: portrait) {
+  #intro {
+    display: block;
+    padding: 0 6vw 24px;
+  }
+  #poster {
+    height: 46vh;
+    position: relative;
+    margin-inline: -6vw;
+    background:
+      linear-gradient(transparent 50%, #0a2029 99%),
+      url(noora.webp) 4% 20% / cover;
+  }
+  .brief {
+    margin: -8vh 0 0;
+    width: 100%;
+    position: relative;
+  }
+  h1 {
+    font-size: clamp(41px, 10.2vw, 72px);
+    line-height: 1.07;
+  }
+  #story {
+    font-size: 16px;
+    margin: 0.85em 0;
+  }
+  #steps {
+    margin: 17px 0;
+    gap: 10px;
+  }
+  #practice {
+    margin: 10px 0 0;
+  }
+  #start,
+  #practice {
+    width: 100%;
+  }
+  nav {
+    height: 62px;
+    right: 3vw;
+    gap: 6px;
+  }
+  header {
+    display: grid;
+    height: auto;
+    min-height: 118px;
+    padding: 8px 3vw 10px;
+    grid-template-columns: 1.5fr 1fr 0.8fr;
+    gap: 8px 12px;
+  }
+  #brand {
+    grid-column: 1/-1;
+    height: 42px;
+  }
+  #progress {
+    width: 100%;
+  }
+  .stat {
+    justify-self: end;
+  }
+  #goal,
+  .stat small {
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+  .stat strong,
+  #progress strong {
+    font-size: 16px;
+  }
+  #mentor {
+    width: 60%;
+    border-radius: 13px;
+    top: 13%;
+    left: 2vw;
+    align-items: start;
+    max-width: 285px;
+  }
+  #mentor .face {
+    width: 39px;
+  }
+  #speaker,
+  #scan small,
+  .bin kbd {
+    display: none;
+  }
+  #tip {
+    margin: 0;
+    font-size: 13px;
+  }
+  #scan {
+    gap: 6px;
+    right: 2vw;
+    top: 13%;
+    border-radius: 13px;
+    font-size: 14px;
+    padding: 10px;
+  }
+  #scan svg {
+    height: 21px;
+    width: 21px;
+  }
+  #deck {
+    padding: 0 3vw 2vh;
+  }
+  #status {
+    height: 72px;
+    grid-template-columns: 1fr 2fr 1fr;
+  }
+  #speed {
+    padding: 0 8px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  #speed span,
+  #combo span {
+    display: none;
+  }
+  #now {
+    font-size: 16px;
+  }
+  #now span {
+    display: block;
+    margin: 0 0 4px;
+  }
+  #bins {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .bin {
+    height: clamp(70px, 10.6vh, 117px);
+    font-size: 15px;
+    gap: 2px;
+  }
+  .bin small {
+    font-size: 11px;
+  }
+  #game {
+    min-height: 580px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #poster {
+    height: 35vh;
+  }
+  #intro {
+    padding-bottom: 6px;
+  }
+  #region svg {
+    width: 32px;
+    height: 32px;
+  }
+  #story,
+  .step {
+    font-size: 14px;
+  }
+  #practice {
+    margin: 2px 0;
+  }
+  #game {
+    min-height: 524px;
+  }
+  #mentor {
+    top: 8%;
+    width: 39%;
+    padding: 6px;
+    min-height: 44px;
+  }
+  #mentor .face {
+    display: none;
+  }
+  #tip {
+    font-size: 11.5px;
+  }
+  #scan {
+    top: 8%;
+    padding: 5px;
+  }
+  #status {
+    height: 58px;
+  }
+  #inside {
+    gap: 10px;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #app {
+    min-height: 320px;
+  }
+  #intro {
+    padding: 26px 4vw;
+  }
+  #intro nav {
+    top: 0;
+  }
+  .brief {
+    width: 52vw;
+  }
+  #region {
+    margin-inline-end: 100px;
+  }
+  #story {
+    font-size: 14px;
+    margin: 8px 0;
+  }
+  h1 {
+    font-size: 42px;
+  }
+  #subtitle {
+    font-size: 17px;
+  }
+  #steps {
+    margin: 10px 0;
+    gap: 6px;
+  }
+  .step {
+    font-size: 13px;
+  }
+  #practice,
+  #start {
+    font-size: 14px;
+    padding: 8px;
+    min-height: 40px;
+    margin: 0;
+  }
+  #game {
+    min-height: 320px;
+  }
+  header,
+  nav {
+    height: 50px;
+  }
+  header {
+    padding-left: 1.4vw;
+    padding-right: 154px;
+    gap: 2vw;
+  }
+  nav {
+    gap: 5px;
+    right: 1.4vw;
+  }
+  nav button,
+  #lang {
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  #brand small,
+  .stat svg,
+  #brand svg,
+  #scan small,
+  #speaker,
+  .bin kbd {
+    display: none;
+  }
+  #brand b,
+  header strong {
+    font-size: 15px;
+  }
+  #progress {
+    width: 21vw;
+  }
+  #segments i {
+    height: 6px;
+  }
+  #scan,
+  #mentor {
+    top: 9%;
+    font-size: 13px;
+    border-radius: 11px;
+    padding: 7px;
+    gap: 7px;
+  }
+  #tip {
+    font-size: 12px;
+    margin: 0;
+  }
+  #mentor {
+    max-width: 34vw;
+  }
+  #mentor .face {
+    width: 36px;
+  }
+  #status {
+    height: 43px;
+  }
+  #speed {
+    min-height: 34px;
+    font-size: 13px;
+  }
+  #deck {
+    padding-bottom: 10px;
+  }
+  .bin {
+    height: clamp(61px, 16vh, 95px);
+    font-size: 14px;
+    gap: 0;
+  }
+  #inside {
+    gap: 10px;
+    padding: 14px;
+  }
+  #inside .photo {
+    width: 72px;
+  }
+  #inside .actions {
+    flex-direction: row;
+  }
+  #inside .actions.vertical button {
+    flex: 1;
+  }
+}
+@media (max-width: 725px) and (orientation: landscape) {
+  #brand {
+    display: none;
+  }
+  header {
+    justify-content: space-around;
+  }
+  #progress {
+    width: 29vw;
+  }
+  #mentor .face,
+  #speed span,
+  #combo span {
+    display: none;
+  }
+  #now {
+    font-size: 14px;
+  }
+  #now span {
+    font-size: 12px;
+    margin-inline-end: 6px;
+  }
+}
+#game {
+  position: relative;
+}
+#guide {
+  position: absolute;
+  top: calc(clamp(78px, 10vh, 102px) + 4vh);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  transition: opacity 0.12s;
+}
+#guide.lifting {
+  opacity: 0;
+  pointer-events: none;
+}
+#mentor,
+#scan {
+  top: 0;
+}
+header {
+  padding-right: calc(206px + 2.3vw);
+}
+.good {
+  background-image: url(goods.webp);
+  background-size: 300% 200%;
+  aspect-ratio: 1;
+  width: clamp(76px, 13vh, 137px);
+}
+button .good {
+  width: 52px;
+}
+.actions.vertical button:has(.good) {
+  min-height: 50px;
+  padding: 5px 15px;
+  gap: 16px;
+}
+.product .good {
+  width: 110px;
+}
+.processing .good {
+  filter: grayscale(calc(1 - var(--progress)));
+  opacity: calc(0.32 + var(--progress));
+}
+.product.processing svg:first-child {
+  opacity: calc(1 - var(--progress) * 0.8);
+}
+@media (max-width: 1050px) {
+  header {
+    padding-right: 198px;
+  }
+}
+@media (max-width: 1100px) and (orientation: portrait) {
+  #game {
+    grid-template-rows: auto auto 1fr auto;
+  }
+  header {
+    padding: 5px 3vw 10px;
+    min-height: 108px;
+    gap: 5px 9px;
+  }
+  #guide {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 3vw 7px;
+    gap: 8px;
+    background: #0c242d;
+  }
+  #guide.lifting {
+    opacity: 1;
+  }
+  #guide #scan,
+  #guide #mentor {
+    position: static;
+  }
+  #guide #mentor {
+    max-width: none;
+    width: auto;
+    flex: 1;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    font-size: 13px;
+    padding: 0;
+    align-items: center;
+  }
+  #mentor .face {
+    display: block;
+    width: 41px;
+  }
+  #tip {
+    font-size: 13px;
+  }
+  #scan {
+    min-height: 44px;
+  }
+  #app:lang(ar) #guide {
+    flex-direction: row-reverse;
+  }
+  #app:lang(ar) #mentor {
+    justify-content: flex-start;
+  }
+  #status {
+    height: 60px;
+  }
+  .bin svg {
+    margin-top: 5%;
+  }
+}
+@media (max-width: 358px) and (orientation: portrait) {
+  #brand b {
+    font-size: 15px;
+  }
+  #brand small {
+    font-size: 9px;
+  }
+  #tip {
+    font-size: 12px;
+  }
+  #mentor .face {
+    width: 34px;
+  }
+  #deck {
+    padding-bottom: 8px;
+  }
+  #steps {
+    gap: 7px;
+    margin: 8px 0;
+  }
+  #intro {
+    padding-inline: 4vw;
+  }
+  #poster {
+    margin-inline: -4vw;
+  }
+  #practice,
+  #start {
+    width: auto;
+    min-height: 43px;
+    font-size: 14px;
+    padding: 8px 9px;
+  }
+  #region {
+    font-size: 10px;
+  }
+  h1 {
+    font-size: 38px;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #guide {
+    top: calc(50px + 3.4vh);
+  }
+  header {
+    padding-right: 168px;
+  }
+  #poster {
+    background:
+      linear-gradient(90deg, transparent 25%, #081d29c9 47%, #061a24 100%),
+      url(noora.webp) left 21% / cover;
+  }
+  .actions.vertical button:has(.good) {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 14px !important;
+  }
+  #inside .good {
+    width: 64px;
+  }
+  #inside button .good {
+    width: 45px;
+  }
+  #inside .medal {
+    font-size: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  dialog {
+    width: min(94vw, 680px);
+    max-height: 96dvh;
+  }
+  #inside {
+    gap: 8px;
+    padding: 12px 22px;
+  }
+  #inside h2 {
+    font-size: 22px;
+  }
+  #inside p {
+    font-size: 14px;
+    line-height: 1.37;
+  }
+  #inside .actions:not(.vertical) .gold {
+    width: auto;
+  }
+  #inside .actions button {
+    font-size: 14px;
+    min-height: 40px;
+    padding: 7px 14px;
+  }
+  #inside .photo {
+    width: 62px;
+  }
+  #inside:has(.medal) {
+    grid-template-columns: 21% 1fr;
+    column-gap: 16px;
+    align-items: center;
+    row-gap: 10px;
+    padding-block: 20px;
+  }
+  #inside:has(.medal) .good {
+    grid-column: 1;
+    grid-row: 1/4;
+    width: 100%;
+  }
+  #inside:has(.medal) .medal {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: start;
+  }
+  #inside:has(.medal) :is(h2, p, .kicker, .actions) {
+    grid-column: 2;
+  }
+  #inside:has(.medal) .kicker {
+    grid-row: 1;
+  }
+  #inside:has(.medal) h2 {
+    grid-row: 2;
+  }
+  #inside:has(.medal) p {
+    grid-row: 3;
+  }
+  #inside:has(.medal) .actions {
+    grid-row: 4;
+  }
+  #inside:has(.medal) .hint {
+    display: none;
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  #inside {
+    padding-inline: 11px;
+  }
+  #inside .actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 375px) and (orientation: portrait) {
+  #inside {
+    padding: 16px;
+    gap: 11px;
+  }
+  #inside .photo {
+    width: 72px;
+  }
+  #inside .good {
+    width: 63px;
+  }
+  #inside button .good {
+    width: 43px;
+  }
+  #inside .actions button {
+    font-size: 14px;
+  }
+  #inside h2 {
+    font-size: 21px;
+  }
+  #inside p {
+    font-size: 14px;
+  }
+  #inside .medal {
+    font-size: 32px;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #region {
+    margin-inline: 0;
+    margin-right: 90px;
+  }
+}
+@media (max-height: 370px) and (orientation: landscape),
+  (max-width: 675px) and (orientation: landscape) {
+  #intro {
+    padding: 9px 3vw;
+  }
+  .brief {
+    width: 55vw;
+  }
+  #region {
+    font-size: 10px;
+    min-height: 28px;
+    margin-right: 95px;
+  }
+  #region svg {
+    display: none;
+  }
+  h1,
+  h1:lang(ar) {
+    font-size: 32px;
+    line-height: 1.12;
+    margin: 6px 0;
+  }
+  #subtitle {
+    font-size: 15px;
+  }
+  #story {
+    font-size: 13px;
+    line-height: 1.36;
+  }
+  #steps {
+    gap: 5px;
+  }
+  .step {
+    font-size: 12px;
+  }
+  #start,
+  #practice {
+    font-size: 13px;
+    padding: 7px;
+  }
+  #inside .photo {
+    width: 48px;
+  }
+  #inside .product svg {
+    height: 33px;
+  }
+  #inside .actions button {
+    font-size: 13px !important;
+  }
+  #inside h2 {
+    font-size: 18px;
+  }
+  #inside p {
+    font-size: 13px;
+  }
+  #inside:has(.medal) {
+    padding-block: 10px;
+  }
+  #mentor {
+    max-width: 33vw;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <section id="intro">
+        <div id="poster"></div>
+        <div class="brief">
+          <div class="eyebrow" id="region"></div>
+          <h1 id="title"></h1>
+          <h2 id="subtitle"></h2>
+          <p id="story"></p>
+          <div id="steps"></div>
+          <button class="gold" id="start" disabled></button>
+          <button class="textButton" id="practice"></button>
+        </div>
+      </section>
+      <section id="game" hidden>
+        <header>
+          <div id="brand"></div>
+          <div id="progress">
+            <div class="label" id="goal"></div>
+            <strong id="score"></strong>
+            <div id="segments"></div>
+          </div>
+          <div class="stat" id="safe"></div>
+          <div class="stat" id="clock"></div>
+        </header>
+        <div id="guide">
+          <div id="mentor">
+            <div class="face"></div>
+            <div>
+              <b id="speaker"></b><span id="tip" aria-live="polite"></span>
+            </div>
+          </div>
+          <button id="scan"></button>
+        </div>
+        <div id="line">
+          <div id="bay"></div>
+          <canvas id="machine" aria-hidden="true"></canvas>
+          <button id="grab"></button>
+        </div>
+        <div id="deck">
+          <div id="status">
+            <button id="speed"></button>
+            <div id="now" role="status"></div>
+            <div id="combo"></div>
+          </div>
+          <div id="bins"></div>
+        </div>
+      </section>
+      <nav>
+        <button id="lang"></button><button id="sound"></button
+        ><button id="pause" hidden></button>
+      </nav>
+    </main>
+    <dialog id="panel"><div id="inside"></div></dialog>
+    <img hidden id="sprites" src="materials.webp" alt="" />
+    <script>
+      "use strict";(()=>{var he="sevenEmirates:wasteWarriors:best:v1",Y=[["Plastic","\u0628\u0644\u0627\u0633\u062A\u064A\u0643"],["Paper","\u0648\u0631\u0642"],["Metal","\u0645\u0639\u0627\u062F\u0646"],["Glass","\u0632\u062C\u0627\u062C"],["Organics","\u0639\u0636\u0648\u064A"],["Isolate","\u0639\u0632\u0644 \u0622\u0645\u0646"]],W=[[0,"Water bottle","\u0642\u0627\u0631\u0648\u0631\u0629 \u0645\u064A\u0627\u0647","The raised PET mark identifies a plastic bottle. It is empty and clean.","\u0639\u0644\u0627\u0645\u0629 PET \u062A\u0639\u0646\u064A \u0623\u0646 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0628\u0644\u0627\u0633\u062A\u064A\u0643\u064A\u0629. \u0648\u0647\u064A \u0641\u0627\u0631\u063A\u0629 \u0648\u0646\u0638\u064A\u0641\u0629."],[1,"Shipping box","\u0635\u0646\u062F\u0648\u0642 \u0634\u062D\u0646","The wavy layer between two sheets is corrugated cardboard. Keep it dry.","\u0627\u0644\u0637\u0628\u0642\u0629 \u0627\u0644\u0645\u0645\u0648\u062C\u0629 \u0628\u064A\u0646 \u0648\u0631\u0642\u062A\u064A\u0646 \u0645\u0646 \u0627\u0644\u0643\u0631\u062A\u0648\u0646. \u062D\u0627\u0641\u0638\u064A \u0639\u0644\u064A\u0647 \u062C\u0627\u0641\u0627\u064B."],[2,"Drink can","\u0639\u0644\u0628\u0629 \u0645\u0634\u0631\u0648\u0628","This lightweight can is aluminium. A dent does not stop it from being recycled.","\u0647\u0630\u0647 \u0627\u0644\u0639\u0644\u0628\u0629 \u0627\u0644\u062E\u0641\u064A\u0641\u0629 \u0645\u0646 \u0627\u0644\u0623\u0644\u0645\u0646\u064A\u0648\u0645. \u064A\u0645\u0643\u0646 \u062A\u062F\u0648\u064A\u0631\u0647\u0627 \u062D\u062A\u0649 \u0644\u0648 \u0627\u0646\u0628\u0639\u062C\u062A."],[3,"Juice bottle","\u0632\u062C\u0627\u062C\u0629 \u0639\u0635\u064A\u0631","The thick green base is glass. The bottle is empty and unbroken.","\u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u062E\u0636\u0631\u0627\u0621 \u0627\u0644\u0633\u0645\u064A\u0643\u0629 \u0645\u0646 \u0627\u0644\u0632\u062C\u0627\u062C. \u0627\u0644\u0632\u062C\u0627\u062C\u0629 \u0641\u0627\u0631\u063A\u0629 \u0648\u0633\u0644\u064A\u0645\u0629."],[4,"Banana peel","\u0642\u0634\u0631\u0629 \u0645\u0648\u0632","This fruit peel can break down into compost for plants.","\u062A\u062A\u062D\u0644\u0644 \u0642\u0634\u0631\u0629 \u0627\u0644\u0641\u0627\u0643\u0647\u0629 \u0648\u062A\u062A\u062D\u0648\u0644 \u0625\u0644\u0649 \u0633\u0645\u0627\u062F \u0644\u0644\u0646\u0628\u0627\u062A\u0627\u062A."],[5,"Used batteries","\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0645\u0633\u062A\u0639\u0645\u0644\u0629","These cells can leak or short out. Keep them away from the compactor.","\u0642\u062F \u062A\u062A\u0633\u0631\u0628 \u0645\u0648\u0627\u062F \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0623\u0648 \u064A\u062D\u062F\u062B \u062A\u0645\u0627\u0633 \u0643\u0647\u0631\u0628\u0627\u0626\u064A. \u0623\u0628\u0642\u064A\u0647\u0627 \u0628\u0639\u064A\u062F\u0629 \u0639\u0646 \u0627\u0644\u0645\u0643\u0628\u0633."],[1,"Newspapers","\u0635\u062D\u0641","Dry newsprint can be pulped to make fresh paper. The line removes the string.","\u064A\u0645\u0643\u0646 \u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0635\u062D\u0641 \u0627\u0644\u062C\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u062C\u064A\u0646\u0629 \u0648\u0631\u0642. \u064A\u0632\u064A\u0644 \u0627\u0644\u062E\u0637 \u0627\u0644\u062E\u064A\u0637."],[0,"Detergent jug","\u0639\u0628\u0648\u0629 \u0645\u0646\u0638\u0641","This empty rinsed container is marked HDPE, a rigid plastic.","\u0627\u0644\u0639\u0628\u0648\u0629 \u0641\u0627\u0631\u063A\u0629 \u0648\u0645\u063A\u0633\u0648\u0644\u0629. \u0639\u0644\u0627\u0645\u0629 HDPE \u062A\u062F\u0644 \u0639\u0644\u0649 \u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0635\u0644\u0628."],[3,"Jam jar","\u0645\u0631\u0637\u0628\u0627\u0646 \u0645\u0631\u0628\u0649","This is clean, thick container glass. The metal lid has been removed.","\u0647\u0630\u0627 \u0627\u0644\u0645\u0631\u0637\u0628\u0627\u0646 \u0645\u0646 \u0632\u062C\u0627\u062C \u0627\u0644\u0639\u0628\u0648\u0627\u062A \u0627\u0644\u0646\u0638\u064A\u0641. \u0623\u0632\u064A\u0644 \u063A\u0637\u0627\u0624\u0647 \u0627\u0644\u0645\u0639\u062F\u0646\u064A."],[2,"Food tin","\u0639\u0644\u0628\u0629 \u0637\u0639\u0627\u0645","The magnet detects steel. The tin is empty and free of food.","\u0643\u0634\u0641 \u0627\u0644\u0645\u063A\u0646\u0627\u0637\u064A\u0633 \u0648\u062C\u0648\u062F \u0627\u0644\u0641\u0648\u0644\u0627\u0630. \u0627\u0644\u0639\u0644\u0628\u0629 \u0641\u0627\u0631\u063A\u0629 \u0648\u0646\u0638\u064A\u0641\u0629."],[4,"Apple core","\u0628\u0642\u0627\u064A\u0627 \u062A\u0641\u0627\u062D\u0629","Fruit scraps decompose into compost. Keep them away from dry paper.","\u062A\u062A\u062D\u0648\u0644 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0641\u0627\u0643\u0647\u0629 \u0625\u0644\u0649 \u0633\u0645\u0627\u062F. \u0623\u0628\u0639\u062F\u064A\u0647\u0627 \u0639\u0646 \u0627\u0644\u0648\u0631\u0642 \u0627\u0644\u062C\u0627\u0641."],[5,"Broken phone","\u0647\u0627\u062A\u0641 \u0645\u0643\u0633\u0648\u0631","The phone contains a rechargeable battery. Crushing it can cause a fire.","\u064A\u062D\u062A\u0648\u064A \u0627\u0644\u0647\u0627\u062A\u0641 \u0639\u0644\u0649 \u0628\u0637\u0627\u0631\u064A\u0629 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0634\u062D\u0646. \u0642\u062F \u064A\u0624\u062F\u064A \u0633\u062D\u0642\u0647 \u0625\u0644\u0649 \u062D\u0631\u064A\u0642."],[1,"Pizza box","\u0639\u0644\u0628\u0629 \u0628\u064A\u062A\u0632\u0627","Oil and food cover the base. This line only accepts the clean, dry lid as cardboard.","\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0639\u0644\u0628\u0629 \u0645\u0644\u0648\u062B\u0629 \u0628\u0627\u0644\u0632\u064A\u062A \u0648\u0627\u0644\u0637\u0639\u0627\u0645. \u064A\u0642\u0628\u0644 \u0647\u0630\u0627 \u0627\u0644\u062E\u0637 \u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0643\u0631\u062A\u0648\u0646\u064A \u0627\u0644\u062C\u0627\u0641 \u0627\u0644\u0646\u0638\u064A\u0641 \u0641\u0642\u0637."],[2,"Lime soda can","\u0639\u0644\u0628\u0629 \u0635\u0648\u062F\u0627","Under the bright paint is aluminium, a recyclable metal.","\u062A\u062D\u062A \u0627\u0644\u0637\u0644\u0627\u0621 \u064A\u0648\u062C\u062F \u0623\u0644\u0645\u0646\u064A\u0648\u0645 \u0642\u0627\u0628\u0644 \u0644\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u062F\u0648\u064A\u0631."],[1,"Crumpled sheet","\u0648\u0631\u0642\u0629 \u0645\u062C\u0639\u062F\u0629","Clean paper fibres can be reused even if the sheet is crumpled.","\u064A\u0645\u0643\u0646 \u0625\u0639\u0627\u062F\u0629 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0623\u0644\u064A\u0627\u0641 \u0627\u0644\u0648\u0631\u0642 \u0627\u0644\u0646\u0638\u064A\u0641 \u062D\u062A\u0649 \u0644\u0648 \u0643\u0627\u0646 \u0645\u062C\u0639\u062F\u0627\u064B."],[4,"Orange peel","\u0642\u0634\u0631 \u0628\u0631\u062A\u0642\u0627\u0644","The rind is a food scrap. This facility composts citrus peels.","\u0627\u0644\u0642\u0634\u0631\u0629 \u0645\u0646 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645. \u064A\u062D\u0648\u0644 \u0647\u0630\u0627 \u0627\u0644\u0645\u0631\u0643\u0632 \u0642\u0634\u0648\u0631 \u0627\u0644\u062D\u0645\u0636\u064A\u0627\u062A \u0625\u0644\u0649 \u0633\u0645\u0627\u062F."]],_={5:[["Crush with cans","\u0627\u0644\u0633\u062D\u0642 \u0645\u0639 \u0627\u0644\u0639\u0644\u0628"],["Use the battery collection unit","\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u062D\u062F\u0629 \u062C\u0645\u0639 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A"]],11:[["Send intact to an e-waste specialist","\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0647\u0627\u062A\u0641 \u0643\u0627\u0645\u0644\u0627\u064B \u0644\u0645\u062E\u062A\u0635 \u0628\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A"],["Remove the battery by hand","\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u064A\u062F\u0648\u064A\u0627\u064B"]],12:[["Recycle the whole box","\u062A\u062F\u0648\u064A\u0631 \u0627\u0644\u0639\u0644\u0628\u0629 \u0643\u0627\u0645\u0644\u0629"],["Separate the clean lid","\u0641\u0635\u0644 \u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641"]]},dt={5:1,11:0,12:1},G=[["Plastic pellets","\u062D\u0628\u064A\u0628\u0627\u062A \u0628\u0644\u0627\u0633\u062A\u064A\u0643","Sorted plastic is washed, shredded and remelted into pellets.","\u064A\u064F\u063A\u0633\u0644 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0648\u064A\u064F\u0641\u0631\u0645 \u0648\u064A\u064F\u0635\u0647\u0631 \u0644\u062A\u0634\u0643\u064A\u0644 \u062D\u0628\u064A\u0628\u0627\u062A."],["New cartons","\u0635\u0646\u0627\u062F\u064A\u0642 \u062C\u062F\u064A\u062F\u0629","Clean fibres are pulped, pressed and dried to form new board.","\u062A\u064F\u0639\u062C\u0646 \u0627\u0644\u0623\u0644\u064A\u0627\u0641 \u0627\u0644\u0646\u0638\u064A\u0641\u0629 \u0648\u062A\u064F\u0636\u063A\u0637 \u0648\u062A\u064F\u062C\u0641\u0641 \u0644\u062A\u0643\u0648\u064A\u0646 \u0643\u0631\u062A\u0648\u0646 \u062C\u062F\u064A\u062F."],["Metal sheets","\u0635\u0641\u0627\u0626\u062D \u0645\u0639\u062F\u0646\u064A\u0629","The plant separates metals by type before melting and rolling them into sheets.","\u062A\u064F\u0641\u0635\u0644 \u0627\u0644\u0645\u0639\u0627\u062F\u0646 \u062D\u0633\u0628 \u0627\u0644\u0646\u0648\u0639 \u062B\u0645 \u062A\u064F\u0635\u0647\u0631 \u0648\u062A\u064F\u062F\u0631\u0641\u0644 \u0644\u062A\u0643\u0648\u064A\u0646 \u0635\u0641\u0627\u0626\u062D."],["Glass jars","\u0645\u0631\u0637\u0628\u0627\u0646\u0627\u062A \u0632\u062C\u0627\u062C\u064A\u0629","Sorted container glass is crushed and melted to form new jars.","\u064A\u064F\u0633\u062D\u0642 \u0632\u062C\u0627\u062C \u0627\u0644\u0639\u0628\u0648\u0627\u062A \u0628\u0639\u062F \u0641\u0631\u0632\u0647 \u0648\u064A\u064F\u0635\u0647\u0631 \u0644\u0635\u0646\u0639 \u0645\u0631\u0637\u0628\u0627\u0646\u0627\u062A \u062C\u062F\u064A\u062F\u0629."],["Compost","\u0633\u0645\u0627\u062F \u0639\u0636\u0648\u064A","Microbes break down food scraps over weeks to create compost.","\u062A\u062D\u0644\u0644 \u0627\u0644\u0643\u0627\u0626\u0646\u0627\u062A \u0627\u0644\u062F\u0642\u064A\u0642\u0629 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645 \u062E\u0644\u0627\u0644 \u0623\u0633\u0627\u0628\u064A\u0639 \u0644\u0625\u0646\u062A\u0627\u062C \u0627\u0644\u0633\u0645\u0627\u062F."]];function V(e,s=Math.random){let t=e.slice();for(let o=t.length-1;o>0;o--){let c=Math.floor(s()*(o+1));[t[o],t[c]]=[t[c],t[o]]}return t}function We(e=!1,s=Math.random){let t=[0,...V([1,2,4,3],s),...V([5,6,7,8,12],s),...V([9,10,11,...V([13,14,15],s).slice(0,2)],s)];return{priority:V([0,1,2,3,4],s),practice:e,deck:t,time:105,pos:0,counts:[0,0,0,0,0,0],missed:[],slips:0,cleared:!1,streak:0,phase:"feed",stage:0,product:null}}var E=e=>e.deck[e.pos],Z=e=>W[E(e)]?.[0],Q=e=>e.pos-e.missed.length;function He(e,s){e.practice||e.phase!=="ready"||(e.time=Math.max(0,e.time-s),e.time===0&&(e.phase="expired"))}function Pe(e){e.phase==="ready"&&(e.phase="scan")}function De(e,s){if(!(e.phase!=="report"||!_[E(e)]||e.cleared))return dt[E(e)]!==s?(e.slips++,!1):(e.cleared=!0,!0)}function Ne(e,s){if(!(e.phase!=="ready"||!Number.isInteger(s)||!Y[s])){if(_[E(e)]&&!e.cleared){Pe(e);return}if(s===Z(e)){e.phase="lift";return}if(e.streak=0,Z(e)===5||s===5){e.slips++,e.phase="interlock";return}e.phase="reject"}}function Ke(e){if(!["reject","lift"].includes(e.phase))return;let s=e.phase==="reject";s?e.missed.push(E(e)):(e.counts[Z(e)]++,e.streak++),e.pos++,e.cleared=!1,e.phase=s?"review":Le(e)}function Le(e){return e.pos<15?"feed":Q(e)<12||e.counts[5]!==2?"short":(e.product=e.priority.find(s=>e.counts[s]>=2),"process")}function Oe(e){e.phase==="press"&&(e.phase="won")}function Ve(e){return e.phase==="won"?1+ +!e.missed.length+ +!e.slips:0}var Ye=[[24,39,289,291],[318,38,310,292],[635,44,308,280],[961,28,282,301],[6,336,307,287],[320,368,307,240],[630,341,311,274],[984,333,261,295],[40,635,241,291],[355,633,238,292],[643,624,240,301],[946,634,281,307],[6,951,309,292],[371,939,195,303],[632,952,288,287],[949,955,288,287]],je=e=>Math.min(1,Math.max(0,e)),H=e=>je(e)**2*(3-2*je(e)),Re=Math.PI*2;function ue(e,s,t,o,c,w=!1){let[r,k,P,j]=Ye[s],T=c/Math.max(P,j);if(e.save(),e.translate(t,o),w&&s===12){e.rotate(-.09);for(let M=0;M<4;M++)e.fillStyle=["#6c421b","#d59447","#7e491b","#e2ad69"][M],e.fillRect(-c*.48,-c*.3-M*c*.03,c*.96,c*.62);e.strokeStyle="#ba793c",e.lineWidth=2,e.strokeRect(-c*.43,-c*.34,c*.86,c*.51)}else e.drawImage(document.getElementById("sprites"),r,k,P,j,-P*T/2,-j*T/2,P*T,j*T);e.restore()}function Ge(e){let s=e("machine"),t=s.getContext("2d"),o,c,w,r,k,P,j;function T(l,h,i,m,u,p=!0){let b=t.createLinearGradient(l,h,p?l:l+i,p?h+m:h);return u.forEach((I,R)=>b.addColorStop(R/(u.length-1),I)),b}let M=["#24363c","#92a8b0","#e8f3ef","#75898f","#26363c"],B=["#59777b","#354d52","#22363d","#14242c"],ce=["#fff7ac","#ffca4d","#e68419","#9a490b"];function f(l,h,i,m,u,p=0,b=null,I=1){t.beginPath(),t.roundRect(l,h,i,m,p),t.fillStyle=Array.isArray(u)?T(l,h,i,m,u):u,t.fill(),b&&(t.strokeStyle=b,t.lineWidth=I,t.stroke())}function we(l,h,i,m){t.beginPath(),t.arc(l,h,i,0,Re),t.fillStyle=m,t.fill()}function le(l,h,i){we(l,h,i*1.3,"#111d22"),we(l,h,i,T(l,h-i,0,i*2,M)),we(l,h,i*.44,"#324047")}function tt(l){let h=k+r*.255,i=c-h;f(0,h-r*.35,o,i+r*.35,["#0c1a20","#374c51","#09171d"]),f(0,h-r*.39,o,r*.07,M),f(0,h-r*.32,o,r*.11,B),f(0,h-r*.23,o,i*.6,["#14252b","#41565c","#2b4048","#0e1d26"]);let m=r*.43;for(let p=l%m-m*2;p<o+m;p+=m){let b=p+(o/2-p)*.055;t.beginPath(),t.moveTo(b,h-r*.22),t.lineTo(p,h+i*.29),t.strokeStyle="#112128",t.lineWidth=4,t.stroke(),t.strokeStyle="#72888f",t.lineWidth=1.1,t.stroke()}for(let p=0;p<16;p++)f(0,h-r*.19+p*(i*.29+r*.19)/16,o,.7,"#b4dce511");let u=h+i*.27;f(0,u,o,c-u,B),f(0,u,o,i*.09,M),f(0,u+i*.1,o,i*.055,ce);for(let p=0;p<o+r;p+=r*1.85){f(p+2,u+i*.2,r*1.85-4,i*.43,B,4,"#0a1b21"),le(p+r*.12,u+i*.41,i*.07);for(let b=0;b<4;b++)f(p+r*(.29+b*.1),u+i*.29,r*.05,i*.23,"#10242a",2);f(p+r*1.15,u+i*.353,r*.46,i*.09,"#092226",3),f(p+r*1.17,u+i*.36,r*.41,i*.05,"#8eedce",3)}}function at(l,h,i,m,u){let p=r/135,b=h-76*p;t.save(),t.translate(l,0),t.shadowColor="#0210148f",t.shadowBlur=7,t.shadowOffsetY=4;let I=(y,z,de,pe,ke)=>f(y*p,z,de*p,pe,T(y*p,z,de*p,pe,ke,!1),2),R=Math.max(13,b-11*p);I(-16,0,32,R,B),I(-10,0,20,R,M),I(-24,0,48,Math.max(R*.4,13),B),f(-50*p,0,100*p,23*p,ce,4,"#522e14",1.5),t.shadowColor="transparent",t.shadowOffsetY=0;for(let y of[-1,1])le(y*39*p,11*p,5*p);t.translate(0,b),t.scale(p,p),f(-25,-38,50,32,T(-25,-40,50,0,B,!1),6),f(-28,-32,56,5,M,2);for(let y=0;y<3;y++)f(-31,-21+y*5,62,4,"#122630",2);for(let y of[-1,1]){t.save(),t.scale(y,1),t.translate(28,0),t.rotate(-i*.32),f(0,-8,49,17,B,6,"#0a1c23",2),f(9,-6,35,9,M,3),t.translate(43,0),t.rotate(i*.1+.05+(1-i)*(1-u)*.88),f(-9,-8,18,92,T(-9,0,18,0,ce,!1),8,"#593716",2),f(-7,10,5,47,"#ffe6a488",3),f(-14,59,13,34,"#13252b",4,"#53686b",2);for(let z=0;z<5;z++)f(-16,63+z*6,7,2,"#839294",1);le(0,0,7),t.restore()}f(-48,-15,96,32,ce,9,"#623514",2),f(-34,-10,68,21,B,5,"#765029",1);for(let y=-2;y<=2;y++)f(y*10-3,-5,6,11,m?"#96ffe1":"#ffcf77",2);for(let y of[-1,1])le(y*41,1,4);t.restore()}function st(){let l=e("line").getBoundingClientRect();if(!l.width||!l.height)return;o=l.width,c=l.height,w=e("game").getBoundingClientRect().bottom-l.top;let h=Math.min(devicePixelRatio,2);s.width=Math.round(o*h),s.height=Math.round(w*h),s.style.height=w+"px",t.setTransform(h,0,0,h,0,0),r=Math.min(c*.33,o*.225,182),k=c*.75-r*.31,P=Math.min(o*.31,Math.max(r*1.65,o*.206)),j=[...e("bins").children].map(i=>{let m=i.getBoundingClientRect();return[m.left-l.left+m.width/2,m.top-l.top+10]}),Object.assign(e("grab").style,{left:o/2-r*.69+"px",top:k-r*.67+"px",width:r*1.38+"px",height:r*1.34+"px"})}function nt(l,h){if(!o)return;t.clearRect(0,0,o,w);let i=o/2,m=l.phase,u=l.stage,p=m==="feed",b=m==="lift",I=m==="reject",R=p?H(u):m==="review"?0:1,y=j[l.bin]||[i,c],z=b?H((u-.14)/.115)-H((u-.72)/.09):0,de=b?H(u/.16)-H((u-.26)/.18):0,pe=b?H((u-.35)/.37)-H((u-.81)/.19):0,ke=b?je((u-.77)/.2)**2:0,Be=Math.max(r*.85,c*.32),Me=Be+(k-Be)*de,ze=i+(y[0]-i)*pe,ot=b?u>.72?y[0]:ze:i-P*(1-R)+(I?o*.65*H(u):0),rt=b&&u>.17?Me+(y[1]+r*.6-Me)*ke:k+r*.07*(1-R),xe=r/135,it=(l.pos+R)*P;tt(it),f(0,0,o,11*xe,M);for(let O=Math.min(l.deck.length-1,l.pos+5);O>=l.pos;O--){let S=O===l.pos,Se=S?ot:i-(O-l.pos+1-R)*P;if(Se<-r)continue;if(t.save(),S&&b&&u>.73&&(t.beginPath(),t.rect(0,0,o,y[1]),t.clip()),!S||!b||u<.38){let Ce=t.createRadialGradient(0,0,0,0,0,1);Ce.addColorStop(0,"#000b"),Ce.addColorStop(1,"#0000"),t.save(),t.translate(Se,k+r*.43),t.scale(r*.6,r*.105),t.fillStyle=Ce,t.fillRect(-1,-1,2,2),t.restore()}S||(t.filter="brightness(79%)"),t.shadowColor="#06171dad",t.shadowBlur=9,t.shadowOffsetY=6;let lt=S?r*(.86+R*.14):r*.86;ue(t,l.deck[O],Se,S?rt:k+r*.07,lt,S&&l.cleared),t.restore()}if(["ready","scan"].includes(m)){t.save(),t.translate(i,k),t.scale(xe,xe);let O=m==="scan"?"#73ffdd":"#ffe29b";t.shadowBlur=9,t.shadowColor="#133f38",t.strokeStyle=O,t.lineWidth=4,t.lineCap="round";for(let S=0;S<4;S++)t.beginPath(),t.moveTo(60,83),t.lineTo(83,83),t.lineTo(83,60),t.stroke(),t.rotate(Re/4);if(m==="scan"){let S=-80+160*(.5-.5*Math.cos(u*Re));f(-83,S-36,166,36,["#6cf9de00","#74ffdf96"]),f(-83,S,166,3,"#e4fff9")}t.restore()}let Te=Ye[l.deck[l.pos]],ct=Te?Math.min(1,Te[2]/Te[3]):1;at(ze,Me,1-z,b||m==="scan",ct),h&&(t.save(),t.setLineDash([6,8]),t.strokeStyle="#ffe19e",t.lineWidth=3,t.beginPath(),t.moveTo(i,k),t.lineTo(h.x,h.y),t.stroke(),t.globalAlpha=.88,ue(t,l.deck[l.pos],h.x,h.y-r*.34,r*.7,l.cleared),t.restore())}return{resize:st,draw:nt}}var pt={recycle:"M9 6l2-3a2 2 0 013 0l3.2 5.5m-5-1 5.5 1.7L19 4M20 12l2 3a2 2 0 01-2 3h-7m3-4-4 4 4 4M8 18H4a2 2 0 01-2-3l4-7m1.5 5.5L6 8l-5 1.5",arrow:"M3 12h17m-7-7 7 7-7 7",time:"M22 12a10 10 0 11-20 0 10 10 0 0120 0M12 6v6l4 2",shield:"M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6",scan:"M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M1 12h22M8 8h8M8 16h8",pause:"M7 5h3v14H7zM15 5h3v14h-3z",sound:"M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12",mute:"M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5",fast:"m3 6 6 6-6 6M12 6l6 6-6 6",streak:"M14 2 4 14h7l-1 8 10-13h-7z",0:"M10 2h4v4l3 4v10q0 2-2 2H9q-2 0-2-2V10l3-4zM9 5h6M7 11h10M7 17h10",1:"M5 21V3h10l4 4v14zM14 3v5h5m-10 4h6m-6 4h6",2:"M6 4q6-3 12 0v2l-1 1 1 2v8l-1 1 1 2q-6 3-12 0v-2l1-1-1-1V9l1-2-1-1zM6 5q6 2 12 0M7 18q5 2 10 0M10 13l4-3m-4 6 4-3",3:"M5 8l2-2V3h10v3l2 2v12q0 2-2 2H7q-2 0-2-2zM7 6h10m-9 4v8",4:"M3 21 16 8M6 18C1 6 16 6 21 2c0 8-1 21-15 16Z",5:"M10 4a2.3 2.3 0 014 0l8 14a2 2 0 01-2 3H4a2 2 0 01-2-3zM12 9v5m0 3v.2"},x=e=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+pt[e]+'"/></svg>';var d=e=>document.getElementById(e),g=(e,s)=>d(e).innerHTML=s,ee=(e,s)=>d(e).hidden=!s,N=!1,a,te=!1,A,ae=!1,re=!1,ne=null,D=null,q=!1,F=!1,se=0,n=(e,s)=>N?s:e,C=(e,s=0)=>e[s+Number(N)],Fe=location.pathname.endsWith("/sharjah-waste-warriors/index.html")||location.pathname.endsWith("/sharjah-waste-warriors/")?"../uae-eco-missions/index.html":"",Ue=Ge(d),v=d("panel"),ut=["#87cafd","#ffcf7d","#cedce7","#75e6d6","#bae482","#ff9980"],Xe=e=>String(e).padStart(2,"0");function Je(){if(!(te||!window.AudioContext))try{A??(A=new AudioContext),A.state==="suspended"&&A.resume().catch(()=>{})}catch{}}function L(e){if(!A||te||A.state!=="running")return;let s=A.currentTime,t=A.createOscillator(),o=A.createGain(),[c,w,r,k]={grip:[96,63,.05,.14],scan:[620,1320,.025,.25],drop:[180,70,.05,.16],warn:[235,133,.035,.28],ok:[535,884,.038,.16],switch:[420,120,.03,.08]}[e];t.type=e==="warn"?"triangle":"sine",t.frequency.setValueAtTime(c,s),t.frequency.exponentialRampToValueAtTime(w,s+k),o.gain.setValueAtTime(0,s),o.gain.linearRampToValueAtTime(r,s+.014),o.gain.exponentialRampToValueAtTime(1e-4,s+k),t.connect(o).connect(A.destination),t.start(),t.stop(s+k)}function ft(){try{return[1,2,3].includes(+localStorage.getItem(he))?+localStorage.getItem(he):0}catch{return 0}}function Ze(){document.documentElement.lang=N?"ar":"en",document.documentElement.dir=N?"rtl":"ltr",g("lang",n("\u0639\u0631\u0628\u064A","EN")),d("lang").ariaLabel=n("\u0627\u0644\u0639\u0631\u0628\u064A\u0629","English"),g("pause",x("pause")),d("pause").ariaLabel=n("Pause and help","\u0625\u064A\u0642\u0627\u0641 \u0645\u0624\u0642\u062A \u0648\u0645\u0633\u0627\u0639\u062F\u0629"),_e();let e=n("Sharjah \xB7 Mission 03","\u0627\u0644\u0634\u0627\u0631\u0642\u0629 \xB7 \u0627\u0644\u0645\u0647\u0645\u0629 \u0660\u0663"),s=n("Waste Warriors","\u0623\u0628\u0637\u0627\u0644 \u0627\u0644\u062A\u062F\u0648\u064A\u0631");document.title=s+" \xB7 "+e,g("region",x("recycle")+e),g("title",n("Waste <span>Warriors</span>","\u0623\u0628\u0637\u0627\u0644 <span>\u0627\u0644\u062A\u062F\u0648\u064A\u0631</span>")),g("subtitle",n("The race to zero waste","\u0627\u0644\u0633\u0628\u0627\u0642 \u0646\u062D\u0648 \u0635\u0641\u0631 \u0646\u0641\u0627\u064A\u0627\u062A")),g("story",n("You\u2019re Noora, the engineer running Sharjah\u2019s sorting line. Keep at least <b>12 of 15 items</b> out of landfill in <b>1 min 45 sec</b>.","\u0623\u0646\u062A\u0650 \u0646\u0648\u0631\u0629\u060C \u0645\u0647\u0646\u062F\u0633\u0629 \u062E\u0637 \u0627\u0644\u0641\u0631\u0632 \u0641\u064A \u0627\u0644\u0634\u0627\u0631\u0642\u0629. \u0623\u0646\u0642\u0630\u064A <b>\u0661\u0662 \u0642\u0637\u0639\u0629 \u0645\u0646 \u0623\u0635\u0644 \u0661\u0665</b> \u0645\u0646 \u0627\u0644\u0645\u0643\u0628 \u062E\u0644\u0627\u0644 <b>\u062F\u0642\u064A\u0642\u0629 \u0648\u0664\u0665 \u062B\u0627\u0646\u064A\u0629</b>.")),g("steps",[["scan",n("Scan the item under the claw for clues.","\u0627\u0641\u062D\u0635\u064A \u0627\u0644\u0642\u0637\u0639\u0629 \u062A\u062D\u062A \u0627\u0644\u0645\u0644\u0642\u0637 \u0644\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u0623\u062F\u0644\u0629.")],["shield",n("Choose its bin. Isolate both batteries and electronics.","\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u062D\u0627\u0648\u064A\u0629. \u0627\u0639\u0632\u0644\u064A \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A.")],["recycle",n("Turn recovered materials into a new product.","\u062D\u0648\u0651\u0644\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0631\u062F\u0629 \u0625\u0644\u0649 \u0645\u0646\u062A\u062C \u062C\u062F\u064A\u062F.")]].map(([t,o])=>'<div class="step">'+x(t)+o+"</div>").join("")),g("start",n("Start shift","\u0627\u0628\u062F\u0626\u064A \u0627\u0644\u0648\u0631\u062F\u064A\u0629")+x("arrow")),g("practice",n("Untimed practice","\u062A\u062F\u0631\u064A\u0628 \u062F\u0648\u0646 \u0648\u0642\u062A \u0645\u062D\u062F\u062F")),g("brand",x("recycle")+"<div><small>"+e+"</small><b>"+s+"</b></div>"),g("goal",n("Goal "+12,"\u0627\u0644\u0647\u062F\u0641 \u0661\u0662")),g("speaker",n("Noora","\u0646\u0648\u0631\u0629")),g("bins",Y.map((t,o)=>'<button class="bin" style="--tint:'+ut[o]+'" data-bin="'+o+'" aria-keyshortcuts="'+(o+1)+'"><kbd>'+(o+1)+"</kbd>"+x(o)+C(t)+"<small></small></button>").join("")),a&&K()}function _e(){g("sound",x(te?"mute":"sound")),d("sound").ariaLabel=n("Sound effects","\u0627\u0644\u0645\u0624\u062B\u0631\u0627\u062A \u0627\u0644\u0635\u0648\u062A\u064A\u0629"),d("sound").setAttribute("aria-pressed",!te)}d("sound").onclick=()=>{te=!te,_e(),Je(),L("switch")};d("lang").onclick=()=>{N=!N,Ze(),ge()};function Qe(){let e=Math.ceil(a.time),s=a.practice?"\u221E":Math.floor(e/60)+":"+Xe(e%60);d("clock").dataset.value!==s+N&&(d("clock").dataset.value=s+N,d("clock").classList.toggle("urgent",!a.practice&&e<=15),g("clock",x("time")+"<div><small>"+(a.practice?n("Practice","\u062A\u062F\u0631\u064A\u0628"):n("Time","\u0627\u0644\u0648\u0642\u062A"))+'</small><strong dir="ltr">'+s+"</strong></div>"))}function K(){F=!0,d("guide").classList.toggle("lifting",a.phase==="lift");let e=a.phase==="ready"&&!re,s=E(a),t=_[s]&&!a.cleared;Qe(),g("score","<bdi>"+Q(a)+" / "+15+"</bdi>"),g("segments",Array.from({length:15},(w,r)=>'<i class="'+(r<Q(a)?"full":"")+'"></i>').join("")),g("safe",x("shield")+"<div><small>"+n("Isolated","\u0645\u0639\u0632\u0648\u0644")+'</small><strong dir="ltr">'+a.counts[5]+" / 2</strong></div>"),g("speed",x("fast")+"<span>"+n("Belt","\u0627\u0644\u0646\u0627\u0642\u0644")+"</span>"+(ae?"2\xD7":"1\xD7")),d("speed").ariaLabel=n("Change belt speed","\u062A\u063A\u064A\u064A\u0631 \u0633\u0631\u0639\u0629 \u0627\u0644\u0646\u0627\u0642\u0644"),d("speed").setAttribute("aria-pressed",ae),g("combo",x("streak")+"<span>"+n("Streak","\u062A\u0648\u0627\u0644\u064D")+"</span> \xD7"+a.streak);let o=s===void 0?n("Load complete","\u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u062F\u0641\u0639\u0629"):s===12&&a.cleared?n("Clean lid","\u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641"):C(W[s],1);g("now","<span><bdi>"+Xe(Math.min(a.pos+1,15))+" / "+15+"</bdi></span>"+o),g("scan",x("scan")+"<div>"+n("Scan","\u0641\u062D\u0635")+"<small>"+n("Inspect item","\u0627\u0641\u062D\u0635\u064A \u0627\u0644\u0642\u0637\u0639\u0629")+"</small></div>"),d("scan").disabled=d("grab").disabled=!e,d("grab").ariaLabel=n("Inspect or drag ","\u0627\u0641\u062D\u0635\u064A \u0623\u0648 \u0627\u0633\u062D\u0628\u064A ")+o;let c=a.phase==="lift"?n("Good catch! Watch the claw.","\u0623\u062D\u0633\u0646\u062A\u0650! \u062A\u0627\u0628\u0639\u064A \u062D\u0631\u0643\u0629 \u0627\u0644\u0645\u0644\u0642\u0637."):a.phase==="reject"?n("Diverted for a second check.","\u062D\u064F\u0648\u0651\u0644\u062A \u0627\u0644\u0642\u0637\u0639\u0629 \u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0641\u0631\u0632."):t?n("Hold the line! Scan this item before sorting.","\u062A\u0648\u0642\u0641\u064A! \u0627\u0641\u062D\u0635\u064A \u0647\u0630\u0647 \u0627\u0644\u0642\u0637\u0639\u0629 \u0642\u0628\u0644 \u0627\u0644\u0641\u0631\u0632."):a.cleared&&Z(a)===5?n("Use Isolate for specialist collection.","\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646 \u0644\u0644\u062C\u0645\u0639 \u0627\u0644\u0645\u062A\u062E\u0635\u0635."):a.pos===0?n("Pick a bin for the bottle under the claw.","\u0627\u062E\u062A\u0627\u0631\u064A \u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u062A\u062D\u062A \u0627\u0644\u0645\u0644\u0642\u0637."):a.pos===1?n("Try dragging the item to its bin.","\u062C\u0631\u0651\u0628\u064A \u0633\u062D\u0628 \u0627\u0644\u0642\u0637\u0639\u0629 \u0625\u0644\u0649 \u062D\u0627\u0648\u064A\u062A\u0647\u0627."):a.pos===2?n("Unsure? Tap Scan for a clue.","\u0644\u0633\u062A\u0650 \u0645\u062A\u0623\u0643\u062F\u0629\u061F \u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0641\u062D\u0635."):a.pos>=10?n("Final batch! Keep the materials clean.","\u0627\u0644\u062F\u0641\u0639\u0629 \u0627\u0644\u0623\u062E\u064A\u0631\u0629! \u062D\u0627\u0641\u0638\u064A \u0639\u0644\u0649 \u0646\u0642\u0627\u0621 \u0627\u0644\u0645\u0648\u0627\u062F."):n("Sort the item in the gold frame.","\u0627\u0641\u0631\u0632\u064A \u0627\u0644\u0642\u0637\u0639\u0629 \u062F\u0627\u062E\u0644 \u0627\u0644\u0625\u0637\u0627\u0631 \u0627\u0644\u0630\u0647\u0628\u064A.");d("tip").textContent=c,[...d("bins").children].forEach((w,r)=>{w.disabled=!e,w.querySelector("small").textContent=a.counts[r]||"",w.classList.toggle("flash",a.phase==="lift"&&a.bin===r),w.ariaLabel=C(Y[r])+" "+a.counts[r]})}function ge(){a&&(Ue.resize(),F=!0)}new ResizeObserver(ge).observe(d("line"));window.addEventListener("resize",ge);function J(){D=ne=null,F=!0,document.querySelector(".selected")?.classList.remove("selected")}function ie(){q=re=!1,v.open&&v.close(),se=0,J()}function ye(e){Je(),ie(),L("switch"),ae=!1,a=We(e),ee("intro",!1),ee("game",!0),ee("pause",!0),d("app").scrollTop=0,K(),ge()}d("start").onclick=()=>ye(!1);d("practice").onclick=()=>ye(!0);d("speed").onclick=()=>{ae=!ae,L("switch"),K()};function Ie(){ie(),a=null,ee("game",!1),ee("pause",!1),ee("intro",!0),d("app").scrollTop=0,d("start").focus({preventScroll:!0})}function U(e,s,t,o,c,w="",r=!1,k=!1){J(),v.setAttribute("aria-labelledby","cardTitle"),g("inside",'<div class="kicker">'+e+"</div>"+(Number.isInteger(c)?'<canvas class="photo" width="320" height="320"></canvas>':"")+w+'<h2 id="cardTitle">'+s+"</h2><p>"+t+'</p><div class="hint" role="status"></div><div class="actions '+(r?"vertical":"")+'">'+o.map(([T,,M=""])=>'<button class="'+M+'">'+T+"</button>").join("")+(k&&Fe?'<a href="'+Fe+'">'+n("Mission hub","\u0627\u0644\u0645\u0647\u0645\u0627\u062A")+"</a>":"")+"</div>");let P=v.querySelector("canvas");P&&ue(P.getContext("2d"),c,160,160,292);let j=v.querySelectorAll("button");j.forEach((T,M)=>T.onclick=o[M][1]),v.open||v.showModal(),v.scrollTop=0,j[0]?.focus({preventScroll:!0})}function $e(){ie(),K()}function Ee(){!a||v.open||(re=!0,q=!1,U(n("Sharjah \xB7 Line paused","\u0627\u0644\u0634\u0627\u0631\u0642\u0629 \xB7 \u062A\u0648\u0642\u0641 \u0627\u0644\u062E\u0637"),n("Your shift","\u0648\u0631\u062F\u064A\u062A\u0643"),n("Recover 12 of 15 items, including both hazards. Tap Scan or press S for clues. Drag the framed item or choose a bin with keys 1\u20136. The belt waits while you decide. Only decision time counts. The speed button changes machine speed.","\u0623\u0646\u0642\u0630\u064A \u0661\u0662 \u0642\u0637\u0639\u0629 \u0645\u0646 \u0661\u0665\u060C \u0628\u0645\u0627 \u0641\u064A\u0647\u0627 \u0627\u0644\u0642\u0637\u0639\u062A\u0627\u0646 \u0627\u0644\u062E\u0637\u0631\u062A\u0627\u0646. \u0627\u0636\u063A\u0637\u064A \u0641\u062D\u0635 \u0623\u0648 \u0645\u0641\u062A\u0627\u062D S. \u0627\u0633\u062D\u0628\u064A \u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u062D\u062F\u062F\u0629 \u0623\u0648 \u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u062D\u0627\u0648\u064A\u0629 \u0628\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0661\u2013\u0666. \u064A\u0646\u062A\u0638\u0631 \u0627\u0644\u0646\u0627\u0642\u0644 \u0642\u0631\u0627\u0631\u0643. \u064A\u064F\u062D\u062A\u0633\u0628 \u0648\u0642\u062A \u0627\u0644\u0642\u0631\u0627\u0631 \u0641\u0642\u0637. \u064A\u063A\u064A\u0651\u0631 \u0632\u0631 \u0627\u0644\u0633\u0631\u0639\u0629 \u062D\u0631\u0643\u0629 \u0627\u0644\u0622\u0644\u0629."),[[n("Resume","\u0645\u062A\u0627\u0628\u0639\u0629"),$e,"gold"],[n("Restart","\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0648\u0631\u062F\u064A\u0629"),()=>ye(a.practice)],[n("Briefing","\u0627\u0644\u062A\u0639\u0644\u064A\u0645\u0627\u062A"),Ie]],null,"",!1,!0))}d("pause").onclick=Ee;function be(){ie(),a.phase="ready",K()}function mt(){let e=E(a),s=_[e]&&!a.cleared,t=s?_[e].map((o,c)=>[C(o),()=>{De(a,c)?(L("ok"),be()):(L("warn"),v.querySelector(".hint").textContent=e===12?n("Oil spoils the paper pulp. Keep only the dry part.","\u0627\u0644\u0632\u064A\u062A \u064A\u0641\u0633\u062F \u0639\u062C\u064A\u0646\u0629 \u0627\u0644\u0648\u0631\u0642. \u0627\u062D\u062A\u0641\u0638\u064A \u0628\u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062C\u0627\u0641 \u0641\u0642\u0637."):n("Keep hazardous items intact and use specialist collection.","\u0627\u062A\u0631\u0643\u064A \u0627\u0644\u0642\u0637\u0639 \u0627\u0644\u062E\u0637\u0631\u0629 \u0633\u0644\u064A\u0645\u0629 \u0648\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u062C\u0645\u0639 \u0627\u0644\u0645\u062A\u062E\u0635\u0635."))}]):[[n("Back to sorting","\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0641\u0631\u0632"),be,"gold"]];U(s?n("Safety check \xB7 Clock paused","\u0641\u062D\u0635 \u0627\u0644\u0633\u0644\u0627\u0645\u0629 \xB7 \u062A\u0648\u0642\u0641 \u0627\u0644\u0648\u0642\u062A"):n("Scanner report \xB7 Clock paused","\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0641\u062D\u0635 \xB7 \u062A\u0648\u0642\u0641 \u0627\u0644\u0648\u0642\u062A"),C(W[e],1),C(W[e],3),t,e,"",!0)}function oe(){v.open||a.phase!=="ready"||(J(),Pe(a),a.stage=0,L("scan"),K())}d("scan").onclick=oe;function ve(e){v.open||a.phase!=="ready"||(J(),a.bin=e,a.stage=0,Ne(a,e),K(),L(a.phase==="lift"?"grip":a.phase==="scan"?"scan":"warn"),a.phase==="interlock"&&U(n("Safety lock","\u0642\u0641\u0644 \u0627\u0644\u0623\u0645\u0627\u0646"),n("Route blocked","\u0627\u0644\u0645\u0633\u0627\u0631 \u0645\u063A\u0644\u0642"),Z(a)===5?n("Batteries and electronics must go to Isolate. The machine stopped before the item reached the crusher.","\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A \u062A\u062D\u062A\u0627\u062C \u0625\u0644\u0649 \u0627\u0644\u0639\u0632\u0644. \u062A\u0648\u0642\u0641\u062A \u0627\u0644\u0622\u0644\u0629 \u0642\u0628\u0644 \u0648\u0635\u0648\u0644 \u0627\u0644\u0642\u0637\u0639\u0629 \u0625\u0644\u0649 \u0627\u0644\u0643\u0633\u0627\u0631\u0629."):n("Reserve Isolate for batteries and electronics. Scan this item to find its material.","\u0627\u0644\u0639\u0632\u0644 \u0644\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A. \u0627\u0641\u062D\u0635\u064A \u0627\u0644\u0642\u0637\u0639\u0629 \u0644\u0645\u0639\u0631\u0641\u0629 \u0645\u0627\u062F\u062A\u0647\u0627."),[[n("Try again","\u062D\u0627\u0648\u0644\u064A \u0645\u062C\u062F\u062F\u0627\u064B"),be,"gold"]],E(a)))}var $=null;d("bins").onpointerdown=e=>{e.isPrimary&&e.pointerType==="touch"&&($=e.target.closest("[data-bin]"))};d("bins").onpointerup=e=>{!e.isPrimary||e.pointerType!=="touch"||($&&Ae(e)===$&&ve(+$.dataset.bin),$=null)};d("bins").onpointercancel=()=>$=null;d("bins").onclick=e=>{let s=e.target.closest("[data-bin]");s&&ve(+s.dataset.bin)};function bt(){let e=a.missed.at(-1);U(n("Removed from this load","\u0627\u0633\u062A\u064F\u0628\u0639\u062F\u062A \u0645\u0646 \u0627\u0644\u062F\u0641\u0639\u0629"),C(W[e],1)+" \xB7 "+C(Y[W[e][0]]),C(W[e],3),[[n("Continue","\u0645\u062A\u0627\u0628\u0639\u0629"),()=>{ie(),a.phase=Le(a),me()},"gold"]],e)}function qe(e){return'<div class="good" style="background-position:'+e%3*50+"% "+(e>=3?100:0)+'%" aria-hidden="true"></div>'}function gt(){let e=a.phase==="won",s=Ve(a);if(e&&!a.practice&&s>ft())try{localStorage.setItem(he,String(s))}catch{}let t=e?qe(5)+'<div class="medal" dir="ltr">'+"\u2605".repeat(s)+"\u2606".repeat(3-s)+"</div>":"",o=e?a.practice?n("Practice complete","\u0627\u0643\u062A\u0645\u0644 \u0627\u0644\u062A\u062F\u0631\u064A\u0628"):n("Sharjah stamp earned","\u062D\u0635\u0644\u062A\u0650 \u0639\u0644\u0649 \u062E\u062A\u0645 \u0627\u0644\u0634\u0627\u0631\u0642\u0629"):n("Shift report","\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0648\u0631\u062F\u064A\u0629"),c=n("Recovered "+Q(a)+" of 15 items \xB7 "+a.counts[5]+" of 2 hazards isolated.","\u0627\u0633\u062A\u0631\u062F\u062F\u062A\u0650 "+Q(a)+" \u0645\u0646 \u0661\u0665 \u0642\u0637\u0639\u0629 \xB7 \u062A\u0645 \u0639\u0632\u0644 "+a.counts[5]+" \u0645\u0646 \u0662."),w=e?C(G[a.product],2)+"<br><br>"+c+"<br>"+n("Stars for completing the shift, recovering all 15, and making every safety and processing choice correctly.","\u0646\u062C\u0648\u0645 \u0644\u0625\u062A\u0645\u0627\u0645 \u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0648\u0627\u0633\u062A\u0631\u062F\u0627\u062F \u0643\u0644 \u0627\u0644\u0642\u0637\u0639 \u0648\u0635\u062D\u0629 \u0642\u0631\u0627\u0631\u0627\u062A \u0627\u0644\u0633\u0644\u0627\u0645\u0629 \u0648\u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629."):c+"<br>"+n("Recover at least 12 and isolate both hazards. Scan whenever you need a clue.","\u0627\u0633\u062A\u0631\u062F\u0651\u064A \u0661\u0662 \u0642\u0637\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0648\u0627\u0639\u0632\u0644\u064A \u0627\u0644\u062E\u0637\u0631\u064A\u0646. \u0627\u0633\u062A\u062E\u062F\u0645\u064A \u0627\u0644\u0641\u062D\u0635 \u0644\u0644\u0645\u0633\u0627\u0639\u062F\u0629."),r=e?n(G[a.product][0]+" created!","\u0623\u062A\u0645\u0645\u062A\u0650 \u0625\u0646\u062A\u0627\u062C "+G[a.product][1]+"!"):a.phase==="expired"?n("Time\u2019s up","\u0627\u0646\u062A\u0647\u0649 \u0627\u0644\u0648\u0642\u062A"):n("Below the target","\u0644\u0645 \u064A\u062A\u062D\u0642\u0642 \u0627\u0644\u0647\u062F\u0641");U(o,r,w,[[n("Play again","\u0627\u0644\u0639\u0628\u064A \u0645\u062C\u062F\u062F\u0627\u064B"),()=>ye(a.practice),"gold"],[n("Briefing","\u0627\u0644\u062A\u0639\u0644\u064A\u0645\u0627\u062A"),Ie]],null,t,!1,!0)}function yt(){let e=a.product,s=V([e,(e+1)%5,(e+3)%5]);U(n("Final task \xB7 Resource recovery","\u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u0644\u0623\u062E\u064A\u0631\u0629 \xB7 \u0627\u0633\u062A\u0631\u062F\u0627\u062F \u0627\u0644\u0645\u0648\u0627\u0631\u062F"),n("Give it a second life","\u0627\u0645\u0646\u062D\u064A\u0647\u0627 \u062D\u064A\u0627\u0629 \u062C\u062F\u064A\u062F\u0629"),n("What can the plant make from the "+a.counts[e]+" items in the "+Y[e][0]+" bin?","\u0645\u0627\u0630\u0627 \u064A\u0645\u0643\u0646 \u0625\u0646\u062A\u0627\u062C\u0647 \u0645\u0646 \u0627\u0644\u0645\u0648\u0627\u062F \u0641\u064A \u062D\u0627\u0648\u064A\u0629 \xAB"+Y[e][1]+"\xBB\u061F"),s.map(t=>[qe(t)+C(G[t]),()=>{if(t!==e){a.slips++,L("warn"),v.querySelector(".hint").textContent=C(G[e],2);return}v.style.setProperty("--progress",0),a.phase="press",a.stage=0,L("ok"),U(n("Processing line","\u062E\u0637 \u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629"),C(G[e]),n("Hold the button to run the recovery cycle. Release to stop and resume.","\u0627\u0636\u063A\u0637\u064A \u0628\u0627\u0633\u062A\u0645\u0631\u0627\u0631 \u0644\u062A\u0634\u063A\u064A\u0644 \u062F\u0648\u0631\u0629 \u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629. \u064A\u0645\u0643\u0646\u0643\u0650 \u0627\u0644\u062A\u0648\u0642\u0641 \u062B\u0645 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629."),[[n("Hold to process","\u0627\u0636\u063A\u0637\u064A \u0644\u0644\u0645\u0639\u0627\u0644\u062C\u0629"),null,"gold"]],null,'<div class="product">'+x(e)+x("arrow")+qe(e)+"</div>");let o=v.querySelector("button");o.id="press",v.querySelector(".product").classList.add("processing"),o.onpointerdown=c=>{c.button!==0||!c.isPrimary||(o.setPointerCapture(c.pointerId),q=!0)},o.addEventListener("touchend",c=>c.preventDefault(),{passive:!1}),o.onpointerup=o.onpointercancel=o.onlostpointercapture=o.onblur=()=>q=!1,o.onkeydown=c=>{[" ","Enter"].includes(c.key)&&(c.preventDefault(),q=!0)},o.onkeyup=()=>q=!1}]),null,'<div class="product">'+x(e)+"</div>",!0)}function me(){a.stage=0,K(),a.phase==="report"&&mt(),a.phase==="review"&&bt(),a.phase==="process"&&yt(),["expired","short","won"].includes(a.phase)&&gt()}v.oncancel=e=>{e.preventDefault(),re?$e():["report","interlock"].includes(a.phase)?be():["expired","short","won"].includes(a.phase)&&Ie()};var X=d("grab");X.onpointerdown=e=>{!a||a.phase!=="ready"||!e.isPrimary||e.button!==0||(D={id:e.pointerId,x:e.clientX,y:e.clientY},X.setPointerCapture(e.pointerId))};function Ae(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-bin]")}X.onpointermove=e=>{if(!D||D.id!==e.pointerId||!ne&&Math.hypot(e.clientX-D.x,e.clientY-D.y)<8)return;let s=d("line").getBoundingClientRect();ne={x:e.clientX-s.left,y:e.clientY-s.top},F=!0,document.querySelector(".selected")?.classList.remove("selected"),Ae(e)?.classList.add("selected")};X.onpointerup=e=>{if(!D||D.id!==e.pointerId)return;let s=Ae(e);ne?s&&ve(+s.dataset.bin):oe(),J()};X.onlostpointercapture=X.onpointercancel=J;X.onclick=e=>{e.detail===0&&oe()};addEventListener("keydown",e=>{e.repeat||!a||v.open||e.altKey||e.ctrlKey||e.metaKey||(e.key==="Escape"||e.key.toLowerCase()==="p"?(e.preventDefault(),Ee()):/^[1-6]$/.test(e.key)?ve(Number(e.key)-1):e.key===" "&&document.activeElement?.tagName!=="BUTTON"?(e.preventDefault(),oe()):e.key.toLowerCase()==="s"&&oe())});addEventListener("blur",()=>{q=!1,J()});document.addEventListener("visibilitychange",()=>{document.hidden&&(q=!1,Ee()),se=0});function et(e){let s=se?Math.max(0,(e-se)/1e3):0;if(se=e,a&&!re&&!document.hidden){if(a.phase==="ready")He(a,s),Qe(),a.phase==="expired"&&(L("warn"),me());else if(a.phase==="press"&&a.stage>=1&&!q)Oe(a),L("ok"),me();else if(a.phase==="press"&&q)a.stage=Math.min(1,a.stage+Math.min(s,.12)/1.9),v.style.setProperty("--progress",a.stage),d("press").textContent=n("Processing ","\u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629 ")+Math.floor(a.stage*100)+"%",a.stage===1&&(d("press").textContent=n("Complete \xB7 Release to finish","\u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629 \xB7 \u0627\u0631\u0641\u0639\u064A \u0625\u0635\u0628\u0639\u0643 \u0644\u0644\u0625\u0646\u0647\u0627\u0621"));else if(["feed","lift","scan","reject"].includes(a.phase)){let t={feed:.82,lift:1.35,scan:.78,reject:.75}[a.phase];a.stage=Math.min(1,a.stage+Math.min(s,.12)*(ae&&a.phase!=="scan"?2:1)/t),F=!0,a.stage>=1&&(a.phase==="feed"?a.phase="ready":a.phase==="scan"?a.phase="report":(a.phase==="lift"&&L("drop"),Ke(a)),me())}F&&(Ue.draw(a,ne),F=!1)}requestAnimationFrame(et)}Ze();d("practice").disabled=!0;d("sprites").decode().then(()=>{d("start").disabled=d("practice").disabled=!1}).catch(()=>g("story",n("Materials failed to load. Refresh to retry.","\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0645\u0648\u0627\u062F. \u0623\u0639\u064A\u062F\u064A \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0635\u0641\u062D\u0629.")));requestAnimationFrame(et);})();
+
+    </script>
+    <!--
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+  </body>
+</html>

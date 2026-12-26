@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UAE Eco Missions — Abu Dhabi &amp; Dubai</title>
+  <title>UAE Eco Missions — Abu Dhabi, Dubai &amp; Sharjah</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -34,7 +34,7 @@
       padding: 32px 20px;
     }
     .hub {
-      width: min(980px, 100%);
+      width: min(1160px, 100%);
     }
     .hub-header {
       text-align: center;
@@ -68,7 +68,7 @@
     }
     .mission-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 22px;
     }
     .mission-card {
@@ -97,6 +97,10 @@
     }
     .mission-thumb.dxb {
       background-image: linear-gradient(180deg, rgba(14, 27, 41, 0.08), rgba(14, 27, 41, 0.72)), url('./dubai/assets/skyline.webp');
+    }
+    .mission-thumb.shj {
+      background-image: linear-gradient(180deg, transparent 50%, rgba(14, 27, 41, 0.66)), url('../sharjah-waste-warriors/noora.webp');
+      background-position: 20% top;
     }
     .emirate-tag {
       position: absolute;
@@ -158,7 +162,7 @@
     .launch-btn.gold:hover {
       background: linear-gradient(135deg, var(--gold-soft), var(--gold));
     }
-    @media (max-width: 740px) {
+    @media (max-width: 880px) {
       .mission-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -193,6 +197,17 @@
           <p>Join Noura in a three-storey Dubai office. Investigate cooling, lighting and hidden power use while protecting essential systems.</p>
           <a class="launch-btn gold" href="../dubai-power-under-pressure/index.html">Play Power Under Pressure →</a>
           <a class="launch-btn gold" href="./dubai/index.html">Play the original Dubai mission →</a>
+        </div>
+      </article>
+
+      <article class="mission-card">
+        <div class="mission-thumb shj">
+          <span class="emirate-tag">Sharjah · Circular Economy</span>
+        </div>
+        <div class="mission-body">
+          <h2>Waste Warriors</h2>
+          <p>Run Sharjah’s sorting line with Noora. Inspect materials, isolate hazards and turn recovered waste into new products.</p>
+          <a class="launch-btn" href="../sharjah-waste-warriors/index.html">Play Waste Warriors →</a>
         </div>
       </article>
     </section>
