@@ -17,7 +17,7 @@ import {
 } from "./shift.js";
 import { renderer } from "./render.js";
 import { icon } from "./icons.js";
-import { audio, ambience, cue, footfall } from "../phase2/sounds.js";
+import { createSound, readLevels, saveLevels } from "./sound.js";
 const $ = id => document.getElementById(id),
   text = (id, str) => {
     if ($(id).textContent !== str) $(id).textContent = str;
@@ -30,13 +30,13 @@ if (location.protocol === "file:") {
   $("back").hidden = $("hub").hidden = true;
 }
 let ar = new URLSearchParams(location.search).get("lang") === "ar",
-  muted = false,
+  sound,
   s = shift(),
   art,
   last = 0,
   toastUntil = 0,
-  modalType = "",
-  initialized = false;
+  modalType = "";
+const levels = readLevels();
 const L = (en, arabic) => (ar ? arabic : en);
 const labels = {
   ac: ["Cooling", "التبريد", "Set AC to 24°C", "اضبطي المكيف على ٢٤°"],
@@ -127,7 +127,11 @@ function localize() {
   }))
     text(id, val);
   for (const [id, title] of Object.entries({
-    sound: L("Toggle sound", "التحكم بالصوت"),
+    sound: L(
+      "Toggle sound (M) • Volume in Pause",
+      "تبديل الصوت (M) • مستوى الصوت في قائمة الإيقاف"
+    ),
+    briefMix: L("Sound settings", "إعدادات الصوت"),
     pause: L("Pause", "إيقاف مؤقت"),
     help: L("How to play", "طريقة اللعب"),
     scan: L("Scan for hidden faults • F", "اكشفي الأعطال المخفية"),
@@ -175,8 +179,12 @@ function localize() {
         "<li><i>" + icon(shape) + "</i><span>" + description + "</span></li>"
     )
     .join("");
-  $("sound").setAttribute("aria-pressed", String(!muted));
-  $("sound").innerHTML = icon(muted ? "mute" : "sound");
+  text("mixTitle", L("Sound", "الصوت"));
+  text("mixButton", L("Sound settings", "إعدادات الصوت"));
+  text("musicLabel", L("Music", "الموسيقى"));
+  text("effectsLabel", L("Office & task sounds", "أصوات المكتب والمهام"));
+  text("mixDone", L("Done", "تم"));
+  showLevels();
   $("toast").hidden = true;
 }
 function layout() {
@@ -209,14 +217,51 @@ function layout() {
   view.style.setProperty("--street-top", pavement - 878 * scale + "px");
   view.style.setProperty("--pavement", pavement + "px");
 }
+function showLevels() {
+  for (const key of ["music", "effects"]) {
+    $(key).value = levels[key];
+    const percent = levels[key] + "%";
+    text(key + "Value", percent);
+    $(key).setAttribute("aria-valuetext", percent);
+  }
+  for (const key of ["sound", "briefMix", "muteAll"])
+    $(key).innerHTML = icon(levels.muted ? "mute" : "sound");
+  $("sound").setAttribute("aria-pressed", String(!levels.muted));
+  $("muteAll").setAttribute("aria-pressed", String(levels.muted));
+  const action = levels.muted
+    ? L("Unmute", "تشغيل الصوت")
+    : L("Mute all", "كتم الكل");
+  $("muteAll").setAttribute("aria-label", action);
+  $("muteAll").title = action;
+  text(
+    "mixHint",
+    levels.muted
+      ? L("All sound muted", "كل الأصوات مكتومة")
+      : L("M to mute all", "اضغطي M لكتم الكل")
+  );
+}
+function setLevels() {
+  showLevels();
+  saveLevels(levels);
+  sound?.levels(levels);
+}
+function syncAudio() {
+  sound?.pause(document.hidden || (s.paused && !s.end));
+}
 function audible() {
-  audio();
-  ambience(!s.paused && !s.end, false, muted);
-  initialized = true;
+  if (!sound) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    try {
+      sound = createSound(new Audio(), levels, SCORE);
+    } catch {
+      return;
+    }
+  }
+  syncAudio();
 }
 function act(cmd, arg) {
   if (!art || brief.open || modal.open || s.end) return;
-  if (!initialized) audible();
   command(s, cmd, arg);
   refresh();
 }
@@ -232,7 +277,7 @@ function burst(n) {
   el.className = "gain";
   el.textContent = n.save ? "−" + n.save + " W" : L("Chip +1", "شريحة +١");
   place(el, n.x, n.y);
-  $("effects").replaceChildren(el);
+  $("rewards").replaceChildren(el);
   el.onanimationend = () => el.remove();
 }
 const audit = $("audit");
@@ -280,24 +325,19 @@ audit.oncancel = e => {
 function events() {
   for (const { key, id } of s.events.splice(0)) {
     const n = stations.find(n => n.id === id);
+    sound?.cue(key, id);
     switch (key) {
-      case "step":
-        footfall(id === "stairs", Math.floor(s.stairs?.step ?? s.pace) % 2);
-        break;
       case "inspect":
-        cue(405, 0.21, 0.09, 660);
         $("toast").hidden = true;
         inspect();
         break;
       case "reconsider":
-        cue(390, 0.14, 0.08, 320);
         $("reason").hidden = false;
         text("reason", cases[id].why[s.choice.wrong][Number(ar)]);
         $("options").children[s.choice.wrong].classList.add("retry");
         $("reason").scrollIntoView({ block: "nearest" });
         break;
       case "protected":
-        cue(556, 0.18, 0.11, 780);
         toast(
           L(
             "Safety check passed. Power stays on.",
@@ -306,11 +346,9 @@ function events() {
         );
         break;
       case "calibrate":
-        cue(430, 0.1);
         $("toast").hidden = true;
         break;
       case "scan":
-        cue(420, 0.31, 0.16, 1150);
         toast(
           L(
             "Hidden faults revealed • Blinds and standby power",
@@ -362,16 +400,13 @@ function events() {
         toast(L("Control resetting…", "انتظر عودة التحكم"));
         break;
       case "chip":
-        cue(650, 0.24, 0.15, 1200);
         burst(n);
         toast(L("Sensor chip collected", "جمعت شريحة الاستشعار"));
         break;
       case "hit":
-        cue(550, 0.16, 0.14, 760);
         break;
       case "fixed":
         burst(n);
-        cue(831, 0.22, 0.16, 1080);
         toast(label(n, true) + "   ✓   −" + n.save + " W");
         break;
       case "ready":
@@ -383,14 +418,12 @@ function events() {
         );
         break;
       case "relapse":
-        cue(420, 0.27, 0.15, 260);
         toast(
           L("Power surge! Recheck ", "ارتفاع مفاجئ! افحصي مجدداً ") + label(n),
           true
         );
         break;
       case "strike":
-        cue(223, 0.41, 0.25, 76);
         toast(
           (n.safe ? label(n) : L("Two misses", "محاولتان خاطئتان")) +
             L(" • Lost 1 shield", " • خسرت درعاً"),
@@ -398,7 +431,6 @@ function events() {
         );
         break;
       case "miss":
-        cue(281, 0.23, 0.19, 99);
         toast(
           L(
             "Missed • +8% grid load. Try again.",
@@ -409,7 +441,6 @@ function events() {
         break;
       default:
         if (s.end) {
-          cue(key === "won" ? 580 : 315, 0.6, 0.25, key === "won" ? 1160 : 70);
           openPanel("result");
         }
     }
@@ -421,6 +452,7 @@ function refresh() {
     last = 0;
   }
   events();
+  sound?.mix(s);
   const seconds = Math.ceil(s.time),
     time =
       String(Math.floor(seconds / 60)).padStart(2, "0") +
@@ -653,7 +685,8 @@ function openPanel(type) {
   s.held = 0;
   s.run = false;
   modalType = type;
-  ambience(false, false, muted);
+  syncAudio();
+  $("mixButton").hidden = type === "result";
   const result = type === "result",
     win = s.end === "won";
   modal.classList.toggle("win", win);
@@ -747,7 +780,7 @@ function closePanel(restart) {
   if (restart) {
     s = shift();
     $("toast").hidden = true;
-    $("effects").replaceChildren();
+    $("rewards").replaceChildren();
   }
   s.paused = false;
   s.active = true;
@@ -768,7 +801,6 @@ modal.oncancel = e => {
 $("start").onclick = () => {
   brief.close();
   closePanel(false);
-  cue(400, 0.24, 0.13, 800);
 };
 brief.oncancel = e => e.preventDefault();
 let languageChanged = false;
@@ -779,13 +811,18 @@ $("language").onclick = $("lang").onclick = () => {
   refresh();
 };
 $("pause").onclick = $("help").onclick = () => openPanel("pause");
-$("sound").onclick = () => {
-  muted = !muted;
-  $("sound").setAttribute("aria-pressed", String(!muted));
-  audible();
-  $("sound").innerHTML = icon(muted ? "mute" : "sound");
-  if (!muted) cue();
+$("briefMix").onclick = $("mixButton").onclick = () => $("mixer").showModal();
+$("mixDone").onclick = () => $("mixer").close();
+$("sound").onclick = $("muteAll").onclick = () => {
+  levels.muted = !levels.muted;
+  setLevels();
+  if (!levels.muted && s.active && !s.paused) audible();
 };
+for (const key of ["music", "effects"])
+  $(key).oninput = () => {
+    levels[key] = $(key).valueAsNumber;
+    setLevels();
+  };
 $("scan").onclick = () => act("scan");
 // A press belongs only to the station where it began. Never let the
 // following click or an unrelated pointer commit a second action.
@@ -804,6 +841,7 @@ function endUse(source) {
   if (source !== owner) return;
   owner = null;
   command(s, "lift");
+  sound?.mix(s);
   use.classList.remove("pressing");
 }
 function releaseInputs() {
@@ -907,6 +945,17 @@ const keyName = e =>
 const keys = { a: -1, arrowleft: -1, d: 1, arrowright: 1 };
 addEventListener("keydown", e => {
   if (
+    !e.repeat &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    !e.metaKey &&
+    keyName(e) === "m"
+  ) {
+    $("muteAll").onclick();
+    e.preventDefault();
+    return;
+  }
+  if (
     e.repeat ||
     modal.open ||
     brief.open ||
@@ -959,7 +1008,9 @@ addEventListener("keyup", e => {
 });
 addEventListener("blur", releaseInputs);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && s.active && !s.paused && !s.choice) openPanel("pause");
+  if (document.hidden && s.active && !s.paused && !s.choice)
+    return openPanel("pause");
+  syncAudio();
 });
 function frame(now) {
   const dt = last ? (now - last) / 1000 : 0;

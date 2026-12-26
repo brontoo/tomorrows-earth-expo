@@ -4,7 +4,7 @@
 
 Noura investigates a sudden rise in electricity demand at a Dubai office. This bilingual, guided 3D prototype runs independently of the Expo site. The source stays in the existing phase2 directory so the previous build instructions and shared asset paths still work.
 
-Open the standalone HTML in a WebGL 2 browser. All assets and code are embedded. The sound button mutes the fan, motor, footsteps and instrument cues. The language switch preserves progress.
+Open the standalone HTML in a WebGL 2 browser. All assets and code are embedded. The sound button mutes the fan, blind motor and instrument cues. Noura moves silently. The language switch preserves progress.
 
 ### Play
 

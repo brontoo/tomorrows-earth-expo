@@ -275,7 +275,7 @@ small {
 }
 canvas,
 #pins,
-#effects {
+#rewards {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -285,7 +285,7 @@ canvas {
   cursor: crosshair;
 }
 #pins,
-#effects {
+#rewards {
   pointer-events: none;
 }
 .pin {
@@ -1827,5 +1827,88 @@ dialog b {
       scale: 1.13;
       opacity: 0;
     }
+  }
+}
+
+/* Sound controls stay in the briefing and pause menus, clear of the tower. */
+.briefTools,
+.mixTop,
+.mixBottom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+#briefMix,
+#muteAll {
+  padding: 0;
+  flex: none;
+}
+#briefMix {
+  min-height: 35px;
+  min-width: 35px;
+}
+#briefMix svg,
+#muteAll svg {
+  width: 20px;
+  height: 20px;
+}
+#mixer {
+  width: min(390px, 93vw);
+  padding: clamp(16px, 4.8vmin, 28px);
+  border-color: #90aca2;
+}
+#mixer h1 {
+  margin: 0;
+  font-size: 25px;
+}
+#muteAll[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.mixTop {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #efffff22;
+}
+.mixChannel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-top: 17px;
+  font-weight: 700;
+}
+.mixChannel output {
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+.mixChannel input {
+  grid-column: 1/-1;
+  accent-color: var(--mint);
+  width: 100%;
+  margin: 0;
+  height: 38px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.mixBottom {
+  font-size: 14px;
+  color: var(--pale);
+  margin-top: 10px;
+}
+#mixDone {
+  color: #243333;
+  background: linear-gradient(#f4d9ab, #d7b682);
+  min-width: 91px;
+}
+@media (max-height: 400px) {
+  .mixChannel {
+    margin-top: 6px;
+  }
+  .mixTop {
+    padding-bottom: 6px;
+  }
+  #briefMix {
+    min-height: 28px;
+    min-width: 32px;
   }
 }

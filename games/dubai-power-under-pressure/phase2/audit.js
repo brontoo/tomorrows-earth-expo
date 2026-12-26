@@ -1,7 +1,7 @@
 import { Box3, Raycaster } from "three";
 import { V } from "../../troubled-waters/world.js";
 import { ease, route, poseAt, mix, lobbyRoute } from "./motion.js";
-import { cue, footfall } from "./sounds.js";
+import { cue } from "./sounds.js";
 import { environments, station, target } from "./audit-world.js";
 import {
   model,
@@ -138,7 +138,6 @@ export function extension({
         arrive();
         return;
       }
-      footfall(false, index % 2);
     }
     pose = poseAt(path, index, stepTime / duration());
   }

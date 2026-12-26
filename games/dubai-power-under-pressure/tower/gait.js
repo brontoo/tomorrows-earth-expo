@@ -51,7 +51,6 @@ function brake(s, g, to, dt) {
 }
 export function advanceWalk(s, to, dt) {
   const g = (s.gait ??= plan(s.x, to, s.run));
-  const previous = Math.floor(g.phase);
   if (g.stop || to !== g.to) {
     brake(s, g, to, dt);
   } else {
@@ -73,11 +72,6 @@ export function advanceWalk(s, to, dt) {
       s.gait = null;
     }
   }
-  if (Math.floor(g.phase) > previous) {
-    s.pace++;
-    return true;
-  }
-  return false;
 }
 export function walkPose({ phase, count }) {
   if (phase < 1) return ["launch", phase];

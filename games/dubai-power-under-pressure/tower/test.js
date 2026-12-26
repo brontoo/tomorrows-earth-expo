@@ -228,7 +228,8 @@ for (const hz of [30, 60, 120]) {
       const from = state.f;
       command(state, "floor", direction);
       until(state, () => state.stairs, dt);
-      state.events = [];
+      assert.deepEqual(state.events, [], "silent approach");
+      const climb = state.stairs;
       const start = state.clock;
       let maxSpeed = 0;
       while (state.stairs) {
@@ -242,7 +243,8 @@ for (const hz of [30, 60, 120]) {
       }
       const elapsed = state.clock - start;
       assert.equal(state.f, from + direction);
-      assert.equal(state.events.filter(e => e.key === "step").length, 12);
+      assert.equal(climb.step, 12);
+      assert.deepEqual(state.events, [], "silent stairs");
       assert(maxSpeed < 320, "jump at landing");
       assert(elapsed < (fast ? 2.51 : 2.89));
       assert(elapsed > (fast ? 2.34 : 2.7));

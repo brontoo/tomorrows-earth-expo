@@ -14,6 +14,14 @@ async function play(browser, mobile) {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message.slice(0, 200)));
   await page.addInitScript(() => {
+    // Count one-shots on the music channel through a win and replay.
+    window.victories = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (!this.loop && Math.abs(this.buffer.duration - 12) < 0.15)
+        window.victories++;
+      return start.apply(this, args);
+    };
     // Keep browser events native and advance only the game clock.
     let cb,
       now = 0;
@@ -219,6 +227,7 @@ async function play(browser, mobile) {
     if (id !== "sync") assert.notEqual(await power(), before, id);
     console.log(mobile ? "Touch" : "Desktop", id, await power());
   }
+  assert.equal(await page.evaluate(() => victories), 1, "victory cue");
   assert.match(await el("#modal").innerText(), /1352/);
   assert.equal(await power(), "2.66 kW");
   const stars = mobile ? 2 : 3;
@@ -299,6 +308,7 @@ async function play(browser, mobile) {
   assert(await el("#audit").isVisible());
   await tap("#options button:nth-child(2)");
   assert.equal(await el("#shields").getAttribute("data-n"), "3");
+  assert.equal(await page.evaluate(() => victories), 1, "victory repeated");
   assert.deepEqual(errors, []);
   await page.close();
 }

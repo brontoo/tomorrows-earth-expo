@@ -32,6 +32,17 @@ const fonts = [1, 4, 6, 8]
       ")}"
   )
   .join("");
+const music = Object.fromEntries(
+  ["notebook", "courses", "silt", "arrival"].map(name => {
+    const path = "../../troubled-waters/music/" + name + ".mp3";
+    return [
+      name,
+      web
+        ? publish(path)
+        : "data:audio/mpeg;base64," + fs.readFileSync(path).toString("base64"),
+    ];
+  })
+);
 const js = esbuild.buildSync({
   entryPoints: ["game.js"],
   minify: true,
@@ -41,6 +52,7 @@ const js = esbuild.buildSync({
   target: "es2020",
   define: {
     BUILDING: JSON.stringify(data("building.png")),
+    SCORE: JSON.stringify(music),
     STAFF: JSON.stringify(data("staff.webp")),
     NOURA: JSON.stringify(data("noura.webp")),
   },

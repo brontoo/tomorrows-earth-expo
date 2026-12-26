@@ -18,6 +18,14 @@ The route in `stairway.js` and the articulated poses in `../phase2/tower-poses.j
 
 Task markers, floor numbers and rewards share a fixed row above each walking path. Narrow screens retain the full button hit areas while showing instructions in the action bar.
 
+## Audio
+
+Open the speaker in the briefing or **Pause → Sound settings** during play. The in-game speaker and **M** toggle mute. Music and office effects have independent levels that persist in this browser when storage is available. No audio starts until Start mission. Pausing or hiding the tab suspends the audio clock. During a question, the score and office ambience play quietly so the decision feedback remains audible.
+
+Walking, hurrying, turning, reaching and stairs are silent. Air conditioning, servers, distant meeting-room noise and occasional keyboard activity run on the audio clock. Scans, controls, holds, answers, warnings and repairs have distinct cues. Reducing cooling and standby demand softens the equipment noise. The server stays on.
+
+The Dubai arrangement uses the project's original Tidal Light recordings in `../../troubled-waters/music/`. Piano and harp, plucked strings and the lower piano layer play in sync at about 95 bpm. Grid pressure and repairs change their balance. The separate arrival theme plays once on victory. The acoustic samples come from VSCO 2 Community Edition by Sam Gossner and Simon Dalzell, with sample cutting by Elan Hickler of Soundemote, CC0 1.0. See the Troubled Waters studio folder for sample details. No music from the current Abu Dhabi game is used.
+
 ## Stars and Dubai stamp
 
 Completing the console sync earns one star. Keep both protected systems online for a second star. Answer all five energy decisions correctly on the first attempt for another star. A missed calibration or interrupted hold never changes the decision score. An unfinished shift earns no stars.
@@ -26,9 +34,9 @@ The results show the same rooms and occupants before and after the changes. Drag
 
 ## Build and test
 
-Use Node 20 or later. Install the shared dependencies with `npm ci --prefix ../phase2` and run `npm test` and `npm run build` in this folder. The standalone `dist/index.html` embeds all art, motion frames, fonts and code. For production, run `node build.cjs --web` and copy the contents of `dist/web/` to `client/public/games/dubai-power-under-pressure/`. The web build serves reusable assets alongside the HTML. The earlier guided prototype remains in the sibling phase2 directory. The original Live Grid Shift files are unchanged.
+Use Node 20 or later. Install the shared dependencies with `npm ci --prefix ../phase2` and run `npm test` and `npm run build` in this folder. The standalone `dist/index.html` embeds all art, motion frames, music, fonts and code. For production, run `node build.cjs --web` and copy the contents of `dist/web/` to `client/public/games/dubai-power-under-pressure/`. The web build serves reusable assets alongside the HTML. The earlier guided prototype remains in the sibling phase2 directory. The original Live Grid Shift files are unchanged.
 
-Run `node controls.cjs` after building to play through both languages with Playwright and Chromium. This checks pointer, keyboard and emulated touch input, including interrupted holds, the comparison slider, the Dubai stamp and replay. Run `node clearance.cjs` to check the walking path against visible markers, labels and floor numbers on four viewport sizes. Set GAME_URL to test a hosted build. Set `CHROMIUM` to change the browser executable.
+Run `node audio-check.cjs` after building to check actual browser output, pause, mute, both volume settings, preference retention and silent movement. Run `node controls.cjs` after building to play through both languages with Playwright and Chromium. This checks pointer, keyboard and emulated touch input, including interrupted holds, the comparison slider, the Dubai stamp and replay. Run `node clearance.cjs` to check the walking path against visible markers, labels and floor numbers on four viewport sizes. Set GAME_URL to test a hosted build. Set `CHROMIUM` to change the browser executable.
 
 The engineer portrait, office cutaway and daylight street were generated for this mission. The exterior curb follows the lobby floor on resize, including when portrait shortcuts are visible. The action atlas contains 599 transparent frames rendered from the existing Noura rig with the CMU walk and stair data credited in `../phase2/assets/mocap.txt`. The standard build uses the included atlas. To render it again, make Playwright and Chromium available to Node and run `node bake-tower.cjs` from phase2. Set CHROMIUM to the browser executable if it differs from /usr/bin/chromium. The rendering script supersamples at 384 × 512 per frame and crops the transparent margins before downsampling into 160 × 224 cells. It samples the 3D rig, including the contact poses for reaching, scanning and climbing. The game advances the walk frames by distance travelled.
 

@@ -48,28 +48,3 @@ export function cue(hz = 635, seconds = 0.13, volume = 0.13, end = hz) {
   osc.start();
   osc.stop(now + seconds);
 }
-// Two brief impacts approximate heel and sole contact on tile and wood.
-export function footfall(stair, side) {
-  if (!ac) return;
-  const noise = ac.createBuffer(
-    1,
-    Math.ceil(ac.sampleRate * 0.17),
-    ac.sampleRate
-  );
-  const data = noise.getChannelData(0);
-  for (let i = 0; i < data.length; i++) {
-    const t = i / ac.sampleRate;
-    data[i] =
-      (Math.random() * 2 - 1) *
-      (0.55 * Math.exp(-t * 48) +
-        (t > 0.058 ? 0.31 * Math.exp(-65 * (t - 0.058)) : 0));
-  }
-  const player = ac.createBufferSource(),
-    filter = ac.createBiquadFilter();
-  player.buffer = noise;
-  filter.type = "lowpass";
-  filter.frequency.value = (stair ? 1040 : 1710) + side * 112;
-  player.connect(filter).connect(master);
-  player.start();
-  cue((stair ? 188 : 134) + 7 * side, 0.137, 0.094, 63);
-}

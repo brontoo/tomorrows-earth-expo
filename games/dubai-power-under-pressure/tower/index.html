@@ -54,7 +54,7 @@
         <div id="tower" dir="ltr">
           <canvas width="1536" height="1024" id="scene"></canvas>
           <div id="pins"></div>
-          <div id="effects"></div>
+          <div id="rewards"></div>
         </div>
         <aside id="goalCard">
           <i data-icon="bolt"></i>
@@ -110,7 +110,15 @@
         </div>
         <div class="orders">
           <div class="region">
-            <small id="briefRegion"></small><button id="language"></button>
+            <small id="briefRegion"></small>
+            <div class="briefTools">
+              <button
+                id="briefMix"
+                aria-haspopup="dialog"
+                data-icon="sound"
+              ></button
+              ><button id="language"></button>
+            </div>
           </div>
           <h1 id="mission"></h1>
           <p id="intro"></p>
@@ -204,8 +212,28 @@
       <div id="choices">
         <button id="resume"></button
         ><a id="passport" href="/my-journey" hidden></a
+        ><button id="mixButton" aria-haspopup="dialog"></button
         ><button id="again"></button
         ><a id="hub" href="../uae-eco-missions/index.html"></a>
+      </div>
+    </dialog>
+    <dialog id="mixer" aria-labelledby="mixTitle">
+      <div class="mixTop">
+        <h1 id="mixTitle"></h1>
+        <button id="muteAll"></button>
+      </div>
+      <div class="mixChannel">
+        <label for="music" id="musicLabel"></label>
+        <output id="musicValue" for="music" dir="ltr"></output>
+        <input id="music" type="range" min="0" max="100" step="1" />
+      </div>
+      <div class="mixChannel">
+        <label for="effects" id="effectsLabel"></label>
+        <output id="effectsValue" for="effects" dir="ltr"></output>
+        <input id="effects" type="range" min="0" max="100" step="1" />
+      </div>
+      <div class="mixBottom">
+        <span id="mixHint"></span><button id="mixDone" autofocus></button>
       </div>
     </dialog>
     <script>

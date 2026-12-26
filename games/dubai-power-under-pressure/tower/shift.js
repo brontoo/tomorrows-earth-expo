@@ -43,7 +43,6 @@ export function shift() {
     dir: 1,
     turn: 0,
     vel: 0,
-    pace: 0,
     gait: null,
     trip: null,
     stairs: null,
@@ -325,13 +324,11 @@ function stair(s, dt) {
     ((end - start) * distance) / 5 -
     10 * recessed * Math.sin((Math.PI * distance) / 5);
   s.dir = back ? -1 : 1;
-  if (Math.floor(a.step) !== Math.floor(prev)) tell(s, "step", "stairs");
   if (a.step >= steps) {
     s.stairs = null;
     s.f = a.to;
     s.y = threshold[s.f];
     s.x = landing;
-    s.pace = 0;
     s.gait = null;
   }
 }
@@ -354,7 +351,7 @@ function travel(s, dt) {
         : landing
       : null;
   if (s.gait) {
-    if (advanceWalk(s, target, dt)) tell(s, "step", "floor");
+    advanceWalk(s, target, dt);
     return;
   }
   if (target === null) return;
@@ -379,7 +376,7 @@ function travel(s, dt) {
     return;
   }
   if (Math.sign(gap) !== s.dir) return face(s, Math.sign(gap));
-  if (advanceWalk(s, target, dt)) tell(s, "step", "floor");
+  advanceWalk(s, target, dt);
 }
 export function tick(s, dt) {
   if (s.paused || s.end || s.choice) return;

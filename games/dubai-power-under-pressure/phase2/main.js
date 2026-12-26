@@ -18,7 +18,7 @@ import {
   clamp,
   evolve,
 } from "./motion.js";
-import { audio, ambience, cue, footfall } from "./sounds.js";
+import { audio, ambience, cue } from "./sounds.js";
 const $ = s => document.querySelector(s),
   view = $("canvas"),
   hud = $("#guide"),
@@ -509,7 +509,6 @@ function walk(dt) {
       } else goto(stage === "approach" ? "display" : "thermo");
       return;
     }
-    footfall(route[index].y > 0 && route[index].y < 3.4, index % 2);
   }
   pose = poseAt(route, index, stepTime / duration());
 }
