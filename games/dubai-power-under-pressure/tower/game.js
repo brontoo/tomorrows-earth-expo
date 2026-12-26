@@ -1,4 +1,5 @@
 import { showVictory, playComparison } from "./finale.js";
+import { staffAt } from "./routine.js";
 import { cases } from "./cases.js";
 import {
   stations,
@@ -253,7 +254,12 @@ function inspect() {
     L("Floor ", "الطابق ") + (n.f + 1) + "   /   " + translate(info.title)
   );
   text("question", translate(info.question));
-  text("clue", translate(info.clue));
+  text(
+    "clue",
+    translate(
+      info.visitorClue && staffAt(s).meeting ? info.visitorClue : info.clue
+    )
+  );
   text("frozen", L("Clock paused", "الوقت متوقف"));
   $("dismiss").setAttribute(
     "aria-label",

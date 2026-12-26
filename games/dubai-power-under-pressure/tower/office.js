@@ -19,9 +19,9 @@ export function office(c, building, staff) {
     );
     c.restore();
   }
-  function details(s, t, fade) {
-    // The agenda is on the active display. The other two show idle wallpapers.
-    const desk = s.desk === 1 ? 466 : 792;
+  function details(staffNow, t, fade) {
+    // The live chart is on the active display. The other two show idle wallpapers.
+    const desk = staffNow.desk === 1 ? 466 : 792;
     c.fillStyle = "#18343e";
     c.fillRect(desk - 38, 291, 76, 39);
     for (let i = 0; i < 12; i++) {
@@ -29,9 +29,11 @@ export function office(c, building, staff) {
       c.fillStyle = i === 11 ? "#f3cc87" : "#93c5b6";
       c.fillRect(desk - 34 + i * 5.9, 326 - h, 4, h);
     }
-    draw(40 + (Math.floor(t * 9) % 20), desk, 392, 0.9);
+    const { frame, x: workerX, standing, direction } = staffNow;
+    draw(frame, workerX, 392 + 4 * standing, 0.9, direction);
     // Return the foreground chair to its correct place in front of the worker.
     c.save();
+    c.globalAlpha = 1 - standing;
     c.beginPath();
     c.moveTo(desk - 21, 351);
     c.quadraticCurveTo(desk - 19, 332, desk - 10, 332);
@@ -71,17 +73,8 @@ export function office(c, building, staff) {
     c.fillStyle = "#ffefd2";
     c.fillRect(326, 572, 36, 2);
     // The person crossing the corridor makes the motion sensors brighten.
-    const phase = (t + 2.4) % 18;
-    const leg = phase % 9;
-    let sign = phase < 9 ? 1 : -1;
-    const walk = Math.min(leg / 6, 1);
-    const u =
-      walk < 0.1
-        ? (walk * walk) / 0.18
-        : walk > 0.9
-          ? 1 - (1 - walk) ** 2 / 0.18
-          : (walk - 0.05) / 0.9;
-    const x = 635 + 548 * (sign === 1 ? u : 1 - u);
+    const { visit, walkerX: x, u } = staffNow;
+    let sign = visit < 12 ? -1 : 1;
     c.save();
     c.translate(x, 625);
     c.scale(1, 0.18);
@@ -91,13 +84,18 @@ export function office(c, building, staff) {
     c.fillStyle = shadow;
     c.fillRect(-40, -40, 80, 80);
     c.restore();
-    let frame = Math.floor(u * 6 * 30) % 30;
-    if (leg >= 6) {
-      const r = smooth((leg - 6.3) / 2.25);
-      if (r > 0.5) sign *= -1;
-      frame = 30 + Math.round(9 * (1 - Math.abs(2 * r - 1)));
+    let walker = Math.floor(u * 7 * 30) % 30;
+    if (u === 1 || u === 0) {
+      // Turn toward the corridor only after the discussion is finished.
+      const atTable = u === 1;
+      const time = atTable ? visit - 7.5 : visit >= 23 ? visit - 23 : visit + 1;
+      const duration = atTable ? 9 : 2;
+      const turn = smooth((time - duration + 0.94) / 0.64);
+      const stand = smooth(Math.min(time, duration - time) / 0.32);
+      sign = (atTable ? -1 : 1) * (turn < 0.5 ? 1 : -1);
+      walker = 30 + Math.round(2 * stand + 7 * (1 - Math.abs(2 * turn - 1)));
     }
-    draw(frame, x, 625, 0.866, sign);
+    draw(walker, x, 625, 0.866, sign);
     // Entrance and corridor are occupied in alternation.
     return smooth((x - 695) / 94) * smooth((1184 - x) / 90);
   }

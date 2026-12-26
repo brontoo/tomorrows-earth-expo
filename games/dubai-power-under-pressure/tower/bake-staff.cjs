@@ -18,7 +18,7 @@ const js = require("../phase2/node_modules/esbuild").buildSync({
     const data = await page.evaluate(() => {
       const sheet = document.createElement("canvas");
       sheet.width = 1600;
-      sheet.height = 1920;
+      sheet.height = 192 * 16;
       const c = sheet.getContext("2d");
       c.imageSmoothingQuality = "high";
       let frame = 0;
@@ -29,12 +29,18 @@ const js = require("../phase2/node_modules/esbuild").buildSync({
         ["suit", "talk", 20],
         ["rose", "talk", 12],
         ["rose", "cold", 8],
+        ["desk", "rise", 24],
+        ["desk", "transfer", 36],
       ]) {
         for (let i = 0; i < n; i++, frame++) {
           const gl = window.renderStaff(
             kind,
             mode,
-            mode === "turn" ? i / (n - 1) / 2 : i / n
+            mode === "turn"
+              ? i / (n - 1) / 2
+              : mode === "rise"
+                ? i / (n - 1)
+                : i / n
           );
           c.drawImage(
             gl,

@@ -1,7 +1,9 @@
+import { flightAt, run, steps } from "./stairway.js";
+import { staffAt } from "./routine.js";
 import { cases } from "./cases.js";
 import { office } from "./office.js";
 import { atlas } from "./atlas.js";
-import { clamp, smooth, floors, stations, power } from "./shift.js";
+import { clamp, smooth, floors, turnTime, stations, power } from "./shift.js";
 const tau = 2 * Math.PI;
 export function renderer(canvas, building, sprite, staff) {
   const c = canvas.getContext("2d");
@@ -69,8 +71,10 @@ export function renderer(canvas, building, sprite, staff) {
         : (fade[n.id] || 0) + (v - (fade[n.id] || 0)) * (1 - Math.exp(-dt * 5));
     }
     // Overlay only the affected parts of each office.
+    const staffNow = staffAt(s);
+    const { desk } = staffNow;
     for (const x of [427, 592, 753]) {
-      if (x === (s.desk === 1 ? 427 : 753)) continue;
+      if (x === (desk === 1 ? 427 : 753)) continue;
       c.globalAlpha = 1 - fade.screens;
       glow(x + 38, 319, 72, "#a5ddff33");
       c.globalAlpha = fade.screens;
@@ -116,7 +120,7 @@ export function renderer(canvas, building, sprite, staff) {
       if (drop > 0) box(x, 485 + drop, w, 3, "#79664e");
     }
     c.restore();
-    const occupied = people(s, t, fade);
+    const occupied = people(staffNow, t, fade);
     const dim = fade.lights * (1 - 0.52 * occupied);
     c.globalAlpha = 0.15 * fade.blinds;
     box(87, 424, 625, 219, "#132b55");
@@ -201,43 +205,109 @@ export function renderer(canvas, building, sprite, staff) {
       box(x, 156, 3, 762, "#b5e3d1");
     }
   }
+  // Paint the glass and brass of the nearer flight in front of Noura.
+  // The profile follows the existing rails in the building artwork.
+  function handrail(s) {
+    const low = Math.min(s.f, s.stairs.to);
+    const beforeTurn = s.stairs.step < 6;
+    const lower = beforeTurn === (s.f === low);
+
+    const [x1, y1, x2, y2, h] = lower
+      ? low === 0
+        ? [1291, 813, 1410, 715, 59]
+        : [1280, 556, 1405, 470, 50]
+      : low === 0
+        ? [1280, 556, 1411, 662, 53]
+        : [1281, 321, 1411, 417, 49];
+    const progress = beforeTurn ? s.stairs.step : 12 - s.stairs.step;
+    c.save();
+    c.globalAlpha = smooth(progress / 0.9) * smooth((6 - progress) / 0.8);
+    c.fillStyle = "#a6d5da35";
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    c.lineTo(x2, y2 + h);
+    c.lineTo(x1, y1 + h);
+    c.closePath();
+    c.fill();
+    c.beginPath();
+    c.moveTo(x1 - 1, y1 - 5);
+    c.lineTo(x2, y2 - 5);
+    c.lineTo(x2 + 40, y2 - 5);
+    c.lineTo(x2 + 40, y2 + 5);
+    c.lineTo(x2, y2 + 5);
+    c.lineTo(x1 - 1, y1 + 5);
+    c.closePath();
+    c.clip();
+    c.drawImage(layer, 0, 0);
+    c.restore();
+  }
+  function drawPose(frame) {
+    c.drawImage(
+      sprite,
+      (frame % 20) * 144,
+      Math.floor(frame / 20) * 224,
+      144,
+      224,
+      -50,
+      -154.6875,
+      112.5,
+      175
+    );
+  }
   function actor(s) {
     let mode = "idle",
       v = (s.clock % 2.6) / 2.6,
       sign = s.dir;
     const a = s.stairs;
+    let loop = false;
+    const reachMode = id =>
+      id === "strip"
+        ? "low"
+        : id === "sync"
+          ? "high"
+          : ["lights", "blinds", "ac"].includes(id)
+            ? "tap"
+            : "panel";
     if (a) {
       mode = a.to > s.f ? "up" : "down";
-      v = (a.step * 0.5) % 1;
-      if (a.facing > 0 && a.facing < 1) {
-        mode = "turn";
-        sign = a.facing > 0.5 ? -1 : 1;
-        v = 1 - Math.abs(2 * a.facing - 1);
-      }
+      v = a.step / steps;
+      sign = 1;
     } else if (s.turn > 0) {
       mode = "turn";
-      v = 1 - Math.abs(10 * s.turn - 1);
-      if (s.turn < 0.1) sign = -sign;
+      v = 1 - s.turn / turnTime;
     } else if (s.gesture) {
-      mode = s.gesture.n.id === "strip" ? "low" : "tap";
+      mode = reachMode(s.gesture.n.id);
       v = clamp(Math.min(s.gesture.t / 0.38, (0.82 - s.gesture.t) / 0.35));
     } else if (s.cal?.node.duration && s.cal.reach > 0) {
-      mode = "tap";
+      mode = reachMode(s.cal.node.id);
       v = s.cal.reach;
-    } else if (s.walk > 0.45) {
-      mode = "walk";
+    } else if (s.walk > 0.07) {
+      mode =
+        s.walk > 0.86
+          ? "walk"
+          : s.walk > 0.575
+            ? "brake"
+            : s.walk > 0.3
+              ? "launch"
+              : "settle";
+      loop = true;
       v = (s.pace * 0.5) % 1;
-    } else if (s.walk > 0) {
-      mode = "start";
-      v = s.walk / 0.45;
     } else if (s.scanner > 0) {
       mode = "scan";
       v = s.scanner;
-    }
-    const [base, len] = atlas[mode],
-      frame = base + Math.min(len - 1, Math.floor(v * len));
+    } else loop = true;
+    const [base, len] = atlas[mode];
+    const frame =
+      base + (loop ? Math.round(v * len) % len : Math.round(v * (len - 1)));
     c.save();
     c.translate(s.x, s.y);
+    if (a) {
+      const depth = smooth((a.step - 5) / 2);
+      const far = a.to > s.f ? depth : 1 - depth;
+      const scale = 1 - 0.062 * far * smooth(Math.min(a.step, 12 - a.step));
+      c.scale(scale, scale);
+    }
     // Contact shadow and a short reflection on the polished tile.
     if (!a && !s.f) {
       c.save();
@@ -246,18 +316,19 @@ export function renderer(canvas, building, sprite, staff) {
       c.clip();
       c.scale(sign, -0.47);
       c.globalAlpha = 0.145;
-      c.drawImage(
-        sprite,
-        (frame % 12) * 192,
-        Math.floor(frame / 12) * 256,
-        192,
-        256,
-        -75,
-        -175,
-        150,
-        200
-      );
+      drawPose(frame);
       c.restore();
+    }
+    c.save();
+    if (a) {
+      // Anchor the shadow to the stance shoe instead of the moving hips.
+      const { t, distance, back } = flightAt(a.step);
+      const gap = Math.min(5, Math.floor(t)) - distance;
+      c.translate(
+        (((back ? -1 : 1) * run) / 5) * gap,
+        (a.to > s.f ? -1 : 1) * 26 * gap
+      );
+      c.globalAlpha = 0.6;
     }
     c.save();
     c.scale(a ? 0.55 : 1, 0.19);
@@ -267,22 +338,14 @@ export function renderer(canvas, building, sprite, staff) {
     c.beginPath();
     c.ellipse(0, 0, a ? 14 : 24, 3, 0, 0, tau);
     c.fill();
+    c.restore();
     c.scale(sign, 1);
     c.shadowColor = "#10091299";
     c.shadowBlur = 5;
     c.shadowOffsetY = 2;
-    c.drawImage(
-      sprite,
-      (frame % 12) * 192,
-      Math.floor(frame / 12) * 256,
-      192,
-      256,
-      -75,
-      -175,
-      150,
-      200
-    );
+    drawPose(frame);
     c.restore();
+    if (a) handrail(s);
     if (!a) {
       const top = s.y - 167 + 3 * Math.sin(s.clock * 4);
       c.beginPath();

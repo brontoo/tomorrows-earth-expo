@@ -1,3 +1,4 @@
+import { steps, flightAt, stairSeconds } from "./stairway.js";
 import { answer, cases } from "./cases.js";
 // Coordinates in the 1536 × 1024 cutaway, measured at the walking surface.
 export const floors = [906, 636, 385],
@@ -31,6 +32,8 @@ export const initialPower = 4016;
 export function shift() {
   return {
     x: 773,
+    schedule: Math.random() * 16,
+    visit: Math.random() * 24,
     desk: Math.random() < 0.5 ? 1 : 3,
     f: 0,
     y: floors[0],
@@ -101,9 +104,10 @@ function strike(s, n) {
   tell(s, "strike", n.id);
   if (!s.shields) stop(s, "safety");
 }
+export const turnTime = 0.265;
 function face(s, d) {
   if (s.turn || !d || s.dir === d) return;
-  s.turn = 0.2;
+  s.turn = turnTime;
   s.vel = 0;
 }
 function scan(s) {
@@ -287,33 +291,42 @@ function destination(n) {
   const d = ["exit", "blinds", "chip", "lights"].includes(n.id) ? -1 : 1;
   return { f: n.f, x: n.x - d * 47, n, d };
 }
+// The dark steps at the edge of each office join its floor to the
+// recessed flight. The half-landing spans two depths in the cutaway.
+const threshold = [906, 606, 370];
+function floorY(s) {
+  return (
+    floors[s.f] +
+    (threshold[s.f] - floors[s.f]) * smooth((s.x - 1219) / (landing - 1219))
+  );
+}
 function stair(s, dt) {
-  const a = s.stairs;
-  const up = a.to > s.f,
-    duration = up ? 1.73 : 1.64;
-  a.t += dt;
-  const flip = a.t > duration;
-  if (flip && a.t < duration + 0.21) {
-    a.facing = (a.t - duration) / 0.21;
-    return;
-  }
-  const k = clamp((a.t - (flip ? duration + 0.21 : 0)) / duration);
-  const v = k + 0.025 * Math.sin(2 * Math.PI * k) * -1;
-  const start = floors[s.f],
-    end = floors[a.to],
-    mid = (start + end) / 2 + (s.f + a.to === 1 ? -5 : 4);
-  a.facing = flip ? 1 : 0;
-  s.dir = flip ? -1 : 1;
-  s.x = landing + 134 * (flip ? 1 - v : v);
-  s.y = flip ? mid + (end - mid) * v : start + (mid - start) * v;
-  const stride = flip ? 6 : 7;
-  const prev = a.step;
-  a.step = (flip ? 7 : 0) + v * stride;
+  const a = s.stairs,
+    up = a.to > s.f,
+    prev = a.step;
+  // Ease into a quicker cadence when Shift is held, including mid-flight.
+  a.rate += ((s.run ? 1.15 : 1) - a.rate) * (1 - Math.exp(-dt * 10));
+  a.step = Math.min(steps, prev + (dt * a.rate * steps) / stairSeconds(up));
+  const { back, distance, x } = flightAt(a.step);
+  const low = Math.min(s.f, a.to);
+  const near = low === 0 ? 766 : 520,
+    far = near - 54;
+  const depth = smooth((a.step - 5) / 2);
+  const mid = up ? near + (far - near) * depth : far + (near - far) * depth;
+  const start = back ? mid : threshold[s.f],
+    end = back ? threshold[a.to] : mid;
+  s.x = landing + x;
+  const recessed = up ? depth : 1 - depth;
+  s.y =
+    start +
+    ((end - start) * distance) / 5 -
+    10 * recessed * Math.sin((Math.PI * distance) / 5);
+  s.dir = back ? -1 : 1;
   if (Math.floor(a.step) !== Math.floor(prev)) tell(s, "step", "stairs");
-  if (k >= 1 && flip) {
+  if (a.step >= steps) {
     s.stairs = null;
     s.f = a.to;
-    s.y = end;
+    s.y = threshold[s.f];
     s.x = landing;
     s.pace = 0;
     s.walk = 0;
@@ -336,9 +349,8 @@ function travel(s, dt) {
       if (s.dir < 0) return face(s, 1);
       s.stairs = {
         to: s.f + Math.sign(dest.f - s.f),
-        t: 0,
         step: 0,
-        facing: 0,
+        rate: s.run ? 1.15 : 1,
       };
       return;
     }
@@ -348,20 +360,23 @@ function travel(s, dt) {
     return;
   }
   const d = dest ? Math.sign(gap) : s.held;
-  if (d && d !== s.dir) return face(s, d);
-  const target = d
-    ? Math.min(
-        s.run ? 240 : 152,
-        dest ? Math.sqrt(2 * 1360 * Math.abs(gap)) : Infinity
-      )
-    : 0;
-  s.vel += clamp(target - s.vel, -1450 * dt, 1020 * dt);
+  // Let the current foot take the weight before the body turns.
+  const reversing = d && d !== s.dir;
+  if (reversing && s.vel < 1) return face(s, d);
+  const target =
+    d && !reversing
+      ? Math.min(
+          s.run ? 233 : 162,
+          dest ? Math.sqrt(2 * 960 * Math.abs(gap)) : Infinity
+        )
+      : 0;
+  s.vel += clamp(target - s.vel, -1070 * dt, 860 * dt);
   const delta = Math.min(s.vel * dt, dest ? Math.abs(gap) : Infinity);
   const next = clamp(s.x + delta * s.dir, 116, landing),
     distance = Math.abs(next - s.x);
   if (!distance) s.vel = 0;
   const old = s.pace;
-  s.pace += distance / (s.run ? 58 : 49);
+  s.pace += distance / 50;
   s.x = next;
   if (Math.floor(old) !== Math.floor(s.pace)) tell(s, "step", "floor");
 }
@@ -412,5 +427,6 @@ export function tick(s, dt) {
     }
     if (g.t >= 0.82) s.gesture = null;
   } else travel(s, dt);
-  s.walk = clamp(s.walk + (s.vel > 0 && !s.turn ? dt : -dt) * 7);
+  if (!s.stairs) s.y = floorY(s);
+  s.walk = smooth(s.vel / 162);
 }

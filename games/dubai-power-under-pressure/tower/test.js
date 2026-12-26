@@ -216,3 +216,64 @@ command(s, "choose", 0);
 assert.equal(s.shields, 3);
 assert(!s.cal && !s.done.size && !s.choice);
 console.log("Passed decisions, protected systems, timer and retry checks.");
+
+// Check both switchbacks at low and high frame rates, including Shift.
+for (const hz of [30, 60, 120]) {
+  const dt = 1 / hz;
+  for (const fast of [false, true]) {
+    const state = shift();
+    state.run = fast;
+    for (const direction of [1, 1, -1, -1]) {
+      const from = state.f;
+      command(state, "floor", direction);
+      until(state, () => state.stairs, dt);
+      state.events = [];
+      const start = state.clock;
+      let maxSpeed = 0;
+      while (state.stairs) {
+        const { x, y } = state;
+        tick(state, dt);
+        assert((y - state.y) * direction >= -1e-6, "stair backtracking");
+        maxSpeed = Math.max(
+          maxSpeed,
+          Math.hypot(state.x - x, state.y - y) / dt
+        );
+      }
+      const elapsed = state.clock - start;
+      assert.equal(state.f, from + direction);
+      assert.equal(state.events.filter(e => e.key === "step").length, 12);
+      assert(maxSpeed < 320, "jump at landing");
+      assert(elapsed < (fast ? 2.51 : 2.89));
+      assert(elapsed > (fast ? 2.34 : 2.7));
+      until(state, () => !state.trip, dt);
+    }
+  }
+}
+console.log("Both staircases passed up and down at 30, 60 and 120 Hz.");
+const handoff = shift();
+handoff.desk = 1;
+handoff.schedule = 0;
+handoff.clock = 21;
+assert.equal(answer(handoff, "screens"), 2);
+handoff.clock = 24;
+assert.equal(answer(handoff, "screens"), 0);
+command(handoff, "node", "screens");
+until(handoff, () => handoff.choice);
+const observed = answer(handoff, "screens");
+advance(handoff, 30);
+assert.equal(answer(handoff, "screens"), observed);
+command(handoff, "choose", observed);
+assert(handoff.cal && !handoff.retried.size);
+console.log("Passed workstation handoff and frozen evidence.");
+
+const redirect = shift();
+command(redirect, "node", "server");
+until(redirect, () => redirect.stairs?.step >= 4);
+command(redirect, "node", "lights");
+redirect.run = true;
+until(redirect, () => redirect.stairs?.step >= 6);
+redirect.run = false;
+until(redirect, () => redirect.choice);
+assert.equal(redirect.choice.node.id, "lights");
+assert.equal(redirect.f, 1);
+console.log("Mid-flight redirection and cadence change passed.");

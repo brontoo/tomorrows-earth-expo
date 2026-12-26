@@ -1,6 +1,6 @@
 // Offline model for the office staff. Coordinates are metres, facing -Z.
 import * as T from "../phase2/node_modules/three/build/three.module.js";
-import { lobbyRoute, poseAt } from "../phase2/motion.js";
+import { lobbyRoute, poseAt, ease, mix } from "../phase2/motion.js";
 const V = (...args) => new T.Vector3(...args),
   { sin, cos, PI } = Math;
 const scene = new T.Scene(),
@@ -187,13 +187,17 @@ function colleague(kind) {
     const shoe = group(body);
     piece(shoe, 0x282127, 0, -0.041, -0.04, 0.065, 0.053, 0.132);
     piece(shoe, 0x17161b, 0, -0.077, -0.04, 0.067, 0.017, 0.138);
-    return (p, t, gesture) => {
+    return (p, t, gesture, standing) => {
       const hip = V(0.081 * s, torso.position.y, 0);
       let ankle = hip.clone().add(V(0, -0.366, -0.39)),
         bend = hip.clone().add(V(0, 0.012, -0.396));
-      if (walker) {
+      if (p) {
         const f = p.feet[i];
         ankle = V(f.x - p.body.x, f.y + 0.093, f.z - p.body.z);
+        if (standing !== null) {
+          ankle.z = mix(-0.39, 0, ease(standing * 2.8));
+          ankle.y = 0.093;
+        }
         const unit = ankle.clone().sub(hip).normalize();
         const pole = V(s * 0.09, 0, -1);
         pole.addScaledVector(unit, -pole.dot(unit)).normalize();
@@ -215,9 +219,13 @@ function colleague(kind) {
       const a = shoulder.position;
       let u = 0.21,
         v = 1.42;
-      if (walker) {
+      if (p) {
         u = -0.08 + p.recorded.arms[i].upper;
         v = Math.max(0.34 + p.recorded.arms[i].lower, u + 0.23);
+        if (standing !== null) {
+          u = mix(0.42, u, ease(standing));
+          v = mix(1.56, v, ease(standing));
+        }
       } else if (technician) {
         u = 0.36 + 0.06 * sin(t * 2 + s);
         v = 1.56 + 0.06 * cos(5 * t + s);
@@ -241,13 +249,17 @@ function colleague(kind) {
     pose(k, mode) {
       const t = k * PI * 2,
         gesture = (1 - cos(t)) * 0.5;
-      const p = walker
-        ? poseAt(
-            path,
-            mode === "turn" ? 2 : 2 + Math.floor(2 * k),
-            mode === "turn" ? 0 : (2 * k) % 1
-          )
-        : null;
+      const standing = mode === "rise" ? k : null;
+      const p =
+        standing !== null
+          ? poseAt(path, 0, 0)
+          : walker || mode === "transfer"
+            ? poseAt(
+                path,
+                mode === "turn" ? 2 : 2 + Math.floor(2 * k),
+                mode === "turn" ? 0 : (2 * k) % 1
+              )
+            : null;
       if (mode === "turn") {
         const rest = Math.min(1, 4 * k);
         for (const f of p.feet) {
@@ -261,20 +273,25 @@ function colleague(kind) {
         }
         p.body.y += (0.76 - p.body.y) * rest;
       }
-      torso.position.y = walker ? p.body.y + 0.052 : 0.435;
-      body.rotation.y = walker ? -PI / 2 : technician ? 0.24 : -2.03;
+      torso.position.y = p ? p.body.y + 0.052 : 0.435;
+      body.rotation.y = p ? -PI / 2 : technician ? 0.24 : -2.03;
       if (mode === "turn")
         body.rotation.y = -PI / 2 - (PI / 2) * Math.max(0, 2 * gesture - 1);
-      torso.rotation.x = walker
-        ? p.recorded.pitch - 0.05
-        : -0.055 + 0.045 * cos(t);
-      torso.rotation.y = walker ? p.recorded.shoulderYaw : 0.083 * sin(t);
-      head.rotation.x = walker
+      torso.rotation.x = p ? p.recorded.pitch - 0.05 : -0.055 + 0.045 * cos(t);
+      torso.rotation.y = p ? p.recorded.shoulderYaw : 0.083 * sin(t);
+      head.rotation.x = p
         ? p.recorded.nod
         : technician
           ? -0.14 + 0.07 * cos(t)
           : -0.04 + 0.085 * sin(2 * t);
-      head.rotation.y = walker ? 0.07 * sin(t) : 0.2 * sin(t + 0.4);
+      head.rotation.y = p ? 0.07 * sin(t) : 0.2 * sin(t + 0.4);
+      if (standing !== null) {
+        const stand = ease((k - 0.16) / 0.7);
+        torso.position.y = mix(0.435, 0.83, stand);
+        torso.rotation.x = -0.045 - 0.35 * sin(PI * ease(k / 0.83));
+        body.rotation.y = mix(0.24, -PI / 2, ease((k - 0.42) / 0.58));
+        head.rotation.y = -0.31 * sin(k * PI);
+      }
       if (mode === "cold") {
         torso.rotation.x -= 0.12;
         head.rotation.x -= 0.08;
@@ -282,7 +299,7 @@ function colleague(kind) {
       }
       eyes.forEach(e => (e.scale.y = k < 0.042 ? 0.12 : 1));
       limbs.forEach(l =>
-        l(p, t, mode === "cold" ? 0.8 + 0.05 * sin(t * 4) : gesture)
+        l(p, t, mode === "cold" ? 0.8 + 0.05 * sin(t * 4) : gesture, standing)
       );
     },
   };

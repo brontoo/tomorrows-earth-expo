@@ -1,5 +1,6 @@
 // The office conditions and the answer key are shared by both languages.
 // Crop boxes are source coordinates for the live detail view of each room.
+import { staffAt } from "./routine.js";
 export const cases = {
   ac: {
     rect: [225, 419, 492, 222],
@@ -7,6 +8,10 @@ export const cases = {
     question: [
       "Which AC setting fits this meeting?",
       "ما درجة التبريد المناسبة للاجتماع؟",
+    ],
+    visitorClue: [
+      "A colleague has joined the meeting. It’s 18°C and the group is cold. Keep the room between 23 and 25°C.",
+      "انضمّ زميل إلى الاجتماع. يشعر الفريق بالبرد عند ١٨°م. حافظي على درجة بين ٢٣ و٢٥°م.",
     ],
     clue: [
       "Two people are working here. The room is cold at 18°C. Their comfort range is 23–25°C.",
@@ -90,27 +95,27 @@ export const cases = {
       "أيّ الشاشات يمكن وضعها في وضع السكون؟",
     ],
     clue: [
-      "One desk is in use. Find the person working on a chart and keep that screen on.",
-      "مكتب واحد مشغول. ابحثي عن الموظفة التي تعمل على الرسم البياني واتركي شاشتها تعمل.",
+      "Keep the live chart running, even if the worker is changing seats. Which two screens show only wallpaper?",
+      "أبقي الرسم البياني المباشر قيد التشغيل حتى عند انتقال الموظفة. أيّ شاشتين تعرضان الخلفية فقط؟",
     ],
     options: [
       ["1 + 2", "١ + ٢"],
       ["All three", "الثلاث معاً"],
       ["2 + 3", "٢ + ٣"],
     ],
-    answer: s => (s.desk === 1 ? 2 : 0),
+    answer: s => (staffAt(s).desk === 1 ? 2 : 0),
     why: [
       [
-        "Desk 1 is in use. Select only the two empty desks.",
-        "المكتب ١ مشغول. اختاري المكتبين الخاليين فقط.",
+        "The live chart is on screen 1. Choose the other two.",
+        "تعرض الشاشة ١ الرسم البياني. اختاري الشاشتين الأخريين.",
       ],
       [
         "One screen is still in use. Look for the chart.",
         "هناك شاشة قيد الاستخدام. ابحثي عن الرسم البياني.",
       ],
       [
-        "Desk 3 is in use. Select only the two empty desks.",
-        "المكتب ٣ مشغول. اختاري المكتبين الخاليين فقط.",
+        "The live chart is on screen 3. Choose the other two.",
+        "تعرض الشاشة ٣ الرسم البياني. اختاري الشاشتين الأخريين.",
       ],
     ],
   },
