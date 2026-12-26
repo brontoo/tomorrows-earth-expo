@@ -1,9 +1,10 @@
+import { walkPose } from "./gait.js";
 import { flightAt, run, steps } from "./stairway.js";
 import { staffAt } from "./routine.js";
 import { cases } from "./cases.js";
 import { office } from "./office.js";
 import { atlas } from "./atlas.js";
-import { clamp, smooth, floors, turnTime, stations, power } from "./shift.js";
+import { clamp, smooth, turnTime, stations, power } from "./shift.js";
 const tau = 2 * Math.PI;
 export function renderer(canvas, building, sprite, staff) {
   const c = canvas.getContext("2d");
@@ -146,11 +147,11 @@ export function renderer(canvas, building, sprite, staff) {
       c.fill();
     }
     c.globalAlpha = 1;
-    box(640, 521, 53, 33, "#142435", 5);
+    box(574, 424, 53, 33, "#142435", 5);
     c.fillStyle = fade.ac > 0.5 ? "#b1ddc6" : "#f1d19f";
     c.font = 'bold 20px "DM Sans"';
     c.textAlign = "center";
-    c.fillText(Math.round(18 + fade.ac * 6) + "°", 666, 545);
+    c.fillText(Math.round(18 + fade.ac * 6) + "°", 600, 448);
     for (let i = 0; i < 3; i++) {
       c.strokeStyle =
         "rgba(198,249,255," +
@@ -245,13 +246,13 @@ export function renderer(canvas, building, sprite, staff) {
   function drawPose(frame) {
     c.drawImage(
       sprite,
-      (frame % 20) * 144,
+      (frame % 20) * 160,
       Math.floor(frame / 20) * 224,
-      144,
+      160,
       224,
-      -50,
+      -59.375,
       -154.6875,
-      112.5,
+      125,
       175
     );
   }
@@ -282,17 +283,9 @@ export function renderer(canvas, building, sprite, staff) {
     } else if (s.cal?.node.duration && s.cal.reach > 0) {
       mode = reachMode(s.cal.node.id);
       v = s.cal.reach;
-    } else if (s.walk > 0.07) {
-      mode =
-        s.walk > 0.86
-          ? "walk"
-          : s.walk > 0.575
-            ? "brake"
-            : s.walk > 0.3
-              ? "launch"
-              : "settle";
-      loop = true;
-      v = (s.pace * 0.5) % 1;
+    } else if (s.gait) {
+      [mode, v] = walkPose(s.gait);
+      loop = mode === "walk";
     } else if (s.scanner > 0) {
       mode = "scan";
       v = s.scanner;
@@ -339,6 +332,17 @@ export function renderer(canvas, building, sprite, staff) {
     c.ellipse(0, 0, a ? 14 : 24, 3, 0, 0, tau);
     c.fill();
     c.restore();
+    if (!a) {
+      // The floor cue travels with the player without covering her face.
+      c.beginPath();
+      c.ellipse(0, 1, 31, 5.8, 0, 0, tau);
+      c.strokeStyle = "#154548c7";
+      c.lineWidth = 5;
+      c.stroke();
+      c.strokeStyle = "#aaf5d8";
+      c.lineWidth = 2.2;
+      c.stroke();
+    }
     c.scale(sign, 1);
     c.shadowColor = "#10091299";
     c.shadowBlur = 5;
@@ -346,19 +350,6 @@ export function renderer(canvas, building, sprite, staff) {
     drawPose(frame);
     c.restore();
     if (a) handrail(s);
-    if (!a) {
-      const top = s.y - 167 + 3 * Math.sin(s.clock * 4);
-      c.beginPath();
-      c.moveTo(s.x - 11, top);
-      c.lineTo(s.x, top + 11);
-      c.lineTo(s.x + 11, top);
-      c.closePath();
-      c.strokeStyle = "#103246";
-      c.lineWidth = 5;
-      c.stroke();
-      c.fillStyle = "#abdfcc";
-      c.fill();
-    }
   }
   function draw(s, dt) {
     c.clearRect(0, 0, 1536, 1024);
@@ -382,7 +373,7 @@ export function renderer(canvas, building, sprite, staff) {
       const r = p.s * smooth(u);
       box(
         p.x + r * Math.cos(p.a),
-        p.y + r * Math.sin(p.a) + 35 * u * u,
+        p.y + 0.36 * r * Math.sin(p.a),
         7,
         7,
         i % 2 ? "#e1c791" : "#9ed3ba",

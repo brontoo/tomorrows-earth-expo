@@ -1,3 +1,4 @@
+import { walkPose } from "./gait.js";
 import { report } from "./rewards.js";
 import { answer } from "./cases.js";
 import assert from "node:assert/strict";
@@ -277,3 +278,38 @@ until(redirect, () => redirect.choice);
 assert.equal(redirect.choice.node.id, "lights");
 assert.equal(redirect.f, 1);
 console.log("Mid-flight redirection and cadence change passed.");
+
+for (const steps of [3, 4]) {
+  const stroll = shift(),
+    poses = new Set();
+  const dest = stroll.x + steps * 61.5;
+  command(stroll, "point", { f: 0, x: dest });
+  let prevX = stroll.x;
+  until(stroll, () => {
+    assert(stroll.x >= prevX && stroll.x <= dest);
+    prevX = stroll.x;
+    if (stroll.gait) poses.add(walkPose(stroll.gait)[0]);
+    return !stroll.trip;
+  });
+  assert.deepEqual(
+    [...poses],
+    ["launch", "walk", steps % 2 ? "closeR" : "closeL"]
+  );
+  assert.equal(stroll.x, dest);
+  assert.equal(stroll.vel, 0);
+}
+for (const delay of [0, 1 / 60, 0.06]) {
+  const pickup = shift();
+  command(pickup, "walk", -1);
+  advance(pickup, 2.3, 1 / 90);
+  command(pickup, "release");
+  advance(pickup, delay);
+  command(pickup, "use");
+  until(pickup, () => {
+    assert.equal(pickup.turn, 0, "unnecessary turn during pickup");
+    return pickup.done.has("chip");
+  });
+}
+console.log(
+  "Passed walking starts, alternate stops and mid-stride chip pickup."
+);

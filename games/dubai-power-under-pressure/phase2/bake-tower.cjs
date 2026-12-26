@@ -20,15 +20,15 @@ scene.add(new T.HemisphereLight(0xfff8eb,0xcdddfa,1.32));
 light(0xffebd3,2.1,4,5,4);light(0xffc582,3,-3,4,-3);light(0xb1e2ff,1.1,-4,1,2);
 const walk=lobbyRoute();
 window.pose=(mode,k,clock)=>{
- const weight = {walk:1,brake:.73,launch:.42,settle:.18}[mode];
+ const moving=["walk","launch","closeR","closeL"].includes(mode);
  const stride = mode==='up'||mode==='down' ? onStairs(k,mode==='up')
-   : weight ? onFloor(k,weight) : {p:poseAt(walk,0,0),yaw:rest};
+   : moving ? onFloor(mode,k) : {p:poseAt(walk,0,0),yaw:rest};
  const {p,center=0}=stride;
  let yaw=stride.yaw,reach=0,hold=0,target=null,look=0;
  if(mode==='turn'){
    const progress=ease(k);
    yaw=rest-2*(Math.PI+rest)*progress;
-   p.turn=-.38*Math.sin(Math.PI*k);
+   p.turn=-.74*Math.sin(Math.PI*k);
    p.body.y-=.022*Math.sin(Math.PI*k)**2;
    for(const [i,f] of p.feet.entries()){
      const lift=Math.max(0,Math.sin((2*k-i)*Math.PI));
@@ -79,10 +79,10 @@ window.pose=(mode,k,clock)=>{
       const sheet = document.createElement("canvas");
       const clips = {
         idle: 32,
-        walk: 48,
-        brake: 32,
-        launch: 28,
-        settle: 24,
+        walk: 64,
+        launch: 25,
+        closeR: 25,
+        closeL: 25,
         up: 157,
         down: 157,
         turn: 20,
@@ -94,7 +94,7 @@ window.pose=(mode,k,clock)=>{
       };
       const frames = Object.values(clips).reduce((sum, n) => sum + n, 0);
       // Crop only transparent margins and keep each atlas axis under 8192.
-      sheet.width = 144 * 20;
+      sheet.width = 160 * 20;
       sheet.height = 224 * Math.ceil(frames / 20);
       const ctx = sheet.getContext("2d"),
         parts = {};
@@ -102,21 +102,19 @@ window.pose=(mode,k,clock)=>{
       let frame = 0;
       for (const [name, n] of Object.entries(clips)) {
         parts[name] = [frame, n];
-        const loop = ["walk", "brake", "launch", "settle", "idle"].includes(
-          name
-        );
+        const loop = ["walk", "idle"].includes(name);
         for (let i = 0; i < n; i++) {
           const t = i / (loop ? n : n - 1);
           const img = window.pose(name, t, frame * 0.02);
           ctx.drawImage(
             img,
-            64,
+            40,
             52,
-            288,
+            320,
             448,
-            (frame % 20) * 144,
+            (frame % 20) * 160,
             Math.floor(frame / 20) * 224,
-            144,
+            160,
             224
           );
           frame++;

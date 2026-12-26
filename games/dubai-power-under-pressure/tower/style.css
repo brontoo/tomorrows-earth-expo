@@ -511,27 +511,27 @@ canvas {
   background: #0a2335;
   color: var(--mint);
   border: 1px solid;
-  padding: 5px 10px;
+  padding: 0.3em 0.65em;
   white-space: nowrap;
   font-weight: bold;
   border-radius: 2em;
+  pointer-events: none;
   animation: rise 1.55s forwards ease-out;
-  font-size: clamp(12px, 1.7cqw, 20px);
+  font-size: min(2.15cqw, 16px);
 }
 @keyframes rise {
-  0% {
+  0%,
+  100% {
     opacity: 0;
-    transform: translate(-50%, 0) scale(0.6);
+    transform: translate(-50%, -50%) scale(0.8);
   }
   15%,
   75% {
     opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -200%);
+    transform: translate(-50%, -50%);
   }
 }
+
 footer {
   height: clamp(80px, 10.6vh, 110px);
   border-top: 1px solid #506368;
@@ -979,14 +979,6 @@ dialog b {
     width: 40px;
     height: 40px;
   }
-  .pin .coin {
-    width: 66%;
-  }
-  .pin.safe .coin,
-  .pin.done .coin,
-  .pin.locked .coin {
-    width: 50%;
-  }
   .stat small {
     letter-spacing: 0;
   }
@@ -1035,20 +1027,6 @@ dialog b {
     width: 92%;
   }
 }
-/* Keep Noura's silhouette clear on small displays without moving the target. */
-@container (max-width: 620px) {
-  .pin.near .coin {
-    scale: 0.64;
-    translate: 0 -13px;
-  }
-  .pin.near .tag {
-    bottom: 110%;
-  }
-  .pin.near.done .coin {
-    opacity: 0.48;
-  }
-}
-
 /* Shift briefing */
 #brief {
   width: min(925px, 94vw);
@@ -1526,20 +1504,84 @@ dialog b {
     margin-top: 5px;
   }
 }
-.pin.attending {
-  translate: 0 var(--clearance);
+/* Keep graphics in the band between floors, even on narrow phones.
+   Hit areas stay full size and never move when focus or the route changes. */
+.pin .coin {
+  width: min(4.5cqw, clamp(18px, 3.65cqw, 50px));
+  border-width: clamp(1.3px, 0.22cqw, 3px);
+  box-shadow:
+    inset 0 1px 2px #ffffff45,
+    0 0 0 1px #1b3136e0,
+    0 2px 4px #19150e60;
 }
-.pin.attending .coin {
-  scale: 0.9;
+.pin.safe .coin,
+.pin.done .coin,
+.pin.locked .coin {
+  width: min(3.85cqw, clamp(15px, 2.9cqw, 42px));
 }
-.pin.attending:focus-visible {
+.pin.target .coin,
+.pin:hover .coin,
+.pin:focus-visible .coin {
+  scale: 1;
+  border-color: #fff4d6;
+  box-shadow:
+    0 0 0 0.18cqw #253638,
+    0 0 0 0.36cqw #fbd891aa;
+}
+.pin.meter .coin {
+  width: 3.65cqw;
+}
+.pin .coin:before {
+  bottom: -18%;
+  height: 13%;
+}
+.pin .tag,
+.pin.target .tag {
+  width: max-content;
+  top: 50%;
+  bottom: auto;
+  left: 91%;
+  transform: translateY(-50%);
+  line-height: 1.12;
+  font-size: clamp(10px, 1.13cqw, 15px);
+  max-width: 12.5cqw;
+  white-space: normal;
+}
+.pin[data-id="strip"] .tag,
+.pin[data-id="sync"] .tag,
+.pin[data-id="screens"] .tag {
+  left: auto;
+  right: 91%;
+}
+.pin[data-id="strip"] .tag {
+  max-width: 11cqw;
+}
+/* The server label has no spare horizontal room next to the stairwell. */
+.pin[data-id="server"] .tag {
+  top: auto;
+  left: 50%;
+  bottom: 94%;
+  transform: translateX(-50%);
+}
+.pin[data-id="lights"] .tag {
+  max-width: 11.5cqw;
+}
+.pin:focus-visible {
   outline: none;
 }
-.pin.attending:focus-visible .coin {
-  border-color: white;
-}
-.pin.attending .tag {
-  bottom: 98%;
+@container (max-width: 820px) {
+  #pins .pin .tag {
+    display: none;
+  }
+  .coin:before {
+    display: none;
+  }
+  .pin .coin {
+    animation: none;
+  }
+  .pin:focus-visible .coin {
+    outline: 2px solid white;
+  }
 }
 #goalCard {
   display: none;
@@ -1768,7 +1810,7 @@ dialog b {
     content: "";
     pointer-events: none;
     position: absolute;
-    inset: -5px;
+    inset: -0.22cqw;
     border: 2px solid #caf8dc;
     border-radius: inherit;
     animation: signal 1.9s ease-out infinite;
@@ -1782,7 +1824,7 @@ dialog b {
       opacity: 0.98;
     }
     100% {
-      scale: 1.65;
+      scale: 1.13;
       opacity: 0;
     }
   }

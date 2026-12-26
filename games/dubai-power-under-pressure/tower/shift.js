@@ -1,3 +1,4 @@
+import { advanceWalk } from "./gait.js";
 import { steps, flightAt, stairSeconds } from "./stairway.js";
 import { answer, cases } from "./cases.js";
 // Coordinates in the 1536 × 1024 cutaway, measured at the walking surface.
@@ -5,22 +6,24 @@ export const floors = [906, 636, 385],
   landing = 1281;
 export const clamp = (x, l = 0, h = 1) => Math.max(l, Math.min(x, h));
 export const smooth = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
+// Leave the full height of the character plus the marker radius clear.
+export const markerRows = floors.map(y => y - 202);
 export const stations = [
-  // id, floor, control X, pin Y, projected watts saved, calibration speed
-  ["ac", 1, 666, 477, 640, 1.18],
-  ["blinds", 1, 298, 493, 310, 1.32],
-  ["lights", 1, 984, 483, 192, 1.36],
-  ["screens", 2, 630, 262, 170, 1.65],
-  ["strip", 2, 919, 312, 40, 1.56],
-  ["chip", 0, 420, 773, 0, 0],
-  ["sync", 0, 1090, 748, 0, 1.62],
-  ["exit", 0, 142, 730, 0, 0],
-  ["server", 2, 1094, 251, 0, 0],
-].map(([id, f, x, y, save, speed]) => ({
+  // id, floor, control X, projected watts saved, calibration speed
+  ["ac", 1, 666, 640, 1.18],
+  ["blinds", 1, 298, 310, 1.32],
+  ["lights", 1, 984, 192, 1.36],
+  ["screens", 2, 630, 170, 1.65],
+  ["strip", 2, 919, 40, 1.56],
+  ["chip", 0, 420, 0, 0],
+  ["sync", 0, 1090, 0, 1.62],
+  ["exit", 0, 142, 0, 0],
+  ["server", 2, 1094, 0, 0],
+].map(([id, f, x, save, speed]) => ({
   id,
   f,
   x,
-  y,
+  y: markerRows[f],
   save,
   speed,
   duration: { ac: 1.6, blinds: 1.8, sync: 2 }[id] || 0,
@@ -41,7 +44,7 @@ export function shift() {
     turn: 0,
     vel: 0,
     pace: 0,
-    walk: 0,
+    gait: null,
     trip: null,
     stairs: null,
     held: 0,
@@ -104,7 +107,7 @@ function strike(s, n) {
   tell(s, "strike", n.id);
   if (!s.shields) stop(s, "safety");
 }
-export const turnTime = 0.265;
+export const turnTime = 0.32;
 function face(s, d) {
   if (s.turn || !d || s.dir === d) return;
   s.turn = turnTime;
@@ -173,7 +176,7 @@ function interact(s, n) {
   s.held = 0;
   s.trip = null;
   if (cases[n.id] && !s.solved.has(n.id)) {
-    s.walk = 0;
+    s.gait = null;
     s.choice = { node: n, wrong: null };
     tell(s, "inspect", n.id);
     return;
@@ -329,7 +332,7 @@ function stair(s, dt) {
     s.y = threshold[s.f];
     s.x = landing;
     s.pace = 0;
-    s.walk = 0;
+    s.gait = null;
   }
 }
 function travel(s, dt) {
@@ -341,10 +344,26 @@ function travel(s, dt) {
   }
   const dest = s.trip,
     between = dest && dest.f !== s.f;
-  let gap = dest ? (between ? landing : dest.x) - s.x : 0;
-  if (dest && Math.abs(gap) < 0.65) {
-    s.vel = 0;
-    s.x += gap;
+  const target = dest
+    ? between
+      ? landing
+      : dest.x
+    : s.held
+      ? s.held < 0
+        ? 116
+        : landing
+      : null;
+  if (s.gait) {
+    if (advanceWalk(s, target, dt)) tell(s, "step", "floor");
+    return;
+  }
+  if (target === null) return;
+  const gap = target - s.x;
+  // A late Use command can arrive after the stop is in progress.
+  // Allow a few pixels of arm reach without a second turn and a tiny stride.
+  if (Math.abs(gap) < 0.65 || (dest?.n && !between && Math.abs(gap) < 6)) {
+    if (Math.abs(gap) < 0.65) s.x = target;
+    if (!dest) return;
     if (between) {
       if (s.dir < 0) return face(s, 1);
       s.stairs = {
@@ -359,26 +378,8 @@ function travel(s, dt) {
     if (dest.n) interact(s, dest.n);
     return;
   }
-  const d = dest ? Math.sign(gap) : s.held;
-  // Let the current foot take the weight before the body turns.
-  const reversing = d && d !== s.dir;
-  if (reversing && s.vel < 1) return face(s, d);
-  const target =
-    d && !reversing
-      ? Math.min(
-          s.run ? 233 : 162,
-          dest ? Math.sqrt(2 * 960 * Math.abs(gap)) : Infinity
-        )
-      : 0;
-  s.vel += clamp(target - s.vel, -1070 * dt, 860 * dt);
-  const delta = Math.min(s.vel * dt, dest ? Math.abs(gap) : Infinity);
-  const next = clamp(s.x + delta * s.dir, 116, landing),
-    distance = Math.abs(next - s.x);
-  if (!distance) s.vel = 0;
-  const old = s.pace;
-  s.pace += distance / 50;
-  s.x = next;
-  if (Math.floor(old) !== Math.floor(s.pace)) tell(s, "step", "floor");
+  if (Math.sign(gap) !== s.dir) return face(s, Math.sign(gap));
+  if (advanceWalk(s, target, dt)) tell(s, "step", "floor");
 }
 export function tick(s, dt) {
   if (s.paused || s.end || s.choice) return;
@@ -428,5 +429,4 @@ export function tick(s, dt) {
     if (g.t >= 0.82) s.gesture = null;
   } else travel(s, dt);
   if (!s.stairs) s.y = floorY(s);
-  s.walk = smooth(s.vel / 162);
 }

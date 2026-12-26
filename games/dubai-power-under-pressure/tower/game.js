@@ -3,7 +3,7 @@ import { staffAt } from "./routine.js";
 import { cases } from "./cases.js";
 import {
   stations,
-  floors,
+  markerRows,
   command,
   shift,
   count,
@@ -80,20 +80,16 @@ for (const n of stations) {
   }
   const el = document.createElement("button");
   place(el, n.x, n.y);
-  el.style.setProperty(
-    "--clearance",
-    (floors[n.f] - 214 - n.y) / 15.36 + "cqw"
-  );
   el.dataset.id = n.id;
   el.addEventListener("click", () => act("node", n.id));
   $("pins").append(el);
   pins.set(n, el);
 }
-floors.forEach((y, i) => {
+markerRows.forEach((y, i) => {
   const el = document.createElement("span");
   el.className = "floorNo";
   el.textContent = "0" + (i + 1);
-  place(el, 63, y - 102);
+  place(el, 63, y);
   $("pins").append(el);
   numbers.push(el);
 });
@@ -236,11 +232,7 @@ function burst(n) {
   el.className = "gain";
   el.textContent = n.save ? "−" + n.save + " W" : L("Chip +1", "شريحة +١");
   place(el, n.x, n.y);
-  el.style.setProperty(
-    "--clearance",
-    (floors[n.f] - 214 - n.y) / 15.36 + "cqw"
-  );
-  $("effects").append(el);
+  $("effects").replaceChildren(el);
   el.onanimationend = () => el.remove();
 }
 const audit = $("audit");
@@ -512,7 +504,7 @@ function refresh() {
       el.disabled = done;
     }
     const ring = s.cal?.node === n && !!n.duration;
-    el.classList.toggle("attending", (s.cal?.node || s.choice?.node) === n);
+
     el.classList.toggle(
       "firstStep",
       n.id === "chip" && !s.seen && !done && !s.trip && !fixed
@@ -524,7 +516,7 @@ function refresh() {
         (s.cal.elapsed / n.duration) * 360 + "deg"
       );
     el.hidden = !visible(s, n);
-    el.classList.toggle("near", s.f === n.f && Math.abs(s.x - n.x) < 78);
+
     if (n.save) {
       const key = quick.get(n),
         blocked = el.hidden;
