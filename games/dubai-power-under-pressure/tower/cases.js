@@ -5,46 +5,22 @@ export const cases = {
   ac: {
     rect: [225, 419, 492, 222],
     title: ["Meeting room", "غرفة الاجتماعات"],
-    question: [
-      "Which AC setting fits this meeting?",
-      "ما درجة التبريد المناسبة للاجتماع؟",
-    ],
-    visitorClue: [
-      "A colleague has joined the meeting. It’s 18°C and the group is cold. Keep the room between 23 and 25°C.",
-      "انضمّ زميل إلى الاجتماع. يشعر الفريق بالبرد عند ١٨°م. حافظي على درجة بين ٢٣ و٢٥°م.",
-    ],
+    question: ["Balance the cooling", "وازني التبريد"],
     clue: [
-      "Two people are working here. The room is cold at 18°C. Their comfort range is 23–25°C.",
-      "الغرفة باردة عند ١٨°م. يفضّل الموظفان درجة حرارة بين ٢٣ و٢٥°م.",
-    ],
-    options: [
-      ["18°C", "١٨°م"],
-      ["24°C", "٢٤°م"],
-      ["28°C", "٢٨°م"],
-    ],
-    answer: 1,
-    why: [
-      [
-        "18°C keeps the room too cold and the AC working harder.",
-        "تبقى الغرفة باردة جداً ويعمل المكيف بجهد أكبر عند ١٨°م.",
-      ],
-      null,
-      [
-        "28°C is above the team’s comfort range. Try a cooler setting.",
-        "٢٨°م أعلى من النطاق المريح للفريق. جرّبي درجة أقل.",
-      ],
+      "The team is cold at 18°C. Set the dial halfway between 23°C and 25°C, their comfort limits.",
+      "يشعر الفريق بالبرد عند ١٨°م. اضبطي المؤشر في منتصف نطاق الراحة بين ٢٣ و٢٥°م.",
     ],
   },
   blinds: {
     rect: [98, 420, 494, 223],
     title: ["Meeting room", "غرفة الاجتماعات"],
-    question: ["How can you reduce solar heat?", "كيف تقلّلين حرارة الشمس؟"],
+    question: ["How can you keep the room cooler?", "كيف تقلّلين حرارة الشمس؟"],
     clue: [
       "Sunlight is heating the meeting table. The team still needs daylight to read.",
       "تسخّن الشمس طاولة الاجتماع، ويحتاج الفريق إلى ضوء النهار للقراءة.",
     ],
     options: [
-      ["Shade the table", "ظلّلي الطاولة"],
+      ["Block direct sun", "ظلّلي الطاولة"],
       ["Open the blinds", "ارفعي الستائر"],
       ["Cool the room more", "زيدي التبريد"],
     ],
@@ -66,7 +42,7 @@ export const cases = {
     title: ["Shared corridor", "الممر المشترك"],
     question: ["How should the lights respond?", "كيف تعمل إنارة الممر؟"],
     clue: [
-      "People pass through this sunlit corridor. The LEDs stay at full power even when it’s empty.",
+      "The corridor gets daylight. Its lights stay bright even when no one is there.",
       "يمرّ الموظفون عبر ممرّ مضاء نهاراً. تبقى المصابيح بأقصى سطوع حتى حين يخلو الممر.",
     ],
     options: [
@@ -95,7 +71,7 @@ export const cases = {
       "أيّ الشاشات يمكن وضعها في وضع السكون؟",
     ],
     clue: [
-      "Keep the live chart running, even if the worker is changing seats. Which two screens show only wallpaper?",
+      "Keep the screen with the live chart on. Which two screens show only wallpaper?",
       "أبقي الرسم البياني المباشر قيد التشغيل حتى عند انتقال الموظفة. أيّ شاشتين تعرضان الخلفية فقط؟",
     ],
     options: [
@@ -122,9 +98,9 @@ export const cases = {
   strip: {
     rect: [711, 175, 482, 217],
     title: ["Standby power", "طاقة الاستعداد"],
-    question: ["Which circuit can you switch off?", "أيّ دائرة يمكنكِ فصلها؟"],
+    question: ["What can you switch off?", "أيّ دائرة يمكنكِ فصلها؟"],
     clue: [
-      "A spare power strip feeds unused chargers. The server next to it is sharing live files.",
+      "No one is using these chargers. The server next to them is sharing files.",
       "تتصل شواحن غير مستخدمة بمشترك كهربائي منفصل. يعمل الخادم المجاور على مشاركة الملفات الآن.",
     ],
     options: [

@@ -11,6 +11,8 @@ import {
   count,
   power,
   initialPower,
+  projectedSaving,
+  nextAction,
   visible,
   nearest,
 } from "./shift.js";
@@ -37,6 +39,21 @@ function solve(s, id) {
   advance(s, 12);
   assert.equal(s.time, time);
   assert(!s.cal && !s.held);
+  if (id === "ac") {
+    command(s, "choose", 1);
+    assert.equal(s.choice.temperature, 18);
+    command(s, "dial", 99);
+    assert.equal(s.choice.temperature, 28);
+    command(s, "setAC");
+    assert(s.retried.has(id) && s.choice);
+    assert.equal(power(s), before);
+    command(s, "dial", 24);
+    assert.equal(projectedSaving(s.choice.temperature), 640);
+    command(s, "setAC");
+    assert(s.solved.has(id) && s.cal && !s.choice);
+    assert.equal(power(s), before);
+    return;
+  }
   command(s, "choose", (answer(s, id) + 1) % 3);
   assert(s.retried.has(id) && s.choice && !s.done.has(id));
   assert.equal(power(s), before);
@@ -78,12 +95,26 @@ function visit(s, id, dt = 1 / 60) {
   );
   advance(s, 0.93, dt);
 }
+function prepare(s) {
+  assert.deepEqual(nextAction(s), ["node", "chip"]);
+  visit(s, "chip");
+  assert.deepEqual(nextAction(s), ["scan"]);
+  command(s, "scan");
+  assert.deepEqual(nextAction(s), ["node", "ac"]);
+}
 let s = shift();
 advance(s, 3);
 assert.equal(s.time, 240);
 command(s, "node", "blinds");
 assert(!s.trip);
 command(s, "node", "sync");
+assert(!s.trip);
+command(s, "scan");
+assert(!s.seen && !s.scan);
+command(s, "node", "ac");
+assert(!s.trip);
+visit(s, "chip");
+command(s, "node", "ac");
 assert(!s.trip);
 command(s, "scan");
 assert(s.seen && s.scan);
@@ -110,8 +141,18 @@ assert(s.x < 1150 && s.vel === 0);
 command(s, "node", "lights");
 until(s, () => s.choice);
 solve(s, "lights");
+const pressure = s.pressure;
 command(s, "use");
-assert(!s.cal && !s.done.has("lights") && s.misses.lights === 1);
+assert(s.cal && !s.lockLearned && s.pressure === pressure);
+until(s, () => Math.abs(s.cal.needle - 0.5) < 0.03);
+command(s, "use");
+advance(s, 1);
+assert(s.lockLearned && s.done.has("lights"));
+command(s, "node", "screens");
+until(s, () => s.choice);
+solve(s, "screens");
+command(s, "use");
+assert(!s.cal && s.misses.screens === 1);
 advance(s, 1.1);
 command(s, "use");
 until(s, () => Boolean(s.cal));
@@ -128,7 +169,7 @@ advance(s, 1.6);
 command(s, "use");
 command(s, "choose", 0);
 assert.equal(s.end, "safety");
-assert.equal(power(s), initialPower);
+assert.equal(power(s), initialPower - 192);
 for (const [k, ids] of [
   ["ac", "lights", "blinds", "chip", "screens", "strip"],
   ["strip", "screens", "blinds", "lights", "ac", "chip"],
@@ -136,8 +177,9 @@ for (const [k, ids] of [
 ].entries()) {
   s = shift();
   s.desk = k === 1 ? 1 : 3;
-  command(s, "scan");
-  for (const id of ids) visit(s, id, [1 / 30, 1 / 60, 1 / 120][k]);
+  prepare(s);
+  for (const id of ids.filter(id => id !== "chip"))
+    visit(s, id, [1 / 30, 1 / 60, 1 / 120][k]);
   assert(s.recurred && s.relapse && !unlocked(s) && count(s) === 4);
   command(s, "node", "sync");
   assert(!s.trip);
@@ -179,6 +221,7 @@ command(s, "node", "chip");
 until(s, () => s.done.has("chip"));
 assert(s.gesture);
 const pickupX = s.x;
+command(s, "scan");
 command(s, "node", "lights");
 advance(s, 0.18);
 assert.equal(s.x, pickupX);
@@ -189,6 +232,7 @@ assert.equal(s.cal.node.id, "lights");
 console.log("Passed immediate chip-to-corridor selection.");
 
 s = shift();
+prepare(s);
 command(s, "node", "ac");
 until(s, () => s.choice);
 solve(s, s.choice.node.id);
@@ -254,6 +298,7 @@ for (const hz of [30, 60, 120]) {
 }
 console.log("Both staircases passed up and down at 30, 60 and 120 Hz.");
 const handoff = shift();
+prepare(handoff);
 handoff.desk = 1;
 handoff.schedule = 0;
 handoff.clock = 21;
@@ -270,6 +315,7 @@ assert(handoff.cal && !handoff.retried.size);
 console.log("Passed workstation handoff and frozen evidence.");
 
 const redirect = shift();
+prepare(redirect);
 command(redirect, "node", "server");
 until(redirect, () => redirect.stairs?.step >= 4);
 command(redirect, "node", "lights");

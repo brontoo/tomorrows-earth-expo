@@ -6,6 +6,7 @@ import { office } from "./office.js";
 import { atlas } from "./atlas.js";
 import { clamp, smooth, turnTime, stations, power } from "./shift.js";
 const tau = 2 * Math.PI;
+const acControl = stations.find(n => n.id === "ac").x;
 export function renderer(canvas, building, sprite, staff) {
   const c = canvas.getContext("2d");
   const people = office(c, building, staff);
@@ -60,7 +61,7 @@ export function renderer(canvas, building, sprite, staff) {
       });
   }
   function equipment(s, dt) {
-    const t = s.clock;
+    const t = s.clock + (s.choice?.previewTime || 0);
     for (const n of stations) {
       const v = s.done.has(n.id)
         ? 1
@@ -121,7 +122,25 @@ export function renderer(canvas, building, sprite, staff) {
       if (drop > 0) box(x, 485 + drop, w, 3, "#79664e");
     }
     c.restore();
-    const occupied = people(staffNow, t, fade);
+    const preview = s.choice?.temperature;
+    const cooling = preview === undefined ? fade.ac : clamp((preview - 18) / 6);
+    // Put the wall control under Noura's fingertips, beside the doorway.
+    box(acControl - 13, 508, 27, 36, "#39292088", 4);
+    box(acControl - 13, 506, 26, 35, "#f1e3c7", 4);
+    box(acControl - 11, 508, 22, 30, "#33444a", 3);
+    box(acControl - 8, 511, 16, 10, cooling > 0.5 ? "#a4e4c6" : "#99cbe5", 2);
+    box(acControl - 8, 527, 6, 2, "#c2cdcf");
+    box(acControl + 2, 527, 6, 2, "#c2cdcf");
+    box(acControl + 4, 525, 2, 6, "#c2cdcf");
+    const occupied = people(
+      staffNow,
+      t,
+      preview === undefined ? fade : { ...fade, ac: cooling }
+    );
+    if (preview !== undefined) {
+      if (preview < 23) box(96, 422, 617, 219, "#449ee522");
+      if (preview > 25) box(96, 422, 617, 219, "#ff9d4c30");
+    }
     const dim = fade.lights * (1 - 0.52 * occupied);
     c.globalAlpha = 0.15 * fade.blinds;
     box(87, 424, 625, 219, "#132b55");
@@ -148,14 +167,14 @@ export function renderer(canvas, building, sprite, staff) {
     }
     c.globalAlpha = 1;
     box(574, 424, 53, 33, "#142435", 5);
-    c.fillStyle = fade.ac > 0.5 ? "#b1ddc6" : "#f1d19f";
+    c.fillStyle = cooling > 0.5 ? "#b1ddc6" : "#f1d19f";
     c.font = 'bold 20px "DM Sans"';
     c.textAlign = "center";
-    c.fillText(Math.round(18 + fade.ac * 6) + "°", 600, 448);
+    c.fillText((preview ?? Math.round(18 + cooling * 6)) + "°", 600, 448);
     for (let i = 0; i < 3; i++) {
       c.strokeStyle =
         "rgba(198,249,255," +
-        (1 - fade.ac * 0.75) * (0.47 + 0.28 * Math.sin(t * 4 + i)) +
+        (1 - cooling * 0.75) * (0.47 + 0.28 * Math.sin(t * 4 + i)) +
         ")";
       c.lineWidth = 3;
       c.beginPath();
@@ -277,6 +296,9 @@ export function renderer(canvas, building, sprite, staff) {
     } else if (s.turn > 0) {
       mode = "turn";
       v = 1 - s.turn / turnTime;
+    } else if (s.choice?.node.id === "ac") {
+      mode = "tap";
+      v = smooth(s.choice.previewTime / 0.38);
     } else if (s.gesture) {
       mode = reachMode(s.gesture.n.id);
       v = clamp(Math.min(s.gesture.t / 0.38, (0.82 - s.gesture.t) / 0.35));
@@ -355,13 +377,15 @@ export function renderer(canvas, building, sprite, staff) {
     c.clearRect(0, 0, 1536, 1024);
     c.drawImage(layer, 0, 0);
     equipment(s, dt);
+    const atDial = s.choice?.node.id === "ac";
+    if (atDial) actor(s);
     if (s.choice) {
       const evidence = document.getElementById("evidence");
       evidence
         .getContext("2d")
         .drawImage(canvas, ...cases[s.choice.node.id].rect, 0, 0, 500, 225);
     }
-    actor(s);
+    if (!atDial) actor(s);
     for (let i = sparks.length - 1; i >= 0; i--) {
       const p = sparks[i],
         u = (s.clock - p.t) / 0.8;

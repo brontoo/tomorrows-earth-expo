@@ -108,6 +108,7 @@ async function play(browser, mobile) {
   assert.equal(await timer(), "04:00");
   assert.equal(await el("html").getAttribute("dir"), mobile ? "rtl" : "ltr");
   await shot("Intro");
+  if (mobile) await tap("#assist");
   await tap("#start");
   await step(0.1);
   assert(!(await el("#brief").isVisible()));
@@ -122,14 +123,15 @@ async function play(browser, mobile) {
   await tap("#resume");
   await tap(target("sync"));
   assert(await el("#toast").isVisible());
-  if (mobile) await tap("#quick button:nth-child(2)");
-  else await press("f");
-  assert(await el(target("blinds")).isVisible());
-  await tap("#scan");
-  assert.equal(await el("#scan").getAttribute("aria-pressed"), "false");
-  await tap(target("chip"));
-  await step(3.5);
+  await press("f");
+  assert(!(await el(target("blinds")).isVisible()));
+  await tap("#guide");
+  await step(4);
   assert.equal(await el("#chip").getAttribute("class"), "got");
+  await tap("#guide");
+  assert(await el(target("blinds")).isVisible());
+  await press("f");
+  assert.equal(await el("#scan").getAttribute("aria-pressed"), "false");
   await shot("Office");
   const inspected = new Set();
   for (const id of [
@@ -141,7 +143,13 @@ async function play(browser, mobile) {
     "strip",
     "sync",
   ]) {
-    if (mobile && id === "screens") await tap("#quick button:nth-child(4)");
+    if (id === "ac" && inspected.has(id)) {
+      assert(await el("#surge").isVisible());
+      assert.match(await el("#surgeText").innerText(), /640/);
+      await tap("#surgeGo");
+    } else if (id === "ac") await tap("#guide");
+    else if (mobile && id === "screens")
+      await tap("#quick button:nth-child(4)");
     else await tap(target(id));
     const timed = ["lights", "screens", "strip"].includes(id);
     if (id !== "sync" && !inspected.has(id)) {
@@ -153,44 +161,85 @@ async function play(browser, mobile) {
       assert.equal(await el("#audit").getAttribute("data-case"), id);
       await shot("Choice-" + id);
       const time = await timer();
-      const activeLeft = await page.evaluate(() => {
-        const c = document.getElementById("evidence").getContext("2d");
-        const pixels = c.getImageData(62, 117, 78, 42).data;
-        let navy = 0;
-        for (let i = 0; i < pixels.length; i += 4)
-          if (pixels[i] < 55 && pixels[i + 2] - pixels[i] > 14) navy++;
-        return navy > 700;
-      });
-      const pick = {
-        ac: 2,
-        lights: 3,
-        blinds: 1,
-        screens: activeLeft ? 3 : 1,
-        strip: 2,
-      }[id];
-      if (id === "ac" && mobile) {
-        await tap("#options button:first-child");
-        assert(await el("#reason").isVisible());
-        await shot("Retry");
-      }
-      if (id === "lights") {
-        await tap("#dismiss");
+      if (id === "ac") {
+        const r = await el("#dial").boundingBox();
+        function at(t) {
+          const radians = ((t - 23) * 26 * Math.PI) / 180;
+          return [
+            r.x + (r.width * (110 + 88 * Math.sin(radians))) / 220,
+            r.y + (r.height * (103 - 88 * Math.cos(radians))) / 190,
+          ];
+        }
+        if (mobile) {
+          await tap("#setAC");
+          assert(await el("#reason").isVisible());
+          await shot("Retry");
+          await tap("#warmer");
+          assert.equal(await el("#dial").getAttribute("aria-valuenow"), "19");
+          await page.touchscreen.tap(...at(24));
+        } else {
+          await press("End");
+          assert.equal(await el("#dial").getAttribute("aria-valuenow"), "28");
+          await press("Home");
+          await page.mouse.move(...at(18));
+          await page.mouse.down();
+          for (let t = 19; t <= 23; t++) await page.mouse.move(...at(t));
+          await page.mouse.up();
+          await press("ArrowRight");
+        }
+        await step(10);
+        assert.equal(await timer(), time);
+        assert.equal(await power(), "4.02 kW");
+        assert.equal(await el("#dial").getAttribute("aria-valuenow"), "24");
+        assert.equal(await el("#predicted").innerText(), "3.38 kW");
+        assert.equal(await el("#savedWatts").innerText(), "640 W");
+        await shot("Thermostat");
+        if (mobile) await tap("#setAC");
+        else await press("Enter");
         assert(!(await el("#audit").isVisible()));
-        await tap(target(id));
-        await step(0.4);
+      } else {
+        const activeLeft = await page.evaluate(() => {
+          const c = document.getElementById("evidence").getContext("2d");
+          const pixels = c.getImageData(62, 117, 78, 42).data;
+          let navy = 0;
+          for (let i = 0; i < pixels.length; i += 4)
+            if (pixels[i] < 55 && pixels[i + 2] - pixels[i] > 14) navy++;
+          return navy > 700;
+        });
+        const pick = {
+          lights: 3,
+          blinds: 1,
+          screens: activeLeft ? 3 : 1,
+          strip: 2,
+        }[id];
+        if (id === "lights") {
+          await tap("#dismiss");
+          assert(!(await el("#audit").isVisible()));
+          await tap(target(id));
+          await step(0.4);
+        }
+        const frozen = await timer();
+        await step(10);
+        assert.equal(await timer(), frozen);
+        if (mobile) await tap("#options button:nth-child(" + pick + ")");
+        else await press(String(pick));
+        assert(!(await el("#audit").isVisible()), id + " wrong choice " + pick);
       }
-      const frozen = await timer();
-      await step(10);
-      assert.equal(await timer(), frozen);
-      if (mobile) await tap("#options button:nth-child(" + pick + ")");
-      else await press(String(pick));
-      assert(!(await el("#audit").isVisible()), id + " wrong choice " + pick);
+      if (id === "lights" && !mobile) {
+        await press("e");
+        assert(await el("#precision").isVisible());
+        assert.equal(await el("#shields").getAttribute("data-n"), "3");
+      }
     }
     const ready = await page.evaluate(timed => {
       for (let i = 0; i < 320; i++) {
         step(1 / 12);
         if (document.querySelector("#precision").hidden) continue;
-        if (!timed) return true;
+        if (
+          !timed ||
+          document.querySelector("#precision").classList.contains("assisted")
+        )
+          return true;
         const x = parseFloat(document.querySelector("#needle").style.left);
         if (x > 43 && x < 57) return true;
       }
@@ -268,7 +317,7 @@ async function play(browser, mobile) {
   await down('[data-dir="-1"]');
   await step(2.3);
   await up();
-  await tap("#use");
+  await press("e");
   await step(1.4);
   assert.equal(await el("#chip").getAttribute("class"), "got");
   await down('[data-dir="1"]');
@@ -294,7 +343,7 @@ async function play(browser, mobile) {
   await press("ArrowDown");
   await step(5);
   assert.equal(await floor(), "01");
-  await tap(target("ac"));
+  await tap("#guide");
   await press("Escape");
   await step(8);
   assert.equal(await floor(), "01");

@@ -18,7 +18,7 @@ body {
 main {
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
@@ -1583,46 +1583,6 @@ dialog b {
     outline: 2px solid white;
   }
 }
-#goalCard {
-  display: none;
-}
-.skyGoal #goalCard {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  top: 22px;
-  background: linear-gradient(115deg, #33494c, #1c3034);
-  padding: 12px 18px 15px;
-  border: 1px solid #ccd9cb;
-  border-radius: 16px;
-  box-shadow: 0 8px 16px #1b303622;
-  width: min(86vw, 380px);
-  overflow: hidden;
-}
-#goalCard i {
-  color: var(--gold);
-  font-size: 20px;
-}
-#goalCard small {
-  font-size: 10px;
-}
-#goalCard b {
-  margin-inline-start: auto;
-  color: var(--mint);
-}
-.rail {
-  position: absolute;
-  inset: auto 0 0;
-  height: 5px;
-  background: #52656a;
-}
-#goalFill {
-  height: 100%;
-  background: var(--mint);
-  transition: width 0.5s;
-}
-
 /* Field of view and controls for a room inspection. */
 #audit {
   margin: auto auto 3dvh;
@@ -1910,5 +1870,606 @@ dialog b {
   #briefMix {
     min-height: 28px;
     min-width: 32px;
+  }
+}
+/* Expo controls layer. Keep the cutaway, character and marker art intact. */
+#powerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.65em;
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+#powerMeta span {
+  white-space: nowrap;
+}
+#safetyLabel {
+  max-width: 17ch;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.controls #lang,
+#language {
+  color: var(--gold);
+  border-color: #a8906f;
+}
+#help {
+  box-shadow: inset 0 1px #ffffff1c;
+  background: linear-gradient(#415357, #314448);
+  border: 1px solid #ffffff28;
+  min-width: 44px;
+  min-height: 44px;
+}
+#help svg {
+  width: 1.2em;
+}
+#guide {
+  padding-inline: 1em;
+  min-height: 48px;
+  background: linear-gradient(#ecd6b2, #d3af77);
+  color: #192a32;
+  border-color: #f1ddb8;
+  box-shadow:
+    0 3px #95744f,
+    inset 0 2px #fff5;
+  white-space: nowrap;
+}
+#guide:disabled {
+  opacity: 0.73;
+  cursor: default;
+}
+#tools.calibrating {
+  flex: 1;
+  justify-content: flex-end;
+}
+#precision {
+  width: min(100%, 540px);
+  text-align: start;
+  padding: 0 7px 6px;
+}
+#instruction {
+  display: block;
+  color: #e4ebe8;
+  font-size: clamp(12px, 1.1vw, 16px);
+  line-height: 1.27;
+}
+#precision.assisted .track {
+  display: none;
+}
+#view {
+  grid-row: 3;
+}
+footer {
+  grid-row: 4;
+}
+#surge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: #3b302a;
+  color: #ffe5cb;
+  border-bottom: 1px solid #b59564;
+  padding: 4px 12px;
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.25;
+  font-weight: 700;
+}
+#surgeText {
+  white-space: pre-line;
+}
+#surge i {
+  flex: none;
+}
+#surge i {
+  color: #ffbe7f;
+}
+#surgeGo {
+  min-height: 44px;
+  height: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  background: #664b38;
+  color: #fff0db;
+}
+#surgeGo:disabled {
+  opacity: 0.65;
+}
+#assist,
+#assistPanel {
+  min-height: 44px;
+  color: var(--mint);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#assist[aria-pressed="true"],
+#assistPanel[aria-pressed="true"] {
+  background: #b8e4d6;
+  color: #203a35;
+  border-color: #defff1;
+}
+#assist::before,
+#assistPanel::before {
+  content: "";
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+#assist[aria-pressed="true"]::before,
+#assistPanel[aria-pressed="true"]::before {
+  content: "✓";
+}
+#assistNote {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 4px 8px;
+  color: #d9e7e2;
+  font-size: 13px;
+}
+#quick button {
+  padding-inline: 3px;
+}
+#quick span {
+  font-size: clamp(12px, 3vw, 14px);
+}
+#quick .selected,
+#quick button:focus-visible {
+  outline: 2px solid #fff0be;
+  outline-offset: 1px;
+  background: linear-gradient(#566e67, #384d4c);
+}
+@media (pointer: coarse), (max-width: 800px) {
+  .pin,
+  #walk button,
+  #lang,
+  #language {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (orientation: portrait) and (max-width: 800px) {
+  header {
+    padding-inline: 3vw;
+  }
+  .controls #help {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #stats .load > div {
+    width: clamp(53px, 19vw, 120px);
+  }
+  #powerMeta {
+    font-size: 11px;
+    flex-direction: column;
+  }
+  footer {
+    padding-block: 8px 12px;
+    gap: 6px 4px;
+  }
+  #prompt {
+    min-height: 48px;
+  }
+  #tools {
+    margin-inline-start: auto;
+  }
+  #tools button {
+    min-height: 44px;
+  }
+  #tools #guide {
+    min-height: 48px;
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  #scan kbd {
+    display: none;
+  }
+  #tools.calibrating {
+    order: -1;
+    flex-basis: 100%;
+  }
+  #tools.calibrating #precision {
+    display: block;
+    flex: 1;
+  }
+  #precision .track {
+    width: 100%;
+    height: 11px;
+    margin: 5px 0;
+  }
+  #surge {
+    gap: 7px;
+  }
+  #surgeGo {
+    min-width: 67px;
+    padding-inline: 6px;
+  }
+  #progress {
+    min-height: 27px;
+    padding-block: 1px;
+  }
+}
+@media (orientation: portrait) and (max-width: 410px) {
+  #walk {
+    gap: 4px;
+  }
+}
+@media (orientation: portrait) and (max-width: 355px) {
+  #tools:not(.calibrating) {
+    flex-basis: 100%;
+    justify-content: stretch;
+  }
+  #guide {
+    width: 100%;
+  }
+  #walk {
+    margin-inline: auto;
+  }
+  #assistNote {
+    font-size: 12px;
+    margin-inline: 4px;
+  }
+}
+
+#guide {
+  max-width: 32vw;
+  white-space: normal;
+  line-height: 1.15;
+}
+#assist {
+  margin-top: 6px;
+}
+#safetyLabel {
+  line-height: 1.2;
+}
+#powerMeta {
+  direction: inherit;
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  #guide {
+    max-width: 43vw;
+  }
+  #safetyLabel {
+    max-width: 20vw;
+  }
+  #tools.calibrating #precision {
+    min-width: 0;
+  }
+  #tools.calibrating {
+    align-items: center;
+  }
+  header {
+    height: auto;
+    min-height: 116px;
+  }
+}
+@media (max-width: 355px) and (orientation: portrait) {
+  #guide {
+    max-width: 100%;
+  }
+  .region {
+    gap: 4px;
+  }
+  #briefRegion {
+    letter-spacing: 0.04em;
+  }
+  .identity {
+    max-width: 40%;
+  }
+  .controls {
+    gap: 3px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #guide {
+    font-size: 13px;
+    padding-inline: 10px;
+    min-height: 40px;
+  }
+  #surge {
+    padding-block: 1px;
+    font-size: 12px;
+  }
+  #surgeGo {
+    min-height: 34px;
+  }
+  #instruction {
+    font-size: 11px;
+  }
+  #tools.calibrating #precision {
+    min-width: 0;
+  }
+  #tools.calibrating {
+    min-width: 0;
+  }
+  #tools.calibrating .track {
+    width: 100%;
+  }
+  #tools.calibrating #target {
+    font-size: 13px;
+  }
+  #assist {
+    min-height: 33px;
+  }
+}
+
+/* The thermostat is a live preview. Actual demand stays in the main HUD. */
+#audit[data-case="ac"] {
+  width: min(938px, 95vw);
+  margin: auto;
+  background: radial-gradient(ellipse at 14% 0, #3d5656, #203438 62%, #16292e);
+}
+#audit[data-case="ac"] .auditGrid {
+  grid-template-columns: 44% 1fr;
+  gap: clamp(13px, 2vw, 26px);
+  padding: clamp(14px, 2vw, 26px);
+}
+#audit[data-case="ac"] #clue {
+  margin-bottom: 4px;
+}
+#projection {
+  padding: 15px;
+  background: #13262bea;
+}
+#projection > div:not(.forecastTrack) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 14px;
+  color: #d5e4e3;
+}
+#projection b {
+  font-size: 16px;
+}
+.forecastTrack {
+  height: 7px;
+  background: #112024;
+  border-radius: 6px;
+  margin: 9px auto 13px;
+  overflow: hidden;
+}
+#forecastBar {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #709d92, #a8debd);
+  border-radius: inherit;
+  transition: width 0.17s ease-out;
+}
+#dialRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.6vw, 21px);
+  justify-content: center;
+}
+#dialRow button {
+  border-radius: 50%;
+  font-size: 24px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+#dialRow button:disabled {
+  opacity: 0.4;
+}
+#dial {
+  position: relative;
+  width: min(220px, 54vw, 32vh);
+  aspect-ratio: 220/190;
+  touch-action: none;
+  cursor: grab;
+  container-type: inline-size;
+  color: #a8d9f6;
+}
+#dial:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 45%;
+}
+#dial:active {
+  cursor: grabbing;
+}
+#dial[data-range="ok"] {
+  color: #b4f0cf;
+}
+#dial[data-range="warm"] {
+  color: #ffc08b;
+}
+#dial > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+#dialRail {
+  stroke: #0d1e23;
+  stroke-width: 10;
+}
+#dialFill {
+  stroke: currentColor;
+  stroke-width: 5;
+}
+#comfortArc {
+  stroke: #59bb91;
+  stroke-width: 10;
+}
+.readout,
+.limits {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.readout {
+  inset: 8% 0 0;
+  flex-direction: column;
+  font-weight: 700;
+  font-size: 6.3cqw;
+  gap: 1cqw;
+}
+.readout svg {
+  width: 11cqw;
+  height: 11cqw;
+  display: block;
+}
+#degrees {
+  font-size: 17cqw;
+  color: #fff7e8;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+}
+.limits {
+  bottom: 1%;
+  left: 10%;
+  right: 10%;
+  justify-content: space-between;
+  color: #bdcece;
+  font-size: 6.4cqw;
+}
+#setAC {
+  display: flex;
+  width: 100%;
+  margin-top: 12px;
+  color: #203337;
+  background: linear-gradient(#f9dfb4, #dbb57b);
+  min-height: 46px;
+}
+#audit[data-case="ac"] #reason {
+  margin: 9px 0 0;
+  text-align: center;
+}
+@media (orientation: portrait) and (max-width: 760px) {
+  #audit[data-case="ac"] {
+    width: min(440px, 94vw);
+  }
+  #audit[data-case="ac"] .scope {
+    margin-bottom: 9px;
+  }
+  #audit[data-case="ac"] #question {
+    margin: 4px 0;
+  }
+  #audit[data-case="ac"] #clue {
+    margin: 4px 0;
+    font-size: 14px;
+  }
+  #projection {
+    padding: 8px 11px;
+  }
+  #projection > div:not(.forecastTrack) {
+    font-size: 12px;
+  }
+  #projection b {
+    font-size: 14px;
+  }
+  .forecastTrack {
+    margin: 5px auto 7px;
+    height: 5px;
+  }
+  #dial {
+    width: min(200px, 49vw, 25vh);
+  }
+  #setAC {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  #audit[data-case="ac"] .auditGrid {
+    padding: 10px;
+  }
+  #audit[data-case="ac"] #evidence {
+    height: 15vh;
+    object-fit: cover;
+  }
+  #audit[data-case="ac"] #question {
+    font-size: 17px;
+  }
+  #audit[data-case="ac"] #clue {
+    font-size: 12px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #audit[data-case="ac"] .auditGrid {
+    padding: 11px;
+    grid-template-columns: 39% 1fr;
+    gap: 15px;
+  }
+  #dial {
+    width: min(39vh, 170px);
+  }
+  #projection {
+    padding: 9px;
+  }
+  #projection > div:not(.forecastTrack) {
+    font-size: 12px;
+  }
+  #projection b {
+    font-size: 13px;
+  }
+  #setAC {
+    margin-top: 5px;
+    min-height: 40px;
+  }
+  #audit[data-case="ac"] #question {
+    margin: 3px 0;
+  }
+  #audit[data-case="ac"] #clue {
+    margin: 3px 0;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 615px) {
+  .portrait {
+    height: 73px;
+  }
+  .portrait img {
+    object-position: 50% 17%;
+  }
+  #brief {
+    max-height: 98dvh;
+  }
+  .orders {
+    padding-block: 6px 9px;
+  }
+  .goal {
+    margin-block: 4px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 500px) {
+  #tools:not(.calibrating) {
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+    justify-content: flex-end;
+  }
+  #tools #scan {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+  #scan i {
+    display: block;
+    font-size: 18px;
+  }
+  #scanLabel {
+    display: none;
+  }
+  #tools #guide {
+    white-space: normal;
+    padding-inline: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (orientation: portrait) and (max-width: 355px) {
+  #tools:not(.calibrating) {
+    flex-basis: 100%;
   }
 }

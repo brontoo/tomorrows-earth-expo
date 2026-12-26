@@ -111,7 +111,25 @@ export function showVictory(s, art, L) {
     )
     .join("");
   set("awardRegion", L("Dubai   /   Mission 02", "دبي   /   المهمة ٠٢"));
-  set("awardTitle", L("Mission complete!", "أتممتِ المهمة!"));
+  set(
+    "awardTitle",
+    L(
+      "Power down " + r.percent + "%",
+      "انخفضت القدرة بنسبة " + r.percent + "٪"
+    ) + (r.awards[1] ? L(" · Building safe", " · المبنى آمن") : "")
+  );
+  set(
+    "lesson",
+    s.retried.has("ac")
+      ? L(
+          "Raising the AC setting from 18°C to 24°C cut simulated demand by 640 W.",
+          "رفع درجة ضبط المكيّف من ١٨ إلى ٢٤°م خفّض الطلب بمقدار ٦٤٠ واط في المحاكاة."
+        )
+      : L(
+          "Shading the windows helps the AC use less power.",
+          "يساعد تظليل النوافذ المكيّف على استهلاك طاقة أقل."
+        )
+  );
   get("medals").innerHTML = [0, 1, 2].map(i => medal(i < r.stars, i)).join("");
   get("medals").setAttribute(
     "aria-label",

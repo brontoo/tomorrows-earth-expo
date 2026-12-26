@@ -10,7 +10,7 @@ export const smooth = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
 export const markerRows = floors.map(y => y - 202);
 export const stations = [
   // id, floor, control X, projected watts saved, calibration speed
-  ["ac", 1, 666, 640, 1.18],
+  ["ac", 1, 692, 640, 1.18],
   ["blinds", 1, 298, 310, 1.32],
   ["lights", 1, 984, 192, 1.36],
   ["screens", 2, 630, 170, 1.65],
@@ -54,6 +54,10 @@ export function shift() {
     clock: 0,
     time: 240,
     pressure: 28,
+    assist: false,
+    lockLearned: false,
+    shutdownAt: "",
+    surgeRepair: null,
     shields: 3,
     safetyFault: false,
     scan: false,
@@ -104,7 +108,10 @@ function strike(s, n) {
   if (n.safe) s.safetyFault = true;
   s.shields--;
   tell(s, "strike", n.id);
-  if (!s.shields) stop(s, "safety");
+  if (!s.shields) {
+    s.shutdownAt = n.id;
+    stop(s, "safety");
+  }
 }
 export const turnTime = 0.32;
 function face(s, d) {
@@ -112,7 +119,24 @@ function face(s, d) {
   s.turn = turnTime;
   s.vel = 0;
 }
+export function nextAction(s) {
+  if (!s.done.has("chip")) return ["node", "chip"];
+  if (!s.seen) return ["scan"];
+  if (unlocked(s)) return ["node", "sync"];
+  return [
+    "node",
+    s.relapse || stations.find(n => n.save && !s.done.has(n.id)).id,
+  ];
+}
+function prerequisites(s, n) {
+  if (!n?.save) return true;
+  if (!s.done.has("chip")) tell(s, "needChip");
+  else if (!s.seen) tell(s, "needScan");
+  else return true;
+  return false;
+}
 function scan(s) {
+  if (!s.done.has("chip")) return tell(s, "needChip");
   if (s.scan) {
     s.scan = false;
     return;
@@ -132,13 +156,17 @@ function finish(s, n) {
   }
   s.pressure = Math.max(8, s.pressure - 12);
   if (n.id === "sync") return stop(s, "won");
-  if (n.id === s.relapse) s.relapse = "";
+  if (n.id === s.relapse) {
+    s.relapse = "";
+    s.surgeRepair = null;
+  }
   tell(s, "fixed", n.id);
   if (!s.recurred && count(s) >= 3) {
     const id = ["ac", "lights"].find(k => s.done.has(k));
     if (id) {
       s.done.delete(id);
       s.relapse = id;
+      s.surgeRepair = n;
       s.recurred = true;
       s.pressure = Math.min(96, s.pressure + 10);
       tell(s, "relapse", id);
@@ -149,8 +177,11 @@ function finish(s, n) {
 function lock(s) {
   if (s.cal.node.duration) return tell(s, "hold", s.cal.node.id);
   const { node: n, needle, half } = s.cal;
+  const hit = s.assist || Math.abs(needle - 0.5) <= half;
+  if (!hit && !s.lockLearned) return tell(s, "practice", n.id);
   s.cal = null;
-  if (Math.abs(needle - 0.5) <= half) {
+  if (hit) {
+    if (!s.assist) s.lockLearned = true;
     s.gesture = { n, t: 0 };
     tell(s, "hit", n.id);
   } else {
@@ -167,6 +198,7 @@ function lock(s) {
 }
 function interact(s, n) {
   if (!n) return tell(s, "closer");
+  if (!prerequisites(s, n)) return;
   if (!visible(s, n)) return tell(s, "hidden");
   if (s.done.has(n.id)) return;
   if (s.locks[n.id] > s.clock) return tell(s, "wait", n.id);
@@ -177,6 +209,8 @@ function interact(s, n) {
   if (cases[n.id] && !s.solved.has(n.id)) {
     s.gait = null;
     s.choice = { node: n, wrong: null };
+    if (n.id === "ac")
+      Object.assign(s.choice, { temperature: 18, previewTime: 0 });
     tell(s, "inspect", n.id);
     return;
   }
@@ -195,10 +229,20 @@ function interact(s, n) {
   };
   tell(s, "calibrate", n.id);
 }
+// The thermostat asks for the midpoint of the team’s 23–25 °C comfort band.
+// Intermediate projections are illustrative. Only a completed hold changes demand.
+export const acTarget = 24;
+export function projectedSaving(temperature) {
+  return Math.round((index.ac.save * (temperature - 18)) / (acTarget - 18));
+}
 function decide(s, index) {
   const n = s.choice.node;
-  if (!Number.isInteger(index) || !cases[n.id].options[index]) return;
-  const correct = index === answer(s, n.id);
+  const thermostat = n.id === "ac";
+  if (!thermostat && (!Number.isInteger(index) || !cases[n.id].options[index]))
+    return;
+  const correct = thermostat
+    ? s.choice.temperature === acTarget
+    : index === answer(s, n.id);
   if (n.safe) {
     s.choice = null;
     s.locks[n.id] = s.clock + 1.5;
@@ -208,13 +252,15 @@ function decide(s, index) {
   }
   if (!correct) {
     s.retried.add(n.id);
-    s.choice.wrong = index;
+    s.choice.wrong = n.id === "ac" ? s.choice.temperature : index;
     tell(s, "reconsider", n.id);
     return;
   }
+  const reach = thermostat ? smooth(s.choice.previewTime / 0.38) : 0;
   s.choice = null;
   s.solved.add(n.id);
   interact(s, n);
+  if (s.cal) s.cal.reach = reach;
 }
 // Click-to-walk and direct controls share proximity checks and the stair path.
 export function command(s, cmd, arg) {
@@ -224,7 +270,13 @@ export function command(s, cmd, arg) {
   }
   if (s.paused || s.end) return;
   if (s.choice) {
-    if (cmd === "choose") decide(s, arg);
+    if (s.choice.node.id === "ac") {
+      if (cmd === "dial" && Number.isFinite(arg)) {
+        s.choice.temperature = clamp(Math.round(arg), 18, 28);
+        s.choice.wrong = null;
+      }
+      if (cmd === "setAC") decide(s);
+    } else if (cmd === "choose") decide(s, arg);
     if (cmd === "cancel") s.choice = null;
     return;
   }
@@ -248,6 +300,7 @@ export function command(s, cmd, arg) {
     if (s.cal) return lock(s);
     if (s.stairs) return;
     const n = nearest(s);
+    if (!prerequisites(s, n)) return;
     if (n && visible(s, n) && !n.safe && !(n.id === "sync" && !unlocked(s))) {
       s.trip = destination(n);
       s.held = 0;
@@ -263,7 +316,8 @@ export function command(s, cmd, arg) {
   }
   if (cmd === "node") {
     const n = index[arg];
-    if (!n || s.done.has(n.id) || !visible(s, n)) return;
+    if (!n || s.done.has(n.id) || !prerequisites(s, n) || !visible(s, n))
+      return;
     if (s.cal?.node === n) return lock(s);
     if (n.id === "sync" && !unlocked(s)) return tell(s, "locked");
     s.cal = null;
@@ -411,7 +465,8 @@ export function tick(s, dt) {
       }
       return;
     }
-    c.needle += c.dir * c.node.speed * dt;
+    if (s.assist) return;
+    c.needle += c.dir * c.node.speed * (s.lockLearned ? 1 : 0.58) * dt;
     if (c.needle > 1 || c.needle < 0) {
       c.dir *= -1;
       c.needle = c.needle > 1 ? 2 - c.needle : -c.needle;

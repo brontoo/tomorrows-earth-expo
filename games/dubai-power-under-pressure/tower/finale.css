@@ -685,3 +685,32 @@
     min-height: 36px;
   }
 }
+
+/* Lead with the outcome, without changing the star and stamp animation. */
+#lesson {
+  color: #d8eee6;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: -4px 0 16px;
+}
+@media (orientation: portrait) and (max-width: 810px) {
+  #lesson {
+    grid-column: 1 / -1;
+    margin: 7px 0 0;
+    font-size: 13px;
+  }
+}
+@media (orientation: portrait) and (max-height: 740px) {
+  .honours #awardRegion {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .honours #awardTitle {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .honours #medals {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}

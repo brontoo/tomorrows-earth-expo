@@ -179,10 +179,13 @@ async function check(b) {
     before,
     "movement produced a sound"
   );
-  await tap("#scan");
+  await tap("#guide");
+  await tick(9);
+  const chipSounds = await page.evaluate(() => starts.length);
+  await tap("#guide");
   assert.equal(
     await page.evaluate(() => starts.length),
-    before + 3,
+    chipSounds + 3,
     "scanner sounds missing"
   );
   await tap("#pause");
@@ -190,8 +193,8 @@ async function check(b) {
   await set("#effects", 0);
   await tap("#mixDone");
   await tap("#resume");
-  await tap("#scan");
-  await tap("#scan");
+  await key("f");
+  await key("f");
   assert((await rms()) < 1e-6, "both channels at zero leaked sound");
   assert.deepEqual(errors, []);
   console.log(

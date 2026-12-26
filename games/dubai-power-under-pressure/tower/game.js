@@ -1,7 +1,8 @@
 import { showVictory, playComparison } from "./finale.js";
-import { staffAt } from "./routine.js";
+import { setupThermostat } from "./thermostat.js";
 import { cases } from "./cases.js";
 import {
+  nextAction,
   stations,
   markerRows,
   command,
@@ -40,7 +41,7 @@ const levels = readLevels();
 const L = (en, arabic) => (ar ? arabic : en);
 const labels = {
   ac: ["Cooling", "التبريد", "Set AC to 24°C", "اضبطي المكيف على ٢٤°"],
-  blinds: ["Solar heat", "حرارة الشمس", "Lower the blinds", "أغلقي الستائر"],
+  blinds: ["Blinds", "الستائر", "Block direct sun", "احجبي الشمس المباشرة"],
   lights: ["Corridor lights", "إنارة الممر", "Dim the LEDs", "خفّضي الإضاءة"],
   screens: [
     "Idle screens",
@@ -49,7 +50,7 @@ const labels = {
     "فعّلي وضع السكون",
   ],
   strip: [
-    "Standby power",
+    "Chargers",
     "طاقة الاستعداد",
     "Cut standby power",
     "أوقفي طاقة الاستعداد",
@@ -98,12 +99,18 @@ function localize() {
   document.documentElement.dir = ar ? "rtl" : "ltr";
   for (const [id, val] of Object.entries({
     name: L("Noura", "نورة"),
-    goalText: L("Power target", "القدرة المستهدفة"),
+    powerGoal: L("Goal 2.66 kW", "الهدف ٢٫٦٦ ك.و"),
+    assist: L("Expo Assist", "مساعدة المعرض"),
+    assistPanel: L("Expo Assist", "مساعدة المعرض"),
+    assistNote: L(
+      "Confirm with a tap instead of timing Lock.",
+      "تأكيد بلمسة واحدة دون الحاجة إلى توقيت التثبيت."
+    ),
     role: L("Energy engineer", "مهندسة الطاقة"),
     briefRegion: L("Dubai   /   Mission 02", "دبي   /   المهمة ٠٢"),
     mission: L("Power Under Pressure", "الطاقة تحت الضغط"),
     intro: L(
-      "You’re Noura, the building’s energy engineer. Cut power use by a third in four minutes before the grid overloads.",
+      "You’re Noura, the building’s energy engineer. Cut power demand by a third in four minutes. Keep the building safe.",
       "أنتِ نورة، مهندسة الطاقة في المبنى. خفّضي استهلاك الكهرباء بمقدار الثلث خلال أربع دقائق قبل أن يصل حمل الشبكة إلى ١٠٠٪."
     ),
     protect: L(
@@ -116,8 +123,11 @@ function localize() {
     title: L("Power Under Pressure", "الطاقة تحت الضغط"),
     emirate: L("Dubai  /  Mission 02", "دبي  /  المهمة ٠٢"),
     timeLabel: L("Shift", "الوقت"),
-    powerLabel: L("Power", "القدرة"),
-    safetyLabel: L("Safety", "الأمان"),
+    powerLabel: L("Power now", "القدرة الآن"),
+    safetyLabel: L(
+      "Keep exit light and servers ON",
+      "أبقي ضوء الطوارئ والخوادم قيد التشغيل"
+    ),
     loadLabel: L("Grid load", "حمل الشبكة"),
     scanLabel: L("Scan", "مسح"),
     lang: L("عربي", "EN"),
@@ -131,6 +141,8 @@ function localize() {
       "Toggle sound (M) • Volume in Pause",
       "تبديل الصوت (M) • مستوى الصوت في قائمة الإيقاف"
     ),
+    lang: L("Switch to Arabic", "التحويل للإنجليزية"),
+    language: L("Switch to Arabic", "التحويل للإنجليزية"),
     briefMix: L("Sound settings", "إعدادات الصوت"),
     pause: L("Pause", "إيقاف مؤقت"),
     help: L("How to play", "طريقة اللعب"),
@@ -162,8 +174,8 @@ function localize() {
     [
       "scan",
       L(
-        "Scan for hidden faults. Tap gold markers, check the room and choose a fix.",
-        "امسحي لكشف الأعطال المخفية. اضغطي على العلامات الذهبية وتفحّصي الغرف واختاري الحل."
+        "Scan for five faults. Tap the gold markers to investigate.",
+        "امسحي لكشف الأعطال الخمسة. اضغطي على العلامات الذهبية للتحقيق."
       ),
     ],
     [
@@ -190,7 +202,7 @@ function localize() {
 function layout() {
   const w = view.clientWidth,
     h = view.clientHeight;
-  view.classList.toggle("skyGoal", h - w * 0.68 > 265 && w < 850);
+
   view.classList.toggle("roomy", h - w * 0.68 > 170 && w < 850);
   // Leave the lobby clear when the progress counter sits below it.
   const centered =
@@ -281,6 +293,7 @@ function burst(n) {
   el.onanimationend = () => el.remove();
 }
 const audit = $("audit");
+const thermostat = setupThermostat($, L, act, () => s);
 function inspect() {
   releaseInputs();
   const n = s.choice.node,
@@ -291,12 +304,11 @@ function inspect() {
     L("Floor ", "الطابق ") + (n.f + 1) + "   /   " + translate(info.title)
   );
   text("question", translate(info.question));
-  text(
-    "clue",
-    translate(
-      info.visitorClue && staffAt(s).meeting ? info.visitorClue : info.clue
-    )
-  );
+  text("clue", translate(info.clue));
+  const cooling = n.id === "ac";
+  $("options").hidden = cooling;
+  $("projection").hidden = $("thermostat").hidden = !cooling;
+  if (cooling) thermostat();
   text("frozen", L("Clock paused", "الوقت متوقف"));
   $("dismiss").setAttribute(
     "aria-label",
@@ -305,7 +317,7 @@ function inspect() {
   $("reason").hidden = true;
   $("deskTags").hidden = n.id !== "screens";
   $("options").replaceChildren(
-    ...info.options.map((option, i) => {
+    ...(info.options || []).map((option, i) => {
       const button = document.createElement("button");
       button.textContent = translate(option);
       button.onclick = () => act("choose", i);
@@ -315,6 +327,7 @@ function inspect() {
   audit.dataset.case = n.id;
   art.draw(s, 0);
   audit.showModal();
+  if (cooling) $("dial").focus({ preventScroll: true });
   audit.scrollTop = 0;
 }
 $("dismiss").onclick = () => act("cancel");
@@ -331,7 +344,35 @@ function events() {
         $("toast").hidden = true;
         inspect();
         break;
+      case "needChip":
+        toast(
+          L(
+            "Pick up the chip before scanning or repairing equipment.",
+            "خذي الشريحة قبل المسح أو الإصلاح."
+          )
+        );
+        break;
+      case "needScan":
+        toast(
+          L(
+            "Scan first to find all five faults.",
+            "امسحي أولاً لاكتشاف الأعطال الخمسة."
+          )
+        );
+        break;
+      case "practice":
+        toast(
+          L(
+            "Practice · Try again. No penalty.",
+            "تدريب · حاولي مجدداً دون عقوبة."
+          )
+        );
+        break;
       case "reconsider":
+        if (id === "ac") {
+          thermostat();
+          break;
+        }
         $("reason").hidden = false;
         text("reason", cases[id].why[s.choice.wrong][Number(ar)]);
         $("options").children[s.choice.wrong].classList.add("retry");
@@ -418,10 +459,7 @@ function events() {
         );
         break;
       case "relapse":
-        toast(
-          L("Power surge! Recheck ", "ارتفاع مفاجئ! افحصي مجدداً ") + label(n),
-          true
-        );
+        $("toast").hidden = true;
         break;
       case "strike":
         toast(
@@ -464,12 +502,6 @@ function refresh() {
   $("fill").style.width = s.pressure + "%";
   $("fill").classList.toggle("danger", s.pressure > 75);
   text("power", (power(s) / 1000).toFixed(2) + " kW");
-  text(
-    "saved",
-    (power(s) === initialPower ? "0" : "−" + (initialPower - power(s))) + " W"
-  );
-  $("goalFill").style.width =
-    (100 * (initialPower - power(s))) / (initialPower - 2664) + "%";
   if ($("shields").dataset.n !== String(s.shields)) {
     $("shields").dataset.n = s.shields;
     $("shields").innerHTML = [1, 2, 3]
@@ -492,6 +524,53 @@ function refresh() {
     )
   );
   $("chip").classList.toggle("got", s.done.has("chip"));
+  const [cmd, station] = nextAction(s);
+  $("guide").hidden = !!s.cal;
+  $("guide").disabled =
+    !!station && (s.trip?.n?.id === station || s.gesture?.n.id === station);
+  text(
+    "guide",
+    !s.done.has("chip")
+      ? L("1. Pick up chip", "١. خذي الشريحة")
+      : cmd === "scan"
+        ? L("2. Scan", "٢. امسحي")
+        : station === "sync"
+          ? L("4. Finish in lobby", "٤. أنهي في البهو")
+          : fixed
+            ? L("3. Fix next problem", "٣. أصلحي المشكلة التالية")
+            : L("3. Fix 5 problems", "٣. أصلحي ٥ مشكلات")
+  );
+  $("scan").hidden = !s.seen || !!s.cal;
+  $("scan").disabled = !s.done.has("chip");
+  $("surge").hidden = !s.relapse;
+  if (s.relapse) {
+    const watts = amount => "\u2066" + amount + " W\u2069";
+    const reset = stations.find(n => n.id === s.relapse),
+      repair = s.surgeRepair;
+    const issue =
+      reset.id === "ac"
+        ? L("AC reset to 18°C", "عاد المكيّف إلى ١٨°م")
+        : L("Lights reset", "عادت الإضاءة إلى السطوع الكامل");
+    text(
+      "surgeText",
+      L("Surge · Floor 2", "ارتفاع الحمل · الطابق ٢") +
+        "   " +
+        issue +
+        " " +
+        watts("+" + reset.save) +
+        "\n" +
+        label(repair) +
+        " " +
+        watts("−" + repair.save)
+    );
+    text(
+      "surgeGo",
+      reset.id === "ac"
+        ? L("Go to AC", "إلى المكيّف")
+        : L("Go to lights", "إلى الإضاءة")
+    );
+    $("surgeGo").disabled = (s.trip?.n || s.cal?.node) === reset;
+  }
   $("scan").classList.toggle("on", s.scan);
   $("scan").setAttribute("aria-pressed", String(s.scan));
   $("battery").style.width = s.battery + "%";
@@ -552,10 +631,11 @@ function refresh() {
     if (n.save) {
       const key = quick.get(n),
         blocked = el.hidden;
-      const id = ar + "-" + blocked + "-" + done;
+      key.classList.toggle("selected", target);
+      const id = [ar, blocked, done, s.seen].join("-");
       if (key.dataset.code !== id) {
         key.dataset.code = id;
-        key.disabled = done;
+        key.disabled = done || !s.seen;
         key.classList.toggle("repaired", done);
         key.innerHTML =
           "<small>0" +
@@ -563,7 +643,11 @@ function refresh() {
           "</small>" +
           icon(done ? "check" : blocked ? "scan" : n.id) +
           "<span>" +
-          (blocked ? L("Scan", "مسح") : label(n)) +
+          (blocked
+            ? n.id === "blinds"
+              ? L("Hidden 1", "مخفي ١")
+              : L("Hidden 2", "مخفي ٢")
+            : label(n)) +
           "</span>";
       }
     }
@@ -574,7 +658,10 @@ function refresh() {
     travel = s.trip?.n;
   $("precision").hidden = !s.cal;
   $("prompt").hidden = !!s.cal;
+  $("tools").classList.toggle("calibrating", !!s.cal);
+  $("use").hidden = !s.cal;
   const holding = !!s.cal?.node.duration;
+  $("precision").classList.toggle("assisted", !holding && s.assist);
   $("precision").classList.toggle("durationTask", holding);
   $("use").classList.toggle("durationTask", holding);
   $("use").classList.toggle("pressing", !!s.cal?.pressing);
@@ -585,30 +672,49 @@ function refresh() {
       $("charge").style.width = pct + "%";
       text(
         "target",
-        label(c.node, true) +
-          "  ·  " +
-          (c.pressing
-            ? Math.floor(pct) + "%"
-            : L("Hold until full", "اضغطي حتى يكتمل الشريط"))
+        label(c.node, true) + (pct > 0 ? " · " + Math.floor(pct) + "%" : "")
       );
-      text("act", L("Hold", "استمرار"));
+      text(
+        "instruction",
+        L(
+          "Press and hold until the bar fills.",
+          "واصلي الضغط حتى يمتلئ الشريط."
+        )
+      );
+      text(
+        "act",
+        c.node.id === "sync"
+          ? L("Hold to finish", "اضغطي للإنهاء")
+          : L("Hold", "اضغطي مطولاً")
+      );
       return;
     }
+    text("target", label(c.node, true));
     text(
-      "target",
-      label(c.node, true) +
-        L(" • Tap Lock in green", " • اضغطي تثبيت عند اللون الأخضر")
+      "instruction",
+      s.assist
+        ? L(
+            "Expo Assist · Tap Confirm to apply.",
+            "مساعدة المعرض · اضغطي تأكيد للتطبيق."
+          )
+        : (s.lockLearned
+            ? ""
+            : L("Practice · No penalty. ", "تدريب بلا عقوبة. ")) +
+            L(
+              "Tap when the line enters the striped zone.",
+              "اضغطي عندما يصل الخط إلى المنطقة المخططة."
+            )
     );
     $("zone").style.left = (0.5 - c.half) * 100 + "%";
     $("zone").style.width = 200 * c.half + "%";
     $("needle").style.left = c.needle * 100 + "%";
-    text("act", L("Lock", "تثبيت"));
+    text("act", s.assist ? L("Confirm", "تأكيد") : L("Lock", "تثبيت"));
     return;
   }
-  let title = L("Find five energy faults", "ابحثي عن خمسة أعطال"),
+  let title = L("Find 5 things wasting power", "ابحثي عن ٥ أشياء تهدر الطاقة"),
     hint = L(
-      "Tap Scan to reveal two hidden faults.",
-      "اضغطي على المسح لكشف عطلين مخفيين."
+      "Choose a gold marker or use the guide.",
+      "اضغطي على علامة ذهبية أو زر الإرشاد."
     );
   if (s.gesture) {
     title = label(s.gesture.n, true);
@@ -619,62 +725,38 @@ function refresh() {
   } else if (s.stairs) {
     title = L("Taking the stairs", "على الدرج");
     hint = L("Floor ", "الطابق ") + (s.stairs.to + 1);
-  } else if (near && near.safe) {
-    title = label(near);
+  } else if (!s.done.has("chip")) {
+    title = L("Pick up the chip at reception", "خذي الشريحة من مكتب الاستقبال");
     hint = L(
-      "Protected equipment • Leave powered on",
-      "جهاز محمي • لا تقطعي الطاقة"
+      "Tap the gold button to send Noura there.",
+      "اضغطي الزر الذهبي لتتجه نورة إلى الاستقبال."
     );
-  } else if (near && !visible(s, near)) {
-    title = L("Hidden energy leak", "هدر طاقة مخفي");
-    hint = L("Use Scan to identify the source.", "استخدمي المسح لمعرفة المصدر");
-  } else if (near && (near.id !== "sync" || unlocked(s))) {
-    title = label(near, s.solved.has(near.id) || !cases[near.id]);
-    hint =
-      near.id === "chip"
-        ? L(
-            "Take it to the console after all five fixes.",
-            "أحضريها إلى اللوحة بعد الإصلاحات الخمسة"
-          )
-        : L(
-            "Tap the marker or press E to start.",
-            "اضغطي على العلامة أو زر E للبدء"
-          );
+  } else if (!s.seen) {
+    title = L("Scan for hidden faults", "امسحي لكشف الأعطال المخفية");
+    hint = L(
+      "The scanner reveals two hidden problems.",
+      "يكشف الماسح مشكلتين مخفيتين."
+    );
   } else if (unlocked(s)) {
-    title = L("Sync the lobby console", "زامني لوحة البهو");
-    hint = L(
-      "Return to floor 1 to finish your shift.",
-      "عودي للطابق الأول لإنهاء المهمة"
+    title = L(
+      "All 5 fixed! Finish in the lobby",
+      "أصلحتِ المشكلات الخمس! أنهي المهمة في البهو"
     );
-  } else if (fixed === 5) {
-    title = L("Collect the sensor chip", "اجمعي شريحة الاستشعار");
-    hint = L("Check the lobby reception desk.", "ابحثي عند مكتب الاستقبال");
+    hint = L(
+      "Go to the console on floor 1.",
+      "اذهبي إلى لوحة التحكم في الطابق الأول."
+    );
   } else if (s.relapse) {
-    title =
-      L("Recheck ", "افحصي مجدداً ") +
-      label(stations.find(n => n.id === s.relapse));
+    title = L("Restore the reset control", "أعيدي ضبط الجهاز");
     hint = L(
-      "A surge reset this control on floor 2.",
-      "تسبب ارتفاع الحمل بإعادة ضبط الجهاز بالطابق الثاني"
+      "The surge cancelled one repair.",
+      "ألغى ارتفاع الحمل أحد الإصلاحات."
     );
-  } else if (!s.done.has("chip") && !fixed && !s.seen) {
-    title = L("Collect the sensor chip", "اجمعي شريحة الاستشعار");
+  } else if (near?.safe)
     hint = L(
-      "Tap the chip above reception. Noura will walk there.",
-      "اضغطي على الشريحة الخضراء فوق مكتب الاستقبال لتتجه نورة إليها."
+      "Keep the exit light and servers on.",
+      "اتركي الخوادم وضوء الطوارئ قيد التشغيل."
     );
-  } else if (s.active && s.seen) {
-    title = L("Fix the gold markers", "أصلحي الأعطال عند العلامات الذهبية");
-    hint = s.done.has("chip")
-      ? L(
-          "Reach 2.66 kW, then sync in the lobby. Leave shielded devices on.",
-          "خفّضي القدرة إلى ٢٫٦٦ كيلوواط ثم زامني لوحة البهو. لا تطفئي الأجهزة المحمية."
-        )
-      : L(
-          "Keep protected devices on. Collect the chip at reception.",
-          "اتركي الأجهزة المحمية تعمل وخذي الشريحة من مكتب الاستقبال."
-        );
-  }
   text("task", title);
   text("hint", hint);
   text("act", L("Use", "تفاعل"));
@@ -689,6 +771,8 @@ function openPanel(type) {
   $("mixButton").hidden = type === "result";
   const result = type === "result",
     win = s.end === "won";
+  $("assistPanel").hidden =
+    win || (result && !["lights", "screens", "strip"].includes(s.shutdownAt));
   modal.classList.toggle("win", win);
   $("victory").hidden = !win;
   $("content").hidden = win;
@@ -706,10 +790,29 @@ function openPanel(type) {
   modal.removeAttribute("aria-labelledby");
   const title = result
     ? s.end === "expired"
-      ? L("Shift over", "انتهى الوقت")
+      ? L(
+          "Time ran out. Finish all five repairs and sync.",
+          "انتهى الوقت. أكملي الإصلاحات الخمسة والمزامنة."
+        )
       : s.end === "overload"
-        ? L("Grid overload", "حمل زائد")
-        : L("Safety shutdown", "توقف وقائي")
+        ? L(
+            "Grid load hit 100%. Repair faults to lower it.",
+            "وصل الحمل إلى ١٠٠٪. أصلحي الأعطال لخفضه."
+          )
+        : s.shutdownAt === "server"
+          ? L(
+              "Out of shields. Keep the servers on.",
+              "نفدت الدروع. اتركي الخوادم تعمل."
+            )
+          : s.shutdownAt === "exit"
+            ? L(
+                "Out of shields. Keep the exit lit.",
+                "نفدت الدروع. اتركي ضوء الطوارئ مضاءً."
+              )
+            : L(
+                "Out of shields. Try Expo Assist for Lock.",
+                "نفدت الدروع. جرّبي مساعدة المعرض للتثبيت."
+              )
     : L("Your Dubai shift", "مهمتك في دبي");
   const content = result
     ? "<b>" +
@@ -755,8 +858,8 @@ function openPanel(type) {
       ) +
       "</p><p>" +
       L(
-        "<b>Scan (F)</b> reveals two hidden faults. <b>Use (E)</b> inspects a nearby device. The clock pauses while you decide. Choose a fix, then follow the prompt. For <b>Hold</b>, keep the button or E pressed until the bar fills. For <b>Lock</b>, tap it or E in the green zone. Two misses on a device cost a shield. A surge may reset one repair.",
-        "يكشف <b>المسح (F)</b> عطلين مخفيين. افحصي الجهاز بزر <b>تفاعل (E)</b>. يتوقف الوقت حتى تختاري الحل. ثم اضغطي باستمرار حتى يمتلئ الشريط عند ظهور «استمرار»، أو اضغطي «تثبيت» عند وصول المؤشر للون الأخضر. محاولتان خاطئتان تكلفان درعاً. قد يعيد ارتفاع الحمل ضبط إصلاح واحد."
+        "Pick up the chip, then <b>Scan (F)</b> to reveal two hidden faults. <b>Use (E)</b> inspects a nearby device. The clock pauses while you decide. Choose a fix, then follow the prompt. For <b>Hold</b>, keep the button or E pressed until the bar fills. For <b>Lock</b>, tap it or E in the green zone. The first Lock is practice. After that, two misses on a device cost a shield. Expo Assist replaces timing with a tap. A surge may reset one repair.",
+        "خذي الشريحة أولاً. يكشف <b>المسح (F)</b> عطلين مخفيين. افحصي الجهاز بزر <b>تفاعل (E)</b>. يتوقف الوقت حتى تختاري الحل. ثم اضغطي باستمرار حتى يمتلئ الشريط عند ظهور «استمرار»، أو اضغطي «تثبيت» عند وصول المؤشر للون الأخضر. التثبيت الأول تدريب. بعد ذلك تكلفك محاولتان خاطئتان درعاً. تتيح مساعدة المعرض التأكيد بلمسة واحدة. قد يعيد ارتفاع الحمل ضبط إصلاح واحد."
       ) +
       "</p><p>" +
       L(
@@ -764,7 +867,8 @@ function openPanel(type) {
         "اتركي أجهزة الدروع الزرقاء تعمل. خذي <b>شريحة الاستشعار</b> من الاستقبال وزامني لوحة البهو بعد خمسة إصلاحات. القراءات محاكاة."
       ) +
       "</p>";
-  $("content").innerHTML = "<h1>" + title + "</h1>" + content;
+  modal.setAttribute("aria-labelledby", "panelTitle");
+  $("content").innerHTML = '<h1 id="panelTitle">' + title + "</h1>" + content;
   text(
     "resume",
     result
@@ -778,7 +882,7 @@ function openPanel(type) {
 }
 function closePanel(restart) {
   if (restart) {
-    s = shift();
+    s = { ...shift(), assist: s.assist };
     $("toast").hidden = true;
     $("rewards").replaceChildren();
   }
@@ -823,6 +927,16 @@ for (const key of ["music", "effects"])
     levels[key] = $(key).valueAsNumber;
     setLevels();
   };
+$("guide").onclick = () => act(...nextAction(s));
+$("surgeGo").onclick = () => {
+  if (s.relapse) act("node", s.relapse);
+};
+$("assist").onclick = $("assistPanel").onclick = () => {
+  s.assist = !s.assist;
+  for (const id of ["assist", "assistPanel"])
+    $(id).setAttribute("aria-pressed", String(s.assist));
+  refresh();
+};
 $("scan").onclick = () => act("scan");
 // A press belongs only to the station where it began. Never let the
 // following click or an unrelated pointer commit a second action.
@@ -965,6 +1079,7 @@ addEventListener("keydown", e => {
   )
     return;
   if (audit.open) {
+    if (s.choice?.node.id === "ac") return;
     if (/^[123]$/.test(e.key)) {
       e.preventDefault();
       $("options").children[Number(e.key) - 1]?.click();
@@ -1016,6 +1131,13 @@ function frame(now) {
   const dt = last ? (now - last) / 1000 : 0;
   last = now;
   if (s.end === "won") playComparison(dt);
+  if (s.choice?.node.id === "ac" && !s.paused) {
+    // Keep the meeting-room visitor in motion while the shift and desk handoff are paused.
+    const elapsed = Math.min(0.1, dt);
+    s.visit = (s.visit + elapsed) % 24;
+    s.choice.previewTime += elapsed;
+    art.draw(s, 0);
+  }
   if (!s.paused && !s.choice) {
     let remaining = Math.min(dt, 240);
     while (remaining > 0 && !s.end && !s.choice) {

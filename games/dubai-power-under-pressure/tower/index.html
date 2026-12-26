@@ -36,6 +36,9 @@
             <i data-icon="bulb"></i>
             <div>
               <small id="powerLabel"></small><b id="power" dir="ltr"></b>
+              <span id="powerMeta"
+                ><span id="powerGoal"></span><span id="count"></span
+              ></span>
             </div>
           </div>
           <div class="stat safety">
@@ -48,27 +51,25 @@
         <div class="controls">
           <button id="lang"></button><button id="sound"></button
           ><button id="pause" data-icon="pause"></button>
+          <button id="help" data-icon="help"></button>
         </div>
       </header>
+      <aside id="surge" hidden>
+        <i data-icon="warning" aria-hidden="true"></i
+        ><span id="surgeText" role="status"></span>
+        <button id="surgeGo" type="button"></button>
+      </aside>
       <div id="view">
         <div id="tower" dir="ltr">
           <canvas width="1536" height="1024" id="scene"></canvas>
           <div id="pins"></div>
           <div id="rewards"></div>
         </div>
-        <aside id="goalCard">
-          <i data-icon="bolt"></i>
-          <div>
-            <small id="goalText"></small><strong dir="ltr">2.66 kW</strong>
-          </div>
-          <b id="saved" dir="ltr"></b>
-          <div class="rail"><div id="goalFill"></div></div>
-        </aside>
         <div id="quick"></div>
         <aside id="toast" role="status" hidden></aside>
         <div id="progress">
-          <span id="chip" data-icon="chip"></span><span id="count"></span
-          ><span id="dots"></span><button id="help" data-icon="help"></button>
+          <span id="chip" data-icon="chip"></span
+          ><span id="dots" aria-hidden="true"></span>
         </div>
       </div>
       <footer>
@@ -81,19 +82,21 @@
         <div id="prompt" aria-live="polite">
           <strong id="task"></strong><span id="hint"></span>
         </div>
-        <div id="precision" hidden>
-          <b id="target"></b>
-          <div class="track">
-            <div id="charge"></div>
-            <span id="zone"></span>
-            <div id="needle"></div>
-          </div>
-        </div>
         <div id="tools">
+          <div id="precision" hidden>
+            <b id="target"></b>
+            <span id="instruction"></span>
+            <div class="track">
+              <div id="charge"></div>
+              <span id="zone"></span>
+              <div id="needle"></div>
+            </div>
+          </div>
           <button id="scan">
             <i data-icon="scan"></i><span id="scanLabel"></span><kbd>F</kbd
             ><span id="battery"></span></button
-          ><button id="use">
+          ><button id="guide" type="button"></button
+          ><button id="use" hidden>
             <i data-icon="hand"></i><span id="act"></span><kbd>E</kbd>
           </button>
         </div>
@@ -131,6 +134,13 @@
           <div class="protection">
             <i data-icon="shield"></i><span id="protect"></span>
           </div>
+          <button
+            id="assist"
+            type="button"
+            aria-pressed="false"
+            aria-describedby="assistNote"
+          ></button>
+          <span id="assistNote"></span>
           <div class="launch">
             <button id="start" autofocus disabled>
               <span id="begin"></span><i data-icon="right"></i></button
@@ -143,6 +153,15 @@
       <div class="auditGrid">
         <div class="scope">
           <canvas id="evidence" width="500" height="225"></canvas>
+          <div id="projection" hidden>
+            <div>
+              <span id="forecastLabel"></span><b id="predicted" dir="ltr"></b>
+            </div>
+            <div class="forecastTrack"><i id="forecastBar"></i></div>
+            <div>
+              <span id="savingLabel"></span><b id="savedWatts" dir="ltr"></b>
+            </div>
+          </div>
           <div id="deskTags" dir="ltr" hidden>
             <span>1</span><span>2</span><span>3</span>
           </div>
@@ -155,6 +174,62 @@
           <h2 id="question"></h2>
           <p id="clue"></p>
           <div id="options"></div>
+          <div id="thermostat" hidden>
+            <div id="dialRow" dir="ltr">
+              <button id="colder" type="button">−</button>
+              <div
+                id="dial"
+                role="slider"
+                tabindex="0"
+                aria-valuemin="18"
+                aria-valuemax="28"
+                aria-describedby="clue"
+              >
+                <svg viewBox="0 0 220 190" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="metal" cx=".37" cy=".18" r=".85">
+                      <stop stop-color="#41575a" />
+                      <stop offset="1" stop-color="#14282e" />
+                    </radialGradient>
+                  </defs>
+                  <circle
+                    cx="110"
+                    cy="103"
+                    r="71"
+                    fill="url(#metal)"
+                    stroke="#647c7c"
+                    stroke-width="1.5"
+                  />
+                  <circle
+                    cx="110"
+                    cy="103"
+                    r="66"
+                    fill="none"
+                    stroke="#90b0a9"
+                    opacity=".2"
+                  />
+                  <path id="dialRail" />
+                  <path id="comfortArc" />
+                  <path id="dialFill" />
+                  <g id="dialTicks"></g>
+                  <circle
+                    id="dialTip"
+                    r="7"
+                    fill="#f5ddb0"
+                    stroke="#112628"
+                    stroke-width="3"
+                  />
+                </svg>
+                <div class="readout">
+                  <span data-icon="ac"></span><strong id="degrees"></strong
+                  ><span id="comfort"></span>
+                </div>
+                <div class="limits"><span>18°</span><span>28°</span></div>
+              </div>
+              <button id="warmer" type="button">+</button>
+            </div>
+            <button type="button" id="setAC"></button>
+          </div>
           <p id="reason" role="status" hidden></p>
         </section>
       </div>
@@ -205,6 +280,7 @@
           <small id="awardRegion"></small>
           <div id="medals" dir="ltr" role="img"></div>
           <h1 id="awardTitle" tabindex="-1"></h1>
+          <p id="lesson"></p>
           <ol id="merits"></ol>
           <div id="shiftStats"></div>
         </section>
@@ -212,6 +288,7 @@
       <div id="choices">
         <button id="resume"></button
         ><a id="passport" href="/my-journey" hidden></a
+        ><button id="assistPanel" aria-pressed="false"></button
         ><button id="mixButton" aria-haspopup="dialog"></button
         ><button id="again"></button
         ><a id="hub" href="../uae-eco-missions/index.html"></a>

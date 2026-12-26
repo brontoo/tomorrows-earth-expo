@@ -93,6 +93,8 @@ async function play(browser, width, height) {
       key(k);
       key(k, "keyup");
     }
+    document.querySelector("#guide").click();
+    advance(4);
     for (let f = 0; f < 3; f++) {
       press("f");
       key("ArrowLeft");
