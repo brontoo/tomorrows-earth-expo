@@ -1,9 +1,16 @@
 const { chromium } = require("playwright"),
   assert = require("node:assert/strict"),
   fs = require("node:fs");
-async function run(browser, width, height, ar, practice) {
-  const { materials, checks, answers, streams, products, stampKey } =
-    await import("./model.js");
+async function run(
+  browser,
+  width,
+  height,
+  ar,
+  practice,
+  misses = [],
+  retryCheck = false
+) {
+  const { materials, order, box, stampKey } = await import("./model.js");
   const touch = width < 1000,
     errors = [];
   const p = await browser.newPage({
@@ -97,100 +104,125 @@ async function run(browser, width, height, ar, practice) {
     }
   };
   const up = async () => (touch ? finger("touchEnd") : p.mouse.up());
-  for (let n = 0; n < 15; n++) {
-    const label = await el("#now").innerText();
-    const id = materials.findIndex(m => label.includes(m[1 + Number(ar)]));
-    assert(id >= 0, label);
+  const panel = type => visible('dialog[open][data-type="' + type + '"]');
+  const stored = () => p.evaluate(k => localStorage.getItem(k), stampKey);
+  const score = () => el("#score").innerText();
+  const num = n => (ar ? n.toLocaleString("ar-EG") : String(n));
+  assert((await score()).includes(num(0)));
+  for (const [n, id] of order.entries()) {
     const b = materials[id][0];
-    if (n === 0 || checks[id]) {
-      await tap(n === 0 ? "#grab" : "#scan");
-      await tick(1.1);
-      assert(await visible("dialog[open]"), "report missing " + n);
-      const paused = await time();
-      await tick(5);
-      assert.equal(await time(), paused);
-      if (id === 12 || id === 11) await shot("check" + id);
-      if (touch && id === 5) {
-        await tap(action(1 - answers[id]));
-        assert(await visible(".hint"));
-      }
-      await tap(action(answers[id] ?? 0));
-      if (touch && id === 5) {
-        await go(1);
-        assert(await visible("dialog[open]"));
+    const label = await el("#now").innerText();
+    assert(label.includes(materials[id][1 + Number(ar)]), label);
+    if (!n || id === box) {
+      await tap(n ? "#scan" : "#grab");
+      await tick(1);
+      assert(await panel("report"));
+      t = await time();
+      await tick(6);
+      assert.equal(await time(), t);
+      if (n) await shot("lid");
+      await tap(action(0));
+    }
+    if (misses.includes(n) || (practice && n === 7)) {
+      for (
+        let attempt = 0;
+        attempt < (practice && misses.includes(n) ? 2 : 1);
+        attempt++
+      ) {
+        await go((b + 1) % 6);
+        assert(await panel("feedback"), "no feedback " + width + " " + n);
+        if (n === 7 || n === 8) await shot("blocked");
         await tap(action(0));
       }
     }
-    if (n === 0) {
-      const src = await center("#grab"),
-        dest = await center(bin(b));
-      await down(src);
-      if (touch) await finger("touchMove", dest);
-      else await p.mouse.move(...dest, { steps: 5 });
-      await tick(0.1);
-      await up();
-      await tick(0.3);
-      await shot("grip");
-    } else if (n === 1 && touch) {
-      await go((b + 1) % 5);
-      await tick(0.9);
-      await tap(action(0));
-    } else await go(b);
+    if (!misses.includes(n)) {
+      if (!n) {
+        const src = await center("#grab"),
+          dest = await center(bin(b));
+        await down(src);
+        if (touch) await finger("touchMove", dest);
+        else await p.mouse.move(...dest, { steps: 5 });
+        await tick(0.1);
+        await up();
+      } else await go(b);
+    }
     await tick(1.8);
-    if (n !== 14)
+    if (n < 8)
       assert(
         await el("#grab").isEnabled(),
-        "stuck " +
-          [
-            n,
-            width,
-            await el("#inside")
-              .innerText()
-              .catch(() => ""),
-          ]
+        "stuck " + width + " " + n + " " + errors.join()
       );
   }
-  await shot("process");
-  const prompt = await el("#inside p").innerText();
-  const idx = streams.findIndex(m => prompt.includes(m[Number(ar)]));
-  assert(idx >= 0, prompt);
-  const opts = await el(".actions button").allTextContents();
-  const pick = opts.indexOf(products[idx][Number(ar)]);
-  assert(pick >= 0, opts);
-  await tap(action(pick));
-  assert(await visible("#press"));
-  const button = await center("#press");
-  await down(button);
-  await tick(0.7);
-  await up();
-  const part = await el("#press").innerText();
-  await tick(5);
-  assert.equal(await el("#press").innerText(), part);
-  await shot("hold");
-  await down(button);
-  await tick(1.6);
-  await up();
-  await tick(0.2);
-  await shot("win");
-  assert(await visible("dialog[open]"));
-  assert.equal(await el(".medal").innerText(), touch ? "★☆☆" : "★★★");
-  const saved = await p.evaluate(key => localStorage.getItem(key), stampKey);
-  assert.equal(saved, practice ? null : touch ? "1" : "3");
+  await shot("summary");
+  assert(await panel("summary"));
+  assert.equal(await stored(), null);
+  const count = 9 - misses.length;
+  const old = await score();
+  assert(old.includes(num(count) + "/" + num(9)), old);
+  const pass = count >= 7 && !misses.some(n => n >= 7);
+  if (!pass && !ar) {
+    const text = await el("#inside").innerText();
+    if (count === 6)
+      assert(text.includes("You sorted 6/9. You needed one more."), text);
+    if (misses.includes(8))
+      assert(text.includes("The phone still needs to go to Isolate."), text);
+  }
+  if (pass || practice) {
+    await tap(action(0));
+    if (misses.includes(0)) {
+      await shot("recover");
+      await tap('[data-route="3"]');
+      await tap('[data-route="0"]');
+    }
+    assert.equal(await score(), old);
+    await shot("batch");
+    await tick(110);
+    if (retryCheck) {
+      await tap('[data-pick="0"]');
+      assert(await visible(".keep"));
+    }
+    await tap('[data-pick="16"]');
+    for (let step = 0; step < 3; step++) {
+      assert.equal(await stored(), null);
+      await tap("#operate");
+      await tick(1.1);
+      await shot("machine" + step);
+      if (step === 0) {
+        await tap("#pause");
+        await tick(60);
+        await tap(action(0));
+        assert(await el("#operate").isDisabled());
+      }
+      await tick(3);
+    }
+    await shot("result");
+    assert(await panel("won"), "no win " + width + " " + errors.join());
+    assert.equal(
+      await stored(),
+      practice ? null : count === 9 && !retryCheck ? "3" : "2"
+    );
+    assert.equal(await visible("#stars"), !practice);
+  }
   await tap(action(0));
   await tick(1.3);
-  assert(await el("#grab").isEnabled());
+  assert((await score()).includes(num(0) + "/" + num(9)));
+  assert((await el("#safe").innerText()).includes(num(0) + "/" + num(2)));
+  assert.equal(await el("#speed").getAttribute("aria-pressed"), "false");
+  await tick(107);
   if (!practice) {
-    await tick(108);
-    assert(await visible("dialog[open]"));
+    assert(await panel("expired"));
     await shot("timeout");
-  }
+    await tap(action(0));
+  } else assert(await el("#grab").isEnabled());
   assert.deepEqual(errors, []);
   console.log(
-    "PASS",
+    "OK",
     width,
-    ar ? "Arabic" : "English",
+    height,
+    ar ? "AR" : "EN",
     practice ? "practice" : "timed",
-    part
+    count,
+    pass
   );
   await p.close();
 }
@@ -201,14 +233,19 @@ async function run(browser, width, height, ar, practice) {
   try {
     for (const group of [
       [
-        [1440, 900, false, false],
-        [390, 844, true, false],
-        [844, 390, false, true],
+        [1920, 1080, false, false],
+        [390, 844, true, false, [0, 1], true],
+        [844, 390, false, true, [0, 1, 2], true],
       ],
       [
-        [320, 568, false, false],
-        [568, 320, true, true],
-        [768, 1024, true, false],
+        [320, 568, false, false, [1, 2, 4]],
+        [568, 320, true, false, [8]],
+        [768, 1024, true, true],
+      ],
+      [
+        [1366, 768, false, false, [8]],
+        [375, 667, false, false, [], true],
+        [640, 360, true, true, [0, 1, 2]],
       ],
     ])
       await Promise.all(group.map(args => run(b, ...args)));

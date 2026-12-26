@@ -45,6 +45,7 @@ for (const offline of [false, true]) {
   const doc = text("shell.html")
     .replace("/*STYLE*/", () => faces + text("style.css"))
     .replace("/*CODE*/", () => js)
+    .replaceAll("cycle.webp", () => url("cycle.webp"))
     .replaceAll("goods.webp", () => url("goods.webp"))
     .replaceAll("noora.webp", () => url("noora.webp"))
     .replaceAll("plant.webp", () => url("plant.webp"))

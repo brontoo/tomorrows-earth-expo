@@ -1,4 +1,11 @@
 import {
+  order,
+  bottle,
+  box,
+  cup,
+  phone,
+  batteries,
+  hazard,
   shift,
   clock,
   quota,
@@ -6,20 +13,22 @@ import {
   materials,
   item,
   streams,
-  checks,
   inspect,
-  protocol,
+  split,
   route,
   settle,
-  next,
+  acknowledge,
+  passed,
   stars,
+  stamp,
   stampKey,
-  recovered,
-  target,
-  products,
-  shuffle,
-  finish,
+  recycle,
+  recover,
+  quality,
+  operate,
+  advance,
 } from "./model.js";
+import { drawStation } from "./station.js";
 import { machine, sprite } from "./machine.js";
 import { icon } from "./icons.js";
 const $ = id => document.getElementById(id),
@@ -33,7 +42,6 @@ let ar = false,
   paused = false,
   drag = null,
   pointer = null,
-  hold = false,
   dirty = false,
   prev = 0;
 const L = (a, b) => (ar ? b : a),
@@ -87,13 +95,49 @@ function sound(type) {
 }
 function best() {
   try {
-    return [1, 2, 3].includes(+localStorage.getItem(stampKey))
+    return [2, 3].includes(+localStorage.getItem(stampKey))
       ? +localStorage.getItem(stampKey)
       : 0;
   } catch {
     return 0;
   }
 }
+const stage = n =>
+  n === 1
+    ? L("Stage 1: Sort", "المرحلة ١: الفرز")
+    : L("Stage 2: Recycle", "المرحلة ٢: التدوير");
+const rule = () =>
+  L(
+    "Sort at least <b>7 of 9</b> correctly, including <b>both the batteries and the phone</b>. Tap Isolate for each.",
+    "افرزي <b>٧ قطع من ٩</b> على الأقل بشكل صحيح، بما فيها <b>البطاريات والهاتف معاً</b>. اختاري العزل الآمن لكل منهما."
+  );
+const tip = () =>
+  L(
+    "Tap a bin. You can also drag the item or use keys 1–6.",
+    "اضغطي على الحاوية. يمكنكِ أيضاً سحب القطعة أو استخدام الأرقام ١–٦."
+  );
+const closing = () =>
+  L(
+    "Check what your local bins accept. Take batteries and broken electronics to special collection.",
+    "تحققي مما تقبله حاويات منطقتك. خذي البطاريات والأجهزة الإلكترونية المكسورة إلى نقاط جمع متخصصة."
+  );
+const awards = () =>
+  L(
+    "★ Pass sorting · ★ Finish recycling · ★ Sort 9/9 and pass the quality check on your first try.",
+    "★ اجتياز الفرز · ★ إتمام التدوير · ★ فرز ٩ من ٩ واجتياز فحص الجودة من المحاولة الأولى."
+  );
+const practiceLabel = () => L("Try without a timer", "جرّبي دون مؤقت");
+const number = n => (ar ? n.toLocaleString("ar-EG") : String(n));
+const tally = (n, den) =>
+  '<bdi dir="ltr">' + number(n) + "/" + number(den) + "</bdi>";
+const nameOf = id => pair(materials[id], 1);
+const title = () => L("Waste Warriors", "أبطال التدوير");
+const stepNames = () => [
+  L("Check", "فحص"),
+  L("Wash", "غسل"),
+  L("Shred", "فرم"),
+  L("Mould", "تشكيل"),
+];
 function localize() {
   document.documentElement.lang = ar ? "ar" : "en";
   document.documentElement.dir = ar ? "rtl" : "ltr";
@@ -102,59 +146,37 @@ function localize() {
   html("pause", icon("pause"));
   $("pause").ariaLabel = L("Pause and help", "إيقاف مؤقت ومساعدة");
   audioIcon();
-  const place = L("Sharjah · Mission 03", "الشارقة · المهمة ٠٣"),
-    title = L("Waste Warriors", "أبطال التدوير");
-  document.title = title + " · " + place;
+  const place = L("Sharjah · Mission 03", "الشارقة · المهمة ٠٣");
+  document.title = title() + " · " + place;
   html("region", icon("recycle") + place);
   html("title", L("Waste <span>Warriors</span>", "أبطال <span>التدوير</span>"));
-  html("subtitle", L("The race to zero waste", "السباق نحو صفر نفايات"));
   html(
-    "story",
+    "subtitle",
     L(
-      "You’re Noora, the engineer running Sharjah’s sorting line. Keep at least <b>12 of 15 items</b> out of landfill in <b>1 min 45 sec</b>.",
-      "أنتِ نورة، مهندسة خط الفرز في الشارقة. أنقذي <b>١٢ قطعة من أصل ١٥</b> من المكب خلال <b>دقيقة و٤٥ ثانية</b>."
+      "You’re Noora, Sharjah’s sorting engineer.",
+      "أنتِ نورة، مهندسة الفرز في الشارقة."
     )
   );
+  html("story", '<b class="phase">' + stage(1) + "</b>" + rule());
   html(
     "steps",
-    [
-      [
-        "scan",
-        L(
-          "Scan the item under the claw for clues.",
-          "افحصي القطعة تحت الملقط للحصول على أدلة."
-        ),
-      ],
-      [
-        "shield",
-        L(
-          "Choose its bin. Isolate both batteries and electronics.",
-          "اختاري الحاوية. اعزلي البطاريات والإلكترونيات."
-        ),
-      ],
-      [
-        "recycle",
-        L(
-          "Turn recovered materials into a new product.",
-          "حوّلي المواد المستردة إلى منتج جديد."
-        ),
-      ],
-    ]
-      .map(([i, m]) => '<div class="step">' + icon(i) + m + "</div>")
-      .join("")
+    '<div class="step">' +
+      icon("scan") +
+      "<span>" +
+      tip() +
+      '</span></div><div><b class="phase">' +
+      stage(2) +
+      "</b>" +
+      L(
+        "Check the batch and turn your bottle into a plant pot. No timer.",
+        "افحصي الدفعة وحوّلي قارورتك إلى أصيص نبات دون مؤقت."
+      ) +
+      '</div><div class="starGuide">' +
+      awards() +
+      "</div>"
   );
-  html("start", L("Start shift", "ابدئي الوردية") + icon("arrow"));
-  html("practice", L("Untimed practice", "تدريب دون وقت محدد"));
-  html(
-    "brand",
-    icon("recycle") +
-      "<div><small>" +
-      place +
-      "</small><b>" +
-      title +
-      "</b></div>"
-  );
-  html("goal", L("Goal " + quota, "الهدف ١٢"));
+  html("start", L("Start · 1:45", "ابدئي · ١:٤٥") + icon("arrow"));
+  html("practice", practiceLabel());
   html("speaker", L("Noora", "نورة"));
   html(
     "bins",
@@ -195,47 +217,77 @@ $("lang").onclick = () => {
   resize();
 };
 function time() {
-  const seconds = Math.ceil(s.time);
-  const val = s.practice
-    ? "∞"
-    : Math.floor(seconds / 60) + ":" + pad(seconds % 60);
-  if ($("clock").dataset.value === val + ar) return;
-  $("clock").dataset.value = val + ar;
-  $("clock").classList.toggle("urgent", !s.practice && seconds <= 15);
+  const seconds = Math.ceil(s.time),
+    val =
+      s.practice || s.second
+        ? "∞"
+        : Math.floor(seconds / 60) + ":" + pad(seconds % 60);
+  const key = val + ar + s.second;
+  if ($("clock").dataset.value === key) return;
+  $("clock").dataset.value = key;
+  $("clock").classList.toggle(
+    "urgent",
+    !s.practice && !s.second && seconds <= 15
+  );
   html(
     "clock",
     icon("time") +
       "<div><small>" +
-      (s.practice ? L("Practice", "تدريب") : L("Time", "الوقت")) +
+      (s.practice
+        ? L("Practice", "تدريب")
+        : s.second
+          ? L("Untimed", "دون مؤقت")
+          : L("Time", "الوقت")) +
       '</small><strong dir="ltr">' +
       val +
       "</strong></div>"
   );
 }
+function sortedText() {
+  return (
+    L("Sorted: ", "الفرز: ") +
+    tally(s.sorted.length, total) +
+    L(" (goal 7)", " (الهدف ٧)")
+  );
+}
+function safeText() {
+  return (
+    L("Batteries + phone: ", "البطاريات + الهاتف: ") + tally(s.counts[5], 2)
+  );
+}
 function refresh() {
   dirty = true;
-  $("guide").classList.toggle("lifting", s.phase === "lift");
-  const active = s.phase === "ready" && !paused,
-    id = item(s),
-    attention = checks[id] && !s.cleared;
-  time();
-  html("score", "<bdi>" + recovered(s) + " / " + total + "</bdi>");
+  $("game").classList.toggle("second", s.second);
+  show("recycle", s.second);
+  html(
+    "brand",
+    icon("recycle") +
+      "<div><small>" +
+      L("Sharjah", "الشارقة") +
+      " · " +
+      (s.practice ? L("Practice", "تدريب") : title()) +
+      "</small><b>" +
+      stage(s.second ? 2 : 1) +
+      "</b></div>"
+  );
+  html("score", sortedText());
   html(
     "segments",
-    Array.from(
-      { length: total },
-      (_, i) => '<i class="' + (i < recovered(s) ? "full" : "") + '"></i>'
-    ).join("")
+    order
+      .map(
+        (_, i) => '<i class="' + (i < s.sorted.length ? "full" : "") + '"></i>'
+      )
+      .join("")
   );
-  html(
-    "safe",
-    icon("shield") +
-      "<div><small>" +
-      L("Isolated", "معزول") +
-      '</small><strong dir="ltr">' +
-      s.counts[5] +
-      " / 2</strong></div>"
-  );
+  html("safe", icon("shield") + "<strong>" + safeText() + "</strong>");
+  time();
+  if (s.second) {
+    showRecycling();
+    return;
+  }
+  $("guide").classList.toggle("lifting", s.phase === "lift");
+  const active = s.phase === "ready" && !paused,
+    id = item(s);
   html(
     "speed",
     icon("fast") +
@@ -276,55 +328,52 @@ function refresh() {
   );
   $("scan").disabled = $("grab").disabled = !active;
   $("grab").ariaLabel = L("Inspect or drag ", "افحصي أو اسحبي ") + name;
-  const msg =
+  $("tip").textContent =
     s.phase === "lift"
-      ? L("Good catch! Watch the claw.", "أحسنتِ! تابعي حركة الملقط.")
+      ? L("Watch the claw.", "تابعي الملقط.")
       : s.phase === "reject"
-        ? L("Diverted for a second check.", "حُوّلت القطعة لمراجعة الفرز.")
-        : attention
+        ? L("Sent for another check.", "أُرسلت لمراجعة الفرز.")
+        : id === bottle
           ? L(
-              "Hold the line! Scan this item before sorting.",
-              "توقفي! افحصي هذه القطعة قبل الفرز."
+              "Tap Plastic for this bottle. Not sure next time? Tap Scan. The timer pauses while you read.",
+              "اضغطي على البلاستيك لهذه القارورة. إن احترتِ لاحقاً فاضغطي على فحص. يتوقف المؤقت أثناء القراءة."
             )
-          : s.cleared && target(s) === 5
+          : hazard(id)
             ? L(
-                "Use Isolate for specialist collection.",
-                "اختاري العزل الآمن للجمع المتخصص."
+                "Keep it intact. Tap Isolate for specialist collection.",
+                "أبقيها سليمة. اختاري العزل الآمن للجمع المتخصص."
               )
-            : s.pos === 0
+            : id === box && s.cleared
               ? L(
-                  "Pick a bin for the bottle under the claw.",
-                  "اختاري حاوية القارورة تحت الملقط."
+                  "Sort the clean lid. Keep the greasy base out.",
+                  "افرزي الغطاء النظيف واستبعدي القاعدة الدهنية."
                 )
-              : s.pos === 1
+              : id === box
                 ? L(
-                    "Try dragging the item to its bin.",
-                    "جرّبي سحب القطعة إلى حاويتها."
+                    "Tap Scan to check the lid and base.",
+                    "اضغطي على فحص للتحقق من الغطاء والقاعدة."
                   )
-                : s.pos === 2
+                : id === cup
                   ? L(
-                      "Unsure? Tap Scan for a clue.",
-                      "لستِ متأكدة؟ اضغطي على فحص."
+                      "Choose the material first. We’ll check for food in Stage 2.",
+                      "اختاري نوع المادة أولاً. سنفحص بقايا الطعام في المرحلة الثانية."
                     )
-                  : s.pos >= 10
-                    ? L(
-                        "Final batch! Keep the materials clean.",
-                        "الدفعة الأخيرة! حافظي على نقاء المواد."
-                      )
+                  : s.pos === 1
+                    ? tip()
                     : L(
-                        "Sort the item in the gold frame.",
-                        "افرزي القطعة داخل الإطار الذهبي."
+                        "Check for food or grease. Tap Scan for a clue.",
+                        "تحققي من بقايا الطعام أو الدهون. اضغطي على فحص للحصول على دليل."
                       );
-  $("tip").textContent = msg;
   [...$("bins").children].forEach((b, i) => {
     b.disabled = !active;
     b.querySelector("small").textContent = s.counts[i] || "";
     b.classList.toggle("flash", s.phase === "lift" && s.bin === i);
+    b.classList.toggle("lesson", active && id === bottle && i === 0);
     b.ariaLabel = pair(streams[i]) + " " + s.counts[i];
   });
 }
 function resize() {
-  if (!s) return;
+  if (!s || s.second) return;
   art.resize();
   dirty = true;
 }
@@ -336,7 +385,7 @@ function cancelDrag() {
   document.querySelector(".selected")?.classList.remove("selected");
 }
 function close() {
-  hold = paused = false;
+  paused = false;
   if (panel.open) panel.close();
   prev = 0;
   cancelDrag();
@@ -381,6 +430,7 @@ function card(
   hub = false
 ) {
   cancelDrag();
+  panel.dataset.type = paused ? "pause" : s.phase;
   panel.setAttribute("aria-labelledby", "cardTitle");
   html(
     "inside",
@@ -410,7 +460,7 @@ function card(
       "</div>"
   );
   const pic = panel.querySelector("canvas");
-  if (pic) sprite(pic.getContext("2d"), photo, 160, 160, 292);
+  if (pic) sprite(pic.getContext("2d"), photo, 160, 160, 292, s.cleared);
   const btns = panel.querySelectorAll("button");
   btns.forEach((b, i) => (b.onclick = buttons[i][1]));
   if (!panel.open) panel.showModal();
@@ -424,17 +474,32 @@ function resume() {
 function pause() {
   if (!s || panel.open) return;
   paused = true;
-  hold = false;
   card(
-    L("Sharjah · Line paused", "الشارقة · توقف الخط"),
-    L("Your shift", "ورديتك"),
-    L(
-      "Recover 12 of 15 items, including both hazards. Tap Scan or press S for clues. Drag the framed item or choose a bin with keys 1–6. The belt waits while you decide. Only decision time counts. The speed button changes machine speed.",
-      "أنقذي ١٢ قطعة من ١٥، بما فيها القطعتان الخطرتان. اضغطي فحص أو مفتاح S. اسحبي القطعة المحددة أو اختاري الحاوية بالأرقام ١–٦. ينتظر الناقل قرارك. يُحتسب وقت القرار فقط. يغيّر زر السرعة حركة الآلة."
-    ),
+    stage(s.second ? 2 : 1),
+    L("Paused", "متوقف مؤقتاً"),
+    (s.second
+      ? L(
+          "Remove the dirty cup. Tap each machine button once to wash, shred and mould the plastic.",
+          "استبعدي الكوب المتسخ. اضغطي على كل زر مرة لغسل البلاستيك وفرمه وتشكيله."
+        )
+      : rule() +
+        " " +
+        tip() +
+        " " +
+        L(
+          "Tap Scan or press S. The timer pauses while you read. The speed button changes only the belt.",
+          "اضغطي على فحص أو S. يتوقف المؤقت أثناء القراءة. يغيّر زر السرعة سرعة الناقل فقط."
+        )) +
+      "<br><br>" +
+      (s.practice
+        ? L(
+            "Practice gives one retry per item. No stamp is saved.",
+            "في التدريب لكِ إعادة واحدة لكل قطعة. لا يُحفظ ختم."
+          )
+        : awards()),
     [
       [L("Resume", "متابعة"), resume, "gold"],
-      [L("Restart", "إعادة الوردية"), () => start(s.practice)],
+      [L("Restart", "إعادة البدء"), () => start(s.practice)],
       [L("Briefing", "التعليمات"), home],
     ],
     null,
@@ -451,75 +516,78 @@ function backToSort() {
 }
 function clue() {
   const id = item(s),
-    special = checks[id] && !s.cleared;
-  const buttons = special
-    ? checks[id].map((opt, i) => [
-        pair(opt),
-        () => {
-          if (protocol(s, i)) {
-            sound("ok");
-            backToSort();
-          } else {
-            sound("warn");
-            panel.querySelector(".hint").textContent =
-              id === 12
-                ? L(
-                    "Oil spoils the paper pulp. Keep only the dry part.",
-                    "الزيت يفسد عجينة الورق. احتفظي بالجزء الجاف فقط."
-                  )
-                : L(
-                    "Keep hazardous items intact and use specialist collection.",
-                    "اتركي القطع الخطرة سليمة واختاري الجمع المتخصص."
-                  );
-          }
-        },
-      ])
-    : [[L("Back to sorting", "عودة إلى الفرز"), backToSort, "gold"]];
+    special = id === box && !s.cleared;
+  function lid(value) {
+    split(s, value);
+    if (s.phase === "feedback") feedback();
+    else {
+      sound("ok");
+      resume();
+    }
+  }
   card(
-    special
-      ? L("Safety check · Clock paused", "فحص السلامة · توقف الوقت")
-      : L("Scanner report · Clock paused", "نتيجة الفحص · توقف الوقت"),
-    pair(materials[id], 1),
+    L("Scan · Clock paused", "فحص · المؤقت متوقف"),
+    s.cleared ? L("Clean lid", "الغطاء النظيف") : nameOf(id),
     pair(materials[id], 3),
-    buttons,
+    special
+      ? [
+          [L("Separate the clean lid", "افصلي الغطاء النظيف"), () => lid(true)],
+          [L("Recycle the whole box", "دوّري العلبة كاملة"), () => lid(false)],
+        ]
+      : [[L("Back to sorting", "عودة إلى الفرز"), backToSort, "gold"]],
     id,
     "",
     true
   );
 }
 function scan() {
-  if (panel.open || s.phase !== "ready") return;
+  if (!s || panel.open || s.phase !== "ready") return;
   cancelDrag();
   inspect(s);
-  s.stage = 0;
   sound("scan");
   refresh();
 }
 $("scan").onclick = scan;
+function feedback() {
+  const id = item(s),
+    danger = hazard(id);
+  sound("warn");
+  const loss = s.retry
+    ? L("Try once more for this point.", "حاولي مرة أخرى لكسب النقطة.")
+    : id === 3
+      ? L("This bottle didn't count.", "لم تُحتسب هذه الزجاجة.")
+      : L("This item didn’t count.", "لم تُحتسب هذه القطعة.");
+  card(
+    danger
+      ? L("Unsafe route blocked", "تم منع المسار الخطر")
+      : L("Sorting check", "مراجعة الفرز"),
+    pair(materials[id], 5),
+    loss,
+    [
+      [
+        s.retry
+          ? L("Try again", "حاولي مجدداً")
+          : danger
+            ? L("Send safely to Isolate", "أرسليها إلى العزل الآمن")
+            : L("Continue", "متابعة"),
+        () => {
+          close();
+          acknowledge(s);
+          refresh();
+        },
+        "gold",
+      ],
+    ],
+    id
+  );
+}
 function choose(bin) {
-  if (panel.open || s.phase !== "ready") return;
+  if (!s || panel.open || s.phase !== "ready") return;
   cancelDrag();
-  s.bin = bin;
-  s.stage = 0;
   route(s, bin);
   refresh();
-  sound(s.phase === "lift" ? "grip" : s.phase === "scan" ? "scan" : "warn");
-  if (s.phase === "interlock")
-    card(
-      L("Safety lock", "قفل الأمان"),
-      L("Route blocked", "المسار مغلق"),
-      target(s) === 5
-        ? L(
-            "Batteries and electronics must go to Isolate. The machine stopped before the item reached the crusher.",
-            "البطاريات والإلكترونيات تحتاج إلى العزل. توقفت الآلة قبل وصول القطعة إلى الكسارة."
-          )
-        : L(
-            "Reserve Isolate for batteries and electronics. Scan this item to find its material.",
-            "العزل للبطاريات والإلكترونيات. افحصي القطعة لمعرفة مادتها."
-          ),
-      [[L("Try again", "حاولي مجدداً"), backToSort, "gold"]],
-      item(s)
-    );
+  if (s.phase === "feedback") feedback();
+  else sound(s.phase === "lift" ? "grip" : "scan");
 }
 // Some touch browsers suppress the click immediately after a drag. Match
 // down and up to the same chute and let the phase guard ignore duplicate clicks.
@@ -538,185 +606,390 @@ $("bins").onclick = e => {
   const b = e.target.closest("[data-bin]");
   if (b) choose(+b.dataset.bin);
 };
-function review() {
-  const id = s.missed.at(-1);
-  card(
-    L("Removed from this load", "استُبعدت من الدفعة"),
-    pair(materials[id], 1) + " · " + pair(streams[materials[id][0]]),
-    pair(materials[id], 3),
-    [
-      [
-        L("Continue", "متابعة"),
-        () => {
-          close();
-          s.phase = next(s);
-          transition();
-        },
-        "gold",
-      ],
-    ],
-    id
+function reason() {
+  const more = quota - s.sorted.length;
+  let out = [];
+  if (s.phase === "expired")
+    out.push(
+      L(
+        "Time ran out with " + (total - s.pos) + " left to sort.",
+        "انتهى الوقت. عدد القطع المتبقية: " + number(total - s.pos) + "."
+      )
+    );
+  if (more > 0)
+    out.push(
+      L(
+        "You sorted " +
+          s.sorted.length +
+          "/9. You needed " +
+          (more === 1 ? "one" : more) +
+          " more.",
+        "فرزتِ " +
+          number(s.sorted.length) +
+          " من ٩. " +
+          (more === 1
+            ? "كنتِ بحاجة إلى قطعة أخرى."
+            : "عدد النقاط الإضافية المطلوبة: " + number(more) + ".")
+      )
+    );
+  if (!s.sorted.includes(batteries))
+    out.push(
+      L(
+        "The batteries still need to go to Isolate.",
+        "ما زلتِ بحاجة إلى اختيار العزل الآمن للبطاريات."
+      )
+    );
+  if (!s.sorted.includes(phone))
+    out.push(
+      L(
+        "The phone still needs to go to Isolate.",
+        "ما زلتِ بحاجة إلى اختيار العزل الآمن للهاتف."
+      )
+    );
+  return out.join(" ");
+}
+function hazardStory() {
+  const missed = [batteries, phone].filter(id => s.missed.includes(id));
+  return (
+    L(
+      "Batteries → battery collection. Intact phone → electronics specialist.",
+      "البطاريات إلى مركز جمع البطاريات. الهاتف كاملاً إلى مختص بالإلكترونيات."
+    ) +
+    (missed.length
+      ? L(" The safety system redirected ", " أعاد نظام الأمان توجيه ") +
+        missed.map(nameOf).join(L(" and ", " و")) +
+        "."
+      : "")
   );
 }
-function good(i) {
-  return (
-    '<div class="good" style="background-position:' +
-    (i % 3) * 50 +
-    "% " +
-    (i >= 3 ? 100 : 0) +
-    '%" aria-hidden="true"></div>'
+function again() {
+  start(s.practice);
+}
+const recap = () =>
+  '<span class="recap">' + sortedText() + " · " + safeText() + "</span>";
+function summary() {
+  const ok = passed(s),
+    guided = s.practice && !ok;
+  const actions =
+    ok || guided
+      ? [
+          [
+            guided
+              ? L("Try Stage 2 with help", "جرّبي المرحلة الثانية بمساعدة")
+              : stage(2),
+            () => {
+              close();
+              recycle(s);
+              refresh();
+            },
+            "gold",
+          ],
+        ]
+      : [];
+  actions.push([
+    L("Replay", "العبِي مجدداً"),
+    again,
+    actions.length ? "" : "gold",
+  ]);
+  if (!ok && !s.practice) actions.push([practiceLabel(), () => start(true)]);
+  actions.push([L("Briefing", "التعليمات"), home]);
+  const interlock = s.missed.some(hazard)
+    ? L(
+        " The safety system stepped in. Choose Isolate yourself to get the point.",
+        " تدخّل نظام الأمان. اختاري العزل الآمن بنفسك لكسب النقطة."
+      )
+    : "";
+  const msg = ok ? hazardStory() : reason() + interlock;
+  const timing =
+    '<small class="elapsed">' +
+    L(
+      "Sorting decisions · " + Math.ceil(s.elapsed) + " s",
+      "زمن قرارات الفرز · " + number(Math.ceil(s.elapsed)) + " ث"
+    ) +
+    "</small>";
+  card(
+    stage(1),
+    ok
+      ? s.practice
+        ? L("Practice goal reached", "تحقق هدف التدريب")
+        : L("★ Sorting passed", "★ اجتزتِ الفرز")
+      : s.phase === "expired"
+        ? L("Time’s up", "انتهى الوقت")
+        : L("Sorting goal missed", "لم يتحقق هدف الفرز"),
+    recap() +
+      timing +
+      msg +
+      (guided
+        ? "<br>" +
+          L(
+            "Noora can guide you through recycling. Your score stays the same.",
+            "يمكن لنورة مساعدتكِ في التدوير. ستبقى نتيجتك كما هي."
+          )
+        : ok
+          ? "<br>" +
+            L(
+              "Next, turn a plastic bottle into a plant pot.",
+              "الآن حوّلي قارورة بلاستيكية إلى أصيص نبات."
+            )
+          : "<br>" + closing()),
+    actions,
+    null,
+    "",
+    false,
+    !ok
   );
 }
 function result() {
-  const win = s.phase === "won",
-    n = stars(s);
-  if (win && !s.practice && n > best())
+  const n = stamp(s);
+  if (n > best())
     try {
       localStorage.setItem(stampKey, String(n));
     } catch {}
-  const trophy = win
-    ? good(5) +
-      '<div class="medal" dir="ltr">' +
+  const title = s.practice
+    ? L("Practice complete · No stamp", "اكتمل التدريب · بلا ختم")
+    : L("Sharjah expo stamp earned", "حصلتِ على ختم معرض الشارقة");
+  const list = s.sorted
+    .filter(id => !hazard(id))
+    .map(id => (id === box ? L("Clean lid", "الغطاء النظيف") : nameOf(id)));
+  const notes = s.practice
+    ? L("Practice scores stay separate.", "نتيجة التدريب منفصلة.")
+    : stars(s) === 3
+      ? L(
+          "Perfect sort and first-try quality check!",
+          "فرز كامل وفحص جودة من المحاولة الأولى!"
+        )
+      : s.sorted.length !== total
+        ? L(
+            "Sort 9/9 and pass the quality check first try for three stars.",
+            "افرزي ٩ من ٩ واجتازي فحص الجودة من أول محاولة لكسب ثلاث نجوم."
+          )
+        : L(
+            "For three stars, remove the dirty cup on the first try.",
+            "لثلاث نجوم، استبعدي الكوب المتسخ من المحاولة الأولى."
+          );
+  const story =
+    recap() +
+    (list.length
+      ? '<span class="materials">' +
+        L("You sorted ", "فرزتِ ") +
+        list.map(x => x.toLowerCase()).join(L(", ", "، ")) +
+        ".</span>"
+      : "") +
+    hazardStory() +
+    "<br>" +
+    (s.correctedBottle
+      ? L(
+          "You recovered the bottle in Stage 2. ",
+          "استعدتِ القارورة في المرحلة الثانية. "
+        )
+      : "") +
+    L(
+      "You washed and shredded the bottle, then moulded the plastic into a plant pot.",
+      "غسلتِ القارورة وفرمتِها ثم شكّلتِ البلاستيك لصنع أصيص نبات."
+    ) +
+    '<span class="notes">' +
+    notes +
+    '</span><span class="lesson">' +
+    closing() +
+    "</span>";
+  const extra = n
+    ? '<div class="earned" dir="ltr"><span class="stamp"></span><span id="stars">' +
       "★".repeat(n) +
       "☆".repeat(3 - n) +
-      "</div>"
+      "</span></div>"
     : "";
-  const label = win
-    ? s.practice
-      ? L("Practice complete", "اكتمل التدريب")
-      : L("Sharjah stamp earned", "حصلتِ على ختم الشارقة")
-    : L("Shift report", "تقرير الوردية");
-  const tally = L(
-    "Recovered " +
-      recovered(s) +
-      " of 15 items · " +
-      s.counts[5] +
-      " of 2 hazards isolated.",
-    "استرددتِ " +
-      recovered(s) +
-      " من ١٥ قطعة · تم عزل " +
-      s.counts[5] +
-      " من ٢."
-  );
-  const text = win
-    ? pair(products[s.product], 2) +
-      "<br><br>" +
-      tally +
-      "<br>" +
-      L(
-        "Stars for completing the shift, recovering all 15, and making every safety and processing choice correctly.",
-        "نجوم لإتمام الوردية واسترداد كل القطع وصحة قرارات السلامة والمعالجة."
-      )
-    : tally +
-      "<br>" +
-      L(
-        "Recover at least 12 and isolate both hazards. Scan whenever you need a clue.",
-        "استردّي ١٢ قطعة على الأقل واعزلي الخطرين. استخدمي الفحص للمساعدة."
-      );
-  const title = win
-    ? L(
-        products[s.product][0] + " created!",
-        "أتممتِ إنتاج " + products[s.product][1] + "!"
-      )
-    : s.phase === "expired"
-      ? L("Time’s up", "انتهى الوقت")
-      : L("Below the target", "لم يتحقق الهدف");
   card(
-    label,
     title,
-    text,
+    L("You made a plant pot!", "صنعتِ أصيص نبات!"),
+    story,
     [
-      [L("Play again", "العبي مجدداً"), () => start(s.practice), "gold"],
+      [L("Replay", "العبِي مجدداً"), again, "gold"],
       [L("Briefing", "التعليمات"), home],
     ],
-    null,
-    trophy,
+    19,
+    extra,
     false,
     true
   );
 }
-function processLoad() {
-  const i = s.product;
-  const choices = shuffle([i, (i + 1) % 5, (i + 3) % 5]);
-  card(
-    L("Final task · Resource recovery", "المهمة الأخيرة · استرداد الموارد"),
-    L("Give it a second life", "امنحيها حياة جديدة"),
-    L(
-      "What can the plant make from the " +
-        s.counts[i] +
-        " items in the " +
-        streams[i][0] +
-        " bin?",
-      "ماذا يمكن إنتاجه من المواد في حاوية «" + streams[i][1] + "»؟"
-    ),
-    choices.map(v => [
-      good(v) + pair(products[v]),
-      () => {
-        if (v !== i) {
-          s.slips++;
-          sound("warn");
-          panel.querySelector(".hint").textContent = pair(products[i], 2);
-          return;
-        }
-        panel.style.setProperty("--progress", 0);
-        s.phase = "press";
-        s.stage = 0;
-        sound("ok");
-        card(
-          L("Processing line", "خط المعالجة"),
-          pair(products[i]),
-          L(
-            "Hold the button to run the recovery cycle. Release to stop and resume.",
-            "اضغطي باستمرار لتشغيل دورة المعالجة. يمكنكِ التوقف ثم المتابعة."
-          ),
-          [[L("Hold to process", "اضغطي للمعالجة"), null, "gold"]],
-          null,
-          '<div class="product">' + icon(i) + icon("arrow") + good(i) + "</div>"
-        );
-        const b = panel.querySelector("button");
-        b.id = "press";
-        panel.querySelector(".product").classList.add("processing");
-        b.onpointerdown = e => {
-          if (e.button !== 0 || !e.isPrimary) return;
-          b.setPointerCapture(e.pointerId);
-          hold = true;
-        };
-        // Suppress the compatibility click when releasing over the next dialog.
-        b.addEventListener("touchend", e => e.preventDefault(), {
-          passive: false,
-        });
-        b.onpointerup =
-          b.onpointercancel =
-          b.onlostpointercapture =
-          b.onblur =
-            () => (hold = false);
-        b.onkeydown = e => {
-          if ([" ", "Enter"].includes(e.key)) {
-            e.preventDefault();
-            hold = true;
-          }
-        };
-        b.onkeyup = () => (hold = false);
-      },
-    ]),
-    null,
-    '<div class="product">' + icon(i) + "</div>",
-    true
+function showRecycling() {
+  const isRecover = s.phase === "recover",
+    checking = s.phase === "quality",
+    moving = s.phase === "running",
+    step = s.step;
+  if (s.phase === "won") {
+    result();
+    return;
+  }
+  const stepIndex = checking || isRecover ? 0 : step + 1;
+  const track = stepNames()
+    .map(
+      (x, i) =>
+        '<span class="' +
+        (i === stepIndex ? "on" : i < stepIndex ? "done" : "") +
+        '">' +
+        (i < stepIndex ? "✓ " : number(i + 1) + " ") +
+        x +
+        "</span>"
+    )
+    .join("");
+  const tasks = [
+    [
+      L("Wash the bottle", "اغسلي القارورة"),
+      L(
+        "The dirty cup is out. Rinse the bottle and remove the cap and label.",
+        "استبعدنا الكوب المتسخ. اشطفي القارورة وأزيلي الغطاء والملصق."
+      ),
+      L("Start wash", "ابدئي الغسل"),
+      L("Washing…", "جارٍ الغسل…"),
+    ],
+    [
+      L("Shred the clean plastic", "افرمي البلاستيك النظيف"),
+      L(
+        "The bottle is clean. Start the enclosed rollers to cut it into flakes.",
+        "القارورة نظيفة. شغّلي الأسطوانات المغلقة لتقطيعها إلى رقائق."
+      ),
+      L("Start shredder", "شغّلي آلة الفرم"),
+      L("Shredding…", "جارٍ الفرم…"),
+    ],
+    [
+      L("Make a plant pot", "اصنعي أصيص نبات"),
+      L(
+        "Heat the flakes, fill the mould and let the new pot cool.",
+        "سخّني الرقائق واملئي القالب واتركي الأصيص ليبرد."
+      ),
+      L("Mould the pot", "شكّلي الأصيص"),
+      L("Moulding…", "جارٍ التشكيل…"),
+    ],
+  ];
+  const heading = isRecover
+    ? L("Find the bottle’s bin", "اختاري حاوية القارورة")
+    : checking
+      ? L("Check for food or grease", "تحققي من بقايا الطعام أو الدهون")
+      : tasks[step][0];
+  const message = isRecover
+    ? L(
+        "You missed this bottle. Sort it now to recycle it. Your Stage 1 score stays the same.",
+        "فاتتكِ هذه القارورة. افرزيها الآن لتدويرها. لن تتغير نتيجة المرحلة الأولى."
+      )
+    : checking
+      ? L(
+          "Your bottle is in this batch. Tap the dirty item to remove it before washing.",
+          "قارورتك ضمن هذه الدفعة. اضغطي على القطعة المتسخة لاستبعادها قبل الغسل."
+        )
+      : tasks[step][1];
+  const contents = isRecover
+    ? '<div class="rescue"><canvas data-pic="0" width="300" height="300"></canvas><div class="routes">' +
+      [3, 0, 2]
+        .map(
+          i =>
+            '<button data-route="' +
+            i +
+            '">' +
+            icon(i) +
+            pair(streams[i]) +
+            "</button>"
+        )
+        .join("") +
+      "</div></div>"
+    : checking
+      ? '<div class="batch">' +
+        s.batch
+          .map(
+            (id, i) =>
+              '<button data-pick="' +
+              id +
+              '" aria-label="' +
+              (id === cup
+                ? nameOf(id)
+                : id === 0
+                  ? L("Your bottle", "قارورتك")
+                  : L("Empty bottle", "قارورة فارغة")) +
+              '"><canvas width="300" height="300" data-pic="' +
+              id +
+              '"></canvas><span>' +
+              number(i + 1) +
+              "</span></button>"
+          )
+          .join("") +
+        "</div>"
+      : '<canvas id="chamber" width="1280" height="620" role="img" aria-label="' +
+        heading +
+        '"></canvas><button id="operate" class="gold" ' +
+        (moving ? "disabled" : "") +
+        ">" +
+        tasks[step][moving ? 3 : 2] +
+        (moving ? "" : icon("arrow")) +
+        "</button>";
+  html(
+    "recycle",
+    '<article><div class="track">' +
+      track +
+      '</div><div class="instructions"><div class="face"></div><div><h2>' +
+      heading +
+      '</h2><p id="message" role="status">' +
+      message +
+      "</p></div></div>" +
+      contents +
+      "</article>"
   );
+  const root = $("recycle");
+  root
+    .querySelectorAll("[data-pic]")
+    .forEach(pic =>
+      sprite(pic.getContext("2d"), +pic.dataset.pic, 150, 150, 272)
+    );
+  root.querySelectorAll("[data-route]").forEach(
+    btn =>
+      (btn.onclick = () => {
+        if (recover(s, +btn.dataset.route)) {
+          sound("ok");
+          refresh();
+        } else {
+          sound("warn");
+          $("message").textContent = L(
+            "Choose Plastic for this PET bottle. Your score won’t change.",
+            "اختاري البلاستيك لهذه القارورة. لن تتغير نتيجتك."
+          );
+        }
+      })
+  );
+  root.querySelectorAll("[data-pick]").forEach(
+    btn =>
+      (btn.onclick = () => {
+        if (quality(s, +btn.dataset.pick)) {
+          sound("ok");
+          refresh();
+        } else {
+          sound("warn");
+          btn.classList.add("keep");
+          $("message").textContent = L(
+            "That bottle is clean. Keep it and tap the cup with food inside.",
+            "هذه القارورة نظيفة. احتفظي بها واضغطي على الكوب الذي يحتوي على بقايا طعام."
+          );
+        }
+      })
+  );
+  if ($("chamber")) {
+    drawStation($("chamber"), step, s.stage);
+    $("operate").onclick = () => {
+      operate(s);
+      sound("grip");
+      refresh();
+    };
+  }
 }
 function transition() {
   s.stage = 0;
   refresh();
   if (s.phase === "report") clue();
-  if (s.phase === "review") review();
-  if (s.phase === "process") processLoad();
-  if (["expired", "short", "won"].includes(s.phase)) result();
+  if (["expired", "summary"].includes(s.phase)) summary();
 }
 panel.oncancel = e => {
   e.preventDefault();
   if (paused) resume();
-  else if (["report", "interlock"].includes(s.phase)) backToSort();
-  else if (["expired", "short", "won"].includes(s.phase)) home();
+  else if (s.phase === "report") backToSort();
+  else if (["summary", "expired", "won"].includes(s.phase)) home();
 };
 const grab = $("grab");
 grab.onpointerdown = e => {
@@ -761,12 +1034,10 @@ addEventListener("keydown", e => {
   } else if (e.key.toLowerCase() === "s") scan();
 });
 addEventListener("blur", () => {
-  hold = false;
   cancelDrag();
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    hold = false;
     pause();
   }
   prev = 0;
@@ -782,20 +1053,14 @@ function frame(now) {
         sound("warn");
         transition();
       }
-    } else if (s.phase === "press" && s.stage >= 1 && !hold) {
-      finish(s);
-      sound("ok");
-      transition();
-    } else if (s.phase === "press" && hold) {
-      s.stage = Math.min(1, s.stage + Math.min(dt, 0.12) / 1.9);
-      panel.style.setProperty("--progress", s.stage);
-      $("press").textContent =
-        L("Processing ", "المعالجة ") + Math.floor(s.stage * 100) + "%";
-      if (s.stage === 1)
-        $("press").textContent = L(
-          "Complete · Release to finish",
-          "اكتملت المعالجة · ارفعي إصبعك للإنهاء"
-        );
+    } else if (s.phase === "running") {
+      const step = s.step;
+      advance(s, Math.min(dt, 0.12));
+      drawStation($("chamber"), step, s.phase === "running" ? s.stage : 1);
+      if (s.phase !== "running") {
+        sound("ok");
+        refresh();
+      }
     } else if (["feed", "lift", "scan", "reject"].includes(s.phase)) {
       const duration = { feed: 0.82, lift: 1.35, scan: 0.78, reject: 0.75 }[
         s.phase
@@ -806,7 +1071,7 @@ function frame(now) {
           (Math.min(dt, 0.12) * (fast && s.phase !== "scan" ? 2 : 1)) / duration
       );
       dirty = true;
-      if (s.stage >= 1) {
+      if (s.stage === 1) {
         if (s.phase === "feed") s.phase = "ready";
         else if (s.phase === "scan") s.phase = "report";
         else {
@@ -816,7 +1081,7 @@ function frame(now) {
         transition();
       }
     }
-    if (dirty) {
+    if (dirty && !s.second) {
       art.draw(s, drag);
       dirty = false;
     }
@@ -824,9 +1089,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 localize();
-$("practice").disabled = true;
-$("sprites")
-  .decode()
+Promise.all([$("sprites").decode(), $("cycle").decode()])
   .then(() => {
     $("start").disabled = $("practice").disabled = false;
   })

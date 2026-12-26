@@ -361,7 +361,7 @@ header strong,
   background: #395159;
   flex: 1;
 }
-#segments i:nth-child(12) {
+#segments i:nth-child(7) {
   box-shadow: 0 0 0 1px var(--gold);
 }
 #segments .full {
@@ -1396,5 +1396,598 @@ button .good {
   }
   #mentor {
     max-width: 33vw;
+  }
+}
+/* Two-stage expo shift */
+.phase {
+  display: block;
+  color: var(--gold);
+  font-size: 1.08em;
+  margin-bottom: 3px;
+}
+#steps,
+#story {
+  font-size: clamp(15px, 1.23vw, 21px);
+  line-height: 1.38;
+}
+#story {
+  margin: 1.1em 0 0.5em;
+}
+#steps {
+  margin: 0.5em 0 1.1em;
+}
+.starGuide {
+  color: #bcddd7;
+  font-size: 0.86em;
+  border-top: 1px solid #c3e2d82f;
+  padding-top: 10px;
+}
+#practice {
+  color: #b3ffe5;
+  border: 1px solid #81cfbc;
+  background: linear-gradient(#246057, #123e3d);
+  font-size: clamp(16px, 1.3vw, 22px);
+  box-shadow:
+    inset 0 1px #cefff74a,
+    0 4px #082627;
+  padding: 0.84em 1.18em;
+}
+#progress {
+  display: block;
+  min-width: 0;
+}
+header {
+  gap: 2.2vw;
+}
+#safe strong,
+#progress strong {
+  color: var(--light);
+  font-size: clamp(14px, 1.18vw, 21px);
+  white-space: normal;
+  line-height: 1.3;
+  text-align: start;
+  letter-spacing: 0;
+}
+header strong bdi,
+.recap bdi {
+  color: var(--mint);
+}
+#segments {
+  margin-top: 5px;
+}
+#segments i:nth-child(7) {
+  outline: 2px solid var(--gold);
+}
+:lang(ar) #score {
+  direction: rtl;
+}
+#safe {
+  flex-shrink: 0;
+}
+.bin.lesson {
+  outline: 2px solid var(--gold);
+  box-shadow: 0 0 22px #fac6594d;
+}
+#game.second {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#game.second :is(#line, #guide, #deck) {
+  display: none;
+}
+#recycle {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: auto;
+  padding: 2vh 3vw;
+  background:
+    linear-gradient(#041d26a8, #03131dcf),
+    url(plant.webp) center / cover;
+}
+#recycle article {
+  width: min(860px, 100%);
+  background: linear-gradient(130deg, #244951f7, #0e252ffc);
+  border-radius: 24px;
+  box-shadow:
+    0 20px 50px #07161e75,
+    inset 0 1px #cefff73b;
+  border: 1px solid #649293;
+  padding: clamp(17px, 3vh, 32px) clamp(15px, 2vw, 36px);
+  display: grid;
+  gap: clamp(14px, 2.6vh, 32px);
+}
+.instructions,
+.track,
+.batch,
+.rescue,
+.routes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+:lang(ar) #recycle article {
+  direction: rtl;
+}
+.track {
+  gap: 8px;
+  font-size: clamp(14px, 1.2vw, 21px);
+  font-weight: bold;
+  letter-spacing: 0.02em;
+}
+.track span {
+  text-align: center;
+  flex: 1;
+  color: #b8c9cb;
+  padding-bottom: 10px;
+  border-bottom: 4px solid #577177;
+}
+.track span.on {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.track .done {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.instructions h2 {
+  font-size: clamp(23px, 2vw, 35px);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+.instructions p {
+  font-size: clamp(16px, 1.3vw, 21px);
+  color: #e1f2f0;
+  line-height: 1.45;
+}
+.batch button {
+  background: radial-gradient(ellipse at center, #315f60, #0c2731);
+  border-radius: 17px;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  gap: 5px;
+  border: 1px solid #81b2a993;
+}
+.batch button span {
+  display: grid;
+  place-items: center;
+  background: #30575c;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  color: #e0fcf6;
+}
+.batch button.keep {
+  border-color: #ffc475;
+  filter: brightness(0.78);
+}
+.batch canvas,
+.rescue canvas {
+  width: 100%;
+  max-width: 240px;
+  filter: drop-shadow(0px 6px 5px #021e2b66);
+}
+.rescue {
+  justify-content: space-evenly;
+}
+.rescue canvas {
+  width: 34%;
+}
+.routes {
+  align-items: stretch;
+  flex-direction: column;
+  min-width: 35%;
+}
+#chamber {
+  border-radius: 15px;
+  box-shadow:
+    0 1px #89bcbb,
+    0 -4px #04171f;
+  width: min(100%, 86vh);
+  justify-self: center;
+}
+#operate {
+  min-width: 48%;
+  justify-self: center;
+  font-size: clamp(17px, 1.3vw, 22px);
+}
+#operate:disabled {
+  background: var(--mint);
+  filter: none;
+  box-shadow: none;
+  border-color: #80dbbe;
+}
+#inside .recap,
+#inside .materials,
+#inside .lesson,
+#inside .notes {
+  display: block;
+}
+.recap {
+  font-size: 0.93em;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+#inside .materials {
+  margin-bottom: 7px;
+}
+#inside .lesson {
+  color: #e1f6f0;
+  margin-top: 11px;
+  border-top: 1px solid #48706e;
+  padding-top: 10px;
+}
+#inside .notes {
+  color: var(--gold);
+  font-size: 0.92em;
+  margin-top: 7px;
+}
+#panel[data-type="won"] {
+  width: min(96vw, 685px);
+}
+#panel[data-type="won"] #inside {
+  gap: 10px;
+  padding: clamp(15px, 2.2vh, 28px);
+}
+#panel[data-type="won"] .photo {
+  width: min(14vh, 132px);
+}
+#panel[data-type="won"] p {
+  font-size: clamp(14px, 1.1vw, 17px);
+}
+#inside .actions .gold {
+  width: auto;
+}
+.earned {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font-size: 32px;
+  line-height: 1;
+}
+.stamp {
+  width: 42px;
+  height: 42px;
+  background: url(goods.webp) 100% 100%/300% 200%;
+}
+@media (max-width: 1100px) and (orientation: portrait) {
+  header {
+    grid-template-columns: 1.45fr 1.2fr auto;
+    gap: 6px;
+  }
+  #progress strong,
+  #safe strong {
+    font-size: clamp(12px, 3.25vw, 16px);
+  }
+  #safe {
+    justify-self: center;
+  }
+  #brand small {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  #brand b {
+    font-size: clamp(15px, 4vw, 24px);
+  }
+  #guide {
+    min-height: 84px;
+  }
+  #mentor {
+    padding: 0;
+  }
+  #score,
+  #safe strong {
+    text-wrap: balance;
+  }
+  #practice {
+    margin-inline: 0;
+  }
+  .batch,
+  .instructions {
+    gap: 7px;
+  }
+  .batch button {
+    padding: 5px;
+  }
+  .batch button span {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .track {
+    font-size: clamp(11px, 3vw, 16px);
+    gap: 4px;
+  }
+  .instructions p {
+    font-size: 15px;
+  }
+  .instructions h2 {
+    font-size: 21px;
+  }
+  .instructions .face {
+    width: 46px;
+  }
+  #operate {
+    width: 100%;
+  }
+  #poster {
+    height: 38vh;
+  }
+  #steps {
+    gap: 9px;
+  }
+  #step,
+  #story,
+  #steps {
+    font-size: 15px;
+  }
+  #recycle {
+    padding-inline: 2.5vw;
+  }
+}
+@media (max-width: 440px) and (orientation: portrait) {
+  .brief {
+    margin-top: -7vh;
+  }
+  #intro {
+    padding-inline: 4vw;
+  }
+  #poster {
+    margin-inline: -4vw;
+  }
+  #practice,
+  #start {
+    width: 100%;
+    margin-inline: 0;
+    min-height: 46px;
+    padding: 9px 6px;
+    font-size: 16px;
+  }
+  #steps,
+  #story {
+    font-size: 14px;
+  }
+  .step {
+    font-size: 14px;
+  }
+  #tip {
+    font-size: 12px;
+  }
+  #brand small {
+    max-width: 40vw;
+  }
+}
+@media (max-height: 725px) and (orientation: portrait) {
+  #poster {
+    height: 29vh;
+  }
+  #story,
+  #steps,
+  .step {
+    font-size: 13px;
+    margin-block: 5px;
+    gap: 5px;
+  }
+  .starGuide {
+    padding-top: 4px;
+    font-size: 12px;
+  }
+  #subtitle {
+    font-size: 16px;
+  }
+  #practice,
+  #start {
+    font-size: 14px;
+    margin-top: 6px;
+    width: 48%;
+  }
+  #start {
+    margin-inline-end: 1%;
+  }
+  #app:lang(ar) h1 {
+    font-size: 34px;
+  }
+  #inside .actions {
+    gap: 5px;
+  }
+  #guide {
+    min-height: 72px;
+  }
+  #guide #mentor .face {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  #intro {
+    padding-block: 10px;
+  }
+  #story,
+  #steps,
+  .step {
+    font-size: clamp(12px, 1.58vw, 15px);
+    line-height: 1.23;
+    margin-block: 6px;
+  }
+  #steps {
+    gap: 6px;
+  }
+  .starGuide {
+    font-size: 12px;
+    padding-top: 5px;
+  }
+  .phase {
+    display: inline;
+    margin-inline-end: 7px;
+  }
+  #practice,
+  #start {
+    font-size: 14px;
+    padding: 9px 10px;
+    min-height: 40px;
+  }
+  #progress strong,
+  #safe strong {
+    font-size: 13px;
+  }
+  #recycle article {
+    grid-template-columns: 1fr 1.25fr;
+    gap: 10px 20px;
+    width: min(100%, 870px);
+    padding: 14px 18px;
+  }
+  .instructions {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+  }
+  .instructions h2 {
+    font-size: 19px;
+  }
+  .instructions p {
+    font-size: 14px;
+  }
+  .instructions .face {
+    display: none;
+  }
+  .track {
+    grid-column: 1/-1;
+    font-size: 14px;
+  }
+  .track span {
+    padding-bottom: 5px;
+  }
+  #operate {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    font-size: 15px;
+    padding: 7px;
+  }
+  .rescue,
+  .batch,
+  #chamber {
+    grid-column: 2;
+    grid-row: 2/4;
+    width: 100%;
+  }
+  .rescue button {
+    padding: 6px;
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .routes,
+  .batch {
+    gap: 6px;
+  }
+  .batch button {
+    padding: 5px;
+  }
+  #panel[data-type="won"] {
+    width: min(96vw, 850px);
+  }
+  #panel[data-type="won"] #inside {
+    grid-template-columns: 20% 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 13px;
+  }
+  #inside:has(.earned) .photo {
+    grid-area: 1/1/4/2;
+    width: 90%;
+  }
+  .earned {
+    grid-area: 4/1/5/2;
+    font-size: 24px;
+    gap: 4px;
+  }
+  #inside:has(.earned) :is(.kicker, h2, p, .actions) {
+    grid-column: 2;
+  }
+  #panel[data-type="won"] #inside {
+    gap: 6px;
+    padding-block: 10px;
+  }
+  #panel[data-type="won"] #inside p {
+    font-size: 13px;
+    line-height: 1.28;
+  }
+  #panel[data-type="won"] #inside span {
+    margin-block: 3px;
+    padding-block: 0;
+  }
+  #panel[data-type="won"] #inside .photo {
+    grid-area: 1/1/4/2;
+    width: 90%;
+  }
+  #panel[data-type="won"] .actions {
+    grid-column: 2;
+  }
+}
+@media (orientation: landscape) and (max-width: 790px) {
+  #brand {
+    display: block;
+    max-width: 15vw;
+  }
+  #brand b {
+    font-size: 12px;
+    white-space: normal;
+  }
+  #progress {
+    width: 22vw;
+  }
+  #safe {
+    max-width: 17vw;
+  }
+  #progress strong,
+  #safe strong {
+    font-size: 11px;
+  }
+  header {
+    gap: 6px;
+    padding-right: 155px;
+  }
+  #mentor {
+    max-width: 36vw;
+  }
+  #mentor #tip {
+    font-size: 11px;
+  }
+  #start,
+  #practice {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #intro .brief {
+    width: 56vw;
+  }
+  h1,
+  h1:lang(ar) {
+    font-size: 30px;
+  }
+  .instructions p {
+    font-size: 12px;
+  }
+}
+.elapsed {
+  display: block;
+  color: #a9cecb;
+  margin-bottom: 6px;
+}
+@media (orientation: landscape) and (max-height: 385px) {
+  #panel[data-type="won"] #inside p {
+    font-size: 12px;
+    line-height: 1.22;
+  }
+  #panel[data-type="won"] #inside {
+    gap: 4px;
+  }
+  #panel[data-type="won"] .actions {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #panel[data-type="won"] .actions :is(button, a) {
+    font-size: 13px;
+    padding: 6px 9px;
   }
 }

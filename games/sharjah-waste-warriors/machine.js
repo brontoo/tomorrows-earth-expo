@@ -16,6 +16,10 @@ const cells = [
   [371, 939, 195, 303],
   [632, 952, 288, 287],
   [949, 955, 288, 287],
+  [15, 15, 605, 600],
+  [639, 15, 607, 600],
+  [15, 640, 605, 596],
+  [640, 640, 598, 596],
 ];
 const clamp = v => Math.min(1, Math.max(0, v)),
   ease = v => clamp(v) ** 2 * (3 - 2 * clamp(v));
@@ -41,7 +45,7 @@ export function sprite(c, id, x, y, size, trimmed = false) {
     c.strokeRect(-size * 0.43, -size * 0.34, size * 0.86, size * 0.51);
   } else
     c.drawImage(
-      document.getElementById("sprites"),
+      document.getElementById(id >= 16 ? "cycle" : "sprites"),
       l,
       t,
       w,

@@ -18,8 +18,8 @@ export function useDubaiGameStamp() {
 
 function sharjahBest() {
   try {
-    const value = localStorage.getItem("sevenEmirates:wasteWarriors:best:v1");
-    return value && /^[123]$/.test(value) ? Number(value) : 0;
+    const value = localStorage.getItem("sevenEmirates:wasteWarriors:best:v2");
+    return value && /^[23]$/.test(value) ? Number(value) : 0;
   } catch {
     return 0;
   }

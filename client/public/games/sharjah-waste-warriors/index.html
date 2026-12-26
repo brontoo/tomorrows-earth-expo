@@ -371,7 +371,7 @@ header strong,
   background: #395159;
   flex: 1;
 }
-#segments i:nth-child(12) {
+#segments i:nth-child(7) {
   box-shadow: 0 0 0 1px var(--gold);
 }
 #segments .full {
@@ -1408,6 +1408,599 @@ button .good {
     max-width: 33vw;
   }
 }
+/* Two-stage expo shift */
+.phase {
+  display: block;
+  color: var(--gold);
+  font-size: 1.08em;
+  margin-bottom: 3px;
+}
+#steps,
+#story {
+  font-size: clamp(15px, 1.23vw, 21px);
+  line-height: 1.38;
+}
+#story {
+  margin: 1.1em 0 0.5em;
+}
+#steps {
+  margin: 0.5em 0 1.1em;
+}
+.starGuide {
+  color: #bcddd7;
+  font-size: 0.86em;
+  border-top: 1px solid #c3e2d82f;
+  padding-top: 10px;
+}
+#practice {
+  color: #b3ffe5;
+  border: 1px solid #81cfbc;
+  background: linear-gradient(#246057, #123e3d);
+  font-size: clamp(16px, 1.3vw, 22px);
+  box-shadow:
+    inset 0 1px #cefff74a,
+    0 4px #082627;
+  padding: 0.84em 1.18em;
+}
+#progress {
+  display: block;
+  min-width: 0;
+}
+header {
+  gap: 2.2vw;
+}
+#safe strong,
+#progress strong {
+  color: var(--light);
+  font-size: clamp(14px, 1.18vw, 21px);
+  white-space: normal;
+  line-height: 1.3;
+  text-align: start;
+  letter-spacing: 0;
+}
+header strong bdi,
+.recap bdi {
+  color: var(--mint);
+}
+#segments {
+  margin-top: 5px;
+}
+#segments i:nth-child(7) {
+  outline: 2px solid var(--gold);
+}
+:lang(ar) #score {
+  direction: rtl;
+}
+#safe {
+  flex-shrink: 0;
+}
+.bin.lesson {
+  outline: 2px solid var(--gold);
+  box-shadow: 0 0 22px #fac6594d;
+}
+#game.second {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#game.second :is(#line, #guide, #deck) {
+  display: none;
+}
+#recycle {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: auto;
+  padding: 2vh 3vw;
+  background:
+    linear-gradient(#041d26a8, #03131dcf),
+    url(plant.webp) center / cover;
+}
+#recycle article {
+  width: min(860px, 100%);
+  background: linear-gradient(130deg, #244951f7, #0e252ffc);
+  border-radius: 24px;
+  box-shadow:
+    0 20px 50px #07161e75,
+    inset 0 1px #cefff73b;
+  border: 1px solid #649293;
+  padding: clamp(17px, 3vh, 32px) clamp(15px, 2vw, 36px);
+  display: grid;
+  gap: clamp(14px, 2.6vh, 32px);
+}
+.instructions,
+.track,
+.batch,
+.rescue,
+.routes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+:lang(ar) #recycle article {
+  direction: rtl;
+}
+.track {
+  gap: 8px;
+  font-size: clamp(14px, 1.2vw, 21px);
+  font-weight: bold;
+  letter-spacing: 0.02em;
+}
+.track span {
+  text-align: center;
+  flex: 1;
+  color: #b8c9cb;
+  padding-bottom: 10px;
+  border-bottom: 4px solid #577177;
+}
+.track span.on {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.track .done {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.instructions h2 {
+  font-size: clamp(23px, 2vw, 35px);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+.instructions p {
+  font-size: clamp(16px, 1.3vw, 21px);
+  color: #e1f2f0;
+  line-height: 1.45;
+}
+.batch button {
+  background: radial-gradient(ellipse at center, #315f60, #0c2731);
+  border-radius: 17px;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  gap: 5px;
+  border: 1px solid #81b2a993;
+}
+.batch button span {
+  display: grid;
+  place-items: center;
+  background: #30575c;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  color: #e0fcf6;
+}
+.batch button.keep {
+  border-color: #ffc475;
+  filter: brightness(0.78);
+}
+.batch canvas,
+.rescue canvas {
+  width: 100%;
+  max-width: 240px;
+  filter: drop-shadow(0px 6px 5px #021e2b66);
+}
+.rescue {
+  justify-content: space-evenly;
+}
+.rescue canvas {
+  width: 34%;
+}
+.routes {
+  align-items: stretch;
+  flex-direction: column;
+  min-width: 35%;
+}
+#chamber {
+  border-radius: 15px;
+  box-shadow:
+    0 1px #89bcbb,
+    0 -4px #04171f;
+  width: min(100%, 86vh);
+  justify-self: center;
+}
+#operate {
+  min-width: 48%;
+  justify-self: center;
+  font-size: clamp(17px, 1.3vw, 22px);
+}
+#operate:disabled {
+  background: var(--mint);
+  filter: none;
+  box-shadow: none;
+  border-color: #80dbbe;
+}
+#inside .recap,
+#inside .materials,
+#inside .lesson,
+#inside .notes {
+  display: block;
+}
+.recap {
+  font-size: 0.93em;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+#inside .materials {
+  margin-bottom: 7px;
+}
+#inside .lesson {
+  color: #e1f6f0;
+  margin-top: 11px;
+  border-top: 1px solid #48706e;
+  padding-top: 10px;
+}
+#inside .notes {
+  color: var(--gold);
+  font-size: 0.92em;
+  margin-top: 7px;
+}
+#panel[data-type="won"] {
+  width: min(96vw, 685px);
+}
+#panel[data-type="won"] #inside {
+  gap: 10px;
+  padding: clamp(15px, 2.2vh, 28px);
+}
+#panel[data-type="won"] .photo {
+  width: min(14vh, 132px);
+}
+#panel[data-type="won"] p {
+  font-size: clamp(14px, 1.1vw, 17px);
+}
+#inside .actions .gold {
+  width: auto;
+}
+.earned {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font-size: 32px;
+  line-height: 1;
+}
+.stamp {
+  width: 42px;
+  height: 42px;
+  background: url(goods.webp) 100% 100%/300% 200%;
+}
+@media (max-width: 1100px) and (orientation: portrait) {
+  header {
+    grid-template-columns: 1.45fr 1.2fr auto;
+    gap: 6px;
+  }
+  #progress strong,
+  #safe strong {
+    font-size: clamp(12px, 3.25vw, 16px);
+  }
+  #safe {
+    justify-self: center;
+  }
+  #brand small {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  #brand b {
+    font-size: clamp(15px, 4vw, 24px);
+  }
+  #guide {
+    min-height: 84px;
+  }
+  #mentor {
+    padding: 0;
+  }
+  #score,
+  #safe strong {
+    text-wrap: balance;
+  }
+  #practice {
+    margin-inline: 0;
+  }
+  .batch,
+  .instructions {
+    gap: 7px;
+  }
+  .batch button {
+    padding: 5px;
+  }
+  .batch button span {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .track {
+    font-size: clamp(11px, 3vw, 16px);
+    gap: 4px;
+  }
+  .instructions p {
+    font-size: 15px;
+  }
+  .instructions h2 {
+    font-size: 21px;
+  }
+  .instructions .face {
+    width: 46px;
+  }
+  #operate {
+    width: 100%;
+  }
+  #poster {
+    height: 38vh;
+  }
+  #steps {
+    gap: 9px;
+  }
+  #step,
+  #story,
+  #steps {
+    font-size: 15px;
+  }
+  #recycle {
+    padding-inline: 2.5vw;
+  }
+}
+@media (max-width: 440px) and (orientation: portrait) {
+  .brief {
+    margin-top: -7vh;
+  }
+  #intro {
+    padding-inline: 4vw;
+  }
+  #poster {
+    margin-inline: -4vw;
+  }
+  #practice,
+  #start {
+    width: 100%;
+    margin-inline: 0;
+    min-height: 46px;
+    padding: 9px 6px;
+    font-size: 16px;
+  }
+  #steps,
+  #story {
+    font-size: 14px;
+  }
+  .step {
+    font-size: 14px;
+  }
+  #tip {
+    font-size: 12px;
+  }
+  #brand small {
+    max-width: 40vw;
+  }
+}
+@media (max-height: 725px) and (orientation: portrait) {
+  #poster {
+    height: 29vh;
+  }
+  #story,
+  #steps,
+  .step {
+    font-size: 13px;
+    margin-block: 5px;
+    gap: 5px;
+  }
+  .starGuide {
+    padding-top: 4px;
+    font-size: 12px;
+  }
+  #subtitle {
+    font-size: 16px;
+  }
+  #practice,
+  #start {
+    font-size: 14px;
+    margin-top: 6px;
+    width: 48%;
+  }
+  #start {
+    margin-inline-end: 1%;
+  }
+  #app:lang(ar) h1 {
+    font-size: 34px;
+  }
+  #inside .actions {
+    gap: 5px;
+  }
+  #guide {
+    min-height: 72px;
+  }
+  #guide #mentor .face {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  #intro {
+    padding-block: 10px;
+  }
+  #story,
+  #steps,
+  .step {
+    font-size: clamp(12px, 1.58vw, 15px);
+    line-height: 1.23;
+    margin-block: 6px;
+  }
+  #steps {
+    gap: 6px;
+  }
+  .starGuide {
+    font-size: 12px;
+    padding-top: 5px;
+  }
+  .phase {
+    display: inline;
+    margin-inline-end: 7px;
+  }
+  #practice,
+  #start {
+    font-size: 14px;
+    padding: 9px 10px;
+    min-height: 40px;
+  }
+  #progress strong,
+  #safe strong {
+    font-size: 13px;
+  }
+  #recycle article {
+    grid-template-columns: 1fr 1.25fr;
+    gap: 10px 20px;
+    width: min(100%, 870px);
+    padding: 14px 18px;
+  }
+  .instructions {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+  }
+  .instructions h2 {
+    font-size: 19px;
+  }
+  .instructions p {
+    font-size: 14px;
+  }
+  .instructions .face {
+    display: none;
+  }
+  .track {
+    grid-column: 1/-1;
+    font-size: 14px;
+  }
+  .track span {
+    padding-bottom: 5px;
+  }
+  #operate {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    font-size: 15px;
+    padding: 7px;
+  }
+  .rescue,
+  .batch,
+  #chamber {
+    grid-column: 2;
+    grid-row: 2/4;
+    width: 100%;
+  }
+  .rescue button {
+    padding: 6px;
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .routes,
+  .batch {
+    gap: 6px;
+  }
+  .batch button {
+    padding: 5px;
+  }
+  #panel[data-type="won"] {
+    width: min(96vw, 850px);
+  }
+  #panel[data-type="won"] #inside {
+    grid-template-columns: 20% 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 13px;
+  }
+  #inside:has(.earned) .photo {
+    grid-area: 1/1/4/2;
+    width: 90%;
+  }
+  .earned {
+    grid-area: 4/1/5/2;
+    font-size: 24px;
+    gap: 4px;
+  }
+  #inside:has(.earned) :is(.kicker, h2, p, .actions) {
+    grid-column: 2;
+  }
+  #panel[data-type="won"] #inside {
+    gap: 6px;
+    padding-block: 10px;
+  }
+  #panel[data-type="won"] #inside p {
+    font-size: 13px;
+    line-height: 1.28;
+  }
+  #panel[data-type="won"] #inside span {
+    margin-block: 3px;
+    padding-block: 0;
+  }
+  #panel[data-type="won"] #inside .photo {
+    grid-area: 1/1/4/2;
+    width: 90%;
+  }
+  #panel[data-type="won"] .actions {
+    grid-column: 2;
+  }
+}
+@media (orientation: landscape) and (max-width: 790px) {
+  #brand {
+    display: block;
+    max-width: 15vw;
+  }
+  #brand b {
+    font-size: 12px;
+    white-space: normal;
+  }
+  #progress {
+    width: 22vw;
+  }
+  #safe {
+    max-width: 17vw;
+  }
+  #progress strong,
+  #safe strong {
+    font-size: 11px;
+  }
+  header {
+    gap: 6px;
+    padding-right: 155px;
+  }
+  #mentor {
+    max-width: 36vw;
+  }
+  #mentor #tip {
+    font-size: 11px;
+  }
+  #start,
+  #practice {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #intro .brief {
+    width: 56vw;
+  }
+  h1,
+  h1:lang(ar) {
+    font-size: 30px;
+  }
+  .instructions p {
+    font-size: 12px;
+  }
+}
+.elapsed {
+  display: block;
+  color: #a9cecb;
+  margin-bottom: 6px;
+}
+@media (orientation: landscape) and (max-height: 385px) {
+  #panel[data-type="won"] #inside p {
+    font-size: 12px;
+    line-height: 1.22;
+  }
+  #panel[data-type="won"] #inside {
+    gap: 4px;
+  }
+  #panel[data-type="won"] .actions {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #panel[data-type="won"] .actions :is(button, a) {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+}
 
     </style>
   </head>
@@ -1422,20 +2015,20 @@ button .good {
           <p id="story"></p>
           <div id="steps"></div>
           <button class="gold" id="start" disabled></button>
-          <button class="textButton" id="practice"></button>
+          <button class="textButton" id="practice" disabled></button>
         </div>
       </section>
       <section id="game" hidden>
         <header>
           <div id="brand"></div>
           <div id="progress">
-            <div class="label" id="goal"></div>
             <strong id="score"></strong>
             <div id="segments"></div>
           </div>
           <div class="stat" id="safe"></div>
           <div class="stat" id="clock"></div>
         </header>
+        <section id="recycle" hidden></section>
         <div id="guide">
           <div id="mentor">
             <div class="face"></div>
@@ -1466,8 +2059,9 @@ button .good {
     </main>
     <dialog id="panel"><div id="inside"></div></dialog>
     <img hidden id="sprites" src="materials.webp" alt="" />
+    <img hidden id="cycle" src="cycle.webp" alt="" />
     <script>
-      "use strict";(()=>{var he="sevenEmirates:wasteWarriors:best:v1",Y=[["Plastic","\u0628\u0644\u0627\u0633\u062A\u064A\u0643"],["Paper","\u0648\u0631\u0642"],["Metal","\u0645\u0639\u0627\u062F\u0646"],["Glass","\u0632\u062C\u0627\u062C"],["Organics","\u0639\u0636\u0648\u064A"],["Isolate","\u0639\u0632\u0644 \u0622\u0645\u0646"]],W=[[0,"Water bottle","\u0642\u0627\u0631\u0648\u0631\u0629 \u0645\u064A\u0627\u0647","The raised PET mark identifies a plastic bottle. It is empty and clean.","\u0639\u0644\u0627\u0645\u0629 PET \u062A\u0639\u0646\u064A \u0623\u0646 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0628\u0644\u0627\u0633\u062A\u064A\u0643\u064A\u0629. \u0648\u0647\u064A \u0641\u0627\u0631\u063A\u0629 \u0648\u0646\u0638\u064A\u0641\u0629."],[1,"Shipping box","\u0635\u0646\u062F\u0648\u0642 \u0634\u062D\u0646","The wavy layer between two sheets is corrugated cardboard. Keep it dry.","\u0627\u0644\u0637\u0628\u0642\u0629 \u0627\u0644\u0645\u0645\u0648\u062C\u0629 \u0628\u064A\u0646 \u0648\u0631\u0642\u062A\u064A\u0646 \u0645\u0646 \u0627\u0644\u0643\u0631\u062A\u0648\u0646. \u062D\u0627\u0641\u0638\u064A \u0639\u0644\u064A\u0647 \u062C\u0627\u0641\u0627\u064B."],[2,"Drink can","\u0639\u0644\u0628\u0629 \u0645\u0634\u0631\u0648\u0628","This lightweight can is aluminium. A dent does not stop it from being recycled.","\u0647\u0630\u0647 \u0627\u0644\u0639\u0644\u0628\u0629 \u0627\u0644\u062E\u0641\u064A\u0641\u0629 \u0645\u0646 \u0627\u0644\u0623\u0644\u0645\u0646\u064A\u0648\u0645. \u064A\u0645\u0643\u0646 \u062A\u062F\u0648\u064A\u0631\u0647\u0627 \u062D\u062A\u0649 \u0644\u0648 \u0627\u0646\u0628\u0639\u062C\u062A."],[3,"Juice bottle","\u0632\u062C\u0627\u062C\u0629 \u0639\u0635\u064A\u0631","The thick green base is glass. The bottle is empty and unbroken.","\u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u062E\u0636\u0631\u0627\u0621 \u0627\u0644\u0633\u0645\u064A\u0643\u0629 \u0645\u0646 \u0627\u0644\u0632\u062C\u0627\u062C. \u0627\u0644\u0632\u062C\u0627\u062C\u0629 \u0641\u0627\u0631\u063A\u0629 \u0648\u0633\u0644\u064A\u0645\u0629."],[4,"Banana peel","\u0642\u0634\u0631\u0629 \u0645\u0648\u0632","This fruit peel can break down into compost for plants.","\u062A\u062A\u062D\u0644\u0644 \u0642\u0634\u0631\u0629 \u0627\u0644\u0641\u0627\u0643\u0647\u0629 \u0648\u062A\u062A\u062D\u0648\u0644 \u0625\u0644\u0649 \u0633\u0645\u0627\u062F \u0644\u0644\u0646\u0628\u0627\u062A\u0627\u062A."],[5,"Used batteries","\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0645\u0633\u062A\u0639\u0645\u0644\u0629","These cells can leak or short out. Keep them away from the compactor.","\u0642\u062F \u062A\u062A\u0633\u0631\u0628 \u0645\u0648\u0627\u062F \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0623\u0648 \u064A\u062D\u062F\u062B \u062A\u0645\u0627\u0633 \u0643\u0647\u0631\u0628\u0627\u0626\u064A. \u0623\u0628\u0642\u064A\u0647\u0627 \u0628\u0639\u064A\u062F\u0629 \u0639\u0646 \u0627\u0644\u0645\u0643\u0628\u0633."],[1,"Newspapers","\u0635\u062D\u0641","Dry newsprint can be pulped to make fresh paper. The line removes the string.","\u064A\u0645\u0643\u0646 \u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0635\u062D\u0641 \u0627\u0644\u062C\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u062C\u064A\u0646\u0629 \u0648\u0631\u0642. \u064A\u0632\u064A\u0644 \u0627\u0644\u062E\u0637 \u0627\u0644\u062E\u064A\u0637."],[0,"Detergent jug","\u0639\u0628\u0648\u0629 \u0645\u0646\u0638\u0641","This empty rinsed container is marked HDPE, a rigid plastic.","\u0627\u0644\u0639\u0628\u0648\u0629 \u0641\u0627\u0631\u063A\u0629 \u0648\u0645\u063A\u0633\u0648\u0644\u0629. \u0639\u0644\u0627\u0645\u0629 HDPE \u062A\u062F\u0644 \u0639\u0644\u0649 \u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0635\u0644\u0628."],[3,"Jam jar","\u0645\u0631\u0637\u0628\u0627\u0646 \u0645\u0631\u0628\u0649","This is clean, thick container glass. The metal lid has been removed.","\u0647\u0630\u0627 \u0627\u0644\u0645\u0631\u0637\u0628\u0627\u0646 \u0645\u0646 \u0632\u062C\u0627\u062C \u0627\u0644\u0639\u0628\u0648\u0627\u062A \u0627\u0644\u0646\u0638\u064A\u0641. \u0623\u0632\u064A\u0644 \u063A\u0637\u0627\u0624\u0647 \u0627\u0644\u0645\u0639\u062F\u0646\u064A."],[2,"Food tin","\u0639\u0644\u0628\u0629 \u0637\u0639\u0627\u0645","The magnet detects steel. The tin is empty and free of food.","\u0643\u0634\u0641 \u0627\u0644\u0645\u063A\u0646\u0627\u0637\u064A\u0633 \u0648\u062C\u0648\u062F \u0627\u0644\u0641\u0648\u0644\u0627\u0630. \u0627\u0644\u0639\u0644\u0628\u0629 \u0641\u0627\u0631\u063A\u0629 \u0648\u0646\u0638\u064A\u0641\u0629."],[4,"Apple core","\u0628\u0642\u0627\u064A\u0627 \u062A\u0641\u0627\u062D\u0629","Fruit scraps decompose into compost. Keep them away from dry paper.","\u062A\u062A\u062D\u0648\u0644 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0641\u0627\u0643\u0647\u0629 \u0625\u0644\u0649 \u0633\u0645\u0627\u062F. \u0623\u0628\u0639\u062F\u064A\u0647\u0627 \u0639\u0646 \u0627\u0644\u0648\u0631\u0642 \u0627\u0644\u062C\u0627\u0641."],[5,"Broken phone","\u0647\u0627\u062A\u0641 \u0645\u0643\u0633\u0648\u0631","The phone contains a rechargeable battery. Crushing it can cause a fire.","\u064A\u062D\u062A\u0648\u064A \u0627\u0644\u0647\u0627\u062A\u0641 \u0639\u0644\u0649 \u0628\u0637\u0627\u0631\u064A\u0629 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0634\u062D\u0646. \u0642\u062F \u064A\u0624\u062F\u064A \u0633\u062D\u0642\u0647 \u0625\u0644\u0649 \u062D\u0631\u064A\u0642."],[1,"Pizza box","\u0639\u0644\u0628\u0629 \u0628\u064A\u062A\u0632\u0627","Oil and food cover the base. This line only accepts the clean, dry lid as cardboard.","\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0639\u0644\u0628\u0629 \u0645\u0644\u0648\u062B\u0629 \u0628\u0627\u0644\u0632\u064A\u062A \u0648\u0627\u0644\u0637\u0639\u0627\u0645. \u064A\u0642\u0628\u0644 \u0647\u0630\u0627 \u0627\u0644\u062E\u0637 \u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0643\u0631\u062A\u0648\u0646\u064A \u0627\u0644\u062C\u0627\u0641 \u0627\u0644\u0646\u0638\u064A\u0641 \u0641\u0642\u0637."],[2,"Lime soda can","\u0639\u0644\u0628\u0629 \u0635\u0648\u062F\u0627","Under the bright paint is aluminium, a recyclable metal.","\u062A\u062D\u062A \u0627\u0644\u0637\u0644\u0627\u0621 \u064A\u0648\u062C\u062F \u0623\u0644\u0645\u0646\u064A\u0648\u0645 \u0642\u0627\u0628\u0644 \u0644\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u062F\u0648\u064A\u0631."],[1,"Crumpled sheet","\u0648\u0631\u0642\u0629 \u0645\u062C\u0639\u062F\u0629","Clean paper fibres can be reused even if the sheet is crumpled.","\u064A\u0645\u0643\u0646 \u0625\u0639\u0627\u062F\u0629 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0623\u0644\u064A\u0627\u0641 \u0627\u0644\u0648\u0631\u0642 \u0627\u0644\u0646\u0638\u064A\u0641 \u062D\u062A\u0649 \u0644\u0648 \u0643\u0627\u0646 \u0645\u062C\u0639\u062F\u0627\u064B."],[4,"Orange peel","\u0642\u0634\u0631 \u0628\u0631\u062A\u0642\u0627\u0644","The rind is a food scrap. This facility composts citrus peels.","\u0627\u0644\u0642\u0634\u0631\u0629 \u0645\u0646 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645. \u064A\u062D\u0648\u0644 \u0647\u0630\u0627 \u0627\u0644\u0645\u0631\u0643\u0632 \u0642\u0634\u0648\u0631 \u0627\u0644\u062D\u0645\u0636\u064A\u0627\u062A \u0625\u0644\u0649 \u0633\u0645\u0627\u062F."]],_={5:[["Crush with cans","\u0627\u0644\u0633\u062D\u0642 \u0645\u0639 \u0627\u0644\u0639\u0644\u0628"],["Use the battery collection unit","\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u062D\u062F\u0629 \u062C\u0645\u0639 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A"]],11:[["Send intact to an e-waste specialist","\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0647\u0627\u062A\u0641 \u0643\u0627\u0645\u0644\u0627\u064B \u0644\u0645\u062E\u062A\u0635 \u0628\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A"],["Remove the battery by hand","\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u064A\u062F\u0648\u064A\u0627\u064B"]],12:[["Recycle the whole box","\u062A\u062F\u0648\u064A\u0631 \u0627\u0644\u0639\u0644\u0628\u0629 \u0643\u0627\u0645\u0644\u0629"],["Separate the clean lid","\u0641\u0635\u0644 \u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641"]]},dt={5:1,11:0,12:1},G=[["Plastic pellets","\u062D\u0628\u064A\u0628\u0627\u062A \u0628\u0644\u0627\u0633\u062A\u064A\u0643","Sorted plastic is washed, shredded and remelted into pellets.","\u064A\u064F\u063A\u0633\u0644 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0648\u064A\u064F\u0641\u0631\u0645 \u0648\u064A\u064F\u0635\u0647\u0631 \u0644\u062A\u0634\u0643\u064A\u0644 \u062D\u0628\u064A\u0628\u0627\u062A."],["New cartons","\u0635\u0646\u0627\u062F\u064A\u0642 \u062C\u062F\u064A\u062F\u0629","Clean fibres are pulped, pressed and dried to form new board.","\u062A\u064F\u0639\u062C\u0646 \u0627\u0644\u0623\u0644\u064A\u0627\u0641 \u0627\u0644\u0646\u0638\u064A\u0641\u0629 \u0648\u062A\u064F\u0636\u063A\u0637 \u0648\u062A\u064F\u062C\u0641\u0641 \u0644\u062A\u0643\u0648\u064A\u0646 \u0643\u0631\u062A\u0648\u0646 \u062C\u062F\u064A\u062F."],["Metal sheets","\u0635\u0641\u0627\u0626\u062D \u0645\u0639\u062F\u0646\u064A\u0629","The plant separates metals by type before melting and rolling them into sheets.","\u062A\u064F\u0641\u0635\u0644 \u0627\u0644\u0645\u0639\u0627\u062F\u0646 \u062D\u0633\u0628 \u0627\u0644\u0646\u0648\u0639 \u062B\u0645 \u062A\u064F\u0635\u0647\u0631 \u0648\u062A\u064F\u062F\u0631\u0641\u0644 \u0644\u062A\u0643\u0648\u064A\u0646 \u0635\u0641\u0627\u0626\u062D."],["Glass jars","\u0645\u0631\u0637\u0628\u0627\u0646\u0627\u062A \u0632\u062C\u0627\u062C\u064A\u0629","Sorted container glass is crushed and melted to form new jars.","\u064A\u064F\u0633\u062D\u0642 \u0632\u062C\u0627\u062C \u0627\u0644\u0639\u0628\u0648\u0627\u062A \u0628\u0639\u062F \u0641\u0631\u0632\u0647 \u0648\u064A\u064F\u0635\u0647\u0631 \u0644\u0635\u0646\u0639 \u0645\u0631\u0637\u0628\u0627\u0646\u0627\u062A \u062C\u062F\u064A\u062F\u0629."],["Compost","\u0633\u0645\u0627\u062F \u0639\u0636\u0648\u064A","Microbes break down food scraps over weeks to create compost.","\u062A\u062D\u0644\u0644 \u0627\u0644\u0643\u0627\u0626\u0646\u0627\u062A \u0627\u0644\u062F\u0642\u064A\u0642\u0629 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645 \u062E\u0644\u0627\u0644 \u0623\u0633\u0627\u0628\u064A\u0639 \u0644\u0625\u0646\u062A\u0627\u062C \u0627\u0644\u0633\u0645\u0627\u062F."]];function V(e,s=Math.random){let t=e.slice();for(let o=t.length-1;o>0;o--){let c=Math.floor(s()*(o+1));[t[o],t[c]]=[t[c],t[o]]}return t}function We(e=!1,s=Math.random){let t=[0,...V([1,2,4,3],s),...V([5,6,7,8,12],s),...V([9,10,11,...V([13,14,15],s).slice(0,2)],s)];return{priority:V([0,1,2,3,4],s),practice:e,deck:t,time:105,pos:0,counts:[0,0,0,0,0,0],missed:[],slips:0,cleared:!1,streak:0,phase:"feed",stage:0,product:null}}var E=e=>e.deck[e.pos],Z=e=>W[E(e)]?.[0],Q=e=>e.pos-e.missed.length;function He(e,s){e.practice||e.phase!=="ready"||(e.time=Math.max(0,e.time-s),e.time===0&&(e.phase="expired"))}function Pe(e){e.phase==="ready"&&(e.phase="scan")}function De(e,s){if(!(e.phase!=="report"||!_[E(e)]||e.cleared))return dt[E(e)]!==s?(e.slips++,!1):(e.cleared=!0,!0)}function Ne(e,s){if(!(e.phase!=="ready"||!Number.isInteger(s)||!Y[s])){if(_[E(e)]&&!e.cleared){Pe(e);return}if(s===Z(e)){e.phase="lift";return}if(e.streak=0,Z(e)===5||s===5){e.slips++,e.phase="interlock";return}e.phase="reject"}}function Ke(e){if(!["reject","lift"].includes(e.phase))return;let s=e.phase==="reject";s?e.missed.push(E(e)):(e.counts[Z(e)]++,e.streak++),e.pos++,e.cleared=!1,e.phase=s?"review":Le(e)}function Le(e){return e.pos<15?"feed":Q(e)<12||e.counts[5]!==2?"short":(e.product=e.priority.find(s=>e.counts[s]>=2),"process")}function Oe(e){e.phase==="press"&&(e.phase="won")}function Ve(e){return e.phase==="won"?1+ +!e.missed.length+ +!e.slips:0}var Ye=[[24,39,289,291],[318,38,310,292],[635,44,308,280],[961,28,282,301],[6,336,307,287],[320,368,307,240],[630,341,311,274],[984,333,261,295],[40,635,241,291],[355,633,238,292],[643,624,240,301],[946,634,281,307],[6,951,309,292],[371,939,195,303],[632,952,288,287],[949,955,288,287]],je=e=>Math.min(1,Math.max(0,e)),H=e=>je(e)**2*(3-2*je(e)),Re=Math.PI*2;function ue(e,s,t,o,c,w=!1){let[r,k,P,j]=Ye[s],T=c/Math.max(P,j);if(e.save(),e.translate(t,o),w&&s===12){e.rotate(-.09);for(let M=0;M<4;M++)e.fillStyle=["#6c421b","#d59447","#7e491b","#e2ad69"][M],e.fillRect(-c*.48,-c*.3-M*c*.03,c*.96,c*.62);e.strokeStyle="#ba793c",e.lineWidth=2,e.strokeRect(-c*.43,-c*.34,c*.86,c*.51)}else e.drawImage(document.getElementById("sprites"),r,k,P,j,-P*T/2,-j*T/2,P*T,j*T);e.restore()}function Ge(e){let s=e("machine"),t=s.getContext("2d"),o,c,w,r,k,P,j;function T(l,h,i,m,u,p=!0){let b=t.createLinearGradient(l,h,p?l:l+i,p?h+m:h);return u.forEach((I,R)=>b.addColorStop(R/(u.length-1),I)),b}let M=["#24363c","#92a8b0","#e8f3ef","#75898f","#26363c"],B=["#59777b","#354d52","#22363d","#14242c"],ce=["#fff7ac","#ffca4d","#e68419","#9a490b"];function f(l,h,i,m,u,p=0,b=null,I=1){t.beginPath(),t.roundRect(l,h,i,m,p),t.fillStyle=Array.isArray(u)?T(l,h,i,m,u):u,t.fill(),b&&(t.strokeStyle=b,t.lineWidth=I,t.stroke())}function we(l,h,i,m){t.beginPath(),t.arc(l,h,i,0,Re),t.fillStyle=m,t.fill()}function le(l,h,i){we(l,h,i*1.3,"#111d22"),we(l,h,i,T(l,h-i,0,i*2,M)),we(l,h,i*.44,"#324047")}function tt(l){let h=k+r*.255,i=c-h;f(0,h-r*.35,o,i+r*.35,["#0c1a20","#374c51","#09171d"]),f(0,h-r*.39,o,r*.07,M),f(0,h-r*.32,o,r*.11,B),f(0,h-r*.23,o,i*.6,["#14252b","#41565c","#2b4048","#0e1d26"]);let m=r*.43;for(let p=l%m-m*2;p<o+m;p+=m){let b=p+(o/2-p)*.055;t.beginPath(),t.moveTo(b,h-r*.22),t.lineTo(p,h+i*.29),t.strokeStyle="#112128",t.lineWidth=4,t.stroke(),t.strokeStyle="#72888f",t.lineWidth=1.1,t.stroke()}for(let p=0;p<16;p++)f(0,h-r*.19+p*(i*.29+r*.19)/16,o,.7,"#b4dce511");let u=h+i*.27;f(0,u,o,c-u,B),f(0,u,o,i*.09,M),f(0,u+i*.1,o,i*.055,ce);for(let p=0;p<o+r;p+=r*1.85){f(p+2,u+i*.2,r*1.85-4,i*.43,B,4,"#0a1b21"),le(p+r*.12,u+i*.41,i*.07);for(let b=0;b<4;b++)f(p+r*(.29+b*.1),u+i*.29,r*.05,i*.23,"#10242a",2);f(p+r*1.15,u+i*.353,r*.46,i*.09,"#092226",3),f(p+r*1.17,u+i*.36,r*.41,i*.05,"#8eedce",3)}}function at(l,h,i,m,u){let p=r/135,b=h-76*p;t.save(),t.translate(l,0),t.shadowColor="#0210148f",t.shadowBlur=7,t.shadowOffsetY=4;let I=(y,z,de,pe,ke)=>f(y*p,z,de*p,pe,T(y*p,z,de*p,pe,ke,!1),2),R=Math.max(13,b-11*p);I(-16,0,32,R,B),I(-10,0,20,R,M),I(-24,0,48,Math.max(R*.4,13),B),f(-50*p,0,100*p,23*p,ce,4,"#522e14",1.5),t.shadowColor="transparent",t.shadowOffsetY=0;for(let y of[-1,1])le(y*39*p,11*p,5*p);t.translate(0,b),t.scale(p,p),f(-25,-38,50,32,T(-25,-40,50,0,B,!1),6),f(-28,-32,56,5,M,2);for(let y=0;y<3;y++)f(-31,-21+y*5,62,4,"#122630",2);for(let y of[-1,1]){t.save(),t.scale(y,1),t.translate(28,0),t.rotate(-i*.32),f(0,-8,49,17,B,6,"#0a1c23",2),f(9,-6,35,9,M,3),t.translate(43,0),t.rotate(i*.1+.05+(1-i)*(1-u)*.88),f(-9,-8,18,92,T(-9,0,18,0,ce,!1),8,"#593716",2),f(-7,10,5,47,"#ffe6a488",3),f(-14,59,13,34,"#13252b",4,"#53686b",2);for(let z=0;z<5;z++)f(-16,63+z*6,7,2,"#839294",1);le(0,0,7),t.restore()}f(-48,-15,96,32,ce,9,"#623514",2),f(-34,-10,68,21,B,5,"#765029",1);for(let y=-2;y<=2;y++)f(y*10-3,-5,6,11,m?"#96ffe1":"#ffcf77",2);for(let y of[-1,1])le(y*41,1,4);t.restore()}function st(){let l=e("line").getBoundingClientRect();if(!l.width||!l.height)return;o=l.width,c=l.height,w=e("game").getBoundingClientRect().bottom-l.top;let h=Math.min(devicePixelRatio,2);s.width=Math.round(o*h),s.height=Math.round(w*h),s.style.height=w+"px",t.setTransform(h,0,0,h,0,0),r=Math.min(c*.33,o*.225,182),k=c*.75-r*.31,P=Math.min(o*.31,Math.max(r*1.65,o*.206)),j=[...e("bins").children].map(i=>{let m=i.getBoundingClientRect();return[m.left-l.left+m.width/2,m.top-l.top+10]}),Object.assign(e("grab").style,{left:o/2-r*.69+"px",top:k-r*.67+"px",width:r*1.38+"px",height:r*1.34+"px"})}function nt(l,h){if(!o)return;t.clearRect(0,0,o,w);let i=o/2,m=l.phase,u=l.stage,p=m==="feed",b=m==="lift",I=m==="reject",R=p?H(u):m==="review"?0:1,y=j[l.bin]||[i,c],z=b?H((u-.14)/.115)-H((u-.72)/.09):0,de=b?H(u/.16)-H((u-.26)/.18):0,pe=b?H((u-.35)/.37)-H((u-.81)/.19):0,ke=b?je((u-.77)/.2)**2:0,Be=Math.max(r*.85,c*.32),Me=Be+(k-Be)*de,ze=i+(y[0]-i)*pe,ot=b?u>.72?y[0]:ze:i-P*(1-R)+(I?o*.65*H(u):0),rt=b&&u>.17?Me+(y[1]+r*.6-Me)*ke:k+r*.07*(1-R),xe=r/135,it=(l.pos+R)*P;tt(it),f(0,0,o,11*xe,M);for(let O=Math.min(l.deck.length-1,l.pos+5);O>=l.pos;O--){let S=O===l.pos,Se=S?ot:i-(O-l.pos+1-R)*P;if(Se<-r)continue;if(t.save(),S&&b&&u>.73&&(t.beginPath(),t.rect(0,0,o,y[1]),t.clip()),!S||!b||u<.38){let Ce=t.createRadialGradient(0,0,0,0,0,1);Ce.addColorStop(0,"#000b"),Ce.addColorStop(1,"#0000"),t.save(),t.translate(Se,k+r*.43),t.scale(r*.6,r*.105),t.fillStyle=Ce,t.fillRect(-1,-1,2,2),t.restore()}S||(t.filter="brightness(79%)"),t.shadowColor="#06171dad",t.shadowBlur=9,t.shadowOffsetY=6;let lt=S?r*(.86+R*.14):r*.86;ue(t,l.deck[O],Se,S?rt:k+r*.07,lt,S&&l.cleared),t.restore()}if(["ready","scan"].includes(m)){t.save(),t.translate(i,k),t.scale(xe,xe);let O=m==="scan"?"#73ffdd":"#ffe29b";t.shadowBlur=9,t.shadowColor="#133f38",t.strokeStyle=O,t.lineWidth=4,t.lineCap="round";for(let S=0;S<4;S++)t.beginPath(),t.moveTo(60,83),t.lineTo(83,83),t.lineTo(83,60),t.stroke(),t.rotate(Re/4);if(m==="scan"){let S=-80+160*(.5-.5*Math.cos(u*Re));f(-83,S-36,166,36,["#6cf9de00","#74ffdf96"]),f(-83,S,166,3,"#e4fff9")}t.restore()}let Te=Ye[l.deck[l.pos]],ct=Te?Math.min(1,Te[2]/Te[3]):1;at(ze,Me,1-z,b||m==="scan",ct),h&&(t.save(),t.setLineDash([6,8]),t.strokeStyle="#ffe19e",t.lineWidth=3,t.beginPath(),t.moveTo(i,k),t.lineTo(h.x,h.y),t.stroke(),t.globalAlpha=.88,ue(t,l.deck[l.pos],h.x,h.y-r*.34,r*.7,l.cleared),t.restore())}return{resize:st,draw:nt}}var pt={recycle:"M9 6l2-3a2 2 0 013 0l3.2 5.5m-5-1 5.5 1.7L19 4M20 12l2 3a2 2 0 01-2 3h-7m3-4-4 4 4 4M8 18H4a2 2 0 01-2-3l4-7m1.5 5.5L6 8l-5 1.5",arrow:"M3 12h17m-7-7 7 7-7 7",time:"M22 12a10 10 0 11-20 0 10 10 0 0120 0M12 6v6l4 2",shield:"M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6",scan:"M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M1 12h22M8 8h8M8 16h8",pause:"M7 5h3v14H7zM15 5h3v14h-3z",sound:"M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12",mute:"M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5",fast:"m3 6 6 6-6 6M12 6l6 6-6 6",streak:"M14 2 4 14h7l-1 8 10-13h-7z",0:"M10 2h4v4l3 4v10q0 2-2 2H9q-2 0-2-2V10l3-4zM9 5h6M7 11h10M7 17h10",1:"M5 21V3h10l4 4v14zM14 3v5h5m-10 4h6m-6 4h6",2:"M6 4q6-3 12 0v2l-1 1 1 2v8l-1 1 1 2q-6 3-12 0v-2l1-1-1-1V9l1-2-1-1zM6 5q6 2 12 0M7 18q5 2 10 0M10 13l4-3m-4 6 4-3",3:"M5 8l2-2V3h10v3l2 2v12q0 2-2 2H7q-2 0-2-2zM7 6h10m-9 4v8",4:"M3 21 16 8M6 18C1 6 16 6 21 2c0 8-1 21-15 16Z",5:"M10 4a2.3 2.3 0 014 0l8 14a2 2 0 01-2 3H4a2 2 0 01-2-3zM12 9v5m0 3v.2"},x=e=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+pt[e]+'"/></svg>';var d=e=>document.getElementById(e),g=(e,s)=>d(e).innerHTML=s,ee=(e,s)=>d(e).hidden=!s,N=!1,a,te=!1,A,ae=!1,re=!1,ne=null,D=null,q=!1,F=!1,se=0,n=(e,s)=>N?s:e,C=(e,s=0)=>e[s+Number(N)],Fe=location.pathname.endsWith("/sharjah-waste-warriors/index.html")||location.pathname.endsWith("/sharjah-waste-warriors/")?"../uae-eco-missions/index.html":"",Ue=Ge(d),v=d("panel"),ut=["#87cafd","#ffcf7d","#cedce7","#75e6d6","#bae482","#ff9980"],Xe=e=>String(e).padStart(2,"0");function Je(){if(!(te||!window.AudioContext))try{A??(A=new AudioContext),A.state==="suspended"&&A.resume().catch(()=>{})}catch{}}function L(e){if(!A||te||A.state!=="running")return;let s=A.currentTime,t=A.createOscillator(),o=A.createGain(),[c,w,r,k]={grip:[96,63,.05,.14],scan:[620,1320,.025,.25],drop:[180,70,.05,.16],warn:[235,133,.035,.28],ok:[535,884,.038,.16],switch:[420,120,.03,.08]}[e];t.type=e==="warn"?"triangle":"sine",t.frequency.setValueAtTime(c,s),t.frequency.exponentialRampToValueAtTime(w,s+k),o.gain.setValueAtTime(0,s),o.gain.linearRampToValueAtTime(r,s+.014),o.gain.exponentialRampToValueAtTime(1e-4,s+k),t.connect(o).connect(A.destination),t.start(),t.stop(s+k)}function ft(){try{return[1,2,3].includes(+localStorage.getItem(he))?+localStorage.getItem(he):0}catch{return 0}}function Ze(){document.documentElement.lang=N?"ar":"en",document.documentElement.dir=N?"rtl":"ltr",g("lang",n("\u0639\u0631\u0628\u064A","EN")),d("lang").ariaLabel=n("\u0627\u0644\u0639\u0631\u0628\u064A\u0629","English"),g("pause",x("pause")),d("pause").ariaLabel=n("Pause and help","\u0625\u064A\u0642\u0627\u0641 \u0645\u0624\u0642\u062A \u0648\u0645\u0633\u0627\u0639\u062F\u0629"),_e();let e=n("Sharjah \xB7 Mission 03","\u0627\u0644\u0634\u0627\u0631\u0642\u0629 \xB7 \u0627\u0644\u0645\u0647\u0645\u0629 \u0660\u0663"),s=n("Waste Warriors","\u0623\u0628\u0637\u0627\u0644 \u0627\u0644\u062A\u062F\u0648\u064A\u0631");document.title=s+" \xB7 "+e,g("region",x("recycle")+e),g("title",n("Waste <span>Warriors</span>","\u0623\u0628\u0637\u0627\u0644 <span>\u0627\u0644\u062A\u062F\u0648\u064A\u0631</span>")),g("subtitle",n("The race to zero waste","\u0627\u0644\u0633\u0628\u0627\u0642 \u0646\u062D\u0648 \u0635\u0641\u0631 \u0646\u0641\u0627\u064A\u0627\u062A")),g("story",n("You\u2019re Noora, the engineer running Sharjah\u2019s sorting line. Keep at least <b>12 of 15 items</b> out of landfill in <b>1 min 45 sec</b>.","\u0623\u0646\u062A\u0650 \u0646\u0648\u0631\u0629\u060C \u0645\u0647\u0646\u062F\u0633\u0629 \u062E\u0637 \u0627\u0644\u0641\u0631\u0632 \u0641\u064A \u0627\u0644\u0634\u0627\u0631\u0642\u0629. \u0623\u0646\u0642\u0630\u064A <b>\u0661\u0662 \u0642\u0637\u0639\u0629 \u0645\u0646 \u0623\u0635\u0644 \u0661\u0665</b> \u0645\u0646 \u0627\u0644\u0645\u0643\u0628 \u062E\u0644\u0627\u0644 <b>\u062F\u0642\u064A\u0642\u0629 \u0648\u0664\u0665 \u062B\u0627\u0646\u064A\u0629</b>.")),g("steps",[["scan",n("Scan the item under the claw for clues.","\u0627\u0641\u062D\u0635\u064A \u0627\u0644\u0642\u0637\u0639\u0629 \u062A\u062D\u062A \u0627\u0644\u0645\u0644\u0642\u0637 \u0644\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u0623\u062F\u0644\u0629.")],["shield",n("Choose its bin. Isolate both batteries and electronics.","\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u062D\u0627\u0648\u064A\u0629. \u0627\u0639\u0632\u0644\u064A \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A.")],["recycle",n("Turn recovered materials into a new product.","\u062D\u0648\u0651\u0644\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0631\u062F\u0629 \u0625\u0644\u0649 \u0645\u0646\u062A\u062C \u062C\u062F\u064A\u062F.")]].map(([t,o])=>'<div class="step">'+x(t)+o+"</div>").join("")),g("start",n("Start shift","\u0627\u0628\u062F\u0626\u064A \u0627\u0644\u0648\u0631\u062F\u064A\u0629")+x("arrow")),g("practice",n("Untimed practice","\u062A\u062F\u0631\u064A\u0628 \u062F\u0648\u0646 \u0648\u0642\u062A \u0645\u062D\u062F\u062F")),g("brand",x("recycle")+"<div><small>"+e+"</small><b>"+s+"</b></div>"),g("goal",n("Goal "+12,"\u0627\u0644\u0647\u062F\u0641 \u0661\u0662")),g("speaker",n("Noora","\u0646\u0648\u0631\u0629")),g("bins",Y.map((t,o)=>'<button class="bin" style="--tint:'+ut[o]+'" data-bin="'+o+'" aria-keyshortcuts="'+(o+1)+'"><kbd>'+(o+1)+"</kbd>"+x(o)+C(t)+"<small></small></button>").join("")),a&&K()}function _e(){g("sound",x(te?"mute":"sound")),d("sound").ariaLabel=n("Sound effects","\u0627\u0644\u0645\u0624\u062B\u0631\u0627\u062A \u0627\u0644\u0635\u0648\u062A\u064A\u0629"),d("sound").setAttribute("aria-pressed",!te)}d("sound").onclick=()=>{te=!te,_e(),Je(),L("switch")};d("lang").onclick=()=>{N=!N,Ze(),ge()};function Qe(){let e=Math.ceil(a.time),s=a.practice?"\u221E":Math.floor(e/60)+":"+Xe(e%60);d("clock").dataset.value!==s+N&&(d("clock").dataset.value=s+N,d("clock").classList.toggle("urgent",!a.practice&&e<=15),g("clock",x("time")+"<div><small>"+(a.practice?n("Practice","\u062A\u062F\u0631\u064A\u0628"):n("Time","\u0627\u0644\u0648\u0642\u062A"))+'</small><strong dir="ltr">'+s+"</strong></div>"))}function K(){F=!0,d("guide").classList.toggle("lifting",a.phase==="lift");let e=a.phase==="ready"&&!re,s=E(a),t=_[s]&&!a.cleared;Qe(),g("score","<bdi>"+Q(a)+" / "+15+"</bdi>"),g("segments",Array.from({length:15},(w,r)=>'<i class="'+(r<Q(a)?"full":"")+'"></i>').join("")),g("safe",x("shield")+"<div><small>"+n("Isolated","\u0645\u0639\u0632\u0648\u0644")+'</small><strong dir="ltr">'+a.counts[5]+" / 2</strong></div>"),g("speed",x("fast")+"<span>"+n("Belt","\u0627\u0644\u0646\u0627\u0642\u0644")+"</span>"+(ae?"2\xD7":"1\xD7")),d("speed").ariaLabel=n("Change belt speed","\u062A\u063A\u064A\u064A\u0631 \u0633\u0631\u0639\u0629 \u0627\u0644\u0646\u0627\u0642\u0644"),d("speed").setAttribute("aria-pressed",ae),g("combo",x("streak")+"<span>"+n("Streak","\u062A\u0648\u0627\u0644\u064D")+"</span> \xD7"+a.streak);let o=s===void 0?n("Load complete","\u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u062F\u0641\u0639\u0629"):s===12&&a.cleared?n("Clean lid","\u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641"):C(W[s],1);g("now","<span><bdi>"+Xe(Math.min(a.pos+1,15))+" / "+15+"</bdi></span>"+o),g("scan",x("scan")+"<div>"+n("Scan","\u0641\u062D\u0635")+"<small>"+n("Inspect item","\u0627\u0641\u062D\u0635\u064A \u0627\u0644\u0642\u0637\u0639\u0629")+"</small></div>"),d("scan").disabled=d("grab").disabled=!e,d("grab").ariaLabel=n("Inspect or drag ","\u0627\u0641\u062D\u0635\u064A \u0623\u0648 \u0627\u0633\u062D\u0628\u064A ")+o;let c=a.phase==="lift"?n("Good catch! Watch the claw.","\u0623\u062D\u0633\u0646\u062A\u0650! \u062A\u0627\u0628\u0639\u064A \u062D\u0631\u0643\u0629 \u0627\u0644\u0645\u0644\u0642\u0637."):a.phase==="reject"?n("Diverted for a second check.","\u062D\u064F\u0648\u0651\u0644\u062A \u0627\u0644\u0642\u0637\u0639\u0629 \u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0641\u0631\u0632."):t?n("Hold the line! Scan this item before sorting.","\u062A\u0648\u0642\u0641\u064A! \u0627\u0641\u062D\u0635\u064A \u0647\u0630\u0647 \u0627\u0644\u0642\u0637\u0639\u0629 \u0642\u0628\u0644 \u0627\u0644\u0641\u0631\u0632."):a.cleared&&Z(a)===5?n("Use Isolate for specialist collection.","\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646 \u0644\u0644\u062C\u0645\u0639 \u0627\u0644\u0645\u062A\u062E\u0635\u0635."):a.pos===0?n("Pick a bin for the bottle under the claw.","\u0627\u062E\u062A\u0627\u0631\u064A \u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u062A\u062D\u062A \u0627\u0644\u0645\u0644\u0642\u0637."):a.pos===1?n("Try dragging the item to its bin.","\u062C\u0631\u0651\u0628\u064A \u0633\u062D\u0628 \u0627\u0644\u0642\u0637\u0639\u0629 \u0625\u0644\u0649 \u062D\u0627\u0648\u064A\u062A\u0647\u0627."):a.pos===2?n("Unsure? Tap Scan for a clue.","\u0644\u0633\u062A\u0650 \u0645\u062A\u0623\u0643\u062F\u0629\u061F \u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0641\u062D\u0635."):a.pos>=10?n("Final batch! Keep the materials clean.","\u0627\u0644\u062F\u0641\u0639\u0629 \u0627\u0644\u0623\u062E\u064A\u0631\u0629! \u062D\u0627\u0641\u0638\u064A \u0639\u0644\u0649 \u0646\u0642\u0627\u0621 \u0627\u0644\u0645\u0648\u0627\u062F."):n("Sort the item in the gold frame.","\u0627\u0641\u0631\u0632\u064A \u0627\u0644\u0642\u0637\u0639\u0629 \u062F\u0627\u062E\u0644 \u0627\u0644\u0625\u0637\u0627\u0631 \u0627\u0644\u0630\u0647\u0628\u064A.");d("tip").textContent=c,[...d("bins").children].forEach((w,r)=>{w.disabled=!e,w.querySelector("small").textContent=a.counts[r]||"",w.classList.toggle("flash",a.phase==="lift"&&a.bin===r),w.ariaLabel=C(Y[r])+" "+a.counts[r]})}function ge(){a&&(Ue.resize(),F=!0)}new ResizeObserver(ge).observe(d("line"));window.addEventListener("resize",ge);function J(){D=ne=null,F=!0,document.querySelector(".selected")?.classList.remove("selected")}function ie(){q=re=!1,v.open&&v.close(),se=0,J()}function ye(e){Je(),ie(),L("switch"),ae=!1,a=We(e),ee("intro",!1),ee("game",!0),ee("pause",!0),d("app").scrollTop=0,K(),ge()}d("start").onclick=()=>ye(!1);d("practice").onclick=()=>ye(!0);d("speed").onclick=()=>{ae=!ae,L("switch"),K()};function Ie(){ie(),a=null,ee("game",!1),ee("pause",!1),ee("intro",!0),d("app").scrollTop=0,d("start").focus({preventScroll:!0})}function U(e,s,t,o,c,w="",r=!1,k=!1){J(),v.setAttribute("aria-labelledby","cardTitle"),g("inside",'<div class="kicker">'+e+"</div>"+(Number.isInteger(c)?'<canvas class="photo" width="320" height="320"></canvas>':"")+w+'<h2 id="cardTitle">'+s+"</h2><p>"+t+'</p><div class="hint" role="status"></div><div class="actions '+(r?"vertical":"")+'">'+o.map(([T,,M=""])=>'<button class="'+M+'">'+T+"</button>").join("")+(k&&Fe?'<a href="'+Fe+'">'+n("Mission hub","\u0627\u0644\u0645\u0647\u0645\u0627\u062A")+"</a>":"")+"</div>");let P=v.querySelector("canvas");P&&ue(P.getContext("2d"),c,160,160,292);let j=v.querySelectorAll("button");j.forEach((T,M)=>T.onclick=o[M][1]),v.open||v.showModal(),v.scrollTop=0,j[0]?.focus({preventScroll:!0})}function $e(){ie(),K()}function Ee(){!a||v.open||(re=!0,q=!1,U(n("Sharjah \xB7 Line paused","\u0627\u0644\u0634\u0627\u0631\u0642\u0629 \xB7 \u062A\u0648\u0642\u0641 \u0627\u0644\u062E\u0637"),n("Your shift","\u0648\u0631\u062F\u064A\u062A\u0643"),n("Recover 12 of 15 items, including both hazards. Tap Scan or press S for clues. Drag the framed item or choose a bin with keys 1\u20136. The belt waits while you decide. Only decision time counts. The speed button changes machine speed.","\u0623\u0646\u0642\u0630\u064A \u0661\u0662 \u0642\u0637\u0639\u0629 \u0645\u0646 \u0661\u0665\u060C \u0628\u0645\u0627 \u0641\u064A\u0647\u0627 \u0627\u0644\u0642\u0637\u0639\u062A\u0627\u0646 \u0627\u0644\u062E\u0637\u0631\u062A\u0627\u0646. \u0627\u0636\u063A\u0637\u064A \u0641\u062D\u0635 \u0623\u0648 \u0645\u0641\u062A\u0627\u062D S. \u0627\u0633\u062D\u0628\u064A \u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u062D\u062F\u062F\u0629 \u0623\u0648 \u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u062D\u0627\u0648\u064A\u0629 \u0628\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0661\u2013\u0666. \u064A\u0646\u062A\u0638\u0631 \u0627\u0644\u0646\u0627\u0642\u0644 \u0642\u0631\u0627\u0631\u0643. \u064A\u064F\u062D\u062A\u0633\u0628 \u0648\u0642\u062A \u0627\u0644\u0642\u0631\u0627\u0631 \u0641\u0642\u0637. \u064A\u063A\u064A\u0651\u0631 \u0632\u0631 \u0627\u0644\u0633\u0631\u0639\u0629 \u062D\u0631\u0643\u0629 \u0627\u0644\u0622\u0644\u0629."),[[n("Resume","\u0645\u062A\u0627\u0628\u0639\u0629"),$e,"gold"],[n("Restart","\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0648\u0631\u062F\u064A\u0629"),()=>ye(a.practice)],[n("Briefing","\u0627\u0644\u062A\u0639\u0644\u064A\u0645\u0627\u062A"),Ie]],null,"",!1,!0))}d("pause").onclick=Ee;function be(){ie(),a.phase="ready",K()}function mt(){let e=E(a),s=_[e]&&!a.cleared,t=s?_[e].map((o,c)=>[C(o),()=>{De(a,c)?(L("ok"),be()):(L("warn"),v.querySelector(".hint").textContent=e===12?n("Oil spoils the paper pulp. Keep only the dry part.","\u0627\u0644\u0632\u064A\u062A \u064A\u0641\u0633\u062F \u0639\u062C\u064A\u0646\u0629 \u0627\u0644\u0648\u0631\u0642. \u0627\u062D\u062A\u0641\u0638\u064A \u0628\u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062C\u0627\u0641 \u0641\u0642\u0637."):n("Keep hazardous items intact and use specialist collection.","\u0627\u062A\u0631\u0643\u064A \u0627\u0644\u0642\u0637\u0639 \u0627\u0644\u062E\u0637\u0631\u0629 \u0633\u0644\u064A\u0645\u0629 \u0648\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u062C\u0645\u0639 \u0627\u0644\u0645\u062A\u062E\u0635\u0635."))}]):[[n("Back to sorting","\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0641\u0631\u0632"),be,"gold"]];U(s?n("Safety check \xB7 Clock paused","\u0641\u062D\u0635 \u0627\u0644\u0633\u0644\u0627\u0645\u0629 \xB7 \u062A\u0648\u0642\u0641 \u0627\u0644\u0648\u0642\u062A"):n("Scanner report \xB7 Clock paused","\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0641\u062D\u0635 \xB7 \u062A\u0648\u0642\u0641 \u0627\u0644\u0648\u0642\u062A"),C(W[e],1),C(W[e],3),t,e,"",!0)}function oe(){v.open||a.phase!=="ready"||(J(),Pe(a),a.stage=0,L("scan"),K())}d("scan").onclick=oe;function ve(e){v.open||a.phase!=="ready"||(J(),a.bin=e,a.stage=0,Ne(a,e),K(),L(a.phase==="lift"?"grip":a.phase==="scan"?"scan":"warn"),a.phase==="interlock"&&U(n("Safety lock","\u0642\u0641\u0644 \u0627\u0644\u0623\u0645\u0627\u0646"),n("Route blocked","\u0627\u0644\u0645\u0633\u0627\u0631 \u0645\u063A\u0644\u0642"),Z(a)===5?n("Batteries and electronics must go to Isolate. The machine stopped before the item reached the crusher.","\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A \u062A\u062D\u062A\u0627\u062C \u0625\u0644\u0649 \u0627\u0644\u0639\u0632\u0644. \u062A\u0648\u0642\u0641\u062A \u0627\u0644\u0622\u0644\u0629 \u0642\u0628\u0644 \u0648\u0635\u0648\u0644 \u0627\u0644\u0642\u0637\u0639\u0629 \u0625\u0644\u0649 \u0627\u0644\u0643\u0633\u0627\u0631\u0629."):n("Reserve Isolate for batteries and electronics. Scan this item to find its material.","\u0627\u0644\u0639\u0632\u0644 \u0644\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A. \u0627\u0641\u062D\u0635\u064A \u0627\u0644\u0642\u0637\u0639\u0629 \u0644\u0645\u0639\u0631\u0641\u0629 \u0645\u0627\u062F\u062A\u0647\u0627."),[[n("Try again","\u062D\u0627\u0648\u0644\u064A \u0645\u062C\u062F\u062F\u0627\u064B"),be,"gold"]],E(a)))}var $=null;d("bins").onpointerdown=e=>{e.isPrimary&&e.pointerType==="touch"&&($=e.target.closest("[data-bin]"))};d("bins").onpointerup=e=>{!e.isPrimary||e.pointerType!=="touch"||($&&Ae(e)===$&&ve(+$.dataset.bin),$=null)};d("bins").onpointercancel=()=>$=null;d("bins").onclick=e=>{let s=e.target.closest("[data-bin]");s&&ve(+s.dataset.bin)};function bt(){let e=a.missed.at(-1);U(n("Removed from this load","\u0627\u0633\u062A\u064F\u0628\u0639\u062F\u062A \u0645\u0646 \u0627\u0644\u062F\u0641\u0639\u0629"),C(W[e],1)+" \xB7 "+C(Y[W[e][0]]),C(W[e],3),[[n("Continue","\u0645\u062A\u0627\u0628\u0639\u0629"),()=>{ie(),a.phase=Le(a),me()},"gold"]],e)}function qe(e){return'<div class="good" style="background-position:'+e%3*50+"% "+(e>=3?100:0)+'%" aria-hidden="true"></div>'}function gt(){let e=a.phase==="won",s=Ve(a);if(e&&!a.practice&&s>ft())try{localStorage.setItem(he,String(s))}catch{}let t=e?qe(5)+'<div class="medal" dir="ltr">'+"\u2605".repeat(s)+"\u2606".repeat(3-s)+"</div>":"",o=e?a.practice?n("Practice complete","\u0627\u0643\u062A\u0645\u0644 \u0627\u0644\u062A\u062F\u0631\u064A\u0628"):n("Sharjah stamp earned","\u062D\u0635\u0644\u062A\u0650 \u0639\u0644\u0649 \u062E\u062A\u0645 \u0627\u0644\u0634\u0627\u0631\u0642\u0629"):n("Shift report","\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0648\u0631\u062F\u064A\u0629"),c=n("Recovered "+Q(a)+" of 15 items \xB7 "+a.counts[5]+" of 2 hazards isolated.","\u0627\u0633\u062A\u0631\u062F\u062F\u062A\u0650 "+Q(a)+" \u0645\u0646 \u0661\u0665 \u0642\u0637\u0639\u0629 \xB7 \u062A\u0645 \u0639\u0632\u0644 "+a.counts[5]+" \u0645\u0646 \u0662."),w=e?C(G[a.product],2)+"<br><br>"+c+"<br>"+n("Stars for completing the shift, recovering all 15, and making every safety and processing choice correctly.","\u0646\u062C\u0648\u0645 \u0644\u0625\u062A\u0645\u0627\u0645 \u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0648\u0627\u0633\u062A\u0631\u062F\u0627\u062F \u0643\u0644 \u0627\u0644\u0642\u0637\u0639 \u0648\u0635\u062D\u0629 \u0642\u0631\u0627\u0631\u0627\u062A \u0627\u0644\u0633\u0644\u0627\u0645\u0629 \u0648\u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629."):c+"<br>"+n("Recover at least 12 and isolate both hazards. Scan whenever you need a clue.","\u0627\u0633\u062A\u0631\u062F\u0651\u064A \u0661\u0662 \u0642\u0637\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0648\u0627\u0639\u0632\u0644\u064A \u0627\u0644\u062E\u0637\u0631\u064A\u0646. \u0627\u0633\u062A\u062E\u062F\u0645\u064A \u0627\u0644\u0641\u062D\u0635 \u0644\u0644\u0645\u0633\u0627\u0639\u062F\u0629."),r=e?n(G[a.product][0]+" created!","\u0623\u062A\u0645\u0645\u062A\u0650 \u0625\u0646\u062A\u0627\u062C "+G[a.product][1]+"!"):a.phase==="expired"?n("Time\u2019s up","\u0627\u0646\u062A\u0647\u0649 \u0627\u0644\u0648\u0642\u062A"):n("Below the target","\u0644\u0645 \u064A\u062A\u062D\u0642\u0642 \u0627\u0644\u0647\u062F\u0641");U(o,r,w,[[n("Play again","\u0627\u0644\u0639\u0628\u064A \u0645\u062C\u062F\u062F\u0627\u064B"),()=>ye(a.practice),"gold"],[n("Briefing","\u0627\u0644\u062A\u0639\u0644\u064A\u0645\u0627\u062A"),Ie]],null,t,!1,!0)}function yt(){let e=a.product,s=V([e,(e+1)%5,(e+3)%5]);U(n("Final task \xB7 Resource recovery","\u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u0644\u0623\u062E\u064A\u0631\u0629 \xB7 \u0627\u0633\u062A\u0631\u062F\u0627\u062F \u0627\u0644\u0645\u0648\u0627\u0631\u062F"),n("Give it a second life","\u0627\u0645\u0646\u062D\u064A\u0647\u0627 \u062D\u064A\u0627\u0629 \u062C\u062F\u064A\u062F\u0629"),n("What can the plant make from the "+a.counts[e]+" items in the "+Y[e][0]+" bin?","\u0645\u0627\u0630\u0627 \u064A\u0645\u0643\u0646 \u0625\u0646\u062A\u0627\u062C\u0647 \u0645\u0646 \u0627\u0644\u0645\u0648\u0627\u062F \u0641\u064A \u062D\u0627\u0648\u064A\u0629 \xAB"+Y[e][1]+"\xBB\u061F"),s.map(t=>[qe(t)+C(G[t]),()=>{if(t!==e){a.slips++,L("warn"),v.querySelector(".hint").textContent=C(G[e],2);return}v.style.setProperty("--progress",0),a.phase="press",a.stage=0,L("ok"),U(n("Processing line","\u062E\u0637 \u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629"),C(G[e]),n("Hold the button to run the recovery cycle. Release to stop and resume.","\u0627\u0636\u063A\u0637\u064A \u0628\u0627\u0633\u062A\u0645\u0631\u0627\u0631 \u0644\u062A\u0634\u063A\u064A\u0644 \u062F\u0648\u0631\u0629 \u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629. \u064A\u0645\u0643\u0646\u0643\u0650 \u0627\u0644\u062A\u0648\u0642\u0641 \u062B\u0645 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629."),[[n("Hold to process","\u0627\u0636\u063A\u0637\u064A \u0644\u0644\u0645\u0639\u0627\u0644\u062C\u0629"),null,"gold"]],null,'<div class="product">'+x(e)+x("arrow")+qe(e)+"</div>");let o=v.querySelector("button");o.id="press",v.querySelector(".product").classList.add("processing"),o.onpointerdown=c=>{c.button!==0||!c.isPrimary||(o.setPointerCapture(c.pointerId),q=!0)},o.addEventListener("touchend",c=>c.preventDefault(),{passive:!1}),o.onpointerup=o.onpointercancel=o.onlostpointercapture=o.onblur=()=>q=!1,o.onkeydown=c=>{[" ","Enter"].includes(c.key)&&(c.preventDefault(),q=!0)},o.onkeyup=()=>q=!1}]),null,'<div class="product">'+x(e)+"</div>",!0)}function me(){a.stage=0,K(),a.phase==="report"&&mt(),a.phase==="review"&&bt(),a.phase==="process"&&yt(),["expired","short","won"].includes(a.phase)&&gt()}v.oncancel=e=>{e.preventDefault(),re?$e():["report","interlock"].includes(a.phase)?be():["expired","short","won"].includes(a.phase)&&Ie()};var X=d("grab");X.onpointerdown=e=>{!a||a.phase!=="ready"||!e.isPrimary||e.button!==0||(D={id:e.pointerId,x:e.clientX,y:e.clientY},X.setPointerCapture(e.pointerId))};function Ae(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-bin]")}X.onpointermove=e=>{if(!D||D.id!==e.pointerId||!ne&&Math.hypot(e.clientX-D.x,e.clientY-D.y)<8)return;let s=d("line").getBoundingClientRect();ne={x:e.clientX-s.left,y:e.clientY-s.top},F=!0,document.querySelector(".selected")?.classList.remove("selected"),Ae(e)?.classList.add("selected")};X.onpointerup=e=>{if(!D||D.id!==e.pointerId)return;let s=Ae(e);ne?s&&ve(+s.dataset.bin):oe(),J()};X.onlostpointercapture=X.onpointercancel=J;X.onclick=e=>{e.detail===0&&oe()};addEventListener("keydown",e=>{e.repeat||!a||v.open||e.altKey||e.ctrlKey||e.metaKey||(e.key==="Escape"||e.key.toLowerCase()==="p"?(e.preventDefault(),Ee()):/^[1-6]$/.test(e.key)?ve(Number(e.key)-1):e.key===" "&&document.activeElement?.tagName!=="BUTTON"?(e.preventDefault(),oe()):e.key.toLowerCase()==="s"&&oe())});addEventListener("blur",()=>{q=!1,J()});document.addEventListener("visibilitychange",()=>{document.hidden&&(q=!1,Ee()),se=0});function et(e){let s=se?Math.max(0,(e-se)/1e3):0;if(se=e,a&&!re&&!document.hidden){if(a.phase==="ready")He(a,s),Qe(),a.phase==="expired"&&(L("warn"),me());else if(a.phase==="press"&&a.stage>=1&&!q)Oe(a),L("ok"),me();else if(a.phase==="press"&&q)a.stage=Math.min(1,a.stage+Math.min(s,.12)/1.9),v.style.setProperty("--progress",a.stage),d("press").textContent=n("Processing ","\u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629 ")+Math.floor(a.stage*100)+"%",a.stage===1&&(d("press").textContent=n("Complete \xB7 Release to finish","\u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u0645\u0639\u0627\u0644\u062C\u0629 \xB7 \u0627\u0631\u0641\u0639\u064A \u0625\u0635\u0628\u0639\u0643 \u0644\u0644\u0625\u0646\u0647\u0627\u0621"));else if(["feed","lift","scan","reject"].includes(a.phase)){let t={feed:.82,lift:1.35,scan:.78,reject:.75}[a.phase];a.stage=Math.min(1,a.stage+Math.min(s,.12)*(ae&&a.phase!=="scan"?2:1)/t),F=!0,a.stage>=1&&(a.phase==="feed"?a.phase="ready":a.phase==="scan"?a.phase="report":(a.phase==="lift"&&L("drop"),Ke(a)),me())}F&&(Ue.draw(a,ne),F=!1)}requestAnimationFrame(et)}Ze();d("practice").disabled=!0;d("sprites").decode().then(()=>{d("start").disabled=d("practice").disabled=!1}).catch(()=>g("story",n("Materials failed to load. Refresh to retry.","\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0645\u0648\u0627\u062F. \u0623\u0639\u064A\u062F\u064A \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0635\u0641\u062D\u0629.")));requestAnimationFrame(et);})();
+      "use strict";(()=>{var me=[0,3,2,14,4,16,12,5,11],Le=7,W=me.length,Wt=105,ge="sevenEmirates:wasteWarriors:best:v2",re=[["Plastic","\u0628\u0644\u0627\u0633\u062A\u064A\u0643"],["Paper","\u0648\u0631\u0642"],["Metal","\u0645\u0639\u0627\u062F\u0646"],["Glass","\u0632\u062C\u0627\u062C"],["Organics","\u0639\u0636\u0648\u064A"],["Isolate","\u0639\u0632\u0644 \u0622\u0645\u0646"]],Q={0:[0,"Plastic bottle","\u0642\u0627\u0631\u0648\u0631\u0629 \u0628\u0644\u0627\u0633\u062A\u064A\u0643\u064A\u0629","The PET mark means plastic. Keep this bottle for Stage 2.","\u0639\u0644\u0627\u0645\u0629 PET \u062A\u062F\u0644 \u0639\u0644\u0649 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643. \u0627\u062D\u062A\u0641\u0638\u064A \u0628\u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0644\u0644\u0645\u0631\u062D\u0644\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629.","This bottle goes in Plastic.","\u0645\u0643\u0627\u0646 \u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0641\u064A \u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643."],3:[3,"Glass bottle","\u0632\u062C\u0627\u062C\u0629","This green bottle has a thick glass base. Choose Glass.","\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0632\u062C\u0627\u062C\u0629 \u0633\u0645\u064A\u0643\u0629 \u0648\u0645\u0635\u0646\u0648\u0639\u0629 \u0645\u0646 \u0627\u0644\u0632\u062C\u0627\u062C. \u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0632\u062C\u0627\u062C.","Glass goes in Glass.","\u0645\u0643\u0627\u0646 \u0627\u0644\u0632\u062C\u0627\u062C\u0629 \u0641\u064A \u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0632\u062C\u0627\u062C."],2:[2,"Metal can","\u0639\u0644\u0628\u0629 \u0645\u0639\u062F\u0646\u064A\u0629","This dented can is aluminium. It can still be recycled.","\u0647\u0630\u0647 \u0627\u0644\u0639\u0644\u0628\u0629 \u0645\u0646 \u0627\u0644\u0623\u0644\u0645\u0646\u064A\u0648\u0645. \u064A\u0645\u0643\u0646 \u062A\u062F\u0648\u064A\u0631\u0647\u0627 \u062D\u062A\u0649 \u0644\u0648 \u0627\u0646\u0628\u0639\u062C\u062A.","The can goes in Metal.","\u0645\u0643\u0627\u0646 \u0627\u0644\u0639\u0644\u0628\u0629 \u0641\u064A \u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0645\u0639\u0627\u062F\u0646."],14:[1,"Clean paper","\u0648\u0631\u0642 \u0646\u0638\u064A\u0641","Clean, dry paper can be turned into new paper.","\u064A\u0645\u0643\u0646 \u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0648\u0631\u0642 \u0627\u0644\u0646\u0638\u064A\u0641 \u0648\u0627\u0644\u062C\u0627\u0641 \u0625\u0644\u0649 \u0648\u0631\u0642 \u062C\u062F\u064A\u062F.","Clean sheets go in Paper.","\u0645\u0643\u0627\u0646 \u0627\u0644\u0648\u0631\u0642 \u0627\u0644\u0646\u0638\u064A\u0641 \u0641\u064A \u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0648\u0631\u0642."],4:[4,"Banana peel","\u0642\u0634\u0631\u0629 \u0645\u0648\u0632","The peel can become compost for plants.","\u064A\u0645\u0643\u0646 \u0623\u0646 \u062A\u062A\u062D\u0648\u0644 \u0627\u0644\u0642\u0634\u0631\u0629 \u0625\u0644\u0649 \u0633\u0645\u0627\u062F \u0644\u0644\u0646\u0628\u0627\u062A\u0627\u062A.","Fruit peels go in Organics.","\u0645\u0643\u0627\u0646 \u0642\u0634\u0648\u0631 \u0627\u0644\u0641\u0627\u0643\u0647\u0629 \u0641\u064A \u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0639\u0636\u0648\u064A\u0629."],16:[0,"Dirty plastic cup","\u0643\u0648\u0628 \u0628\u0644\u0627\u0633\u062A\u064A\u0643\u064A \u0645\u062A\u0633\u062E","Check for food or grease. This plant checks dirty cups on the Plastic line before washing.","\u062A\u062D\u0642\u0642\u064A \u0645\u0646 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645 \u0623\u0648 \u0627\u0644\u062F\u0647\u0648\u0646. \u064A\u0641\u062D\u0635 \u0647\u0630\u0627 \u0627\u0644\u0645\u0631\u0643\u0632 \u0627\u0644\u0623\u0643\u0648\u0627\u0628 \u0627\u0644\u0645\u062A\u0633\u062E\u0629 \u0639\u0644\u0649 \u062E\u0637 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0642\u0628\u0644 \u0627\u0644\u063A\u0633\u0644.","Choose Plastic here. We\u2019ll remove the dirty cup before washing the bottle.","\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0647\u0646\u0627. \u0633\u0646\u0633\u062A\u0628\u0639\u062F \u0627\u0644\u0643\u0648\u0628 \u0627\u0644\u0645\u062A\u0633\u062E \u0642\u0628\u0644 \u063A\u0633\u0644 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629."],12:[1,"Greasy pizza box","\u0639\u0644\u0628\u0629 \u0628\u064A\u062A\u0632\u0627 \u062F\u0647\u0646\u064A\u0629","Check for food or grease. Only the clean lid can be turned into new paper. The greasy base stays out.","\u062A\u062D\u0642\u0642\u064A \u0645\u0646 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645 \u0623\u0648 \u0627\u0644\u062F\u0647\u0648\u0646. \u064A\u0645\u0643\u0646 \u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641 \u0641\u0642\u0637 \u0625\u0644\u0649 \u0648\u0631\u0642 \u062C\u062F\u064A\u062F. \u0627\u0633\u062A\u0628\u0639\u062F\u064A \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u062F\u0647\u0646\u064A\u0629.","Separate the clean lid for Paper. Keep the greasy base out.","\u0627\u0641\u0635\u0644\u064A \u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641 \u0644\u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0648\u0631\u0642 \u0648\u0627\u0633\u062A\u0628\u0639\u062F\u064A \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u062F\u0647\u0646\u064A\u0629."],5:[5,"Batteries","\u0628\u0637\u0627\u0631\u064A\u0627\u062A","Batteries can leak or cause fires. Isolate them for a battery collection service.","\u0642\u062F \u062A\u062A\u0633\u0631\u0628 \u0645\u0648\u0627\u062F \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0623\u0648 \u062A\u0633\u0628\u0628 \u062D\u0631\u064A\u0642\u0627\u064B. \u0627\u0639\u0632\u0644\u064A\u0647\u0627 \u0644\u062A\u0633\u0644\u064A\u0645\u0647\u0627 \u0625\u0644\u0649 \u062C\u0647\u0629 \u062C\u0645\u0639 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A.","Tap Isolate for battery collection. Never crush batteries.","\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646 \u0644\u062C\u0645\u0639 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A. \u0644\u0627 \u062A\u0633\u062D\u0642\u064A\u0647\u0627 \u0623\u0628\u062F\u0627\u064B."],11:[5,"Broken phone","\u0647\u0627\u062A\u0641 \u0645\u0643\u0633\u0648\u0631","The battery is still inside. Send the whole phone to an electronics collection point.","\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0645\u0627 \u0632\u0627\u0644\u062A \u0641\u064A \u0627\u0644\u062F\u0627\u062E\u0644. \u0623\u0631\u0633\u0644\u064A \u0627\u0644\u0647\u0627\u062A\u0641 \u0643\u0627\u0645\u0644\u0627\u064B \u0625\u0644\u0649 \u0646\u0642\u0637\u0629 \u062C\u0645\u0639 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A.","Tap Isolate. Send the phone intact to an electronics specialist.","\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646. \u0623\u0631\u0633\u0644\u064A \u0627\u0644\u0647\u0627\u062A\u0641 \u0643\u0627\u0645\u0644\u0627\u064B \u0625\u0644\u0649 \u0645\u062E\u062A\u0635 \u0628\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A."]};function He(e=!1){return{practice:e,deck:me.slice(),pos:0,phase:"feed",stage:0,elapsed:0,time:Wt,counts:Array(6).fill(0),sorted:[],missed:[],retried:[],streak:0,cleared:!1,second:!1,qualityMisses:0,step:0,batch:[],correctedBottle:!1}}var E=e=>e.deck[e.pos],Oe=e=>Q[E(e)]?.[0],$=e=>e===5||e===11,be=e=>e.sorted.length>=Le&&e.sorted.includes(5)&&e.sorted.includes(11);function ue(e){return e.practice||!be(e)?0:e.phase!=="won"?1:e.sorted.length===W&&e.qualityMisses===0?3:2}var Ve=e=>e.phase==="won"&&ue(e)>=2?ue(e):0;function Ke(e,n){e.second||e.phase!=="ready"||(e.elapsed+=e.practice?n:Math.min(n,e.time),!e.practice&&(e.time=Math.max(0,e.time-n),e.time||(e.phase="expired")))}function je(e){e.phase==="ready"&&(e.phase="scan",e.stage=0)}function Fe(e){let n=E(e);e.streak=0,e.retry=e.practice&&!e.retried.includes(n),e.retry&&e.retried.push(n),e.phase="feedback"}function De(e,n){if(!(e.phase!=="report"||E(e)!==12||e.cleared)){if(!n)return Fe(e);e.cleared=!0,e.phase="ready"}}function Xe(e,n){if(!(e.phase!=="ready"||e.second||!Number.isInteger(n)||!re[n])){if(E(e)===12&&!e.cleared)return je(e);if(e.stage=0,n!==Oe(e))return Fe(e);e.bin=n,e.phase="lift"}}function Ue(e){if(e.phase==="feedback"){if(e.stage=0,e.retry){e.phase="ready";return}$(E(e))?(e.bin=5,e.override=!0,e.phase="lift"):e.phase="reject"}}function Ze(e){if(!["lift","reject"].includes(e.phase))return;let n=E(e);e.phase==="lift"&&!e.override?(e.counts[Oe(e)]++,e.sorted.push(n),e.streak++):e.missed.push(n),e.override=!1,e.cleared=!1,e.retry=!1,e.stage=0,e.pos++,e.phase=e.pos===W?"summary":"feed"}function _e(e,n=Math.random){e.phase!=="summary"||!(be(e)||e.practice)||(e.second=!0,e.batch=[0,17],e.batch.splice(Math.floor(n()*3),0,16),e.phase=e.sorted.includes(0)?"quality":"recover")}function Je(e,n){return e.phase!=="recover"||n!==0?!1:(e.correctedBottle=!0,e.phase="quality",!0)}function Qe(e,n){if(!(e.phase!=="quality"||!e.batch.includes(n)))return n!==16?(e.qualityMisses++,!1):(e.batch=e.batch.filter(t=>t!==16),e.phase="station",!0)}function $e(e){e.phase==="station"&&(e.phase="running",e.stage=0)}function et(e,n){e.phase==="running"&&(e.stage=Math.min(1,e.stage+n/[2.4,2.6,3.4][e.step]),e.stage===1&&(e.stage=0,e.step++,e.phase=e.step===3?"won":"station"))}var tt=[[24,39,289,291],[318,38,310,292],[635,44,308,280],[961,28,282,301],[6,336,307,287],[320,368,307,240],[630,341,311,274],[984,333,261,295],[40,635,241,291],[355,633,238,292],[643,624,240,301],[946,634,281,307],[6,951,309,292],[371,939,195,303],[632,952,288,287],[949,955,288,287],[15,15,605,600],[639,15,607,600],[15,640,605,596],[640,640,598,596]],Be=e=>Math.min(1,Math.max(0,e)),H=e=>Be(e)**2*(3-2*Be(e)),Re=Math.PI*2;function A(e,n,t,s,h,b=!1){let[c,y,T,C]=tt[n],i=h/Math.max(T,C);if(e.save(),e.translate(t,s),b&&n===12){e.rotate(-.09);for(let r=0;r<4;r++)e.fillStyle=["#6c421b","#d59447","#7e491b","#e2ad69"][r],e.fillRect(-h*.48,-h*.3-r*h*.03,h*.96,h*.62);e.strokeStyle="#ba793c",e.lineWidth=2,e.strokeRect(-h*.43,-h*.34,h*.86,h*.51)}else e.drawImage(document.getElementById(n>=16?"cycle":"sprites"),c,y,T,C,-T*i/2,-C*i/2,T*i,C*i);e.restore()}function at(e){let n=e("machine"),t=n.getContext("2d"),s,h,b,c,y,T,C;function i(u,g,f,k,v,m=!0){let w=t.createLinearGradient(u,g,m?u:u+f,m?g+k:g);return v.forEach((Y,B)=>w.addColorStop(B/(v.length-1),Y)),w}let r=["#24363c","#92a8b0","#e8f3ef","#75898f","#26363c"],l=["#59777b","#354d52","#22363d","#14242c"],S=["#fff7ac","#ffca4d","#e68419","#9a490b"];function p(u,g,f,k,v,m=0,w=null,Y=1){t.beginPath(),t.roundRect(u,g,f,k,m),t.fillStyle=Array.isArray(v)?i(u,g,f,k,v):v,t.fill(),w&&(t.strokeStyle=w,t.lineWidth=Y,t.stroke())}function P(u,g,f,k){t.beginPath(),t.arc(u,g,f,0,Re),t.fillStyle=k,t.fill()}function z(u,g,f){P(u,g,f*1.3,"#111d22"),P(u,g,f,i(u,g-f,0,f*2,r)),P(u,g,f*.44,"#324047")}function Se(u){let g=y+c*.255,f=h-g;p(0,g-c*.35,s,f+c*.35,["#0c1a20","#374c51","#09171d"]),p(0,g-c*.39,s,c*.07,r),p(0,g-c*.32,s,c*.11,l),p(0,g-c*.23,s,f*.6,["#14252b","#41565c","#2b4048","#0e1d26"]);let k=c*.43;for(let m=u%k-k*2;m<s+k;m+=k){let w=m+(s/2-m)*.055;t.beginPath(),t.moveTo(w,g-c*.22),t.lineTo(m,g+f*.29),t.strokeStyle="#112128",t.lineWidth=4,t.stroke(),t.strokeStyle="#72888f",t.lineWidth=1.1,t.stroke()}for(let m=0;m<16;m++)p(0,g-c*.19+m*(f*.29+c*.19)/16,s,.7,"#b4dce511");let v=g+f*.27;p(0,v,s,h-v,l),p(0,v,s,f*.09,r),p(0,v+f*.1,s,f*.055,S);for(let m=0;m<s+c;m+=c*1.85){p(m+2,v+f*.2,c*1.85-4,f*.43,l,4,"#0a1b21"),z(m+c*.12,v+f*.41,f*.07);for(let w=0;w<4;w++)p(m+c*(.29+w*.1),v+f*.29,c*.05,f*.23,"#10242a",2);p(m+c*1.15,v+f*.353,c*.46,f*.09,"#092226",3),p(m+c*1.17,v+f*.36,c*.41,f*.05,"#8eedce",3)}}function It(u,g,f,k,v){let m=c/135,w=g-76*m;t.save(),t.translate(u,0),t.shadowColor="#0210148f",t.shadowBlur=7,t.shadowOffsetY=4;let Y=(x,G,he,fe,xe)=>p(x*m,G,he*m,fe,i(x*m,G,he*m,fe,xe,!1),2),B=Math.max(13,w-11*m);Y(-16,0,32,B,l),Y(-10,0,20,B,r),Y(-24,0,48,Math.max(B*.4,13),l),p(-50*m,0,100*m,23*m,S,4,"#522e14",1.5),t.shadowColor="transparent",t.shadowOffsetY=0;for(let x of[-1,1])z(x*39*m,11*m,5*m);t.translate(0,w),t.scale(m,m),p(-25,-38,50,32,i(-25,-40,50,0,l,!1),6),p(-28,-32,56,5,r,2);for(let x=0;x<3;x++)p(-31,-21+x*5,62,4,"#122630",2);for(let x of[-1,1]){t.save(),t.scale(x,1),t.translate(28,0),t.rotate(-f*.32),p(0,-8,49,17,l,6,"#0a1c23",2),p(9,-6,35,9,r,3),t.translate(43,0),t.rotate(f*.1+.05+(1-f)*(1-v)*.88),p(-9,-8,18,92,i(-9,0,18,0,S,!1),8,"#593716",2),p(-7,10,5,47,"#ffe6a488",3),p(-14,59,13,34,"#13252b",4,"#53686b",2);for(let G=0;G<5;G++)p(-16,63+G*6,7,2,"#839294",1);z(0,0,7),t.restore()}p(-48,-15,96,32,S,9,"#623514",2),p(-34,-10,68,21,l,5,"#765029",1);for(let x=-2;x<=2;x++)p(x*10-3,-5,6,11,k?"#96ffe1":"#ffcf77",2);for(let x of[-1,1])z(x*41,1,4);t.restore()}function Lt(){let u=e("line").getBoundingClientRect();if(!u.width||!u.height)return;s=u.width,h=u.height,b=e("game").getBoundingClientRect().bottom-u.top;let g=Math.min(devicePixelRatio,2);n.width=Math.round(s*g),n.height=Math.round(b*g),n.style.height=b+"px",t.setTransform(g,0,0,g,0,0),c=Math.min(h*.33,s*.225,182),y=h*.75-c*.31,T=Math.min(s*.31,Math.max(c*1.65,s*.206)),C=[...e("bins").children].map(f=>{let k=f.getBoundingClientRect();return[k.left-u.left+k.width/2,k.top-u.top+10]}),Object.assign(e("grab").style,{left:s/2-c*.69+"px",top:y-c*.67+"px",width:c*1.38+"px",height:c*1.34+"px"})}function jt(u,g){if(!s)return;t.clearRect(0,0,s,b);let f=s/2,k=u.phase,v=u.stage,m=k==="feed",w=k==="lift",Y=k==="reject",B=m?H(v):k==="review"?0:1,x=C[u.bin]||[f,h],G=w?H((v-.14)/.115)-H((v-.72)/.09):0,he=w?H(v/.16)-H((v-.26)/.18):0,fe=w?H((v-.35)/.37)-H((v-.81)/.19):0,xe=w?Be((v-.77)/.2)**2:0,ze=Math.max(c*.85,h*.32),Te=ze+(y-ze)*he,Ge=f+(x[0]-f)*fe,Rt=w?v>.72?x[0]:Ge:f-T*(1-B)+(Y?s*.65*H(v):0),Bt=w&&v>.17?Te+(x[1]+c*.6-Te)*xe:y+c*.07*(1-B),Ce=c/135,Et=(u.pos+B)*T;Se(Et),p(0,0,s,11*Ce,r);for(let F=Math.min(u.deck.length-1,u.pos+5);F>=u.pos;F--){let R=F===u.pos,qe=R?Rt:f-(F-u.pos+1-B)*T;if(qe<-c)continue;if(t.save(),R&&w&&v>.73&&(t.beginPath(),t.rect(0,0,s,x[1]),t.clip()),!R||!w||v<.38){let Ie=t.createRadialGradient(0,0,0,0,0,1);Ie.addColorStop(0,"#000b"),Ie.addColorStop(1,"#0000"),t.save(),t.translate(qe,y+c*.43),t.scale(c*.6,c*.105),t.fillStyle=Ie,t.fillRect(-1,-1,2,2),t.restore()}R||(t.filter="brightness(79%)"),t.shadowColor="#06171dad",t.shadowBlur=9,t.shadowOffsetY=6;let Yt=R?c*(.86+B*.14):c*.86;A(t,u.deck[F],qe,R?Bt:y+c*.07,Yt,R&&u.cleared),t.restore()}if(["ready","scan"].includes(k)){t.save(),t.translate(f,y),t.scale(Ce,Ce);let F=k==="scan"?"#73ffdd":"#ffe29b";t.shadowBlur=9,t.shadowColor="#133f38",t.strokeStyle=F,t.lineWidth=4,t.lineCap="round";for(let R=0;R<4;R++)t.beginPath(),t.moveTo(60,83),t.lineTo(83,83),t.lineTo(83,60),t.stroke(),t.rotate(Re/4);if(k==="scan"){let R=-80+160*(.5-.5*Math.cos(v*Re));p(-83,R-36,166,36,["#6cf9de00","#74ffdf96"]),p(-83,R,166,3,"#e4fff9")}t.restore()}let Pe=tt[u.deck[u.pos]],At=Pe?Math.min(1,Pe[2]/Pe[3]):1;It(Ge,Te,1-G,w||k==="scan",At),g&&(t.save(),t.setLineDash([6,8]),t.strokeStyle="#ffe19e",t.lineWidth=3,t.beginPath(),t.moveTo(f,y),t.lineTo(g.x,g.y),t.stroke(),t.globalAlpha=.88,A(t,u.deck[u.pos],g.x,g.y-c*.34,c*.7,u.cleared),t.restore())}return{resize:Lt,draw:jt}}var D=e=>Math.max(0,Math.min(e,1));function Ee(e,n,t){let s=e.getContext("2d");n===2&&(t=D(t*3.4/2.5)),s.setTransform(2,0,0,2,0,0);let h=(i,r,l,S,p)=>{let P=s.createLinearGradient(i,r,i+l,r+S);return p.forEach((z,Se)=>P.addColorStop(Se/(p.length-1),z)),P},b=(i,r,l,S,p,P=0)=>{s.beginPath(),s.roundRect(i,r,l,S,P),s.fillStyle=p,s.fill()},c=(i,r,l,S)=>{s.fillStyle=S,s.beginPath(),s.arc(i,r,l,0,Math.PI*2),s.fill()},y=(i,r,l,S,p=3)=>b(i,r,l,S,h(i,r,l<S?l:0,l<S?0:S,["#405861","#cedcd8","#829395","#23343d"]),p),T=(i,r,l,S)=>{let p=s.createRadialGradient(i,r,0,i,r,l);p.addColorStop(0,S),p.addColorStop(1,"#00000000"),b(i-l,r-l,l*2,l*2,p)},C=D(Math.min(t*9,(1-t)*10));b(0,0,640,310,h(0,0,0,310,["#071a23","#163f47","#071d26"]));for(let i=0;i<640;i+=30)b(i,0,1,310,"#e2fafa09");for(let i=0;i<310;i+=30)b(0,i,640,1,"#e2fafa09");T(320,145,250,"#72ded640");for(let i of[28,588]){y(i,-10,24,336);for(let r of[42,241])y(i-6,r,36,22),c(i+12,r+10,5,"#132736");for(let r=0;r<6;r++)b(i+6,195-r*17,12,10,r<6*t?"#a4ffe3":"#304853",2)}if(n===0){for(let i of[195,320,445]){y(i-13,-10,26,44),y(i-30,23,60,15),b(i-25,36,50,8,"#e8ab46",3),s.save(),s.globalAlpha=C;for(let r=0;r<7;r++)s.beginPath(),s.moveTo(i-18+r*6,44),s.lineTo(i+(r-3)*31,265),s.lineWidth=3,s.strokeStyle=h(i,44,0,224,["#c6ffff","#28dfef22"]),s.stroke();s.restore()}A(s,t<.85?0:17,320,166-7*Math.sin(t*22)*C,184),y(100,261,440,19),b(89,279,462,9,"#b57d2b"),s.save(),s.globalAlpha=C;for(let i=0;i<126;i++){let r=(t*4.7+i*.211)%1,l=195+125*(i%3)+Math.sin(i*143)*(18+r*68);c(l,45+r*218,1.6+i%4*.58,"#a2eff2ca")}for(let i=0;i<42;i++)c(126+i*9.3,259-Math.abs(Math.sin(i+32*t))*19,3+i%4,"#c4ffff88");s.restore()}else if(n===1){for(let r of[-1,1])s.save(),s.translate(320,0),s.scale(r,1),s.translate(92,161),s.rotate(.58),y(-10,-163,20,181),b(-7,-161,7,178,"#ffb441"),s.restore();s.save(),s.beginPath(),s.rect(0,0,640,170),s.clip(),A(s,17,320,80+175*D((t-.05)/.68),148),s.restore();let i=D((t-.11)*1.36);for(let r=0;r<44;r++){let l=(t-r*.016-.08)*6.4;l<0||l>1||(s.save(),s.translate(320+Math.cos(r*22)*(24+l*60),167+116*l*l),s.rotate(10*l+r),b(-4,-4,11,7,r%2?"#72e8d7":"#299caa",1),s.restore())}for(let r of[-1,1]){s.save(),s.translate(320+r*43,163),s.rotate(-r*t*9);for(let l=0;l<10;l++)s.rotate(Math.PI/5),y(-8,-46,16,18);c(0,0,37,"#526a72"),c(0,0,31,"#19363f"),c(0,0,23,"#e7a142");for(let l=0;l<4;l++)s.rotate(Math.PI/2),c(0,15,4,"#59442d");c(0,0,8,"#d3e0d8"),s.restore()}i&&A(s,18,320,295-i*62,i*190),y(152,284,336,13)}else{let i=D(t*3),r=D((t-.63)/.3);i<1&&A(s,18,320,32+i*39,115*(1-i)),y(227,65,186,28),y(294,91,52,49);for(let l=0;l<6;l++)b(243+27*l,70,15,14,t>.06&&t<.68?"#ffb446":"#36565c",2);if(t>.13&&t<.68&&(T(320,120,110,"#ffbc4566"),b(313,92,14,63,"#62e6d1")),t>.6){s.save(),s.beginPath(),s.moveTo(241,151),s.lineTo(399,151),s.lineTo(380,279),s.lineTo(260,279),s.closePath(),s.fillStyle=h(241,0,158,0,["#0e4244","#75d5c9","#439f96","#156062","#0a3439"]),s.fill(),s.clip();for(let l=0;l<13;l++){let S=(l-6)*12;s.beginPath(),s.moveTo(320+S,160),s.lineTo(320+S*.75,277),s.lineWidth=4,s.strokeStyle="#cafff72b",s.stroke()}for(let l=0;l<89;l++)c(241+l*77%159,165+l*41%111,1.9,l%2?"#d7c785":"#196666");s.restore(),b(233,141,174,21,h(233,0,174,0,["#1f676a","#7ed9c8","#388d8e","#0e545d"]),5),b(249,161,143,6,"#11243355",2)}for(let l of[-1,1]){let S=l*r*135,p=(l===1?320:195)+S;y(p,107,125,177,4),b(p+8,119,109,150,"#284550",6),b(p+13,124,99,140,"#365660",6);for(let P of[145,245])for(let z of[30,95])c(p+z,P,6,"#162f38");for(let P=0;P<5;P++)b(p+26,172+P*10,73,6,P<D((t-.08)*2.2)*5?"#81e8ca":"#112b36",3)}y(91,284,458,16)}for(let i of[9,631])for(let r of[10,300])c(i,r,4,"#6a8788")}var Nt={recycle:"M9 6l2-3a2 2 0 013 0l3.2 5.5m-5-1 5.5 1.7L19 4M20 12l2 3a2 2 0 01-2 3h-7m3-4-4 4 4 4M8 18H4a2 2 0 01-2-3l4-7m1.5 5.5L6 8l-5 1.5",arrow:"M3 12h17m-7-7 7 7-7 7",time:"M22 12a10 10 0 11-20 0 10 10 0 0120 0M12 6v6l4 2",shield:"M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6",scan:"M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M1 12h22M8 8h8M8 16h8",pause:"M7 5h3v14H7zM15 5h3v14h-3z",sound:"M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12",mute:"M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5",fast:"m3 6 6 6-6 6M12 6l6 6-6 6",streak:"M14 2 4 14h7l-1 8 10-13h-7z",0:"M10 2h4v4l3 4v10q0 2-2 2H9q-2 0-2-2V10l3-4zM9 5h6M7 11h10M7 17h10",1:"M5 21V3h10l4 4v14zM14 3v5h5m-10 4h6m-6 4h6",2:"M6 4q6-3 12 0v2l-1 1 1 2v8l-1 1 1 2q-6 3-12 0v-2l1-1-1-1V9l1-2-1-1zM6 5q6 2 12 0M7 18q5 2 10 0M10 13l4-3m-4 6 4-3",3:"M5 8l2-2V3h10v3l2 2v12q0 2-2 2H7q-2 0-2-2zM7 6h10m-9 4v8",4:"M3 21 16 8M6 18C1 6 16 6 21 2c0 8-1 21-15 16Z",5:"M10 4a2.3 2.3 0 014 0l8 14a2 2 0 01-2 3H4a2 2 0 01-2-3zM12 9v5m0 3v.2"},q=e=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+Nt[e]+'"/></svg>';var d=e=>document.getElementById(e),M=(e,n)=>d(e).innerHTML=n,X=(e,n)=>d(e).hidden=!n,K=!1,a,te=!1,N,ae=!1,se=!1,ce=null,O=null,U=!1,ie=0,o=(e,n)=>K?n:e,Z=(e,n=0)=>e[n+Number(K)],st=location.pathname.endsWith("/sharjah-waste-warriors/index.html")||location.pathname.endsWith("/sharjah-waste-warriors/")?"../uae-eco-missions/index.html":"",lt=at(d),L=d("panel"),zt=["#87cafd","#ffcf7d","#cedce7","#75e6d6","#bae482","#ff9980"],dt=e=>String(e).padStart(2,"0");function pt(){if(!(te||!window.AudioContext))try{N??(N=new AudioContext),N.state==="suspended"&&N.resume().catch(()=>{})}catch{}}function I(e){if(!N||te||N.state!=="running")return;let n=N.currentTime,t=N.createOscillator(),s=N.createGain(),[h,b,c,y]={grip:[96,63,.05,.14],scan:[620,1320,.025,.25],drop:[180,70,.05,.16],warn:[235,133,.035,.28],ok:[535,884,.038,.16],switch:[420,120,.03,.08]}[e];t.type=e==="warn"?"triangle":"sine",t.frequency.setValueAtTime(h,n),t.frequency.exponentialRampToValueAtTime(b,n+y),s.gain.setValueAtTime(0,n),s.gain.linearRampToValueAtTime(c,n+.014),s.gain.exponentialRampToValueAtTime(1e-4,n+y),t.connect(s).connect(N.destination),t.start(),t.stop(n+y)}function Gt(){try{return[2,3].includes(+localStorage.getItem(ge))?+localStorage.getItem(ge):0}catch{return 0}}var oe=e=>e===1?o("Stage 1: Sort","\u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u0661: \u0627\u0644\u0641\u0631\u0632"):o("Stage 2: Recycle","\u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u0662: \u0627\u0644\u062A\u062F\u0648\u064A\u0631"),ht=()=>o("Sort at least <b>7 of 9</b> correctly, including <b>both the batteries and the phone</b>. Tap Isolate for each.","\u0627\u0641\u0631\u0632\u064A <b>\u0667 \u0642\u0637\u0639 \u0645\u0646 \u0669</b> \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0628\u0634\u0643\u0644 \u0635\u062D\u064A\u062D\u060C \u0628\u0645\u0627 \u0641\u064A\u0647\u0627 <b>\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0647\u0627\u062A\u0641 \u0645\u0639\u0627\u064B</b>. \u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646 \u0644\u0643\u0644 \u0645\u0646\u0647\u0645\u0627."),Ae=()=>o("Tap a bin. You can also drag the item or use keys 1\u20136.","\u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0627\u0644\u062D\u0627\u0648\u064A\u0629. \u064A\u0645\u0643\u0646\u0643\u0650 \u0623\u064A\u0636\u0627\u064B \u0633\u062D\u0628 \u0627\u0644\u0642\u0637\u0639\u0629 \u0623\u0648 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0661\u2013\u0666."),ft=()=>o("Check what your local bins accept. Take batteries and broken electronics to special collection.","\u062A\u062D\u0642\u0642\u064A \u0645\u0645\u0627 \u062A\u0642\u0628\u0644\u0647 \u062D\u0627\u0648\u064A\u0627\u062A \u0645\u0646\u0637\u0642\u062A\u0643. \u062E\u0630\u064A \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0623\u062C\u0647\u0632\u0629 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0629 \u0627\u0644\u0645\u0643\u0633\u0648\u0631\u0629 \u0625\u0644\u0649 \u0646\u0642\u0627\u0637 \u062C\u0645\u0639 \u0645\u062A\u062E\u0635\u0635\u0629."),ut=()=>o("\u2605 Pass sorting \xB7 \u2605 Finish recycling \xB7 \u2605 Sort 9/9 and pass the quality check on your first try.","\u2605 \u0627\u062C\u062A\u064A\u0627\u0632 \u0627\u0644\u0641\u0631\u0632 \xB7 \u2605 \u0625\u062A\u0645\u0627\u0645 \u0627\u0644\u062A\u062F\u0648\u064A\u0631 \xB7 \u2605 \u0641\u0631\u0632 \u0669 \u0645\u0646 \u0669 \u0648\u0627\u062C\u062A\u064A\u0627\u0632 \u0641\u062D\u0635 \u0627\u0644\u062C\u0648\u062F\u0629 \u0645\u0646 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649."),mt=()=>o("Try without a timer","\u062C\u0631\u0651\u0628\u064A \u062F\u0648\u0646 \u0645\u0624\u0642\u062A"),V=e=>K?e.toLocaleString("ar-EG"):String(e),gt=(e,n)=>'<bdi dir="ltr">'+V(e)+"/"+V(n)+"</bdi>",ve=e=>Z(Q[e],1),bt=()=>o("Waste Warriors","\u0623\u0628\u0637\u0627\u0644 \u0627\u0644\u062A\u062F\u0648\u064A\u0631"),Ht=()=>[o("Check","\u0641\u062D\u0635"),o("Wash","\u063A\u0633\u0644"),o("Shred","\u0641\u0631\u0645"),o("Mould","\u062A\u0634\u0643\u064A\u0644")];function yt(){document.documentElement.lang=K?"ar":"en",document.documentElement.dir=K?"rtl":"ltr",M("lang",o("\u0639\u0631\u0628\u064A","EN")),d("lang").ariaLabel=o("\u0627\u0644\u0639\u0631\u0628\u064A\u0629","English"),M("pause",q("pause")),d("pause").ariaLabel=o("Pause and help","\u0625\u064A\u0642\u0627\u0641 \u0645\u0624\u0642\u062A \u0648\u0645\u0633\u0627\u0639\u062F\u0629"),vt();let e=o("Sharjah \xB7 Mission 03","\u0627\u0644\u0634\u0627\u0631\u0642\u0629 \xB7 \u0627\u0644\u0645\u0647\u0645\u0629 \u0660\u0663");document.title=bt()+" \xB7 "+e,M("region",q("recycle")+e),M("title",o("Waste <span>Warriors</span>","\u0623\u0628\u0637\u0627\u0644 <span>\u0627\u0644\u062A\u062F\u0648\u064A\u0631</span>")),M("subtitle",o("You\u2019re Noora, Sharjah\u2019s sorting engineer.","\u0623\u0646\u062A\u0650 \u0646\u0648\u0631\u0629\u060C \u0645\u0647\u0646\u062F\u0633\u0629 \u0627\u0644\u0641\u0631\u0632 \u0641\u064A \u0627\u0644\u0634\u0627\u0631\u0642\u0629.")),M("story",'<b class="phase">'+oe(1)+"</b>"+ht()),M("steps",'<div class="step">'+q("scan")+"<span>"+Ae()+'</span></div><div><b class="phase">'+oe(2)+"</b>"+o("Check the batch and turn your bottle into a plant pot. No timer.","\u0627\u0641\u062D\u0635\u064A \u0627\u0644\u062F\u0641\u0639\u0629 \u0648\u062D\u0648\u0651\u0644\u064A \u0642\u0627\u0631\u0648\u0631\u062A\u0643 \u0625\u0644\u0649 \u0623\u0635\u064A\u0635 \u0646\u0628\u0627\u062A \u062F\u0648\u0646 \u0645\u0624\u0642\u062A.")+'</div><div class="starGuide">'+ut()+"</div>"),M("start",o("Start \xB7 1:45","\u0627\u0628\u062F\u0626\u064A \xB7 \u0661:\u0664\u0665")+q("arrow")),M("practice",mt()),M("speaker",o("Noora","\u0646\u0648\u0631\u0629")),M("bins",re.map((n,t)=>'<button class="bin" style="--tint:'+zt[t]+'" data-bin="'+t+'" aria-keyshortcuts="'+(t+1)+'"><kbd>'+(t+1)+"</kbd>"+q(t)+Z(n)+"<small></small></button>").join("")),a&&j()}function vt(){M("sound",q(te?"mute":"sound")),d("sound").ariaLabel=o("Sound effects","\u0627\u0644\u0645\u0624\u062B\u0631\u0627\u062A \u0627\u0644\u0635\u0648\u062A\u064A\u0629"),d("sound").setAttribute("aria-pressed",!te)}d("sound").onclick=()=>{te=!te,vt(),pt(),I("switch")};d("lang").onclick=()=>{K=!K,yt(),ke()};function kt(){let e=Math.ceil(a.time),n=a.practice||a.second?"\u221E":Math.floor(e/60)+":"+dt(e%60),t=n+K+a.second;d("clock").dataset.value!==t&&(d("clock").dataset.value=t,d("clock").classList.toggle("urgent",!a.practice&&!a.second&&e<=15),M("clock",q("time")+"<div><small>"+(a.practice?o("Practice","\u062A\u062F\u0631\u064A\u0628"):a.second?o("Untimed","\u062F\u0648\u0646 \u0645\u0624\u0642\u062A"):o("Time","\u0627\u0644\u0648\u0642\u062A"))+'</small><strong dir="ltr">'+n+"</strong></div>"))}function wt(){return o("Sorted: ","\u0627\u0644\u0641\u0631\u0632: ")+gt(a.sorted.length,W)+o(" (goal 7)"," (\u0627\u0644\u0647\u062F\u0641 \u0667)")}function Mt(){return o("Batteries + phone: ","\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A + \u0627\u0644\u0647\u0627\u062A\u0641: ")+gt(a.counts[5],2)}function j(){if(U=!0,d("game").classList.toggle("second",a.second),X("recycle",a.second),M("brand",q("recycle")+"<div><small>"+o("Sharjah","\u0627\u0644\u0634\u0627\u0631\u0642\u0629")+" \xB7 "+(a.practice?o("Practice","\u062A\u062F\u0631\u064A\u0628"):bt())+"</small><b>"+oe(a.second?2:1)+"</b></div>"),M("score",wt()),M("segments",me.map((s,h)=>'<i class="'+(h<a.sorted.length?"full":"")+'"></i>').join("")),M("safe",q("shield")+"<strong>"+Mt()+"</strong>"),kt(),a.second){Dt();return}d("guide").classList.toggle("lifting",a.phase==="lift");let e=a.phase==="ready"&&!se,n=E(a);M("speed",q("fast")+"<span>"+o("Belt","\u0627\u0644\u0646\u0627\u0642\u0644")+"</span>"+(ae?"2\xD7":"1\xD7")),d("speed").ariaLabel=o("Change belt speed","\u062A\u063A\u064A\u064A\u0631 \u0633\u0631\u0639\u0629 \u0627\u0644\u0646\u0627\u0642\u0644"),d("speed").setAttribute("aria-pressed",ae),M("combo",q("streak")+"<span>"+o("Streak","\u062A\u0648\u0627\u0644\u064D")+"</span> \xD7"+a.streak);let t=n===void 0?o("Load complete","\u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u062F\u0641\u0639\u0629"):n===12&&a.cleared?o("Clean lid","\u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641"):Z(Q[n],1);M("now","<span><bdi>"+dt(Math.min(a.pos+1,W))+" / "+W+"</bdi></span>"+t),M("scan",q("scan")+"<div>"+o("Scan","\u0641\u062D\u0635")+"<small>"+o("Inspect item","\u0627\u0641\u062D\u0635\u064A \u0627\u0644\u0642\u0637\u0639\u0629")+"</small></div>"),d("scan").disabled=d("grab").disabled=!e,d("grab").ariaLabel=o("Inspect or drag ","\u0627\u0641\u062D\u0635\u064A \u0623\u0648 \u0627\u0633\u062D\u0628\u064A ")+t,d("tip").textContent=a.phase==="lift"?o("Watch the claw.","\u062A\u0627\u0628\u0639\u064A \u0627\u0644\u0645\u0644\u0642\u0637."):a.phase==="reject"?o("Sent for another check.","\u0623\u064F\u0631\u0633\u0644\u062A \u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0641\u0631\u0632."):n===0?o("Tap Plastic for this bottle. Not sure next time? Tap Scan. The timer pauses while you read.","\u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0644\u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629. \u0625\u0646 \u0627\u062D\u062A\u0631\u062A\u0650 \u0644\u0627\u062D\u0642\u0627\u064B \u0641\u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0641\u062D\u0635. \u064A\u062A\u0648\u0642\u0641 \u0627\u0644\u0645\u0624\u0642\u062A \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u0642\u0631\u0627\u0621\u0629."):$(n)?o("Keep it intact. Tap Isolate for specialist collection.","\u0623\u0628\u0642\u064A\u0647\u0627 \u0633\u0644\u064A\u0645\u0629. \u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646 \u0644\u0644\u062C\u0645\u0639 \u0627\u0644\u0645\u062A\u062E\u0635\u0635."):n===12&&a.cleared?o("Sort the clean lid. Keep the greasy base out.","\u0627\u0641\u0631\u0632\u064A \u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641 \u0648\u0627\u0633\u062A\u0628\u0639\u062F\u064A \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u062F\u0647\u0646\u064A\u0629."):n===12?o("Tap Scan to check the lid and base.","\u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0641\u062D\u0635 \u0644\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u063A\u0637\u0627\u0621 \u0648\u0627\u0644\u0642\u0627\u0639\u062F\u0629."):n===16?o("Choose the material first. We\u2019ll check for food in Stage 2.","\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u0645\u0627\u062F\u0629 \u0623\u0648\u0644\u0627\u064B. \u0633\u0646\u0641\u062D\u0635 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645 \u0641\u064A \u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629."):a.pos===1?Ae():o("Check for food or grease. Tap Scan for a clue.","\u062A\u062D\u0642\u0642\u064A \u0645\u0646 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645 \u0623\u0648 \u0627\u0644\u062F\u0647\u0648\u0646. \u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0641\u062D\u0635 \u0644\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u062F\u0644\u064A\u0644."),[...d("bins").children].forEach((s,h)=>{s.disabled=!e,s.querySelector("small").textContent=a.counts[h]||"",s.classList.toggle("flash",a.phase==="lift"&&a.bin===h),s.classList.toggle("lesson",e&&n===0&&h===0),s.ariaLabel=Z(re[h])+" "+a.counts[h]})}function ke(){!a||a.second||(lt.resize(),U=!0)}new ResizeObserver(ke).observe(d("line"));window.addEventListener("resize",ke);function J(){O=ce=null,U=!0,document.querySelector(".selected")?.classList.remove("selected")}function ne(){se=!1,L.open&&L.close(),ie=0,J()}function de(e){pt(),ne(),I("switch"),ae=!1,a=He(e),X("intro",!1),X("game",!0),X("pause",!0),d("app").scrollTop=0,j(),ke()}d("start").onclick=()=>de(!1);d("practice").onclick=()=>de(!0);d("speed").onclick=()=>{ae=!ae,I("switch"),j()};function we(){ne(),a=null,X("game",!1),X("pause",!1),X("intro",!0),d("app").scrollTop=0,d("start").focus({preventScroll:!0})}function pe(e,n,t,s,h,b="",c=!1,y=!1){J(),L.dataset.type=se?"pause":a.phase,L.setAttribute("aria-labelledby","cardTitle"),M("inside",'<div class="kicker">'+e+"</div>"+(Number.isInteger(h)?'<canvas class="photo" width="320" height="320"></canvas>':"")+b+'<h2 id="cardTitle">'+n+"</h2><p>"+t+'</p><div class="hint" role="status"></div><div class="actions '+(c?"vertical":"")+'">'+s.map(([i,,r=""])=>'<button class="'+r+'">'+i+"</button>").join("")+(y&&st?'<a href="'+st+'">'+o("Mission hub","\u0627\u0644\u0645\u0647\u0645\u0627\u062A")+"</a>":"")+"</div>");let T=L.querySelector("canvas");T&&A(T.getContext("2d"),h,160,160,292,a.cleared);let C=L.querySelectorAll("button");C.forEach((i,r)=>i.onclick=s[r][1]),L.open||L.showModal(),L.scrollTop=0,C[0]?.focus({preventScroll:!0})}function Ye(){ne(),j()}function We(){!a||L.open||(se=!0,pe(oe(a.second?2:1),o("Paused","\u0645\u062A\u0648\u0642\u0641 \u0645\u0624\u0642\u062A\u0627\u064B"),(a.second?o("Remove the dirty cup. Tap each machine button once to wash, shred and mould the plastic.","\u0627\u0633\u062A\u0628\u0639\u062F\u064A \u0627\u0644\u0643\u0648\u0628 \u0627\u0644\u0645\u062A\u0633\u062E. \u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0643\u0644 \u0632\u0631 \u0645\u0631\u0629 \u0644\u063A\u0633\u0644 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0648\u0641\u0631\u0645\u0647 \u0648\u062A\u0634\u0643\u064A\u0644\u0647."):ht()+" "+Ae()+" "+o("Tap Scan or press S. The timer pauses while you read. The speed button changes only the belt.","\u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0641\u062D\u0635 \u0623\u0648 S. \u064A\u062A\u0648\u0642\u0641 \u0627\u0644\u0645\u0624\u0642\u062A \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u0642\u0631\u0627\u0621\u0629. \u064A\u063A\u064A\u0651\u0631 \u0632\u0631 \u0627\u0644\u0633\u0631\u0639\u0629 \u0633\u0631\u0639\u0629 \u0627\u0644\u0646\u0627\u0642\u0644 \u0641\u0642\u0637."))+"<br><br>"+(a.practice?o("Practice gives one retry per item. No stamp is saved.","\u0641\u064A \u0627\u0644\u062A\u062F\u0631\u064A\u0628 \u0644\u0643\u0650 \u0625\u0639\u0627\u062F\u0629 \u0648\u0627\u062D\u062F\u0629 \u0644\u0643\u0644 \u0642\u0637\u0639\u0629. \u0644\u0627 \u064A\u064F\u062D\u0641\u0638 \u062E\u062A\u0645."):ut()),[[o("Resume","\u0645\u062A\u0627\u0628\u0639\u0629"),Ye,"gold"],[o("Restart","\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0628\u062F\u0621"),()=>de(a.practice)],[o("Briefing","\u0627\u0644\u062A\u0639\u0644\u064A\u0645\u0627\u062A"),we]],null,"",!1,!0))}d("pause").onclick=We;function St(){ne(),a.phase="ready",j()}function Ot(){let e=E(a),n=e===12&&!a.cleared;function t(s){De(a,s),a.phase==="feedback"?xt():(I("ok"),Ye())}pe(o("Scan \xB7 Clock paused","\u0641\u062D\u0635 \xB7 \u0627\u0644\u0645\u0624\u0642\u062A \u0645\u062A\u0648\u0642\u0641"),a.cleared?o("Clean lid","\u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641"):ve(e),Z(Q[e],3),n?[[o("Separate the clean lid","\u0627\u0641\u0635\u0644\u064A \u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641"),()=>t(!0)],[o("Recycle the whole box","\u062F\u0648\u0651\u0631\u064A \u0627\u0644\u0639\u0644\u0628\u0629 \u0643\u0627\u0645\u0644\u0629"),()=>t(!1)]]:[[o("Back to sorting","\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0641\u0631\u0632"),St,"gold"]],e,"",!0)}function le(){!a||L.open||a.phase!=="ready"||(J(),je(a),I("scan"),j())}d("scan").onclick=le;function xt(){let e=E(a),n=$(e);I("warn");let t=a.retry?o("Try once more for this point.","\u062D\u0627\u0648\u0644\u064A \u0645\u0631\u0629 \u0623\u062E\u0631\u0649 \u0644\u0643\u0633\u0628 \u0627\u0644\u0646\u0642\u0637\u0629."):e===3?o("This bottle didn't count.","\u0644\u0645 \u062A\u064F\u062D\u062A\u0633\u0628 \u0647\u0630\u0647 \u0627\u0644\u0632\u062C\u0627\u062C\u0629."):o("This item didn\u2019t count.","\u0644\u0645 \u062A\u064F\u062D\u062A\u0633\u0628 \u0647\u0630\u0647 \u0627\u0644\u0642\u0637\u0639\u0629.");pe(n?o("Unsafe route blocked","\u062A\u0645 \u0645\u0646\u0639 \u0627\u0644\u0645\u0633\u0627\u0631 \u0627\u0644\u062E\u0637\u0631"):o("Sorting check","\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0641\u0631\u0632"),Z(Q[e],5),t,[[a.retry?o("Try again","\u062D\u0627\u0648\u0644\u064A \u0645\u062C\u062F\u062F\u0627\u064B"):n?o("Send safely to Isolate","\u0623\u0631\u0633\u0644\u064A\u0647\u0627 \u0625\u0644\u0649 \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646"):o("Continue","\u0645\u062A\u0627\u0628\u0639\u0629"),()=>{ne(),Ue(a),j()},"gold"]],e)}function Me(e){!a||L.open||a.phase!=="ready"||(J(),Xe(a,e),j(),a.phase==="feedback"?xt():I(a.phase==="lift"?"grip":"scan"))}var ee=null;d("bins").onpointerdown=e=>{e.isPrimary&&e.pointerType==="touch"&&(ee=e.target.closest("[data-bin]"))};d("bins").onpointerup=e=>{!e.isPrimary||e.pointerType!=="touch"||(ee&&Ne(e)===ee&&Me(+ee.dataset.bin),ee=null)};d("bins").onpointercancel=()=>ee=null;d("bins").onclick=e=>{let n=e.target.closest("[data-bin]");n&&Me(+n.dataset.bin)};function Vt(){let e=Le-a.sorted.length,n=[];return a.phase==="expired"&&n.push(o("Time ran out with "+(W-a.pos)+" left to sort.","\u0627\u0646\u062A\u0647\u0649 \u0627\u0644\u0648\u0642\u062A. \u0639\u062F\u062F \u0627\u0644\u0642\u0637\u0639 \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629: "+V(W-a.pos)+".")),e>0&&n.push(o("You sorted "+a.sorted.length+"/9. You needed "+(e===1?"one":e)+" more.","\u0641\u0631\u0632\u062A\u0650 "+V(a.sorted.length)+" \u0645\u0646 \u0669. "+(e===1?"\u0643\u0646\u062A\u0650 \u0628\u062D\u0627\u062C\u0629 \u0625\u0644\u0649 \u0642\u0637\u0639\u0629 \u0623\u062E\u0631\u0649.":"\u0639\u062F\u062F \u0627\u0644\u0646\u0642\u0627\u0637 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629: "+V(e)+"."))),a.sorted.includes(5)||n.push(o("The batteries still need to go to Isolate.","\u0645\u0627 \u0632\u0644\u062A\u0650 \u0628\u062D\u0627\u062C\u0629 \u0625\u0644\u0649 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646 \u0644\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A.")),a.sorted.includes(11)||n.push(o("The phone still needs to go to Isolate.","\u0645\u0627 \u0632\u0644\u062A\u0650 \u0628\u062D\u0627\u062C\u0629 \u0625\u0644\u0649 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646 \u0644\u0644\u0647\u0627\u062A\u0641.")),n.join(" ")}function Tt(){let e=[5,11].filter(n=>a.missed.includes(n));return o("Batteries \u2192 battery collection. Intact phone \u2192 electronics specialist.","\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A \u0625\u0644\u0649 \u0645\u0631\u0643\u0632 \u062C\u0645\u0639 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A. \u0627\u0644\u0647\u0627\u062A\u0641 \u0643\u0627\u0645\u0644\u0627\u064B \u0625\u0644\u0649 \u0645\u062E\u062A\u0635 \u0628\u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0627\u062A.")+(e.length?o(" The safety system redirected "," \u0623\u0639\u0627\u062F \u0646\u0638\u0627\u0645 \u0627\u0644\u0623\u0645\u0627\u0646 \u062A\u0648\u062C\u064A\u0647 ")+e.map(ve).join(o(" and "," \u0648"))+".":"")}function Ct(){de(a.practice)}var Pt=()=>'<span class="recap">'+wt()+" \xB7 "+Mt()+"</span>";function Kt(){let e=be(a),n=a.practice&&!e,t=e||n?[[n?o("Try Stage 2 with help","\u062C\u0631\u0651\u0628\u064A \u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0628\u0645\u0633\u0627\u0639\u062F\u0629"):oe(2),()=>{ne(),_e(a),j()},"gold"]]:[];t.push([o("Replay","\u0627\u0644\u0639\u0628\u0650\u064A \u0645\u062C\u062F\u062F\u0627\u064B"),Ct,t.length?"":"gold"]),!e&&!a.practice&&t.push([mt(),()=>de(!0)]),t.push([o("Briefing","\u0627\u0644\u062A\u0639\u0644\u064A\u0645\u0627\u062A"),we]);let s=a.missed.some($)?o(" The safety system stepped in. Choose Isolate yourself to get the point."," \u062A\u062F\u062E\u0651\u0644 \u0646\u0638\u0627\u0645 \u0627\u0644\u0623\u0645\u0627\u0646. \u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0639\u0632\u0644 \u0627\u0644\u0622\u0645\u0646 \u0628\u0646\u0641\u0633\u0643 \u0644\u0643\u0633\u0628 \u0627\u0644\u0646\u0642\u0637\u0629."):"",h=e?Tt():Vt()+s,b='<small class="elapsed">'+o("Sorting decisions \xB7 "+Math.ceil(a.elapsed)+" s","\u0632\u0645\u0646 \u0642\u0631\u0627\u0631\u0627\u062A \u0627\u0644\u0641\u0631\u0632 \xB7 "+V(Math.ceil(a.elapsed))+" \u062B")+"</small>";pe(oe(1),e?a.practice?o("Practice goal reached","\u062A\u062D\u0642\u0642 \u0647\u062F\u0641 \u0627\u0644\u062A\u062F\u0631\u064A\u0628"):o("\u2605 Sorting passed","\u2605 \u0627\u062C\u062A\u0632\u062A\u0650 \u0627\u0644\u0641\u0631\u0632"):a.phase==="expired"?o("Time\u2019s up","\u0627\u0646\u062A\u0647\u0649 \u0627\u0644\u0648\u0642\u062A"):o("Sorting goal missed","\u0644\u0645 \u064A\u062A\u062D\u0642\u0642 \u0647\u062F\u0641 \u0627\u0644\u0641\u0631\u0632"),Pt()+b+h+(n?"<br>"+o("Noora can guide you through recycling. Your score stays the same.","\u064A\u0645\u0643\u0646 \u0644\u0646\u0648\u0631\u0629 \u0645\u0633\u0627\u0639\u062F\u062A\u0643\u0650 \u0641\u064A \u0627\u0644\u062A\u062F\u0648\u064A\u0631. \u0633\u062A\u0628\u0642\u0649 \u0646\u062A\u064A\u062C\u062A\u0643 \u0643\u0645\u0627 \u0647\u064A."):e?"<br>"+o("Next, turn a plastic bottle into a plant pot.","\u0627\u0644\u0622\u0646 \u062D\u0648\u0651\u0644\u064A \u0642\u0627\u0631\u0648\u0631\u0629 \u0628\u0644\u0627\u0633\u062A\u064A\u0643\u064A\u0629 \u0625\u0644\u0649 \u0623\u0635\u064A\u0635 \u0646\u0628\u0627\u062A."):"<br>"+ft()),t,null,"",!1,!e)}function Ft(){let e=Ve(a);if(e>Gt())try{localStorage.setItem(ge,String(e))}catch{}let n=a.practice?o("Practice complete \xB7 No stamp","\u0627\u0643\u062A\u0645\u0644 \u0627\u0644\u062A\u062F\u0631\u064A\u0628 \xB7 \u0628\u0644\u0627 \u062E\u062A\u0645"):o("Sharjah expo stamp earned","\u062D\u0635\u0644\u062A\u0650 \u0639\u0644\u0649 \u062E\u062A\u0645 \u0645\u0639\u0631\u0636 \u0627\u0644\u0634\u0627\u0631\u0642\u0629"),t=a.sorted.filter(c=>!$(c)).map(c=>c===12?o("Clean lid","\u0627\u0644\u063A\u0637\u0627\u0621 \u0627\u0644\u0646\u0638\u064A\u0641"):ve(c)),s=a.practice?o("Practice scores stay separate.","\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u062A\u062F\u0631\u064A\u0628 \u0645\u0646\u0641\u0635\u0644\u0629."):ue(a)===3?o("Perfect sort and first-try quality check!","\u0641\u0631\u0632 \u0643\u0627\u0645\u0644 \u0648\u0641\u062D\u0635 \u062C\u0648\u062F\u0629 \u0645\u0646 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649!"):a.sorted.length!==W?o("Sort 9/9 and pass the quality check first try for three stars.","\u0627\u0641\u0631\u0632\u064A \u0669 \u0645\u0646 \u0669 \u0648\u0627\u062C\u062A\u0627\u0632\u064A \u0641\u062D\u0635 \u0627\u0644\u062C\u0648\u062F\u0629 \u0645\u0646 \u0623\u0648\u0644 \u0645\u062D\u0627\u0648\u0644\u0629 \u0644\u0643\u0633\u0628 \u062B\u0644\u0627\u062B \u0646\u062C\u0648\u0645."):o("For three stars, remove the dirty cup on the first try.","\u0644\u062B\u0644\u0627\u062B \u0646\u062C\u0648\u0645\u060C \u0627\u0633\u062A\u0628\u0639\u062F\u064A \u0627\u0644\u0643\u0648\u0628 \u0627\u0644\u0645\u062A\u0633\u062E \u0645\u0646 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649."),h=Pt()+(t.length?'<span class="materials">'+o("You sorted ","\u0641\u0631\u0632\u062A\u0650 ")+t.map(c=>c.toLowerCase()).join(o(", ","\u060C "))+".</span>":"")+Tt()+"<br>"+(a.correctedBottle?o("You recovered the bottle in Stage 2. ","\u0627\u0633\u062A\u0639\u062F\u062A\u0650 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0641\u064A \u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629. "):"")+o("You washed and shredded the bottle, then moulded the plastic into a plant pot.","\u063A\u0633\u0644\u062A\u0650 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0648\u0641\u0631\u0645\u062A\u0650\u0647\u0627 \u062B\u0645 \u0634\u0643\u0651\u0644\u062A\u0650 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0644\u0635\u0646\u0639 \u0623\u0635\u064A\u0635 \u0646\u0628\u0627\u062A.")+'<span class="notes">'+s+'</span><span class="lesson">'+ft()+"</span>",b=e?'<div class="earned" dir="ltr"><span class="stamp"></span><span id="stars">'+"\u2605".repeat(e)+"\u2606".repeat(3-e)+"</span></div>":"";pe(n,o("You made a plant pot!","\u0635\u0646\u0639\u062A\u0650 \u0623\u0635\u064A\u0635 \u0646\u0628\u0627\u062A!"),h,[[o("Replay","\u0627\u0644\u0639\u0628\u0650\u064A \u0645\u062C\u062F\u062F\u0627\u064B"),Ct,"gold"],[o("Briefing","\u0627\u0644\u062A\u0639\u0644\u064A\u0645\u0627\u062A"),we]],19,b,!1,!0)}function Dt(){let e=a.phase==="recover",n=a.phase==="quality",t=a.phase==="running",s=a.step;if(a.phase==="won"){Ft();return}let h=n||e?0:s+1,b=Ht().map((r,l)=>'<span class="'+(l===h?"on":l<h?"done":"")+'">'+(l<h?"\u2713 ":V(l+1)+" ")+r+"</span>").join(""),c=[[o("Wash the bottle","\u0627\u063A\u0633\u0644\u064A \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629"),o("The dirty cup is out. Rinse the bottle and remove the cap and label.","\u0627\u0633\u062A\u0628\u0639\u062F\u0646\u0627 \u0627\u0644\u0643\u0648\u0628 \u0627\u0644\u0645\u062A\u0633\u062E. \u0627\u0634\u0637\u0641\u064A \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0648\u0623\u0632\u064A\u0644\u064A \u0627\u0644\u063A\u0637\u0627\u0621 \u0648\u0627\u0644\u0645\u0644\u0635\u0642."),o("Start wash","\u0627\u0628\u062F\u0626\u064A \u0627\u0644\u063A\u0633\u0644"),o("Washing\u2026","\u062C\u0627\u0631\u064D \u0627\u0644\u063A\u0633\u0644\u2026")],[o("Shred the clean plastic","\u0627\u0641\u0631\u0645\u064A \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0627\u0644\u0646\u0638\u064A\u0641"),o("The bottle is clean. Start the enclosed rollers to cut it into flakes.","\u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0646\u0638\u064A\u0641\u0629. \u0634\u063A\u0651\u0644\u064A \u0627\u0644\u0623\u0633\u0637\u0648\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u063A\u0644\u0642\u0629 \u0644\u062A\u0642\u0637\u064A\u0639\u0647\u0627 \u0625\u0644\u0649 \u0631\u0642\u0627\u0626\u0642."),o("Start shredder","\u0634\u063A\u0651\u0644\u064A \u0622\u0644\u0629 \u0627\u0644\u0641\u0631\u0645"),o("Shredding\u2026","\u062C\u0627\u0631\u064D \u0627\u0644\u0641\u0631\u0645\u2026")],[o("Make a plant pot","\u0627\u0635\u0646\u0639\u064A \u0623\u0635\u064A\u0635 \u0646\u0628\u0627\u062A"),o("Heat the flakes, fill the mould and let the new pot cool.","\u0633\u062E\u0651\u0646\u064A \u0627\u0644\u0631\u0642\u0627\u0626\u0642 \u0648\u0627\u0645\u0644\u0626\u064A \u0627\u0644\u0642\u0627\u0644\u0628 \u0648\u0627\u062A\u0631\u0643\u064A \u0627\u0644\u0623\u0635\u064A\u0635 \u0644\u064A\u0628\u0631\u062F."),o("Mould the pot","\u0634\u0643\u0651\u0644\u064A \u0627\u0644\u0623\u0635\u064A\u0635"),o("Moulding\u2026","\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u0634\u0643\u064A\u0644\u2026")]],y=e?o("Find the bottle\u2019s bin","\u0627\u062E\u062A\u0627\u0631\u064A \u062D\u0627\u0648\u064A\u0629 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629"):n?o("Check for food or grease","\u062A\u062D\u0642\u0642\u064A \u0645\u0646 \u0628\u0642\u0627\u064A\u0627 \u0627\u0644\u0637\u0639\u0627\u0645 \u0623\u0648 \u0627\u0644\u062F\u0647\u0648\u0646"):c[s][0],T=e?o("You missed this bottle. Sort it now to recycle it. Your Stage 1 score stays the same.","\u0641\u0627\u062A\u062A\u0643\u0650 \u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629. \u0627\u0641\u0631\u0632\u064A\u0647\u0627 \u0627\u0644\u0622\u0646 \u0644\u062A\u062F\u0648\u064A\u0631\u0647\u0627. \u0644\u0646 \u062A\u062A\u063A\u064A\u0631 \u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649."):n?o("Your bottle is in this batch. Tap the dirty item to remove it before washing.","\u0642\u0627\u0631\u0648\u0631\u062A\u0643 \u0636\u0645\u0646 \u0647\u0630\u0647 \u0627\u0644\u062F\u0641\u0639\u0629. \u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u062A\u0633\u062E\u0629 \u0644\u0627\u0633\u062A\u0628\u0639\u0627\u062F\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u063A\u0633\u0644."):c[s][1],C=e?'<div class="rescue"><canvas data-pic="0" width="300" height="300"></canvas><div class="routes">'+[3,0,2].map(r=>'<button data-route="'+r+'">'+q(r)+Z(re[r])+"</button>").join("")+"</div></div>":n?'<div class="batch">'+a.batch.map((r,l)=>'<button data-pick="'+r+'" aria-label="'+(r===16?ve(r):r===0?o("Your bottle","\u0642\u0627\u0631\u0648\u0631\u062A\u0643"):o("Empty bottle","\u0642\u0627\u0631\u0648\u0631\u0629 \u0641\u0627\u0631\u063A\u0629"))+'"><canvas width="300" height="300" data-pic="'+r+'"></canvas><span>'+V(l+1)+"</span></button>").join("")+"</div>":'<canvas id="chamber" width="1280" height="620" role="img" aria-label="'+y+'"></canvas><button id="operate" class="gold" '+(t?"disabled":"")+">"+c[s][t?3:2]+(t?"":q("arrow"))+"</button>";M("recycle",'<article><div class="track">'+b+'</div><div class="instructions"><div class="face"></div><div><h2>'+y+'</h2><p id="message" role="status">'+T+"</p></div></div>"+C+"</article>");let i=d("recycle");i.querySelectorAll("[data-pic]").forEach(r=>A(r.getContext("2d"),+r.dataset.pic,150,150,272)),i.querySelectorAll("[data-route]").forEach(r=>r.onclick=()=>{Je(a,+r.dataset.route)?(I("ok"),j()):(I("warn"),d("message").textContent=o("Choose Plastic for this PET bottle. Your score won\u2019t change.","\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643 \u0644\u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629. \u0644\u0646 \u062A\u062A\u063A\u064A\u0631 \u0646\u062A\u064A\u062C\u062A\u0643."))}),i.querySelectorAll("[data-pick]").forEach(r=>r.onclick=()=>{Qe(a,+r.dataset.pick)?(I("ok"),j()):(I("warn"),r.classList.add("keep"),d("message").textContent=o("That bottle is clean. Keep it and tap the cup with food inside.","\u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0631\u0648\u0631\u0629 \u0646\u0638\u064A\u0641\u0629. \u0627\u062D\u062A\u0641\u0638\u064A \u0628\u0647\u0627 \u0648\u0627\u0636\u063A\u0637\u064A \u0639\u0644\u0649 \u0627\u0644\u0643\u0648\u0628 \u0627\u0644\u0630\u064A \u064A\u062D\u062A\u0648\u064A \u0639\u0644\u0649 \u0628\u0642\u0627\u064A\u0627 \u0637\u0639\u0627\u0645."))}),d("chamber")&&(Ee(d("chamber"),s,a.stage),d("operate").onclick=()=>{$e(a),I("grip"),j()})}function nt(){a.stage=0,j(),a.phase==="report"&&Ot(),["expired","summary"].includes(a.phase)&&Kt()}L.oncancel=e=>{e.preventDefault(),se?Ye():a.phase==="report"?St():["summary","expired","won"].includes(a.phase)&&we()};var _=d("grab");_.onpointerdown=e=>{!a||a.phase!=="ready"||!e.isPrimary||e.button!==0||(O={id:e.pointerId,x:e.clientX,y:e.clientY},_.setPointerCapture(e.pointerId))};function Ne(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-bin]")}_.onpointermove=e=>{if(!O||O.id!==e.pointerId||!ce&&Math.hypot(e.clientX-O.x,e.clientY-O.y)<8)return;let n=d("line").getBoundingClientRect();ce={x:e.clientX-n.left,y:e.clientY-n.top},U=!0,document.querySelector(".selected")?.classList.remove("selected"),Ne(e)?.classList.add("selected")};_.onpointerup=e=>{if(!O||O.id!==e.pointerId)return;let n=Ne(e);ce?n&&Me(+n.dataset.bin):le(),J()};_.onlostpointercapture=_.onpointercancel=J;_.onclick=e=>{e.detail===0&&le()};addEventListener("keydown",e=>{e.repeat||!a||L.open||e.altKey||e.ctrlKey||e.metaKey||(e.key==="Escape"||e.key.toLowerCase()==="p"?(e.preventDefault(),We()):/^[1-6]$/.test(e.key)?Me(Number(e.key)-1):e.key===" "&&document.activeElement?.tagName!=="BUTTON"?(e.preventDefault(),le()):e.key.toLowerCase()==="s"&&le())});addEventListener("blur",()=>{J()});document.addEventListener("visibilitychange",()=>{document.hidden&&We(),ie=0});function qt(e){let n=ie?Math.max(0,(e-ie)/1e3):0;if(ie=e,a&&!se&&!document.hidden){if(a.phase==="ready")Ke(a,n),kt(),a.phase==="expired"&&(I("warn"),nt());else if(a.phase==="running"){let t=a.step;et(a,Math.min(n,.12)),Ee(d("chamber"),t,a.phase==="running"?a.stage:1),a.phase!=="running"&&(I("ok"),j())}else if(["feed","lift","scan","reject"].includes(a.phase)){let t={feed:.82,lift:1.35,scan:.78,reject:.75}[a.phase];a.stage=Math.min(1,a.stage+Math.min(n,.12)*(ae&&a.phase!=="scan"?2:1)/t),U=!0,a.stage===1&&(a.phase==="feed"?a.phase="ready":a.phase==="scan"?a.phase="report":(a.phase==="lift"&&I("drop"),Ze(a)),nt())}U&&!a.second&&(lt.draw(a,ce),U=!1)}requestAnimationFrame(qt)}yt();Promise.all([d("sprites").decode(),d("cycle").decode()]).then(()=>{d("start").disabled=d("practice").disabled=!1}).catch(()=>M("story",o("Materials failed to load. Refresh to retry.","\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0645\u0648\u0627\u062F. \u0623\u0639\u064A\u062F\u064A \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0635\u0641\u062D\u0629.")));requestAnimationFrame(qt);})();
 
     </script>
     <!--
