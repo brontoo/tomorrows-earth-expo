@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UAE Eco Missions — Abu Dhabi, Dubai &amp; Sharjah</title>
+  <title>UAE Eco Missions — Abu Dhabi, Dubai, Sharjah &amp; Ajman</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -34,7 +34,7 @@
       padding: 32px 20px;
     }
     .hub {
-      width: min(1160px, 100%);
+      width: min(1380px, 100%);
     }
     .hub-header {
       text-align: center;
@@ -68,7 +68,7 @@
     }
     .mission-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 22px;
     }
     .mission-card {
@@ -101,6 +101,10 @@
     .mission-thumb.shj {
       background-image: linear-gradient(180deg, transparent 50%, rgba(14, 27, 41, 0.66)), url('../sharjah-waste-warriors/noora.webp');
       background-position: 20% top;
+    }
+    .mission-thumb.ajman {
+      background-image: linear-gradient(180deg, transparent 50%, rgba(14, 27, 41, 0.7)), url('../ajman-hidden-world/noora.png');
+      background-position: 14% top;
     }
     .emirate-tag {
       position: absolute;
@@ -162,7 +166,10 @@
     .launch-btn.gold:hover {
       background: linear-gradient(135deg, var(--gold-soft), var(--gold));
     }
-    @media (max-width: 880px) {
+    @media (max-width: 1150px) {
+      .mission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
       .mission-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -208,6 +215,17 @@
           <h2>Waste Warriors</h2>
           <p>Run Sharjah’s sorting line with Noora. Inspect materials, isolate hazards and turn recovered waste into new products.</p>
           <a class="launch-btn" href="../sharjah-waste-warriors/index.html">Play Waste Warriors →</a>
+        </div>
+      </article>
+
+      <article class="mission-card">
+        <div class="mission-thumb ajman">
+          <span class="emirate-tag">Ajman · Biodiversity</span>
+        </div>
+        <div class="mission-body">
+          <h2>The Hidden World</h2>
+          <p>Join Noora in the mountains of Masfout. Photograph three animals and discover how each uses its habitat.</p>
+          <a class="launch-btn gold" href="../ajman-hidden-world/index.html">Play The Hidden World →</a>
         </div>
       </article>
     </section>

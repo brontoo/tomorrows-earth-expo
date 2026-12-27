@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Hidden World · Masfout</title>
+<style>
+@font-face{font-family:DM;src:url(../sharjah-waste-warriors/1.ttf)}
+@font-face{font-family:DM;font-weight:700;src:url(../sharjah-waste-warriors/4.ttf)}
+@font-face{font-family:Ar;src:url(../sharjah-waste-warriors/6.ttf)}
+@font-face{font-family:Ar;font-weight:700;src:url(../sharjah-waste-warriors/8.ttf)}
+*{box-sizing:border-box}
+:root{--mountain:url(noora.png);color-scheme:dark;--ink:#102e2f;--deep:#091f22;--gold:#ffcd76;--mist:#c4d9d4;--cream:#fff7e6;--line:#ffffff36}
+body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.45 DM,Ar,system-ui,sans-serif}
+button,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--gold);touch-action:manipulation}
+button{background:#102c2edb;border:1px solid var(--line);border-radius:30px;display:inline-flex;justify-content:center;align-items:center;gap:9px;font-weight:700;min-height:44px;padding:9px 17px;transition:background .18s,transform .18s}
+button:enabled:hover{background:#285050}button:active{transform:scale(.965)}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{cursor:default;opacity:.68}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}h1,h2,p{margin:0}h1,h2{font-family:Georgia,'Times New Roman',Ar,serif}
+:lang(ar) h1,:lang(ar) h2{font-family:Ar,Tahoma,sans-serif;letter-spacing:0;line-height:1.36;font-weight:700}
+:lang(ar) .arrow{transform:scaleX(-1)}
+strong{color:var(--gold)}.gold{background:var(--gold);color:#172e2b;border:0;box-shadow:inset 0 -3px #8f53174a,0 6px 24px #0002}
+.gold:enabled:hover{background:#ffe0a6}
+.label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;line-height:1.5;font-weight:700;color:var(--gold)}
+:lang(ar) .label{letter-spacing:0;font-size:14px}
+#home{position:relative;display:grid;align-items:center;min-height:100vh;min-height:100dvh;background:linear-gradient(90deg,#071d2400 30%,#081b2129 45%,#061922b0 67%,#04171eac),linear-gradient(180deg,#0005,transparent 23%,transparent 73%,#04171e75),var(--mountain) 32% 50%/cover no-repeat;direction:ltr}
+.nav{display:flex;align-items:center;gap:10px}
+#home .nav{position:absolute;inset:4vh 4vw auto auto}
+#badge{display:flex;align-items:center;gap:12px;position:absolute;inset:4vh auto auto 4vw;color:white;text-shadow:0 2px 4px #0009;font-size:13px;letter-spacing:.13em;text-transform:uppercase;font-weight:bold}
+#badge svg{color:var(--gold);width:44px;height:44px;stroke-width:1.2;background:#102a29e0;border-radius:50%;padding:5px}#badge:lang(ar){letter-spacing:0}
+#intro{width:41vw;max-width:720px;margin:105px 5vw 70px auto;text-shadow:0 2px 14px #0623297d}
+#intro .label{display:flex;align-items:center;gap:8px}
+#intro .label:before{content:"";width:30px;height:2px;background:var(--gold)}
+h1{font-weight:400;letter-spacing:-.055em;line-height:.9;font-size:clamp(58px,6.9vw,125px);margin:22px 0}
+h1 em{display:block;color:var(--gold);font-weight:400}h1:lang(ar){font-size:clamp(53px,5.9vw,106px);margin:8px 0}h1:lang(ar) em{font-style:normal;display:inline;font-weight:bold}
+#intro p{max-width:34ch;font-size:clamp(17px,1.45vw,25px);line-height:1.48}
+#start{font-size:clamp(17px,1.35vw,24px);padding:15px 26px;gap:17px;margin-top:28px;border-radius:40px}
+#intro small{display:block;color:#fcf3df;margin-top:13px;font-size:14px}
+#field{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;min-height:300px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,52px);background:linear-gradient(110deg,#173b3b,#0d2528)}
+header{border-bottom:1px solid var(--line)}header b{font-size:clamp(15px,1.4vw,24px)}header .label{font-size:11px}
+#field .nav{gap:7px}
+.round{width:45px;height:45px;min-height:0;padding:0}
+#finder{position:relative;flex:auto;min-height:0;isolation:isolate;background:#0c2023;direction:ltr}
+#scene{display:block;position:absolute;width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none}
+#finder:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 8vw #061b204d;pointer-events:none}
+#tag,#status{position:absolute;color:#fff8e7;background:#0a2022e8;box-shadow:0 2px 12px #0002;font-size:15px;line-height:1.35;pointer-events:none;z-index:1;border-radius:16px;text-align:center}
+#tag{top:16px;left:50%;transform:translateX(-50%);padding:6px 14px;color:var(--gold);font-weight:bold}
+#status{bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:10px 18px}
+#finder.snap:before{content:"";position:absolute;inset:0;background:white;opacity:0;z-index:2;animation:flash .31s ease-out;pointer-events:none}
+@keyframes flash{0%{opacity:.8}100%{opacity:0}}
+footer{display:grid;grid-template-columns:1fr auto 1fr;padding-block:13px;border-top:1px solid var(--line)}
+#zoom{display:flex;align-items:center;gap:5px;direction:ltr;justify-self:start}
+#zoom input{width:min(10vw,175px)}
+#level{font-weight:bold;color:var(--gold);width:44px;text-align:center;font-size:15px}
+#shoot{width:74px;height:74px;padding:0;border-radius:50%;color:var(--deep);background:var(--cream);border:4px solid #122e2b;outline:2px solid #fff9}
+#shoot.ready{background:var(--gold);outline-color:var(--gold)}
+#shoot svg{width:31px;height:31px}
+#right{display:flex;gap:9px;justify-self:end}
+#journal{color:var(--gold)}
+dialog{width:min(93vw,530px);padding:0;background:#102e30;color:var(--cream);border:1px solid #bbd7cd57;border-radius:24px;box-shadow:0 30px 80px #0006;max-height:93dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#031619b8;backdrop-filter:blur(7px)}
+#content{padding:clamp(18px,2.3vw,30px)}#close{position:absolute;inset-inline-end:14px;top:12px;z-index:1}
+#content>.label{padding-inline-end:43px;min-height:36px}
+#content h2{font-size:clamp(27px,3vw,37px);line-height:1.18;margin:4px 0 10px}
+#content h2:lang(ar){line-height:1.5}
+#content p{color:#dce7e0;margin-block:10px;font-size:17px}
+#content .choices{display:grid;gap:8px;margin-top:16px}
+#content .choices button{width:100%;border-radius:14px;min-height:47px;padding:10px 14px}
+.plate{display:block;width:100%;height:auto;max-height:39vh;object-fit:contain;background:#0b2122;border-radius:14px;margin:8px 0 14px}
+#book{display:grid;gap:11px;margin:14px 0}
+.entry{display:grid;grid-template-columns:31% 1fr;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:11px}
+.entry canvas{width:100%;border-radius:10px}
+.entry small{display:block;color:var(--mist);font-size:14px;margin-top:3px}
+#feedback{color:var(--gold);margin-block:10px 0}
+dialog[data-type=kit]{width:min(92vw,810px)}
+dialog[data-type=kit] img{max-height:54vh;object-fit:contain;background:#f9ebdb}
+@media (orientation:portrait){
+#home{background:linear-gradient(0deg,#0a2329 0%,#0a2329 41%,#0a232992 50%,transparent 64%,#0003 100%),var(--mountain) 9% 0/auto 60% no-repeat,#0a2329;align-items:end}
+#home .nav{inset:16px 14px auto auto;gap:6px}
+#badge{display:none}
+#intro{width:auto;margin:48vh 7vw 5vh}
+h1,h1:lang(ar){font-size:clamp(43px,9.4vw,78px);margin:12px 0 16px;line-height:1.07}
+h1:lang(ar){line-height:1.4}
+h1 em{display:inline}
+#intro p{font-size:clamp(16px,3.1vw,22px)}
+#intro small{font-size:13px}
+#start{margin-top:20px}
+#zoom input{display:none}
+#zoom{gap:3px}
+#status{bottom:12px;font-size:14px;padding:9px 13px}
+#tag{top:10px;font-size:13px}
+}
+@media (max-width:720px){
+button{padding:8px 12px;font-size:14px;gap:6px}
+header,footer{padding:10px;gap:6px}
+header .label,header .label:lang(ar){font-size:10px}
+.round{width:40px;height:40px}
+#field .nav{gap:4px}
+#right{gap:5px}#right button{padding:7px 10px}
+#shoot{width:62px;height:62px}
+#level{width:34px;font-size:13px}#zoom input{display:none}
+#right span{display:none}
+#intro .label{font-size:11px}
+}
+@media (max-width:370px){
+#zoom .round{width:34px;height:36px}
+#right button{padding:6px}
+#level{width:30px}
+#shoot{width:54px;height:54px}
+header b{font-size:14px}
+}
+@media (orientation:landscape) and (max-height:610px){
+#home .nav{top:8px;right:12px}
+#badge{top:12px;left:12px}
+#badge span{display:none}
+#intro{width:47vw;margin:58px 3vw 18px auto}
+h1,h1:lang(ar){font-size:clamp(34px,5.4vw,60px);line-height:1.02;margin:8px 0}
+h1:lang(ar){line-height:1.4}
+h1 em{display:inline}
+#intro p{font-size:clamp(14px,1.8vw,18px);line-height:1.3}
+#start{margin-top:12px;font-size:15px;padding:9px 18px}
+#intro small{margin-top:7px;font-size:12px}
+header,footer{padding:5px 12px}#zoom input{display:none}
+header .label{display:none}#shoot{width:49px;height:49px}
+#shoot svg{width:24px;height:24px}
+#status,#tag{font-size:12px;padding:5px 10px}
+#status{bottom:5px}
+#tag{top:5px}
+#content{padding:14px 18px}
+#content p{font-size:15px;margin-block:7px}
+#content .choices{margin-top:10px}
+dialog[data-type=quiz],dialog[data-type=note]{width:min(96vw,830px)}
+dialog:is([data-type=quiz],[data-type=note]) #content{display:grid;grid-template-columns:36% 1fr;column-gap:16px}
+dialog:is([data-type=quiz],[data-type=note]) #content>*{grid-column:2}
+dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;align-self:center;max-height:67vh}
+#content h2{font-size:21px}
+#content .choices button{min-height:40px;padding:7px 10px;font-size:14px}
+#close{top:7px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#finder.still.snap:before{animation:none}
+#motion[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
+#tag{font-size:clamp(13px,1.3vw,19px)}
+#finder{cursor:crosshair}
+#scene:active{cursor:grabbing}
+#journal bdi{white-space:nowrap}
+@media(max-width:500px){
+ #field .nav{gap:3px}
+ #field .nav .round{width:38px;height:40px}
+ header{gap:4px}
+ header .label{font-size:9px;letter-spacing:.06em}
+ header b{font-size:13px}
+ header:lang(ar) .label{font-size:11px;letter-spacing:0}
+ #right button{padding-inline:9px}
+ #right #hint{width:41px}
+}
+@media(max-width:360px){
+ header .label{display:none}
+ #right button{padding-inline:5px}
+ #right #hint{width:36px}
+ #journal{gap:3px}
+}
+@media (orientation:landscape) and (max-height:450px){
+ #status{bottom:4px}
+ #tag{font-size:12px}
+ #content>.label{min-height:24px}
+ #content h2{font-size:20px}
+ #content p{font-size:14px;line-height:1.3}
+ #content .choices{gap:5px}
+ #content .choices button{font-size:14px;line-height:1.3}
+}
+</style>
+</head>
+<body>
+<main id="home">
+<div id="badge"></div>
+<div class="nav"><button id="kit"></button><button id="lang"></button></div>
+<section id="intro">
+<div id="region" class="label"></div>
+<h1 id="title"></h1>
+<p id="story"></p>
+<button class="gold" id="start" disabled></button>
+<small id="caption"></small>
+</section>
+</main>
+<main id="field" hidden>
+<header>
+<div><div class="label" id="place"></div><b id="goal"></b></div>
+<div class="nav"><button class="round" id="language"></button><button class="round" id="motion"></button><button class="round" id="help"></button><button id="exit" class="round"></button></div>
+</header>
+<div id="finder">
+<canvas id="scene" tabindex="0"></canvas>
+<div id="tag" hidden></div>
+<div id="status" role="status"></div>
+</div>
+<footer>
+<div id="zoom"><button class="round" id="minus">−</button><input type="range" id="range" min="1" max="4" step=".1" value="1"><output id="level">1×</output><button class="round" id="plus">+</button></div>
+<button id="shoot"></button>
+<div id="right"><button id="hint"></button><button id="journal"></button></div>
+</footer>
+</main>
+<dialog id="modal"><button id="close" class="round"></button><section id="content"></section></dialog>
+<script>
+'use strict';
+// Normalised coordinates are independent of device size and camera zoom.
+const subjects = [
+ {x:.235,y:.329,w:.09,h:.157,
+ name:['Indian roller','الشقراق الهندي'],location:['Acacia branch','غصن السمر'],
+ clue:['Look for blue feathers on the branch on the left.','ابحثي عن ريش أزرق على الغصن جهة اليسار.'],
+ question:['How does this high branch help the roller hunt?','كيف يساعد هذا الغصن المرتفع الشقراق على الصيد؟'],
+ answers:[['It can watch the ground for insects.','يمكنه مراقبة الأرض بحثاً عن الحشرات.'],['The branch keeps insects underground.','يُبقي الغصن الحشرات تحت الأرض.']],
+ correct:0,tryAgain:['Think about what the bird can see from above.','فكري فيما يستطيع الطائر رؤيته من الأعلى.'],
+ note:['A high perch gives the roller a clear view. It can swoop down when an insect moves.','يمنح الغصن المرتفع الشقراق رؤية واضحة لينقضّ على الحشرات عند تحركها.']},
+ {x:.593,y:.613,w:.122,h:.152,
+ name:['Arabian red fox','الثعلب الأحمر العربي'],location:['Rock shelter','مأوى صخري'],
+ clue:['Look for pointed ears near the dark gap between the rocks.','ابحثي عن أذنين مدببتين قرب الفجوة الداكنة بين الصخور.'],
+ question:['When the midday sun gets hot, where could the fox rest out of direct sunlight?','عندما تشتد حرارة الظهيرة، أين يمكن للثعلب أن يستريح بعيداً عن أشعة الشمس المباشرة؟'],
+ answers:[['On top of the exposed ridge','على قمة التلة المكشوفة'],['Under the rock ledge','تحت الحافة الصخرية']],
+ correct:1,tryAgain:['Look at where the shadow falls behind the fox.','انظري إلى موضع الظل خلف الثعلب.'],
+ note:['Overhanging rocks cast shade. A fox can shelter there during the heat of the day.','تصنع الصخور البارزة ظلاً يمكن للثعلب أن يحتمي به وقت اشتداد حر النهار.']},
+ {x:.843,y:.748,w:.196,h:.127,
+ name:['Rock lizard','سحلية صخرية'],location:['Sunlit boulder','صخرة مشمسة'],
+ clue:['Follow the sunlit rocks on the right. Can you spot a long tail?','تتبّعي الصخور المشمسة جهة اليمين. هل ترين ذيلاً طويلاً؟'],
+ question:['Why might this lizard sit in the morning sun?','لماذا قد تستلقي هذه السحلية في شمس الصباح؟'],
+ answers:[['To warm its body before moving','لتدفئة جسمها قبل الحركة'],['To cool down in direct sunlight','لتبريد جسمها تحت أشعة الشمس المباشرة']],
+ correct:0,tryAgain:['Would the sunlit rock feel warmer or cooler than one in the shade?','هل الصخرة المشمسة أدفأ أم أبرد من الصخرة المظللة؟'],
+ note:['Lizards use outside heat to warm up. They can move into shade when they get too hot.','تستعين السحالي بالحرارة المحيطة لتدفئة أجسامها، وتنتقل إلى الظل عندما ترتفع حرارتها.']}
+];
+const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
+function optics(w,h,z,x,y){
+ const scale=Math.max(w/1672,h/941)*z;
+ const W=1672*scale,H=941*scale,dx=w/(2*W),dy=h/(2*H);
+ const cx=clamp(x,dx,1-dx),cy=clamp(y,dy,1-dy);
+ return {w,h,W,H,cx,cy,z,left:w/2-cx*W,top:h/2-cy*H}
+}
+function identify(x,y,factor=1){
+ return subjects.findIndex(t=>Math.pow((x-t.x)/(t.w*.56*factor),2)+Math.pow((y-t.y)/(t.h*.57*factor),2)<=1)
+}
+function readyIn(v){
+ const i=identify(v.cx,v.cy,.82);
+ if(i<0)return -1;
+ const t=subjects[i];
+ return v.W*t.w>=Math.min(v.w,v.h)*.18 && v.z>=1.45 ? i : -1
+}
+function frameTarget(w,h,i){
+ const t=subjects[i];
+ const base=optics(w,h,1,.5,.5);
+ // Keep the reticle over the subject even when it is close to an edge.
+ const edgeZoom=Math.max(w/(2*base.W*Math.min(t.x,1-t.x)),h/(2*base.H*Math.min(t.y,1-t.y)));
+ const zoom=clamp(Math.min(.59*w/(t.w*base.W),.58*h/(t.h*base.H)),Math.max(1.55,edgeZoom),3.6);
+ return optics(w,h,zoom,t.x,t.y)
+}
+// In illustration coordinates, before the camera transform. The head and
+// tail joints pivot separately, leaving feet planted on their contact points.
+const TAU=2*Math.PI;
+function pulse(t,period,offset,rise,hold,fall){
+ const u=(t+period-offset)%period;
+ const ease=x=>x*x*(3-2*x);
+ return u<rise?ease(u/rise):u<rise+hold?1:u<rise+hold+fall?1-ease((u-rise-hold)/fall):0;
+}
+function poseAt(t){
+ const dip=pulse(t,7.9,1.27,.32,1.68,.36)+.56*pulse(t,7.9,3.9,.18,.42,.24);
+ const listen=pulse(t,9.1,3.3,.53,1.65,.74);
+ const lift=pulse(t,6.6,1.1,.58,1.5,.6);
+ return {
+  dip,listen,lift,
+  bill:.43*dip-.16*pulse(t,7.9,6.1,.23,.76,.2)+.021*Math.sin(3.9*t),
+  fox:.24*listen-.13*pulse(t,9.1,.24,.56,.8,.38)+.018*Math.sin(2.5*t),
+  tail:-.07-.055*Math.sin(1.57*t)-.21*pulse(t,5.7,.52,.82,.31,1.12),
+  neck:.19*lift+.019*Math.sin(3.6*t),
+  tongue:pulse(t,6.6,2.04,.09,.09,.13),
+  wingBlink:pulse(t,4.3,.9,.06,.045,.06),
+  foxBlink:pulse(t,6.2,2.71,.09,.048,.082),
+  lizBlink:pulse(t,5.9,4.74,.08,.05,.1)
+ }
+}
+const crops={
+ roller:[207,0,595,335],crown:[977,19,362,291],
+ fox:[148,337,506,349],face:[730,320,277,373],tail:[1043,353,422,349],
+ lizard:[265,670,1086,350]
+};
+function wildlife(c,p){
+ function drawPart(id){
+  const [x,y,w,h]=crops[id];c.drawImage(rig,x,y,w,h,x,y,w,h)
+ }
+ function joint(id,x,y,px,py,k,angle,detail){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(k,k);c.translate(-px,-py);
+  if(id==='fox'){
+   // Exclude the neighbouring sprite between the front and rear paws.
+   c.beginPath();c.rect(148,337,506,327);c.rect(148,664,178,22);c.rect(433,664,221,22);c.clip()
+  }
+  drawPart(id);if(detail)detail();c.restore()
+ }
+ function shade(x,y,w,h,tilt=0){
+  c.save();c.translate(x,y);c.rotate(tilt);c.scale(w,h);
+  const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#26130bba');g.addColorStop(1,'#29180e00');
+  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+ }
+ function blink(x,y,w,h,amount,color){
+  if(amount<.04)return;
+  c.save();c.translate(x,y);c.beginPath();c.ellipse(0,0,w,h,0,0,TAU);c.clip();
+  c.fillStyle=color;c.fillRect(-w,-h,w*2,2*h*amount);
+  c.beginPath();c.moveTo(-w,-h+h*amount);c.quadraticCurveTo(0,-h+1.4*h*amount,w,-h+h*amount);
+  c.lineWidth=2.7;c.strokeStyle='#412318';c.stroke();c.restore()
+ }
+ // Roller. Both toes grip the sloping upper edge of the branch.
+ shade(401,354,23,4,-.17);
+ joint('roller',401,351,615,284,.194,-.108);
+ joint('crown',413+2.9*p.dip,303+3.6*p.dip,1100,227,.144,p.bill,
+  ()=>blink(1160,109,18,14,p.wingBlink,'#934e20'));
+ // Fox. Lay the tail behind the hip, then overlap the neck ruff.
+ shade(980,638,87,6,-.01);
+ for(const x of [919,939,985,1016])shade(x,638,10,2.7);
+ joint('tail',998,577,1101,423,.213,p.tail);
+ joint('fox',965,638,398,678,.239,0);
+ joint('face',923-1.3*p.listen,573-3*p.listen,868,580,.182,p.fox,()=>{
+  blink(842,486,15,8,p.foxBlink,'#b36324');blink(782,488,6,9,p.foxBlink,'#9b5420')
+ });
+ // Rock agama. A circular neck joint keeps the forefeet still as the
+ // animal looks up. The jaw and tongue move with the head.
+ c.save();c.translate(1406,714);c.rotate(-.09);c.scale(.301,.301);c.translate(-768,-972);
+ shade(693,975,441,48);shade(963,955,272,13,-.02);
+ c.save();c.beginPath();c.moveTo(255,1032);c.lineTo(255,860);c.lineTo(391,810);c.lineTo(472,764);c.lineTo(642,661);c.lineTo(1360,661);c.lineTo(1360,1032);c.closePath();c.clip();
+ drawPart('lizard');c.restore();
+ c.save();c.translate(444,792);c.rotate(p.neck);c.translate(-444,-792);
+ c.beginPath();c.moveTo(315,662);c.lineTo(560,662);c.lineTo(493,793);c.quadraticCurveTo(465,836,384,841);c.lineTo(315,760);c.closePath();c.clip();
+ drawPart('lizard');blink(408,700,12,9,p.lizBlink,'#b17943');c.restore();
+ if(p.tongue>0){
+  c.save();c.translate(444,792);c.rotate(p.neck);c.translate(-444,-792);
+  c.strokeStyle='#973c39';c.lineWidth=3.3;c.lineCap='round';c.beginPath();c.moveTo(342,700);
+  c.quadraticCurveTo(332-10*p.tongue,695,342-51*p.tongue,699+5*p.tongue);c.stroke();c.restore()
+ }
+ c.restore()
+}
+function air(c,t){
+ // Thin grasses rooted on the sunlit foreground rocks. The tips catch a gust
+ // after the base, with the same wind passing across adjacent clumps.
+ c.save();c.lineCap='round';
+ for(const [x,y,height] of [[235,818,78],[301,797,56],[1042,855,76],[916,853,37],[1124,755,36],[670,665,29],[117,916,62],[718,914,55]]){
+  const gust=.13*Math.sin(t*1.7+x*.018)+.045*Math.sin(t*3.1+x*.009);
+  for(let j=0;j<14;j++){
+   const root=x+Math.sin(26*j)*9,h=height*(.6+.36*Math.cos(j*4.6)),dx=h*((j-6)*.106+gust);
+   c.strokeStyle=['#ce7b2e','#f8bb55','#fff2ac','#e6a853'][j%4];c.lineWidth=1.1+(j%3)*.39;
+   c.beginPath();c.moveTo(root,y);c.quadraticCurveTo(root+dx*.21,y-h*.71,root+dx,y-h*.91);c.stroke();
+   if(j%3===0){c.lineWidth=2;c.beginPath();c.moveTo(root+dx,y-h*.91);c.lineTo(root+dx*1.11,y-h);c.stroke()}
+  }
+ }
+ for(let i=0;i<46;i++){
+  const x=(i*167.6+t*(3+i%6)+6*Math.sin(t*.48+i))%1680,y=151+(i*79)%755+13*Math.cos(i+t*.59);
+  c.fillStyle='rgba(255,228,151,'+(.30+.27*Math.sin(i*23+t*1.9))+')';
+  c.beginPath();c.arc(x,y,.7+i%3*.4,0,TAU);c.fill()
+ }
+ // Insects alternate between resting and flight. Project the two wing
+ // planes about the body axis, with different front and hind wing spans.
+ for(const [x,y,phase,s] of [[165,716,0,.87],[1527,543,4.1,.64],[1079,732,7,.54]]){
+  const u=t+phase,fly=pulse(u,12.4,1,.86,7.1,1.01),a=u*1.19;
+  const X=x+fly*(72*Math.sin(a)+12*Math.sin(a*2.1)),Y=y+fly*(-35-24*Math.sin(a*1.47)+5*Math.sin(a*4.5));
+  const beat=.34+.3*Math.sin(u*1.6)+fly*(.42+.67*Math.sin(44*u));
+  c.save();c.translate(X,Y);c.rotate(.2+.7*Math.cos(a)*fly);c.scale(s,s);
+  for(const side of [-1,1]){
+   const angle=beat+side*.19;
+   function wing(dx,dy){return [dx*side*Math.sin(angle),dy-3*Math.cos(angle)]}
+   c.beginPath();c.moveTo(0,1);c.bezierCurveTo(...wing(8,-16),...wing(18,-13),...wing(10,-1));
+   c.bezierCurveTo(...wing(14,8),...wing(3,11),0,3);c.fillStyle='#ffb040';c.fill();
+   c.lineWidth=1.7;c.strokeStyle='#512d1c';c.stroke()
+  }
+  c.beginPath();c.ellipse(0,0,1.6,6,0,0,TAU);c.fillStyle='#352519';c.fill();c.restore()
+ }
+ c.restore()
+}
+function renderLandscape(c,x,y,w,h,t){
+ c.save();c.translate(x,y);c.scale(w/1672,h/941);
+ c.drawImage(art,0,0,1672,941);
+ air(c,t);wildlife(c,poseAt(t));c.restore()
+}
+// UI
+const $=id=>document.getElementById(id);
+const paths={
+ pause:'M7 4h3v16H7zM14 4h3v16h-3z',resume:'M7 4l13 8-13 8z',
+ crest:'M2 18 9 6l3 5 3-4 7 11H2ZM6 12l3-1 2 2 2-1 2 2 3-2M3 21h18M15 3h.2',
+ camera:'M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM16.5 13a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0M18.5 9h.3',
+ book:'M4 4q4-2 8 1 4-3 9-1v16q-5-2-9 1-4-3-9-1V4h1m8 1v16',
+ clue:'M9 17v-2a7 7 0 1 1 6 0v2H9Zm1 4h4',
+ arrow:'M4 12h16m-6-6 6 6-6 6',
+ close:'M5 5l14 14M19 5 5 19',
+ home:'M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9',
+ bag:'M8 6V5a4 3 0 0 1 8 0v1M4 11a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Zm4 10v-7h8v7m-8-10h8',
+ help:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.2Q12 13 12 14M12 17v.2'
+};
+const icon=k=>'<svg class="'+k+'" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+const put=(id,text)=>$(id).innerHTML=text;
+const canvas=$('scene'),ctx=canvas.getContext('2d'),modal=$('modal'),art=new Image(),rig=new Image();
+let ar=false,view,playing=false,photos=new Map(),down=null,tracked=-1,moveId=0,missing=false;
+const L=(en,arabic)=>ar?arabic:en, T=pair=>pair[+ar];
+const attr=(id,s)=>{$(id).setAttribute('aria-label',s);$(id).title=s};
+const num=n=>n.toLocaleString(ar?'ar-EG':'en',{maximumFractionDigits:1});
+const words={
+ aim:['Drag to look around. Tap an animal to focus.','اسحبي لاستكشاف المكان. اضغطي على حيوان لتركيز العدسة.'],
+ shoot:['In focus! Tap the shutter.','الصورة واضحة! اضغطي على زر التصوير.'],
+ captured:['Already in your journal. Look for another animal.','الصورة في دفترك. ابحثي عن حيوان آخر.'],
+ zoom:['Zoom in or tap the animal to focus.','قرّبي الصورة أو اضغطي على الحيوان لتركيز العدسة.'],
+ blank:['No animal in focus. Try tapping one, or use a hint.','لم تتركز العدسة على حيوان. اضغطي على أحد الحيوانات أو اطلبي تلميحاً.']
+};
+function say(text){$('status').textContent=text}
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)');
+let still=motionPref.matches,stamp=0,sceneTime=0,loopId=0;
+function animate(now){
+ loopId=0;
+ if(!playing||still||modal.open||document.hidden){stamp=0;return}
+ const gap=now-stamp;
+ if(gap>=1000/32){
+  if(stamp)sceneTime+=Math.min(gap*.001,.075);
+  stamp=now;
+  if(!moveId)paint()
+ }
+ loopId=requestAnimationFrame(animate)
+}
+function runScene(){
+ if(!loopId&&!still&&playing&&!document.hidden&&!modal.open){
+  stamp=0;loopId=requestAnimationFrame(animate)
+ }
+}
+function paint(){
+ renderLandscape(ctx,view.left,view.top,view.W,view.H,sceneTime);
+ const i=readyIn(view);reticle(view,subjects[i],i>=0&&!photos.has(i))
+}
+document.addEventListener('visibilitychange',()=>{stamp=0;if(document.hidden){resetInput();cancel()}else runScene()});
+motionPref.addEventListener('change',e=>{still=e.matches;sync();runScene()});
+function motionLabel(){
+ const toggle=$('motion');
+ const desc=still?L('Resume wildlife motion','استئناف حركة الحيوانات'):L('Pause wildlife motion','إيقاف حركة الحيوانات');
+ attr('motion',desc);toggle.setAttribute('aria-pressed',String(still));
+ put('motion',icon(still?'resume':'pause'));
+ $('finder').classList.toggle('still',still)
+}
+$('motion').onclick=()=>{
+ still=!still;motionLabel();runScene();
+ say(still?L('Motion paused. You can still take photos.','توقفت الحركة. يمكنكِ متابعة التصوير.'):L('Wildlife motion resumed.','استؤنفت حركة الحيوانات.'));
+ tracked=-1
+};
+
+function sync(){
+ motionLabel();
+ const dir=ar?'rtl':'ltr';
+ document.documentElement.dir=dir;document.documentElement.lang=ar?'ar':'en';
+ for(const id of ['intro','tag','status','badge'])$(id).dir=dir;
+ document.title=L('The Hidden World · Masfout','العالم الخفي · مصفوت');
+ put('badge',icon('crest')+'<span>'+L('Ajman · 04','عجمان · ٠٤')+'</span>');
+ put('kit',icon('bag')+L('Field kit','معدات الرحلة'));
+ for(const id of ['lang','language']){put(id,L('عربي','EN'));attr(id,L('العربية','English'))}
+ put('region',L('Masfout · Hajar Mountains','مصفوت · جبال الحجر'));
+ put('title',L('The Hidden <em>World</em>','العالم <em>الخفي</em>'));
+ put('story',L('You’re Noora, a mountain ranger in Ajman. Photograph three animals and discover how each uses a different part of the mountain.','أنتِ نورة، حارسة طبيعة في جبال عجمان. صوّري ثلاثة حيوانات واكتشفي كيف يستفيد كلّ منها من مكان مختلف في الجبل.'));
+ put('start',icon('camera')+(missing?L('Reload','إعادة التحميل'):L('Start exploring','ابدئي الاستكشاف'))+icon('arrow'));
+ put('caption',missing?L('The scene could not load.','تعذّر تحميل المشهد.'):L('Wildlife Explorer  ·  3 photographs  ·  No timer','مستكشفة الحياة البرية  ·  ٣ صور  ·  بلا مؤقت'));
+ put('place',L('Ajman  /  Masfout','عجمان  /  مصفوت'));
+ put('goal',L('Wildlife Explorer','استكشاف الحياة البرية'));
+ put('exit',icon('home'));put('help',icon('help'));put('close',icon('close'));
+ put('shoot',icon('camera'));put('hint',icon('clue')+'<span>'+L('Hint','تلميح')+'</span>');
+ attr('exit',L('Back to camp','عودة إلى المخيم'));attr('help',L('How to play','طريقة اللعب'));
+ attr('close',L('Close','إغلاق'));attr('shoot',L('Take photo','التقاط صورة'));
+ attr('hint',L('Hint','تلميح'));attr('range',L('Zoom','التقريب'));
+ attr('plus',L('Zoom in','تقريب'));attr('minus',L('Zoom out','إبعاد'));
+ attr('scene',L('Mountain view. Arrow keys pan. Plus and minus zoom. Press Space to take a photo.','مشهد الجبل. استخدمي الأسهم للتنقل وعلامتي الجمع والطرح للتقريب والإبعاد ومسطرة المسافات للتصوير.'));
+ progress();if(playing)draw()
+}
+function progress(){
+ const label=L('Journal','الدفتر');
+ put('journal',icon('book')+'<span>'+label+'</span><bdi dir="ltr">'+num(photos.size)+'/'+num(3)+'</bdi>');
+ attr('journal',label+' '+photos.size+'/3')
+}
+function draw(){
+ if(!view||!playing)return;
+ const v=view,i=readyIn(v);
+ paint();updateControls(v,i,subjects[i],i>=0&&!photos.has(i))
+}
+function reticle(v,t,good){
+ const x=v.w/2,y=v.h/2,a=Math.min(v.w,v.h);
+ const rw=t?Math.min(v.w*.84,t.w*v.W*1.18):a*.29,rh=t?Math.min(v.h*.74,t.h*v.H*1.16):a*.25;
+ ctx.save();ctx.lineWidth=2;ctx.strokeStyle=good?'#ffdf82':'#fffbed';ctx.shadowBlur=4;ctx.shadowColor='#001b23';
+ for(const u of [-1,1])for(const m of [-1,1]){
+  const xx=x+u*rw/2,yy=y+m*rh/2,d=Math.min(rw,rh)*.23;
+  ctx.beginPath();ctx.moveTo(xx-u*d,yy);ctx.lineTo(xx,yy);ctx.lineTo(xx,yy-m*d);ctx.stroke()
+ }
+ if(!t){ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.stroke()}
+ ctx.restore();
+}
+function updateControls(v,i,t,good){
+ $('range').value=v.z;$('level').textContent=num(Math.round(v.z*10)/10)+'×';
+ $('shoot').classList.toggle('ready',good);
+ $('tag').hidden=!t;if(t)put('tag',T(t.name));
+ const state=good?'shoot':t?'captured':identify(v.cx,v.cy)>=0?'zoom':'aim';
+ if(tracked!==state){say(T(words[state]));tracked=state}
+}
+function resize(){
+ if(!playing)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ const d=Math.min(2,window.devicePixelRatio||1,Math.sqrt(3200000/(w*h)));
+ canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+ view=optics(w,h,view?.z||1,view?.cx??.5,view?.cy??.5);
+ tracked=-1;draw()
+}
+function cancel(){cancelAnimationFrame(moveId);moveId=0}
+function glide(target,done){
+ cancel();const a=view,start=performance.now();
+ const duration=still?0:350;
+ function step(now){
+  const t=duration?clamp((now-start)/duration,0,1):1,blend=(x,y)=>x+(y-x)*t*t*(3-2*t);
+  view=optics(a.w,a.h,blend(a.z,target.z),blend(a.cx,target.cx),blend(a.cy,target.cy));draw();
+  if(t<1)moveId=requestAnimationFrame(step);else{moveId=0;done?.()}
+ }
+ step(start)
+}
+function zoom(z){cancel();view=optics(view.w,view.h,clamp(z,1,4),view.cx,view.cy);tracked=-1;draw()}
+function tap(x,y){
+ const v=view,cx=(x-v.left)/v.W,cy=(y-v.top)/v.H;
+ let i=identify(cx,cy,1.3);
+ if(i<0&&Math.min(v.w,v.h)<450)i=identify(cx,cy,1.55);
+ tracked=-1;
+ if(i>=0)glide(frameTarget(v.w,v.h,i));
+ else glide(optics(v.w,v.h,v.z,cx,cy),()=>{if(readyIn(view)<0)say(T(words.blank))})
+}
+const pointers=new Map();
+let pinch=null;
+function localPoint(e){
+ const b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}
+}
+function pair(){
+ const [a,b]=pointers.values();
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(5,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+// Pinch and wheel zoom about the point under the fingers, not the screen centre.
+function scaleAt(v,z,from,to){
+ const nx=(from.x-v.left)/v.W,ny=(from.y-v.top)/v.H;
+ const mag=clamp(z,1,4);
+ const k=v.z/mag;
+ return optics(v.w,v.h,mag,nx+(v.w/2-to.x)*k/v.W,ny+(v.h/2-to.y)*k/v.H)
+}
+function resetInput(){
+ down=null;pinch=null;pointers.clear()
+}
+canvas.onpointerdown=e=>{
+ if(e.button!==0||pointers.size>=2)return;
+ cancel();canvas.setPointerCapture(e.pointerId);
+ const pt=localPoint(e);
+ pointers.set(e.pointerId,pt);
+ if(pointers.size===2){pinch={v:view,p:pair()};down=null;return}
+ down={...pt,v:view,drag:false}
+};
+canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return;
+ const point=localPoint(e);pointers.set(e.pointerId,point);
+ if(pinch){
+  const q=pair();view=scaleAt(pinch.v,pinch.v.z*q.d/pinch.p.d,pinch.p,q)
+ }else if(down){
+  const dx=point.x-down.x,dy=point.y-down.y,v=down.v;
+  if(!down.drag&&Math.hypot(dx,dy)<6)return;
+  down.drag=true;view=optics(v.w,v.h,v.z,v.cx-dx/v.W,v.cy-dy/v.H)
+ }else return;
+ tracked=-1;draw()
+};
+function release(e){
+ if(!pointers.has(e.pointerId))return;
+ const point=localPoint(e);
+ const select=e.type==='pointerup'&&down&&!down.drag&&!pinch;
+ pointers.delete(e.pointerId);pinch=null;down=null;
+ if(pointers.size)down={...pointers.values().next().value,v:view,drag:true};
+ if(select)tap(point.x,point.y)
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
+canvas.onwheel=e=>{
+ e.preventDefault();cancel();const pt=localPoint(e);
+ view=scaleAt(view,view.z*Math.exp(-e.deltaY*.0017),pt,pt);tracked=-1;draw()
+};
+$('range').oninput=e=>zoom(+e.target.value);
+$('minus').onclick=()=>zoom(view.z-.5);
+$('plus').onclick=()=>zoom(view.z+.5);
+$('hint').onclick=()=>{
+ const i=subjects.findIndex((t,j)=>!photos.has(j));
+ if(i<0)return journal();
+ const t=subjects[i],v=view;
+ glide(optics(v.w,v.h,1,t.x,t.y),()=>say(T(t.clue)))
+};
+function dismiss(){modal.close();tracked=-1;if(playing){draw();runScene()}}
+function card(type,kicker,heading,body,options=[]){
+ cancel();resetInput();stamp=0;
+ modal.dataset.type=type;
+ put('content','<div class="label">'+kicker+'</div><h2 id="cardTitle">'+heading+'</h2>'+body+'<div class="choices"></div>');
+ modal.setAttribute('aria-labelledby','cardTitle');
+ options.forEach(([label,fn,primary])=>{
+  const b=document.createElement('button');b.textContent=label;if(primary)b.className='gold';
+  b.onclick=()=>fn(b);$('content').lastElementChild.appendChild(b)
+ });
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;($('content').querySelector('button')||$('close')).focus({preventScroll:true})
+}
+$('close').onclick=dismiss;modal.oncancel=e=>{e.preventDefault();dismiss()};
+$('kit').onclick=()=>card('kit',L('Field kit  /  Masfout','معدات الرحلة  /  مصفوت'),L('Meet Ranger Noora','تعرّفي إلى نورة'),'<img src="kit.png" class="plate" alt="'+L('Noora with her mountain gear, camera, binoculars, magnifier and field journal','نورة مع معدات الجبل والكاميرا والمنظار والعدسة المكبرة والدفتر')+'"><p>'+L('For this trail, use the camera and field journal. The magnifier is for a later expedition. Stay on the trail and use zoom to keep your distance.','في هذه الرحلة استخدمي الكاميرا والدفتر. سنستخدم العدسة المكبرة في رحلة لاحقة. التزمي بالمسار واستخدمي التقريب لمراقبة الحيوانات من بعيد.')+'</p>',[[L('Back to camp','العودة إلى المخيم'),dismiss,true]]);
+$('help').onclick=()=>card('help',L('Ranger guide','دليل الاستكشاف'),L('How to take a photo','طريقة التصوير'),'<p>'+L('Drag to explore. Pinch to zoom or tap an animal to focus. Use the pause button to freeze a pose. When the frame turns gold, tap the round shutter. Answer the question to save your photo.','اسحبي للاستكشاف. باعدي بين إصبعين للتقريب أو اضغطي على الحيوان للتركيز. استخدمي زر الإيقاف لتثبيت الحركة. عندما يصبح الإطار ذهبياً، اضغطي على زر التصوير الدائري ثم أجيبي عن السؤال لحفظ صورتك.')+'</p><p>'+L('On a keyboard, use the arrows to pan, + or − to zoom and Space to shoot. H gives you a clue.','استخدمي الأسهم للتنقّل و + أو − للتقريب والإبعاد ومسطرة المسافات للتصوير. اضغطي H لتلميح.')+'</p>',[[L('Resume','متابعة'),dismiss,true]]);
+function photo(i){
+ // Crop the player's framing, keeping the tapped subject inside the photo.
+ const p=document.createElement('canvas');p.width=640;p.height=384;
+ const t=subjects[i],size=Math.max(t.w*1672*1.45,t.h*941*2.1);
+ const width=clamp(size*2.4/view.z,size,Math.min(1672,size*1.4));
+ const x=clamp((t.x*.65+view.cx*.35)*1672-width/2,0,1672-width);
+ const y=clamp((t.y*.65+view.cy*.35)*941-width*.3,0,941-width*.6);
+ const scale=640/width;renderLandscape(p.getContext('2d'),-x*scale,-y*scale,1672*scale,941*scale,sceneTime);p.setAttribute('role','img');return p
+}
+function plate(p,t){p.className='plate';p.setAttribute('aria-label',T(t.name));$('cardTitle').before(p)}
+function shoot(){
+ if(moveId||modal.open)return;
+ const i=readyIn(view);
+ if(i<0){say(T(words[identify(view.cx,view.cy)<0?'blank':'zoom']));return}
+ if(photos.has(i)){say(T(words.captured));return}
+ const t=subjects[i],p=photo(i);
+ $('finder').classList.remove('snap');void $('finder').offsetWidth;$('finder').classList.add('snap');
+ card('quiz',L('Photo study','دراسة الصورة')+'  /  '+T(t.location),T(t.name),'<p>'+T(t.question)+'</p><div id="feedback" role="status"></div>',t.answers.map((option,n)=>[T(option),button=>{
+  if(n!==t.correct){button.disabled=true;put('feedback',T(t.tryAgain));return}
+  photos.set(i,p);progress();
+  const full=photos.size===3;
+  card('note',L('Photo saved','حُفظت الصورة')+'  ·  '+num(photos.size)+' / '+num(3),T(t.name),'<p>'+T(t.note)+'</p>',[[full?L('See your field journal','شاهدي دفتر الملاحظات'):L('Find the next animal','ابحثي عن الحيوان التالي'),full?journal:resetView,true]]);
+  plate(p,t);
+ }]));
+ plate(p,t)
+}
+function journal(){
+ const full=photos.size===3;
+ card('journal',L('Masfout  /  Field journal','مصفوت  /  دفتر الملاحظات'),full?L('Three homes on one mountain','ثلاثة مواطن في جبل واحد'):L('Your discoveries','اكتشافاتك'),
+ '<p>'+ (full?L('One branch for hunting, a shady shelter and a warm rock. These small places are called microhabitats.','غصن للصيد وملجأ ظليل وصخرة دافئة. تُسمّى هذه الأماكن الصغيرة مواطن بيئية دقيقة.'):L('Find one bird, one mammal and one reptile.','ابحثي عن طائر وحيوان ثديي وزاحف.'))+'</p><div id="book"></div>',
+ full?[[L('Play again','العبِي مجدداً'),start,true],[L('Back to camp','العودة إلى المخيم'),home]]:[[L('Keep exploring','واصلي الاستكشاف'),dismiss,true]]);
+ subjects.forEach((t,i)=>{
+  const e=document.createElement('div');e.className='entry';
+  const pic=photos.get(i);
+  if(pic){pic.className='';pic.setAttribute('aria-label',T(t.name));e.appendChild(pic)}
+  else e.innerHTML='<strong>'+num(i+1)+'  /  '+T([['Bird','طائر'],['Mammal','ثديي'],['Reptile','زاحف']][i])+'</strong>';
+  const d=document.createElement('div');
+  d.innerHTML=pic?'<b>'+T(t.name)+'</b><small>'+T(t.note)+'</small>':'<small>'+T(t.clue)+'</small>';
+  e.appendChild(d);$('book').appendChild(e)
+ })
+}
+function resetView(){dismiss();glide(optics(view.w,view.h,1,.5,.5),()=>say(T(words.aim)))}
+function start(){
+ if(missing){location.reload();return}
+ cancel();modal.close();photos.clear();progress();resetInput();view=null;playing=true;sceneTime=stamp=0;
+ $('home').hidden=true;$('field').hidden=false;resize();runScene();canvas.focus({preventScroll:true})
+}
+function home(){
+ cancel();modal.close();playing=false;resetInput();cancelAnimationFrame(loopId);loopId=0;$('field').hidden=true;$('home').hidden=false;
+ $('start').focus({preventScroll:true})
+}
+$('exit').onclick=()=>card('exit',L('Masfout','مصفوت'),L('Return to camp?','العودة إلى المخيم؟'),'<p>'+L('Returning to camp clears this field journal.','ستُمسح صور هذه الجولة عند العودة إلى المخيم.')+'</p>',[[L('Keep exploring','واصلي الاستكشاف'),dismiss,true],[L('Return to camp','العودة إلى المخيم'),home]]);
+$('journal').onclick=journal;$('shoot').onclick=shoot;$('start').onclick=start;
+$('lang').onclick=$('language').onclick=()=>{ar=!ar;tracked=-1;sync()};
+document.addEventListener('keydown',e=>{
+ if(!playing||modal.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='Escape'){e.preventDefault();$('help').click();return}
+ if(e.target.tagName==='INPUT')return;
+ if(e.key.toLowerCase()==='p'&&!e.repeat){$('motion').click();return}
+ const v=view;
+ const a={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(a){e.preventDefault();cancel();view=optics(v.w,v.h,v.z,v.cx+a[0]*17/v.W,v.cy+a[1]*17/v.H);tracked=-1;draw()}
+ else if(e.key==='+'||e.key==='=')zoom(v.z+.5);
+ else if(e.key==='-')zoom(v.z-.5);
+ else if(e.key.toLowerCase()==='h')$('hint').click();
+ else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();shoot()}
+});
+new ResizeObserver(()=>{cancel();resetInput();resize()}).observe(canvas);
+sync();
+art.src='ridge.png';
+rig.src='rig.png';
+Promise.all([art.decode(),rig.decode()]).then(()=>{ $('start').disabled=false }).catch(()=>{missing=true;$('start').disabled=false;sync()});
+</script>
+</body></html>

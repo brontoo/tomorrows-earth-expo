@@ -375,6 +375,14 @@ export default function FrameTravelBook() {
                     </Link>
                   </>
                 )}
+                {active.id === "ajman" && (
+                  <a
+                    className="book-forest-entry"
+                    href="/games/ajman-hidden-world/index.html"
+                  >
+                    Play The Hidden World
+                  </a>
+                )}
                 {active.id === "sharjah" && (
                   <>
                     <GameStamp stars={sharjahStars} name="Sharjah" />

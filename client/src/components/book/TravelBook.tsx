@@ -602,6 +602,14 @@ function BookJourney({
                 </p>
               </div>
               <div className="book-chapter-actions">
+                {chapter.id === "ajman" && (
+                  <a
+                    className="book-forest-entry"
+                    href="/games/ajman-hidden-world/index.html"
+                  >
+                    Play The Hidden World
+                  </a>
+                )}
                 {chapter.id === "sharjah" && (
                   <>
                     <GameStamp stars={sharjahStars} name="Sharjah" />
