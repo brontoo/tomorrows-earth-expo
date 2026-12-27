@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const source=require('node:fs').readFileSync(__dirname+'/../../client/public/games/ajman-hidden-world/index.html','utf8');
+const script=source.split('<script>')[1].split('</script>')[0];
+new Function(script);
+const {subjects,optics,readyIn,frameTarget,identify}=new Function(script.split('// UI')[0]+';return {subjects,optics,readyIn,frameTarget,identify}')();
+for(const w of [320,375,390,430,568,640,768,820,844,1024,1280,1440,1920]){
+ for(const h of [192,210,290,400,530,660,720,820,900,1080]){
+  assert.equal(readyIn(optics(w,h,1,.5,.5)),-1);
+  subjects.forEach((t,i)=>{
+   const aim=optics(w,h,1,t.x,t.y);
+   const x=t.x*aim.W+aim.left,y=t.y*aim.H+aim.top;
+   assert(x>=0&&y>=0&&x<=w&&y<=h);
+   assert.equal(identify((x-aim.left)/aim.W,(y-aim.top)/aim.H),i);
+   const v=frameTarget(w,h,i);
+   assert(v.z<=4&&v.z>=1);
+   assert.equal(readyIn(v),i);
+   assert(t.answers[t.correct].length===2);
+  })
+ }
+}
+console.log('Camera geometry passed at 130 viewport sizes.');
