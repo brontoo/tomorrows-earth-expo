@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   shift,
   quota,
@@ -195,6 +196,40 @@ assert.equal(replay.workshop, null);
 assert.equal(replay.time, t);
 const paperLid = play({ miss: [14] });
 assert.deepEqual(process(paperLid)[1], [12, "saved"]);
+// Build preflight: build.js joins style.css and rich.css into one <style> block.
+// An unterminated comment in either file comments out the other one and every
+// rule after it, which is how the workshop screens once shipped unstyled.
+const cssInputs = ["style.css", "rich.css"];
+const requiredRules = [
+  ".pet-shell", ".pet-head", ".pet-scene", ".pet-console", ".pet-actions",
+  ".pet-steps", ".lab-tile", ".lab-card-art", ".lab-shelf",
+];
+const stripCss = css => css.replace(/\/\*[\s\S]*?\*\//g, "");
+for (const file of cssInputs) {
+  const css = readFileSync(file, "utf8");
+  const open = (css.match(/\/\*/g) || []).length,
+    close = (css.match(/\*\//g) || []).length;
+  assert.equal(
+    open,
+    close,
+    `${file} has ${open} "/*" and ${close} "*/": an unterminated block comment would swallow the stylesheet concatenated after it`
+  );
+}
+const built = readFileSync(
+  "../../client/public/games/sharjah-waste-warriors/index.html",
+  "utf8"
+);
+const styleBlock = built.match(/<style[^>]*>([\s\S]*?)<\/style>/);
+assert(styleBlock, "the built page has a <style> block");
+const builtCss = stripCss(styleBlock[1]);
+const lost = requiredRules.filter(sel => !builtCss.includes(sel));
+assert.deepEqual(lost, [], "the built page keeps the workshop and menu rules: " + lost.join(", "));
+assert.equal(
+  (builtCss.match(/--ww-phase/g) || []).length > 0,
+  true,
+  "the built page keeps the workshop scene rules"
+);
+
 console.log(
-  "PASS: deck, perfect and lower stars, quota boundary, both hazards, sample sources, all five stations, controls and quality retries, practice correction limit, timeout, demo, replay and stamp gating"
+  "PASS: deck, perfect and lower stars, quota boundary, both hazards, sample sources, all five stations, controls and quality retries, practice correction limit, timeout, demo, replay and stamp gating; CSS preflight (balanced comments per stylesheet, workshop and menu rules survive the build)"
 );
