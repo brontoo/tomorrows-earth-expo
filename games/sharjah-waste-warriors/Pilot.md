@@ -10,7 +10,7 @@ Run each row on a real phone and on the expo display. Repeat in English and Arab
 | --- | --- | --- | --- |
 | Briefing | Goal, both hazards and both play modes are easy to find. | ☐ | ☐ |
 | Controls | Tap a bin, drag an item, scan and pause. The clock stops during reading. Test keys 1–6, S and P with a keyboard. | ☐ | ☐ |
-| Perfect | Sort all nine. Separate the clean pizza lid for Paper. Remove the cup first and finish the three machines with one tap each. Three stars and stamp. | ☐ | ☐ |
+| Perfect | Sort all nine. Separate the clean pizza lid for Paper. Remove the cup first, then finish all five workshops (PET loom, paper, glass, aluminium, compost). Three stars and stamp. | ☐ | ☐ |
 | Threshold | Miss glass and metal. Choose Isolate twice. Pass with 7/9. Two stars after recycling. | ☐ | ☐ |
 | Fail | Miss glass, metal and paper. Score 6/9. The result explains the missing point. | ☐ | ☐ |
 | Safety | Miss the phone only, then repeat missing batteries only. Both attempts score 8/9 and fail. Unsafe routes are blocked. | ☐ | ☐ |

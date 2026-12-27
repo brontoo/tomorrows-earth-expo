@@ -1,13 +1,14 @@
-// The IDs correspond to cells in the existing two art sheets.
-export const bottle = 0,
-  batteries = 5,
-  phone = 11,
-  box = 12,
-  cup = 16;
-export const order = [bottle, 3, 2, 14, 4, cup, box, batteries, phone];
+import { stations } from "./workshop.js";
+
+// Correct routes are counted per game item, not as a real diversion rate.
 export const quota = 7,
-  total = order.length,
+  total = 9,
   duration = 105;
+export const bottle = 0,
+  dirtyBottle = 16,
+  rejectTray = 6;
+export const hazards = [5, 11];
+// Keep the original key: the chapter stamp reads it.
 export const stampKey = "sevenEmirates:wasteWarriors:best:v2";
 export const streams = [
   ["Plastic", "بلاستيك"],
@@ -17,227 +18,356 @@ export const streams = [
   ["Organics", "عضوي"],
   ["Isolate", "عزل آمن"],
 ];
-export const materials = {
-  0: [
+export const materials = [
+  [
     0,
-    "Plastic bottle",
-    "قارورة بلاستيكية",
-    "The PET mark means plastic. Keep this bottle for Stage 2.",
-    "علامة PET تدل على البلاستيك. احتفظي بهذه القارورة للمرحلة الثانية.",
-    "This bottle goes in Plastic.",
-    "مكان هذه القارورة في حاوية البلاستيك.",
+    "Water bottle",
+    "قارورة مياه",
+    "The raised PET mark identifies a plastic bottle. It is empty and clean.",
+    "علامة PET تعني أن القارورة بلاستيكية. وهي فارغة ونظيفة.",
   ],
-  3: [
-    3,
-    "Glass bottle",
-    "زجاجة",
-    "This green bottle has a thick glass base. Choose Glass.",
-    "قاعدة الزجاجة سميكة ومصنوعة من الزجاج. اختاري الزجاج.",
-    "Glass goes in Glass.",
-    "مكان الزجاجة في حاوية الزجاج.",
-  ],
-  2: [
-    2,
-    "Metal can",
-    "علبة معدنية",
-    "This dented can is aluminium. It can still be recycled.",
-    "هذه العلبة من الألمنيوم. يمكن تدويرها حتى لو انبعجت.",
-    "The can goes in Metal.",
-    "مكان العلبة في حاوية المعادن.",
-  ],
-  14: [
+  [
     1,
-    "Clean paper",
-    "ورق نظيف",
-    "Clean, dry paper can be turned into new paper.",
-    "يمكن تحويل الورق النظيف والجاف إلى ورق جديد.",
-    "Clean sheets go in Paper.",
-    "مكان الورق النظيف في حاوية الورق.",
+    "Shipping box",
+    "صندوق شحن",
+    "The wavy layer between two sheets is corrugated cardboard. Keep it dry.",
+    "الطبقة المموجة بين ورقتين من الكرتون. حافظي عليه جافاً.",
   ],
-  4: [
+  [
+    2,
+    "Drink can",
+    "علبة مشروب",
+    "This lightweight can is aluminium. A dent does not stop it from being recycled.",
+    "هذه العلبة الخفيفة من الألمنيوم. يمكن تدويرها حتى لو انبعجت.",
+  ],
+  [
+    3,
+    "Juice bottle",
+    "زجاجة عصير",
+    "The thick green base is glass. The bottle is empty and unbroken.",
+    "القاعدة الخضراء السميكة من الزجاج. الزجاجة فارغة وسليمة.",
+  ],
+  [
     4,
     "Banana peel",
     "قشرة موز",
-    "The peel can become compost for plants.",
-    "يمكن أن تتحول القشرة إلى سماد للنباتات.",
-    "Fruit peels go in Organics.",
-    "مكان قشور الفاكهة في حاوية المواد العضوية.",
+    "This fruit peel can break down into compost for plants.",
+    "تتحلل قشرة الفاكهة وتتحول إلى سماد للنباتات.",
   ],
-  16: [
-    0,
-    "Dirty plastic cup",
-    "كوب بلاستيكي متسخ",
-    "Check for food or grease. This plant checks dirty cups on the Plastic line before washing.",
-    "تحققي من بقايا الطعام أو الدهون. يفحص هذا المركز الأكواب المتسخة على خط البلاستيك قبل الغسل.",
-    "Choose Plastic here. We’ll remove the dirty cup before washing the bottle.",
-    "اختاري البلاستيك هنا. سنستبعد الكوب المتسخ قبل غسل القارورة.",
-  ],
-  12: [
-    1,
-    "Greasy pizza box",
-    "علبة بيتزا دهنية",
-    "Check for food or grease. Only the clean lid can be turned into new paper. The greasy base stays out.",
-    "تحققي من بقايا الطعام أو الدهون. يمكن تحويل الغطاء النظيف فقط إلى ورق جديد. استبعدي القاعدة الدهنية.",
-    "Separate the clean lid for Paper. Keep the greasy base out.",
-    "افصلي الغطاء النظيف لحاوية الورق واستبعدي القاعدة الدهنية.",
-  ],
-  5: [
+  [
     5,
-    "Batteries",
-    "بطاريات",
-    "Batteries can leak or cause fires. Isolate them for a battery collection service.",
-    "قد تتسرب مواد البطاريات أو تسبب حريقاً. اعزليها لتسليمها إلى جهة جمع البطاريات.",
-    "Tap Isolate for battery collection. Never crush batteries.",
-    "اختاري العزل الآمن لجمع البطاريات. لا تسحقيها أبداً.",
+    "Used batteries",
+    "بطاريات مستعملة",
+    "These cells can leak or short out. Keep them away from the compactor.",
+    "قد تتسرب مواد البطاريات أو يحدث تماس كهربائي. أبقيها بعيدة عن المكبس.",
   ],
-  11: [
+  [
+    1,
+    "Newspapers",
+    "صحف",
+    "Dry newsprint can be pulped to make fresh paper. The line removes the string.",
+    "يمكن تحويل الصحف الجافة إلى عجينة ورق. يزيل الخط الخيط.",
+  ],
+  [
+    0,
+    "Detergent jug",
+    "عبوة منظف",
+    "This empty rinsed container is marked HDPE, a rigid plastic.",
+    "العبوة فارغة ومغسولة. علامة HDPE تدل على بلاستيك صلب.",
+  ],
+  [
+    3,
+    "Jam jar",
+    "مرطبان مربى",
+    "This is clean, thick container glass. The metal lid has been removed.",
+    "هذا المرطبان من زجاج العبوات النظيف. أزيل غطاؤه المعدني.",
+  ],
+  [
+    2,
+    "Food tin",
+    "علبة طعام",
+    "The magnet detects steel. The tin is empty and free of food.",
+    "كشف المغناطيس وجود الفولاذ. العلبة فارغة ونظيفة.",
+  ],
+  [
+    4,
+    "Apple core",
+    "بقايا تفاحة",
+    "Fruit scraps decompose into compost. Keep them away from dry paper.",
+    "تتحول بقايا الفاكهة إلى سماد. أبعديها عن الورق الجاف.",
+  ],
+  [
     5,
     "Broken phone",
     "هاتف مكسور",
-    "The battery is still inside. Send the whole phone to an electronics collection point.",
-    "البطارية ما زالت في الداخل. أرسلي الهاتف كاملاً إلى نقطة جمع الإلكترونيات.",
-    "Tap Isolate. Send the phone intact to an electronics specialist.",
-    "اختاري العزل الآمن. أرسلي الهاتف كاملاً إلى مختص بالإلكترونيات.",
+    "The phone contains a rechargeable battery. Crushing it can cause a fire.",
+    "يحتوي الهاتف على بطارية قابلة للشحن. قد يؤدي سحقه إلى حريق.",
+  ],
+  [
+    1,
+    "Pizza box",
+    "علبة بيتزا",
+    "Check for food or grease. This plant takes the clean, dry lid as paper. The greasy base goes to general waste.",
+    "تحققي من بقايا الطعام أو الدهون. يقبل هذا المصنع الغطاء النظيف والجاف في حاوية الورق. أما القاعدة الدهنية فتذهب إلى النفايات العامة.",
+  ],
+  [
+    2,
+    "Lime soda can",
+    "علبة صودا",
+    "Under the bright paint is aluminium, a recyclable metal.",
+    "تحت الطلاء يوجد ألمنيوم قابل لإعادة التدوير.",
+  ],
+  [
+    1,
+    "Crumpled sheet",
+    "ورقة مجعدة",
+    "Clean sheets can be turned into new paper, even if they are crumpled.",
+    "يمكن تحويل الورق النظيف إلى ورق جديد حتى لو كان مجعداً.",
+  ],
+  [
+    4,
+    "Orange peel",
+    "قشر برتقال",
+    "The rind is a food scrap. This facility composts citrus peels.",
+    "القشرة من بقايا الطعام. يحول هذا المركز قشور الحمضيات إلى سماد.",
+  ],
+  [
+    rejectTray,
+    "Food-soiled plastic bottle",
+    "قارورة بلاستيكية عليها بقايا طعام",
+    "Check for food or grease. In this plant, this dirty bottle goes to the reject tray, not the clean plastic bin.",
+    "تحققي من بقايا الطعام أو الدهون. في هذا المصنع تذهب القارورة المتسخة إلى صينية الاستبعاد، لا إلى حاوية البلاستيك النظيف.",
+  ],
+];
+export const checks = {
+  5: [
+    ["Crush with cans", "السحق مع العلب"],
+    ["Use the battery collection unit", "استخدام وحدة جمع البطاريات"],
+  ],
+  11: [
+    [
+      "Send intact to an e-waste specialist",
+      "إرسال الهاتف كاملاً لمختص بالإلكترونيات",
+    ],
+    ["Remove the battery by hand", "إزالة البطارية يدوياً"],
+  ],
+  12: [
+    ["Recycle the whole box", "تدوير العلبة كاملة"],
+    [
+      "Separate the clean lid; send the greasy base to general waste",
+      "افصلي الغطاء النظيف وضعي القاعدة الدهنية في النفايات العامة",
+    ],
   ],
 };
-export function shift(practice = false) {
+export const answers = { 5: 1, 11: 0, 12: 1 };
+export function shuffle(list, random = Math.random) {
+  const result = list.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+export function shift(practice = false, random = Math.random) {
+  const deck = [
+    bottle,
+    ...shuffle([3, 2, 14, 4], random),
+    ...shuffle([dirtyBottle, 12, ...hazards], random),
+  ];
   return {
     practice,
-    deck: order.slice(),
-    pos: 0,
-    phase: "feed",
-    stage: 0,
-    elapsed: 0,
+    deck,
     time: duration,
-    counts: Array(6).fill(0),
+    pos: 0,
+    counts: [0, 0, 0, 0, 0, 0],
     sorted: [],
     missed: [],
-    retried: [],
-    streak: 0,
+    slips: 0,
+    corrected: false,
     cleared: false,
-    second: false,
-    qualityMisses: 0,
-    step: 0,
-    batch: [],
-    correctedBottle: false,
+    streak: 0,
+    phase: "feed",
+    stage: 0,
+    workshop: null,
   };
 }
 export const item = s => s.deck[s.pos];
 export const target = s => materials[item(s)]?.[0];
-export const hazard = id => id === batteries || id === phone;
+export const recovered = s => s.sorted.length;
 export const passed = s =>
-  s.sorted.length >= quota &&
-  s.sorted.includes(batteries) &&
-  s.sorted.includes(phone);
-export function stars(s) {
-  if (s.practice || !passed(s)) return 0;
-  if (s.phase !== "won") return 1;
-  return s.sorted.length === total && s.qualityMisses === 0 ? 3 : 2;
-}
-export const stamp = s => (s.phase === "won" && stars(s) >= 2 ? stars(s) : 0);
+  s.pos === total &&
+  recovered(s) >= quota &&
+  hazards.every(id => s.sorted.includes(id));
 export function clock(s, dt) {
-  if (s.second || s.phase !== "ready") return;
-  s.elapsed += s.practice ? dt : Math.min(dt, s.time);
-  if (s.practice) return;
+  if (s.practice || s.phase !== "ready") return;
   s.time = Math.max(0, s.time - dt);
-  if (!s.time) s.phase = "expired";
+  if (s.time === 0) s.phase = "expired";
 }
 export function inspect(s) {
-  if (s.phase === "ready") {
-    s.phase = "scan";
-    s.stage = 0;
-  }
+  if (s.phase === "ready") s.phase = "scan";
 }
-function mistake(s) {
-  const id = item(s);
+function wrong(s, unsafe) {
   s.streak = 0;
-  s.retry = s.practice && !s.retried.includes(id);
-  if (s.retry) s.retried.push(id);
-  s.phase = "feedback";
+  s.slips++;
+  s.phase = unsafe ? "interlock" : "reject";
 }
-export function split(s, cleanOnly) {
-  if (s.phase !== "report" || item(s) !== box || s.cleared) return;
-  if (!cleanOnly) return mistake(s);
+export function protocol(s, index) {
+  if (s.phase !== "report" || !checks[item(s)] || s.cleared) return;
+  if (answers[item(s)] !== index) {
+    wrong(s, target(s) === 5);
+    if (s.phase === "reject") s.phase = "choiceMiss";
+    return false;
+  }
   s.cleared = true;
-  s.phase = "ready";
+  return true;
 }
 export function route(s, bin) {
   if (
     s.phase !== "ready" ||
-    s.second ||
     !Number.isInteger(bin) ||
-    !streams[bin]
+    (!streams[bin] && bin !== rejectTray)
   )
     return;
-  if (item(s) === box && !s.cleared) return inspect(s);
-  s.stage = 0;
-  if (bin !== target(s)) return mistake(s);
-  s.bin = bin;
-  s.phase = "lift";
-}
-export function acknowledge(s) {
-  if (s.phase !== "feedback") return;
-  s.stage = 0;
-  if (s.retry) {
-    s.phase = "ready";
+  if (bin !== target(s)) {
+    // Never animate sending a hazard into a mixed stream.
+    wrong(s, target(s) === 5 || bin === 5);
     return;
   }
-  // The interlock diverts missed hazards to a specialist without awarding a point.
-  if (hazard(item(s))) {
-    s.bin = 5;
-    s.override = true;
-    s.phase = "lift";
-  } else s.phase = "reject";
+  if (checks[item(s)] && !s.cleared) {
+    inspect(s);
+    return;
+  }
+  s.phase = bin === rejectTray ? "divert" : "lift";
 }
 export function settle(s) {
-  if (!["lift", "reject"].includes(s.phase)) return;
-  const id = item(s);
-  if (s.phase === "lift" && !s.override) {
-    s.counts[target(s)]++;
-    s.sorted.push(id);
-    s.streak++;
-  } else s.missed.push(id);
-  s.override = false;
-  s.cleared = false;
-  s.retry = false;
-  s.stage = 0;
-  s.pos++;
-  s.phase = s.pos === total ? "summary" : "feed";
-}
-export function recycle(s, random = Math.random) {
-  if (s.phase !== "summary" || !(passed(s) || s.practice)) return;
-  s.second = true;
-  s.batch = [bottle, 17];
-  s.batch.splice(Math.floor(random() * 3), 0, cup);
-  s.phase = s.sorted.includes(bottle) ? "quality" : "recover";
-}
-export function recover(s, bin) {
-  if (s.phase !== "recover" || bin !== 0) return false;
-  s.correctedBottle = true;
-  s.phase = "quality";
-  return true;
-}
-export function quality(s, id) {
-  if (s.phase !== "quality" || !s.batch.includes(id)) return;
-  if (id !== cup) {
-    s.qualityMisses++;
-    return false;
+  if (["reject", "interlock", "choiceMiss"].includes(s.phase)) {
+    s.unsafeMiss = s.phase === "interlock";
+    s.phase = "review";
+    return;
   }
-  s.batch = s.batch.filter(v => v !== cup);
+  if (!["lift", "divert"].includes(s.phase)) return;
+  s.sorted.push(item(s));
+  if (target(s) < rejectTray) s.counts[target(s)]++;
+  s.streak++;
+  advance(s);
+}
+export const canCorrect = s =>
+  s.phase === "review" && s.practice && !s.corrected;
+export function correct(s) {
+  if (!canCorrect(s)) return;
+  s.corrected = true;
+  s.phase = "ready";
+}
+export function skip(s) {
+  if (s.phase !== "review") return;
+  s.missed.push(item(s));
+  advance(s);
+}
+function advance(s) {
+  s.pos++;
+  s.cleared = s.corrected = false;
+  s.phase = s.pos < total ? "feed" : passed(s) ? "passed" : "short";
+}
+export function beginRecycling(s) {
+  if (!["passed", "short", "expired"].includes(s.phase)) return;
+  s.workshop = {
+    scored: passed(s) && !s.practice,
+    active: null,
+    misses: 0,
+    lines: stations.map((station, id) => ({
+      status: "ready",
+      step: 0,
+      repetitions: 0,
+      setting: 0,
+      input:
+        id === 1 && !s.sorted.includes(station.input) && s.sorted.includes(12)
+          ? 12
+          : station.input,
+      source:
+        s.sorted.includes(station.input) || (id === 1 && s.sorted.includes(12))
+          ? "saved"
+          : "sample",
+    })),
+  };
+  s.phase = "workshop";
+}
+export const workshopDone = s =>
+  s.workshop?.lines.filter(line => line.status === "done").length ?? 0;
+export const completedWorkshop = s => workshopDone(s) === stations.length;
+export function selectStation(s, id) {
+  if (s.phase !== "workshop" || !s.workshop.lines[id]) return false;
+  s.workshop.active = id;
   s.phase = "station";
   return true;
 }
-export function operate(s) {
+export function leaveStation(s) {
   if (s.phase !== "station") return;
-  s.phase = "running";
-  s.stage = 0;
+  s.phase = "workshop";
+  s.workshop.active = null;
 }
-export function advance(s, dt) {
-  if (s.phase !== "running") return;
-  s.stage = Math.min(1, s.stage + dt / [2.4, 2.6, 3.4][s.step]);
-  if (s.stage === 1) {
-    s.stage = 0;
-    s.step++;
-    s.phase = s.step === 3 ? "won" : "station";
+export function setStationRange(s, val) {
+  if (s.phase !== "station") return false;
+  const id = s.workshop.active,
+    line = s.workshop.lines[id];
+  const step = stations[id].steps[line.step];
+  if (
+    step?.kind !== "range" ||
+    !Number.isInteger(val) ||
+    val < 0 ||
+    val > step.max
+  )
+    return false;
+  line.setting = val;
+  return true;
+}
+export function stationAction(s, value) {
+  if (s.phase !== "station") return;
+  const id = s.workshop.active,
+    line = s.workshop.lines[id];
+  const step = stations[id].steps[line.step];
+  if (!step) return;
+  if (step.kind === "pick" && !step.options.some(([v]) => v === value)) return;
+  if (step.kind === "pick" && step.answer !== value) {
+    s.workshop.misses++;
+    return false;
   }
+  if (step.kind === "range" && line.setting !== step.max) return;
+  if (step.kind === "repeat") line.repetitions++;
+  s.phase = "workMotion";
+  return true;
+}
+export function advanceStation(s) {
+  if (s.phase !== "workMotion") return;
+  const id = s.workshop.active,
+    line = s.workshop.lines[id];
+  const step = stations[id].steps[line.step];
+  s.phase = "station";
+  if (step.kind === "repeat" && line.repetitions < step.repeats) return;
+  line.step++;
+  line.setting = line.repetitions = 0;
+  if (line.step === stations[id].steps.length) line.status = "done";
+}
+// Rich station reveals mark only the currently open line. Sorting data stays intact.
+export function completeRichStation(s, id) {
+  if (s.phase !== "station" || s.workshop?.active !== id) return false;
+  const line = s.workshop.lines[id];
+  if (!line || line.status === "done") return false;
+  line.status = "done";
+  line.step = stations[id].steps.length;
+  return true;
+}
+export function finishWorkshop(s) {
+  if (s.phase !== "workshop" || !completedWorkshop(s)) return false;
+  s.phase = "won";
+  return true;
+}
+export const earnedStamp = s => s.phase === "won" && s.workshop.scored;
+export function stars(s) {
+  if (s.practice || !passed(s)) return 0;
+  const done = s.phase === "won";
+  return (
+    1 +
+    Number(done) +
+    Number(done && recovered(s) === total && !s.slips && !s.workshop.misses)
+  );
 }

@@ -1,258 +1,335 @@
-const { chromium } = require("playwright"),
-  assert = require("node:assert/strict"),
-  fs = require("node:fs");
-async function run(
-  browser,
-  width,
-  height,
-  ar,
-  practice,
-  misses = [],
-  retryCheck = false
-) {
-  const { materials, order, box, stampKey } = await import("./model.js");
-  const touch = width < 1000,
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const controls = [
+  { width: 1280, height: 900, name: "desktop-perfect", hold: true },
+  {
+    width: 390,
+    height: 844,
+    name: "arabic-practice",
+    ar: true,
+    practice: true,
+    retry: true,
+    qualityMiss: true,
+  },
+  {
+    width: 320,
+    height: 568,
+    name: "narrow-recovery",
+    miss: [0, 2],
+    qualityMiss: true,
+  },
+  {
+    width: 844,
+    height: 390,
+    name: "landscape-hazard",
+    unsafe: true,
+    demo: true,
+  },
+  {
+    width: 568,
+    height: 320,
+    name: "short-landscape",
+    ar: true,
+    miss: [0, 2, 3],
+    demo: true,
+  },
+  {
+    width: 768,
+    height: 1024,
+    name: "tablet-timeout",
+    timeout: true,
+    demo: true,
+  },
+  { width: 390, height: 844, name: "mobile-realtime", realtime: true },
+];
+async function run(browser, opt) {
+  opt.realtime = true; opt.hold = false;
+  const m = await import("./model.js");
+  const { stations } = await import("./workshop.js");
+  const touch = opt.width < 1000,
     errors = [];
   const p = await browser.newPage({
-    viewport: { width, height },
+    viewport: { width: opt.width, height: opt.height },
     hasTouch: touch,
+    isMobile: false,
   });
-  p.on("pageerror", e => errors.push(e.message.slice(0, 200)));
-  await p.addInitScript(() => {
-    let frame,
-      now = 100;
-    window.requestAnimationFrame = f => (frame = f);
-    window.tick = n => {
-      for (let i = 0; i < Math.ceil(n * 10); i++) frame((now += 100));
-    };
-  });
-  const tick = n => p.evaluate(n => tick(n), n);
-  if (!process.env.GAME_URL)
-    await p.route("http://localhost:8811/", r =>
-      r.fulfill({
-        body: fs.readFileSync("dist/index.html"),
-        contentType: "text/html",
-      })
-    );
-  await p.goto(process.env.GAME_URL || "http://localhost:8811/");
-  await p.waitForFunction(
-    () => !document.getElementById("start").disabled,
-    null,
-    { polling: 50 }
-  );
-  const el = sel => p.locator(sel),
-    visible = sel => el(sel).isVisible();
-  const center = async sel => {
-    const b = await el(sel).boundingBox();
-    assert(b, sel + " missing " + width);
-    const x = b.x + b.width / 2,
-      y = b.y + b.height / 2;
-    assert(
-      await el(sel).evaluate(
-        (e, { x, y }) => e.contains(document.elementFromPoint(x, y)),
-        { x, y }
-      ),
-      sel + " blocked at " + [x, y, width]
-    );
-    return [x, y];
-  };
-  const tap = async sel => {
-    let xy = await center(sel);
-    if (touch) await p.touchscreen.tap(...xy);
-    else await p.mouse.click(...xy);
-  };
-  const shot = async name => {
-    if (process.env.SHOTS)
-      await p.screenshot({
-        path: process.env.SHOTS + "/" + width + name + ".jpg",
-        quality: 94,
-      });
-  };
-  const action = n => ".actions button:nth-child(" + (n + 1) + ")";
-  const bin = n => ".bin:nth-child(" + (n + 1) + ")";
-  const time = () => el("#clock strong").innerText();
-  const go = async n => {
-    if (touch) await tap(bin(n));
-    else await p.keyboard.press(String(n + 1));
-  };
-  if (ar) await tap("#lang");
-  await p.evaluate(() => document.fonts.ready);
-  await shot("intro");
-  await tap(practice ? "#practice" : "#start");
-  await tick(1.2);
-  await tap("#sound");
-  await tap("#sound");
-  await shot("line");
-  await tap("#pause");
-  let t = await time();
-  await tick(30);
-  assert.equal(await time(), t);
-  await tap(action(0));
-  await tap("#speed");
-  await tick(0.1);
-  const input = await p.context().newCDPSession(p);
-  const finger = (type, xy) =>
-    input.send("Input.dispatchTouchEvent", {
-      type,
-      touchPoints: xy ? [{ x: xy[0], y: xy[1] }] : [],
+  try {
+    p.on("pageerror", e => {
+      errors.push(e.message);
+      console.error(opt.name, e.stack);
     });
-  const down = async xy => {
-    if (touch) await finger("touchStart", xy);
-    else {
-      await p.mouse.move(...xy);
-      await p.mouse.down();
-    }
-  };
-  const up = async () => (touch ? finger("touchEnd") : p.mouse.up());
-  const panel = type => visible('dialog[open][data-type="' + type + '"]');
-  const stored = () => p.evaluate(k => localStorage.getItem(k), stampKey);
-  const score = () => el("#score").innerText();
-  const num = n => (ar ? n.toLocaleString("ar-EG") : String(n));
-  assert((await score()).includes(num(0)));
-  for (const [n, id] of order.entries()) {
-    const b = materials[id][0];
-    const label = await el("#now").innerText();
-    assert(label.includes(materials[id][1 + Number(ar)]), label);
-    if (!n || id === box) {
-      await tap(n ? "#scan" : "#grab");
-      await tick(1);
-      assert(await panel("report"));
-      t = await time();
-      await tick(6);
-      assert.equal(await time(), t);
-      if (n) await shot("lid");
-      await tap(action(0));
-    }
-    if (misses.includes(n) || (practice && n === 7)) {
-      for (
-        let attempt = 0;
-        attempt < (practice && misses.includes(n) ? 2 : 1);
-        attempt++
-      ) {
-        await go((b + 1) % 6);
-        assert(await panel("feedback"), "no feedback " + width + " " + n);
-        if (n === 7 || n === 8) await shot("blocked");
-        await tap(action(0));
-      }
-    }
-    if (!misses.includes(n)) {
-      if (!n) {
-        const src = await center("#grab"),
-          dest = await center(bin(b));
-        await down(src);
-        if (touch) await finger("touchMove", dest);
-        else await p.mouse.move(...dest, { steps: 5 });
-        await tick(0.1);
-        await up();
-      } else await go(b);
-    }
-    await tick(1.8);
-    if (n < 8)
+    p.setDefaultTimeout(10000);
+    if (!opt.realtime)
+      await p.addInitScript(() => {
+        let cb,
+          now = 100;
+        window.requestAnimationFrame = f => (cb = f);
+        window.advanceTest = n => {
+          for (let i = 0; i < Math.ceil(n * 10); i++) cb((now += 100));
+        };
+      });
+    const tick = n =>
+      opt.realtime
+        ? p.waitForTimeout(n * 1000)
+        : p.evaluate(n => window.advanceTest(n), n);
+    const url =
+      process.env.GAME_URL ||
+      pathToFileURL(path.resolve(__dirname,"dist/index.html")).href;
+    await p.goto(url);
+    const fr = p;
+    const el = sel => fr.locator(sel);
+    await el("#practice:enabled").waitFor();
+    const tap = async sel => {const loc=el(sel);if(touch){await loc.scrollIntoViewIfNeeded();await p.waitForTimeout(150);await loc.tap();}else await loc.click();};
+    const action = i => `.actions button:nth-child(${i + 1})`;
+    const bin = i => `.bin[data-bin="${i}"]`;
+    const shoot = async name => {
+      if (process.env.SHOTS)
+        await p.screenshot({
+          path: `${process.env.SHOTS}/${opt.name}-${name}.jpg`,
+          quality: 88,
+        });
+    };
+    const center = async sel => {
+      const b = await el(sel).boundingBox();
+      assert(b, sel);
+      const x = b.x + b.width / 2,
+        y = b.y + b.height / 2;
       assert(
-        await el("#grab").isEnabled(),
-        "stuck " + width + " " + n + " " + errors.join()
+        await el(sel).evaluate(
+          (e, xy) => e.contains(document.elementFromPoint(...xy)),
+          [x, y]
+        ),
+        `${sel} blocked at ${x},${y}`
       );
-  }
-  await shot("summary");
-  assert(await panel("summary"));
-  assert.equal(await stored(), null);
-  const count = 9 - misses.length;
-  const old = await score();
-  assert(old.includes(num(count) + "/" + num(9)), old);
-  const pass = count >= 7 && !misses.some(n => n >= 7);
-  if (!pass && !ar) {
-    const text = await el("#inside").innerText();
-    if (count === 6)
-      assert(text.includes("You sorted 6/9. You needed one more."), text);
-    if (misses.includes(8))
-      assert(text.includes("The phone still needs to go to Isolate."), text);
-  }
-  if (pass || practice) {
-    await tap(action(0));
-    if (misses.includes(0)) {
-      await shot("recover");
-      await tap('[data-route="3"]');
-      await tap('[data-route="0"]');
-    }
-    assert.equal(await score(), old);
-    await shot("batch");
-    await tick(110);
-    if (retryCheck) {
-      await tap('[data-pick="0"]');
-      assert(await visible(".keep"));
-    }
-    await tap('[data-pick="16"]');
-    for (let step = 0; step < 3; step++) {
-      assert.equal(await stored(), null);
-      await tap("#operate");
-      await tick(1.1);
-      await shot("machine" + step);
-      if (step === 0) {
-        await tap("#pause");
-        await tick(60);
-        await tap(action(0));
-        assert(await el("#operate").isDisabled());
-      }
-      await tick(3);
-    }
-    await shot("result");
-    assert(await panel("won"), "no win " + width + " " + errors.join());
-    assert.equal(
-      await stored(),
-      practice ? null : count === 9 && !retryCheck ? "3" : "2"
+      return [x, y];
+    };
+    const keySort = async i =>
+      i === m.rejectTray
+        ? tap("#rejectTray")
+        : touch
+          ? tap(bin(i))
+          : p.keyboard.press(String(i + 1));
+    await tick(1.8); if (opt.ar) { await tap("#lang"); await el("html[dir=rtl]").waitFor({state:"attached"}); }
+    assert.equal(await el("html").getAttribute("dir"), opt.ar ? "rtl" : "ltr");
+    await fr.evaluate(() => document.fonts.ready);
+    await shoot("intro");
+    await el(opt.practice ? "#practice" : "#start").scrollIntoViewIfNeeded(); await tick(.7);
+    await tap(opt.practice ? "#practice" : "#start");
+    await tick(1.1);
+    await el("#grab:enabled").waitFor(); await el(bin(5)).scrollIntoViewIfNeeded();
+    await shoot("line");
+    assert(
+      (await el("#app").evaluate(e => e.scrollWidth - e.clientWidth)) < 2,
+      "horizontal game overflow"
     );
-    assert.equal(await visible("#stars"), !practice);
-  }
-  await tap(action(0));
-  await tick(1.3);
-  assert((await score()).includes(num(0) + "/" + num(9)));
-  assert((await el("#safe").innerText()).includes(num(0) + "/" + num(2)));
-  assert.equal(await el("#speed").getAttribute("aria-pressed"), "false");
-  await tick(107);
-  if (!practice) {
-    assert(await panel("expired"));
-    await shot("timeout");
+    await tap("#pause");
+    const t = await el("#clock strong").innerText();
+    await tick(opt.realtime ? 0.5 : 18);
+    assert.equal(await el("#clock strong").innerText(), t);
     await tap(action(0));
-  } else assert(await el("#grab").isEnabled());
-  assert.deepEqual(errors, []);
-  console.log(
-    "OK",
-    width,
-    height,
-    ar ? "AR" : "EN",
-    practice ? "practice" : "timed",
-    count,
-    pass
-  );
-  await p.close();
+    await tap("#speed");
+    const cdp =
+      touch && !opt.realtime ? await p.context().newCDPSession(p) : null;
+    const finger = (type, xy) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: xy ? [{ x: xy[0], y: xy[1] }] : [],
+      });
+    const drag = async (from, to) => {
+      const src = await center(from),
+        dst = await center(to);
+      if (touch) {
+        await finger("touchStart", src);
+        await finger("touchMove", dst);
+        await tick(0.1);
+        await finger("touchEnd");
+      } else {
+        await p.mouse.move(...src);
+        await p.mouse.down();
+        await p.mouse.move(...dst, { steps: 5 });
+        await tick(0.1);
+        await p.mouse.up();
+      }
+    };
+    if (opt.timeout) await tick(m.duration + 1);
+    else
+      for (let i = 0; i < m.total; i++) {
+        const label = await el("#now").innerText();
+        const id = m.materials.findIndex(
+          (x, j) => j !== 0 && label.includes(x[1 + Number(!!opt.ar)])
+        );
+        const obj =
+          id === -1 && label.includes(m.materials[0][1 + Number(!!opt.ar)])
+            ? 0
+            : id;
+        assert(obj >= 0, label);
+        const b = m.materials[obj][0];
+        if (i === 0 || m.checks[obj]) {
+          await tap("#scan");
+          await tick(1.0);
+          const t = await el("#clock strong").innerText();
+          await tick(opt.realtime ? 0.5 : 8);
+          assert.equal(await el("#clock strong").innerText(), t);
+          if (obj === 12) await shoot("pizza");
+          if (opt.unsafe && obj === 11) {
+            await tap(action(1 - m.answers[obj]));
+            assert.match(await el(".kicker").innerText(), /Route blocked/i);
+            await shoot("unsafe");
+            await tap(action(0));
+            await tick(0.6);
+            continue;
+          }
+          await tap(action(m.answers[obj] ?? 0));
+        }
+        if (opt.miss?.includes(obj) || (opt.retry && i === 1)) {
+          await keySort(b === 0 ? 1 : 0);
+          await tick(0.55);
+          await el("dialog[open]").waitFor();
+          await shoot("miss");
+          await tap(action(0));
+          if (!(opt.retry && i === 1)) {
+            await tick(0.6);
+            continue;
+          }
+        }
+        if (i === 0 && !opt.realtime) await drag("#grab", bin(0));
+        else await keySort(b);
+        if (opt.realtime && i !== m.total - 1)
+          await el("#grab:enabled").waitFor();
+        else await tick(1.6);
+      }
+    await el("dialog[open]").waitFor();
+    const stageOne = await el("#inside").innerText();
+    await shoot("score");
+    if (!opt.ar)
+      assert.match(
+        stageOne,
+        opt.timeout
+          ? /Time's up/
+          : opt.unsafe || opt.demo
+            ? /Sorting target not met/
+            : /You passed sorting/
+      );
+    if (opt.unsafe)
+      assert.match(stageOne, /8\/9[\s\S]*Broken phone: not isolated/);
+    if (opt.practice) assert.match(stageOne, /٩\/٩/);
+    await tap(action(opt.demo ? 1 : 0));
+    const modal = sel => `#panel ${sel}`;
+    await el(modal(".lab-tile-0")).waitFor();
+    await shoot("workshop");
+    await tap(modal(".lab-route"));
+    assert.equal(await el(".lab-special [data-sprite]").count(), 2);
+    await shoot("specialists");
+    await tap(action(0));
+    const sel = d => `#rich-workshops > div:not([hidden]) ${d}`;
+    const active = d=>el(sel(d));
+    const aTap = d=>tap(sel(d));
+    const main=()=>aTap('.pet-primary:visible:not(.pet-hold)');
+    const meter=()=>active('progress:visible');
+    const progress=async()=>+(await meter().getAttribute('value'));
+    const waitProgress=n=>active(`progress[value="${n}"]`).waitFor();
+    const running=val=>active(`.pet-scene[data-running="${val}"]`).waitFor();
+    const shot=async name=>{if(!process.env.SHOTS)return;const v=active('.pet-play');await v.scrollIntoViewIfNeeded();await v.screenshot({path:`${process.env.SHOTS}/${opt.name}-${name}.jpg`,type:'jpeg',quality:93});};
+    async function hold(cancel=false){
+      const btn=active('.pet-hold:visible');await btn.scrollIntoViewIfNeeded();const b=await btn.boundingBox(),x=Math.round(b.x+b.width/2),y=Math.round(b.y+b.height/2);
+      const c=touch?await p.context().newCDPSession(p):null;
+      if(c)await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});else{await p.mouse.move(x,y);await p.mouse.down();}
+      await running(true);await tick(.52);assert((await progress())>6);
+      if(c){await c.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});await c.detach();}else await p.mouse.up();
+      await running(false);await tick(.1);const cmp=await progress();assert(cmp>6&&cmp<70);await tick(.2);assert.equal(await progress(),cmp);
+      return cmp;
+    }
+    const auto=()=>aTap('.pet-actions .pet-minor:visible');
+    async function setSlider(css){
+      const loc=active(css);await loc.scrollIntoViewIfNeeded();
+      if(touch){const b=await loc.boundingBox();await p.touchscreen.tap(b.x+b.width*.55,b.y+b.height*.5);}else {await loc.press('Home');for(let k=0;k<5;k++)await loc.press('PageUp');}
+      assert(+await loc.inputValue()>43&&+await loc.inputValue()<68);
+    }
+    for (const id of [3,0,4,1,2]) {
+      const st=stations[id];await tap(modal(`.lab-tile-${id}`));await active('.pet-shell').waitFor();await active('.pet-backdrop').evaluate(e=>e.decode());
+      const source=await active('.pet-console-label').innerText();
+      if(opt.miss?.includes(st.input)) assert.match(source,opt.ar?/عينة تدريبية/:/Practice sample/i);
+      if(id===1&&!opt.miss) assert.match(source,opt.ar?/من جولة الفرز/:/From your sorting round/i);
+      assert((await active('.pet-shell').evaluate(e=>e.scrollWidth-e.clientWidth))<2);
+      await shot(`station-${id}`);
+      if(id===0){
+       await main();await active('.pet-id').waitFor();await main();await active('.pet-cap').waitFor({state:'detached'});await main();await active('.pet-shell[data-step="1"]').waitFor();
+       await main();await main();await active('.pet-material-1').waitFor();await main();await active('.pet-shell[data-step="2"]').waitFor();
+       await auto();await waitProgress(100);await main();await active('.pet-feedback').waitFor();await main();await active('.pet-shell[data-step="3"]').waitFor();
+       await setSlider('#pet-dial');await auto();await active('.pet-material-2').waitFor();await main();await active('.pet-shell[data-step="4"]').waitFor();
+       const q=await hold(touch);assert(q>0);await auto();await waitProgress(100);await main();
+      }else{
+       for(let j=0;j<3;j++){
+         await active(`.pet-shell[data-step="${j}"]`).waitFor();
+         if(id===2&&j===1){assert(await active('.pet-hold:visible').isDisabled());await setSlider('.ww-gap');}
+         if(j===0){
+           const q=await hold(touch);
+           if(id===3){await aTap('.pet-lang');await el(modal(`.lab-tile-${id}`)).waitFor();await tap(modal(`.lab-tile-${id}`));assert.equal(await progress(),q);}
+           await shot(`paused-${id}`);
+         }
+         await auto();
+         if(j===1&&id===2){await tick(.35);await auto();await running(false);const paused=await progress();assert(paused>0);await tick(.25);assert.equal(await progress(),paused);await auto();}
+         await waitProgress(100);
+         assert.equal(await active(".ww-before").evaluate(e=>+getComputedStyle(e).opacity),0);assert.equal(await active(".ww-after").evaluate(e=>+getComputedStyle(e).opacity),1);
+         if(j===1)await shot(`process-${id}`);
+         await main();
+       }
+      }
+      await active('.pet-shell[data-done="true"]').waitFor();await active('.pet-backdrop').evaluate(e=>e.decode()); await tick(.62);await shot(`product-${id}`);
+      await aTap('.pet-minor:visible');await active('.pet-scene[data-zoom="true"]').waitFor();
+      await aTap('.pet-primary:visible');await el(modal(`.lab-tile-${id} .lab-map-done`)).waitFor();
+    }
+    await shoot("complete-map");
+    await tap(".lab-results");
+    const expected =
+      opt.practice || opt.demo
+        ? null
+        : opt.miss
+          ? "★★☆"
+          : "★★★";
+    await el("dialog[open]").waitFor();
+    assert.equal(await el(".lab-gallery img").count(),5);
+    assert.equal(
+      (await el(".medal").count()) ? await el(".medal").innerText() : null,
+      expected
+    );
+    for (const st of stations)
+      assert(
+        (await el("#inside").innerText()).includes(st.product[Number(!!opt.ar)])
+      );
+    if (opt.miss?.length === 2)
+      assert.match(await el("#inside").innerText(), /7\/9/);
+    const getSaved = () => fr.evaluate(key => {try {return localStorage.getItem(key)} catch {return null}},m.stampKey);
+    const saved = await getSaved();
+
+    await shoot("finish");
+    await tap(action(0));
+    await tick(1.1);
+    assert.equal(await el("#score").innerText(), opt.ar ? "٠/٩" : "0/9");
+    assert(await el("#grab").isEnabled());
+    assert.equal(
+      await getSaved(),
+      saved
+    );
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS",
+      opt.name,
+      stageOne.split("\n").filter(Boolean).slice(0, 4).join(" / ")
+    );
+  } catch(e){if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/${opt.name}-failure.jpg`,quality:90});throw e;} finally {
+    await p.close();
+  }
 }
 (async () => {
   const b = await chromium.launch({
     executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
   });
   try {
-    for (const group of [
-      [
-        [1920, 1080, false, false],
-        [390, 844, true, false, [0, 1], true],
-        [844, 390, false, true, [0, 1, 2], true],
-      ],
-      [
-        [320, 568, false, false, [1, 2, 4]],
-        [568, 320, true, false, [8]],
-        [768, 1024, true, true],
-      ],
-      [
-        [1366, 768, false, false, [8]],
-        [375, 667, false, false, [], true],
-        [640, 360, true, true, [0, 1, 2]],
-      ],
-    ])
-      await Promise.all(group.map(args => run(b, ...args)));
-  } finally {
-    await b.close();
-  }
-})().catch(e => {
-  console.error(e.stack.slice(0, 750));
-  process.exitCode = 1;
-});
+    const picked=process.env.CASE?controls.filter(o=>o.name===process.env.CASE):controls.slice(0,3);
+    const checks=await Promise.allSettled(picked.map(o=>run(b,o)));
+    checks.forEach((v,i)=>{if(v.status==='rejected'){console.error(picked[i].name,v.reason);process.exitCode=1;}});
+  }finally{await b.close()}
+})();

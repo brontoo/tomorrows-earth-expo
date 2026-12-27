@@ -1,4 +1,6 @@
-:root {
+html,body{margin:0;background:#09232b;}
+#sharjah-host{--ww-plant:url("plant.webp");--ww-goods:url("goods.webp");--ww-noora:url("noora.webp");}
+#sharjah-host {
   color-scheme: dark;
   --ink: #0b2029;
   --gold: #ffc05e;
@@ -14,23 +16,23 @@
   background: #081a22;
   color: var(--light);
 }
-* {
+#sharjah-host * {
   box-sizing: border-box;
 }
-[hidden] {
+#sharjah-host [hidden] {
   display: none !important;
 }
-body,
-h1,
-h2,
-p {
+#sharjah-host,
+#sharjah-host h1,
+#sharjah-host h2,
+#sharjah-host p {
   margin: 0;
 }
-body {
+#sharjah-host {
   overscroll-behavior: none;
 }
-button,
-a {
+#sharjah-host button,
+#sharjah-host a {
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -40,7 +42,7 @@ a {
     filter 0.14s,
     transform 0.14s;
 }
-button {
+#sharjah-host button {
   font-weight: 700;
   border: 1px solid #b2dae542;
   padding: 0.75em 1em;
@@ -55,24 +57,24 @@ button {
     inset 0 1px #fff1,
     0 3px 6px #00161f29;
 }
-button:disabled {
+#sharjah-host button:disabled {
   cursor: default;
 }
-button:focus-visible,
-a:focus-visible {
+#sharjah-host button:focus-visible,
+#sharjah-host a:focus-visible {
   outline: 3px solid #fff6c8;
   outline-offset: 3px;
 }
 @media (hover: hover) {
-  button:hover:not(:disabled),
-  a:hover {
+  #sharjah-host button:hover:not(:disabled),
+  #sharjah-host a:hover {
     filter: brightness(1.16);
   }
 }
-button:active:not(:disabled) {
+#sharjah-host button:active:not(:disabled) {
   transform: translateY(2px);
 }
-svg {
+#sharjah-host svg {
   height: 1.3em;
   width: 1.3em;
   flex: none;
@@ -83,23 +85,23 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-h1,
-h2,
-strong,
-button {
+#sharjah-host h1,
+#sharjah-host h2,
+#sharjah-host strong,
+#sharjah-host button {
   letter-spacing: -0.02em;
 }
-.eyebrow,
-.label,
-#region,
-.kicker {
+#sharjah-host .eyebrow,
+#sharjah-host .label,
+#sharjah-host #region,
+#sharjah-host .kicker {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.15em;
   font-size: 12px;
   color: var(--gold);
 }
-#app {
+#sharjah-host #app {
   height: 100vh;
   height: 100dvh;
   isolation: isolate;
@@ -107,7 +109,7 @@ button {
   overflow: auto;
   background: #0a2029;
 }
-nav {
+#sharjah-host nav {
   position: absolute;
   top: 0;
   right: 2.3vw;
@@ -118,25 +120,25 @@ nav {
   direction: ltr;
   z-index: 3;
 }
-nav button,
-#speed {
+#sharjah-host nav button,
+#sharjah-host #speed {
   padding: 0 11px;
   font-size: 15px;
   box-shadow:
     0 2px 4px #0313184d,
     inset 0 1px #d9fff212;
 }
-nav button {
+#sharjah-host nav button {
   border-radius: 50%;
   min-width: 44px;
   height: 44px;
 }
-#lang {
+#sharjah-host #lang {
   border-radius: 13px;
   color: #f8d99e;
   padding-inline: 14px;
 }
-#intro {
+#sharjah-host #intro {
   position: relative;
   display: flex;
   align-items: center;
@@ -145,7 +147,7 @@ nav button {
   padding: clamp(84px, 10vh, 118px) 6vw 5vh;
   direction: ltr;
 }
-#poster {
+#sharjah-host #poster {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -158,24 +160,24 @@ nav button {
       #061a24 100%
     ),
     linear-gradient(0deg, #0a222aaa, transparent 25%),
-    url(noora.webp) 13% 22% / cover no-repeat;
+    var(--ww-noora) 13% 22% / cover no-repeat;
 }
-.brief {
+#sharjah-host .brief {
   width: min(43vw, 640px);
   margin-left: auto;
   text-align: start;
 }
-#intro:lang(ar) .brief {
+#sharjah-host #intro:lang(ar) .brief {
   direction: rtl;
 }
-#region {
+#sharjah-host #region {
   display: flex;
   gap: 12px;
   align-items: center;
   font-size: clamp(11px, 1.05vw, 16px);
 }
-#region svg,
-#brand svg {
+#sharjah-host #region svg,
+#sharjah-host #brand svg {
   width: 2.6em;
   height: 2.6em;
   padding: 7px;
@@ -187,37 +189,37 @@ nav button {
     0 3px 6px #101d2450;
   stroke-width: 2;
 }
-h1 {
+#sharjah-host h1 {
   font-size: clamp(46px, 6.4vw, 100px);
   line-height: 0.99;
   letter-spacing: -0.063em;
   margin: 0.25em 0 0.13em;
   text-shadow: 0 4px 12px #09131d55;
 }
-h1 span {
+#sharjah-host h1 span {
   color: var(--gold);
 }
-h2 {
+#sharjah-host h2 {
   font-size: clamp(19px, 1.85vw, 32px);
   font-weight: 700;
   letter-spacing: -0.035em;
 }
-#subtitle {
+#sharjah-host #subtitle {
   color: var(--mint);
 }
-#story {
+#sharjah-host #story {
   font-size: clamp(16px, 1.38vw, 23px);
   margin: 1.1em 0;
   color: #f5f6ef;
   line-height: 1.5;
   max-width: 36em;
 }
-#steps {
+#sharjah-host #steps {
   display: grid;
   gap: 12px;
   margin: 1.6em 0;
 }
-.step {
+#sharjah-host .step {
   display: flex;
   align-items: center;
   gap: 13px;
@@ -225,12 +227,12 @@ h2 {
   font-size: clamp(14px, 1.15vw, 20px);
   line-height: 1.35;
 }
-.step svg {
+#sharjah-host .step svg {
   color: var(--mint);
   width: 1.55em;
   height: 1.55em;
 }
-.gold {
+#sharjah-host .gold {
   background: linear-gradient(#ffdb8d, #ffb13c);
   color: #142b32;
   border-color: #ffde9e;
@@ -241,26 +243,26 @@ h2 {
   font-size: 17px;
   padding: 0.83em 1.6em;
 }
-.gold:active:not(:disabled) {
+#sharjah-host .gold:active:not(:disabled) {
   box-shadow: 0 1px #a06226;
 }
-.gold:disabled {
+#sharjah-host .gold:disabled {
   filter: grayscale(1);
 }
-#start {
+#sharjah-host #start {
   font-size: clamp(17px, 1.38vw, 23px);
 }
-.textButton {
+#sharjah-host .textButton {
   background: none;
   border: none;
   box-shadow: none;
   color: #e2f4ee;
   font-size: 15px;
 }
-#practice {
+#sharjah-host #practice {
   margin-inline-start: 9px;
 }
-#game {
+#sharjah-host #game {
   height: 100%;
   min-height: 450px;
   display: grid;
@@ -269,12 +271,12 @@ h2 {
   -webkit-user-select: none;
   direction: ltr;
 }
-header,
-#deck {
+#sharjah-host header,
+#sharjah-host #deck {
   background: linear-gradient(125deg, #1e3a42, #0d252e 56%, #122d37);
   box-shadow: 0 4px 17px #02182066;
 }
-header {
+#sharjah-host header {
   height: clamp(78px, 10vh, 102px);
   display: flex;
   gap: 3.6vw;
@@ -283,34 +285,34 @@ header {
   z-index: 2;
   border-bottom: 1px solid #769295;
 }
-#brand,
-#safe,
-#clock {
+#sharjah-host #brand,
+#sharjah-host #safe,
+#sharjah-host #clock {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-#brand {
+#sharjah-host #brand {
   margin-right: auto;
 }
-#brand svg {
+#sharjah-host #brand svg {
   height: 44px;
   width: 44px;
 }
-header strong,
-#brand b {
+#sharjah-host header strong,
+#sharjah-host #brand b {
   display: block;
   white-space: nowrap;
   font-size: clamp(18px, 1.55vw, 27px);
   line-height: 1.28;
   letter-spacing: -0.04em;
 }
-#brand b {
+#sharjah-host #brand b {
   font-size: clamp(17px, 1.52vw, 26px);
 }
-#brand small,
-.stat small,
-#goal {
+#sharjah-host #brand small,
+#sharjah-host .stat small,
+#sharjah-host #goal {
   font-weight: 700;
   display: block;
   font-size: clamp(10px, 0.87vw, 14px);
@@ -318,69 +320,69 @@ header strong,
   text-transform: uppercase;
   color: var(--muted);
 }
-#brand small {
+#sharjah-host #brand small {
   color: var(--gold);
 }
-.stat svg {
+#sharjah-host .stat svg {
   height: 1.73em;
   width: 1.73em;
   color: var(--mint);
 }
-#clock svg {
+#sharjah-host #clock svg {
   color: var(--gold);
 }
-#clock strong {
+#sharjah-host #clock strong {
   font-variant-numeric: tabular-nums;
 }
-#clock.urgent *,
-#clock.urgent svg {
+#sharjah-host #clock.urgent *,
+#sharjah-host #clock.urgent svg {
   color: #ff997f;
 }
-#progress {
+#sharjah-host #progress {
   width: clamp(160px, 19vw, 370px);
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
   gap: 3px;
 }
-#progress strong {
+#sharjah-host #progress strong {
   text-align: right;
   font-size: clamp(15px, 1.2vw, 21px);
   color: var(--mint);
 }
-#segments {
+#sharjah-host #segments {
   grid-column: 1/-1;
   display: flex;
   gap: 3px;
   direction: ltr;
 }
-#segments i {
+#sharjah-host #segments i {
   display: block;
   border-radius: 2px;
   height: 10px;
   background: #395159;
   flex: 1;
 }
-#segments i:nth-child(7) {
+#sharjah-host #segments i:nth-child(12) {
   box-shadow: 0 0 0 1px var(--gold);
 }
-#segments .full {
+#sharjah-host #segments .full {
   background: linear-gradient(#adf4d4, #5cbfa9);
   box-shadow: 0 0 9px #49ce9a3b;
 }
-#line {
+#sharjah-host #line {
   position: relative;
   min-height: 0;
 }
-#bay {
+#sharjah-host #bay {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background:
     linear-gradient(#05161e26, #091b230f 20%, #05162061 55%, #00101acc),
-    url(plant.webp) center 45% / cover no-repeat;
+    var(--ww-plant) center 45% / cover no-repeat;
 }
-#bay:after {
+#sharjah-host #bay:after {
   content: "";
   position: absolute;
   inset: 0;
@@ -391,7 +393,7 @@ header strong,
     transparent 57%
   );
 }
-#machine {
+#sharjah-host #machine {
   position: absolute;
   left: 0;
   top: 0;
@@ -399,8 +401,8 @@ header strong,
   pointer-events: none;
   z-index: 2;
 }
-#mentor,
-#scan {
+#sharjah-host #mentor,
+#sharjah-host #scan {
   position: absolute;
   top: 6%;
   z-index: 1;
@@ -415,48 +417,48 @@ header strong,
   text-align: start;
   gap: 14px;
 }
-#mentor {
+#sharjah-host #mentor {
   left: 2.5vw;
   padding: 12px 18px 12px 12px;
   width: min(32vw, 420px);
 }
-.face {
+#sharjah-host .face {
   width: clamp(48px, 5.4vw, 85px);
   aspect-ratio: 1;
   flex: none;
   border-radius: 50%;
-  background: url(noora.webp) 9.5% 13%/395% auto;
+  background: var(--ww-noora) 9.5% 13%/395% auto;
   border: 2px solid #efc588;
 }
-#speaker {
+#sharjah-host #speaker {
   font-size: clamp(13px, 1.1vw, 19px);
   color: var(--gold);
 }
-#tip {
+#sharjah-host #tip {
   font-size: clamp(13px, 1.13vw, 19px);
   line-height: 1.35;
   display: block;
   margin-top: 0.25em;
 }
-#scan {
+#sharjah-host #scan {
   right: 2.5vw;
   padding: 14px 21px;
   border-color: #86e3c5aa;
   color: var(--mint);
   font-size: clamp(15px, 1.24vw, 21px);
 }
-#scan svg {
+#sharjah-host #scan svg {
   height: 1.65em;
   width: 1.65em;
 }
-#scan small {
+#sharjah-host #scan small {
   display: block;
   font-size: 12px;
   color: #ccdcdd;
   font-weight: 400;
   margin-top: 2px;
 }
-#grab {
+#sharjah-host #grab {
   touch-action: none;
   position: absolute;
   z-index: 3;
@@ -466,54 +468,54 @@ header strong,
   box-shadow: none;
   padding: 0;
 }
-#grab:active {
+#sharjah-host #grab:active {
   cursor: grabbing;
 }
-#deck {
+#sharjah-host #deck {
   padding: 0 2.4vw clamp(15px, 2.9vh, 36px);
   box-shadow: inset 0px 1px #729295;
 }
-#status {
+#sharjah-host #status {
   height: clamp(56px, 8.2vh, 90px);
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
   align-items: center;
   gap: 8px;
 }
-#speed {
+#sharjah-host #speed {
   justify-self: start;
   min-height: 40px;
   gap: 8px;
   color: #dceeed;
 }
-#now {
+#sharjah-host #now {
   font-size: clamp(17px, 1.6vw, 28px);
   font-weight: 700;
   text-align: center;
   line-height: 1.2;
 }
-#now span,
-#combo {
+#sharjah-host #now span,
+#sharjah-host #combo {
   font-size: clamp(13px, 1.07vw, 19px);
   color: var(--mint);
 }
-#now span {
+#sharjah-host #now span {
   margin-inline-end: 14px;
   color: var(--gold);
 }
-#combo {
+#sharjah-host #combo {
   display: flex;
   gap: 6px;
   align-items: center;
   justify-self: end;
   font-weight: 700;
 }
-#bins {
+#sharjah-host #bins {
   display: grid;
   gap: 1.1vw;
   grid-template-columns: repeat(6, 1fr);
 }
-.bin {
+#sharjah-host .bin {
   --tint: #7cb4dd;
   position: relative;
   height: clamp(92px, 15.3vh, 176px);
@@ -536,7 +538,7 @@ header strong,
   border-radius: 13px;
   justify-content: center;
 }
-.bin:before {
+#sharjah-host .bin:before {
   content: "";
   width: calc(100% - 24px);
   height: 8%;
@@ -547,7 +549,7 @@ header strong,
   position: absolute;
   top: 7%;
 }
-.bin svg {
+#sharjah-host .bin svg {
   height: 36%;
   width: 50%;
   margin-top: 9%;
@@ -555,26 +557,26 @@ header strong,
   stroke-width: 1.6;
   filter: drop-shadow(0 3px 3px #06141944);
 }
-.bin kbd,
-.bin small {
+#sharjah-host .bin kbd,
+#sharjah-host .bin small {
   position: absolute;
   top: 27%;
   font: 700 13px DM;
   opacity: 0.8;
   right: 10%;
 }
-.bin small {
+#sharjah-host .bin small {
   left: 10%;
   right: auto;
   color: var(--tint);
 }
-.bin.selected,
-.bin.flash {
+#sharjah-host .bin.selected,
+#sharjah-host .bin.flash {
   outline: 3px solid var(--tint);
   filter: brightness(1.35);
   box-shadow: 0 0 25px color-mix(in srgb, var(--tint) 44%, transparent);
 }
-dialog {
+#sharjah-host dialog {
   padding: 0;
   border: 1px solid #7a9b99;
   background: radial-gradient(ellipse at 0% 0%, #2a4c51, #102a34 72%);
@@ -585,68 +587,68 @@ dialog {
   box-shadow: 0 25px 90px #05171bae;
   text-align: center;
 }
-dialog::backdrop {
+#sharjah-host dialog::backdrop {
   background: #021319ad;
   backdrop-filter: blur(5px);
 }
-#inside {
+#sharjah-host #inside {
   padding: clamp(19px, 3vw, 38px);
   display: grid;
   gap: 17px;
   justify-items: center;
 }
-#inside h2 {
+#sharjah-host #inside h2 {
   font-size: clamp(24px, 2.3vw, 36px);
   line-height: 1.14;
 }
-#inside p {
+#sharjah-host #inside p {
   color: #dce8e8;
   font-size: clamp(15px, 1.22vw, 19px);
   line-height: 1.48;
 }
-#inside .kicker {
+#sharjah-host #inside .kicker {
   color: var(--mint);
 }
-#inside .photo {
+#sharjah-host #inside .photo {
   width: clamp(84px, 17vh, 156px);
   background: radial-gradient(#bce4ce32, #5d878600 70%);
   filter: drop-shadow(0 5px 6px #07131880);
 }
-#inside .actions {
+#sharjah-host #inside .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
   width: 100%;
 }
-#inside button {
+#sharjah-host #inside button {
   font-size: 16px;
 }
-.actions.vertical button,
-#inside .gold {
+#sharjah-host .actions.vertical button,
+#sharjah-host #inside .gold {
   width: 100%;
 }
-#inside .hint {
+#sharjah-host #inside .hint {
   font-size: 14px;
   color: #ffcc89;
   line-height: 1.4;
 }
-#inside .hint:empty {
+#sharjah-host #inside .hint:empty {
   display: none;
 }
-.medal {
+#sharjah-host .medal {
   font-size: 46px;
   letter-spacing: 4px;
   color: var(--gold);
   line-height: 1.1;
 }
-#inside a {
+#sharjah-host #inside a {
   align-self: center;
   font-size: 15px;
   color: #c1e7da;
   padding: 9px;
 }
-#press {
+#sharjah-host #press {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -655,7 +657,7 @@ dialog::backdrop {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#press:before {
+#sharjah-host #press:before {
   content: "";
   position: absolute;
   inset: 0;
@@ -664,99 +666,99 @@ dialog::backdrop {
   transform-origin: left;
   z-index: -1;
 }
-.product {
+#sharjah-host .product {
   display: flex;
   align-items: center;
   gap: 16px;
   color: var(--mint);
   font-weight: bold;
 }
-.product svg {
+#sharjah-host .product svg {
   width: 60px;
   height: 60px;
 }
-.product svg:nth-child(2) {
+#sharjah-host .product svg:nth-child(2) {
   width: 28px;
 }
-:lang(ar):is(h1, h2, b, strong, button, small, span, div) {
+#sharjah-host :lang(ar):is(h1, h2, b, strong, button, small, span, div) {
   letter-spacing: 0;
 }
-:lang(ar):is(h1, h2) {
+#sharjah-host :lang(ar):is(h1, h2) {
   line-height: 1.35;
 }
-:lang(ar):is(#mentor, #scan, #brand, #now, .stat, #combo) {
+#sharjah-host :lang(ar):is(#mentor, #scan, #brand, #now, .stat, #combo) {
   direction: rtl;
 }
-:lang(ar) .product {
+#sharjah-host :lang(ar) .product {
   direction: ltr;
 }
-:lang(ar) .gold svg {
+#sharjah-host :lang(ar) .gold svg {
   transform: scaleX(-1);
 }
 @media (max-width: 1050px) {
-  header {
+  #sharjah-host header {
     gap: 2.4vw;
     padding-right: 184px;
   }
-  #brand svg,
-  .stat svg {
+  #sharjah-host #brand svg,
+  #sharjah-host .stat svg {
     display: none;
   }
-  #mentor {
+  #sharjah-host #mentor {
     width: 36vw;
     gap: 8px;
     padding: 9px;
   }
-  #scan {
+  #sharjah-host #scan {
     padding: 12px 15px;
   }
-  #bins {
+  #sharjah-host #bins {
     gap: 10px;
   }
 }
 @media (max-width: 1100px) and (orientation: portrait) {
-  #intro {
+  #sharjah-host #intro {
     display: block;
     padding: 0 6vw 24px;
   }
-  #poster {
+  #sharjah-host #poster {
     height: 46vh;
     position: relative;
     margin-inline: -6vw;
     background:
       linear-gradient(transparent 50%, #0a2029 99%),
-      url(noora.webp) 4% 20% / cover;
+      var(--ww-noora) 4% 20% / cover;
   }
-  .brief {
+  #sharjah-host .brief {
     margin: -8vh 0 0;
     width: 100%;
     position: relative;
   }
-  h1 {
+  #sharjah-host h1 {
     font-size: clamp(41px, 10.2vw, 72px);
     line-height: 1.07;
   }
-  #story {
+  #sharjah-host #story {
     font-size: 16px;
     margin: 0.85em 0;
   }
-  #steps {
+  #sharjah-host #steps {
     margin: 17px 0;
     gap: 10px;
   }
-  #practice {
+  #sharjah-host #practice {
     margin: 10px 0 0;
   }
-  #start,
-  #practice {
+  #sharjah-host #start,
+  #sharjah-host #practice {
     width: 100%;
   }
-  nav {
+  #sharjah-host nav {
     height: 62px;
     right: 3vw;
     gap: 6px;
   }
-  header {
+  #sharjah-host header {
     display: grid;
     height: auto;
     min-height: 118px;
@@ -764,26 +766,26 @@ dialog::backdrop {
     grid-template-columns: 1.5fr 1fr 0.8fr;
     gap: 8px 12px;
   }
-  #brand {
+  #sharjah-host #brand {
     grid-column: 1/-1;
     height: 42px;
   }
-  #progress {
+  #sharjah-host #progress {
     width: 100%;
   }
-  .stat {
+  #sharjah-host .stat {
     justify-self: end;
   }
-  #goal,
-  .stat small {
+  #sharjah-host #goal,
+  #sharjah-host .stat small {
     font-size: 10px;
     letter-spacing: 0.03em;
   }
-  .stat strong,
-  #progress strong {
+  #sharjah-host .stat strong,
+  #sharjah-host #progress strong {
     font-size: 16px;
   }
-  #mentor {
+  #sharjah-host #mentor {
     width: 60%;
     border-radius: 13px;
     top: 13%;
@@ -791,19 +793,19 @@ dialog::backdrop {
     align-items: start;
     max-width: 285px;
   }
-  #mentor .face {
+  #sharjah-host #mentor .face {
     width: 39px;
   }
-  #speaker,
-  #scan small,
-  .bin kbd {
+  #sharjah-host #speaker,
+  #sharjah-host #scan small,
+  #sharjah-host .bin kbd {
     display: none;
   }
-  #tip {
+  #sharjah-host #tip {
     margin: 0;
     font-size: 13px;
   }
-  #scan {
+  #sharjah-host #scan {
     gap: 6px;
     right: 2vw;
     top: 13%;
@@ -811,249 +813,249 @@ dialog::backdrop {
     font-size: 14px;
     padding: 10px;
   }
-  #scan svg {
+  #sharjah-host #scan svg {
     height: 21px;
     width: 21px;
   }
-  #deck {
+  #sharjah-host #deck {
     padding: 0 3vw 2vh;
   }
-  #status {
+  #sharjah-host #status {
     height: 72px;
     grid-template-columns: 1fr 2fr 1fr;
   }
-  #speed {
+  #sharjah-host #speed {
     padding: 0 8px;
     min-height: 44px;
     font-size: 14px;
   }
-  #speed span,
-  #combo span {
+  #sharjah-host #speed span,
+  #sharjah-host #combo span {
     display: none;
   }
-  #now {
+  #sharjah-host #now {
     font-size: 16px;
   }
-  #now span {
+  #sharjah-host #now span {
     display: block;
     margin: 0 0 4px;
   }
-  #bins {
+  #sharjah-host #bins {
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
   }
-  .bin {
+  #sharjah-host .bin {
     height: clamp(70px, 10.6vh, 117px);
     font-size: 15px;
     gap: 2px;
   }
-  .bin small {
+  #sharjah-host .bin small {
     font-size: 11px;
   }
-  #game {
+  #sharjah-host #game {
     min-height: 580px;
   }
 }
 @media (max-height: 700px) and (orientation: portrait) {
-  #poster {
+  #sharjah-host #poster {
     height: 35vh;
   }
-  #intro {
+  #sharjah-host #intro {
     padding-bottom: 6px;
   }
-  #region svg {
+  #sharjah-host #region svg {
     width: 32px;
     height: 32px;
   }
-  #story,
-  .step {
+  #sharjah-host #story,
+  #sharjah-host .step {
     font-size: 14px;
   }
-  #practice {
+  #sharjah-host #practice {
     margin: 2px 0;
   }
-  #game {
+  #sharjah-host #game {
     min-height: 524px;
   }
-  #mentor {
+  #sharjah-host #mentor {
     top: 8%;
     width: 39%;
     padding: 6px;
     min-height: 44px;
   }
-  #mentor .face {
+  #sharjah-host #mentor .face {
     display: none;
   }
-  #tip {
+  #sharjah-host #tip {
     font-size: 11.5px;
   }
-  #scan {
+  #sharjah-host #scan {
     top: 8%;
     padding: 5px;
   }
-  #status {
+  #sharjah-host #status {
     height: 58px;
   }
-  #inside {
+  #sharjah-host #inside {
     gap: 10px;
   }
 }
 @media (max-height: 620px) and (orientation: landscape) {
-  #app {
+  #sharjah-host #app {
     min-height: 320px;
   }
-  #intro {
+  #sharjah-host #intro {
     padding: 26px 4vw;
   }
-  #intro nav {
+  #sharjah-host #intro nav {
     top: 0;
   }
-  .brief {
+  #sharjah-host .brief {
     width: 52vw;
   }
-  #region {
+  #sharjah-host #region {
     margin-inline-end: 100px;
   }
-  #story {
+  #sharjah-host #story {
     font-size: 14px;
     margin: 8px 0;
   }
-  h1 {
+  #sharjah-host h1 {
     font-size: 42px;
   }
-  #subtitle {
+  #sharjah-host #subtitle {
     font-size: 17px;
   }
-  #steps {
+  #sharjah-host #steps {
     margin: 10px 0;
     gap: 6px;
   }
-  .step {
+  #sharjah-host .step {
     font-size: 13px;
   }
-  #practice,
-  #start {
+  #sharjah-host #practice,
+  #sharjah-host #start {
     font-size: 14px;
     padding: 8px;
     min-height: 40px;
     margin: 0;
   }
-  #game {
+  #sharjah-host #game {
     min-height: 320px;
   }
-  header,
-  nav {
+  #sharjah-host header,
+  #sharjah-host nav {
     height: 50px;
   }
-  header {
+  #sharjah-host header {
     padding-left: 1.4vw;
     padding-right: 154px;
     gap: 2vw;
   }
-  nav {
+  #sharjah-host nav {
     gap: 5px;
     right: 1.4vw;
   }
-  nav button,
-  #lang {
+  #sharjah-host nav button,
+  #sharjah-host #lang {
     min-width: 40px;
     height: 40px;
     min-height: 40px;
     padding-inline: 8px;
     font-size: 13px;
   }
-  #brand small,
-  .stat svg,
-  #brand svg,
-  #scan small,
-  #speaker,
-  .bin kbd {
+  #sharjah-host #brand small,
+  #sharjah-host .stat svg,
+  #sharjah-host #brand svg,
+  #sharjah-host #scan small,
+  #sharjah-host #speaker,
+  #sharjah-host .bin kbd {
     display: none;
   }
-  #brand b,
-  header strong {
+  #sharjah-host #brand b,
+  #sharjah-host header strong {
     font-size: 15px;
   }
-  #progress {
+  #sharjah-host #progress {
     width: 21vw;
   }
-  #segments i {
+  #sharjah-host #segments i {
     height: 6px;
   }
-  #scan,
-  #mentor {
+  #sharjah-host #scan,
+  #sharjah-host #mentor {
     top: 9%;
     font-size: 13px;
     border-radius: 11px;
     padding: 7px;
     gap: 7px;
   }
-  #tip {
+  #sharjah-host #tip {
     font-size: 12px;
     margin: 0;
   }
-  #mentor {
+  #sharjah-host #mentor {
     max-width: 34vw;
   }
-  #mentor .face {
+  #sharjah-host #mentor .face {
     width: 36px;
   }
-  #status {
+  #sharjah-host #status {
     height: 43px;
   }
-  #speed {
+  #sharjah-host #speed {
     min-height: 34px;
     font-size: 13px;
   }
-  #deck {
+  #sharjah-host #deck {
     padding-bottom: 10px;
   }
-  .bin {
+  #sharjah-host .bin {
     height: clamp(61px, 16vh, 95px);
     font-size: 14px;
     gap: 0;
   }
-  #inside {
+  #sharjah-host #inside {
     gap: 10px;
     padding: 14px;
   }
-  #inside .photo {
+  #sharjah-host #inside .photo {
     width: 72px;
   }
-  #inside .actions {
+  #sharjah-host #inside .actions {
     flex-direction: row;
   }
-  #inside .actions.vertical button {
+  #sharjah-host #inside .actions.vertical button {
     flex: 1;
   }
 }
 @media (max-width: 725px) and (orientation: landscape) {
-  #brand {
+  #sharjah-host #brand {
     display: none;
   }
-  header {
+  #sharjah-host header {
     justify-content: space-around;
   }
-  #progress {
+  #sharjah-host #progress {
     width: 29vw;
   }
-  #mentor .face,
-  #speed span,
-  #combo span {
+  #sharjah-host #mentor .face,
+  #sharjah-host #speed span,
+  #sharjah-host #combo span {
     display: none;
   }
-  #now {
+  #sharjah-host #now {
     font-size: 14px;
   }
-  #now span {
+  #sharjah-host #now span {
     font-size: 12px;
     margin-inline-end: 6px;
   }
 }
-#game {
+#sharjah-host #game {
   position: relative;
 }
-#guide {
+#sharjah-host #guide {
   position: absolute;
   top: calc(clamp(78px, 10vh, 102px) + 4vh);
   left: 0;
@@ -1061,56 +1063,56 @@ dialog::backdrop {
   z-index: 1;
   transition: opacity 0.12s;
 }
-#guide.lifting {
+#sharjah-host #guide.lifting {
   opacity: 0;
   pointer-events: none;
 }
-#mentor,
-#scan {
+#sharjah-host #mentor,
+#sharjah-host #scan {
   top: 0;
 }
-header {
+#sharjah-host header {
   padding-right: calc(206px + 2.3vw);
 }
-.good {
-  background-image: url(goods.webp);
+#sharjah-host .good {
+  background-image: var(--ww-goods);
   background-size: 300% 200%;
   aspect-ratio: 1;
   width: clamp(76px, 13vh, 137px);
 }
-button .good {
+#sharjah-host button .good {
   width: 52px;
 }
-.actions.vertical button:has(.good) {
+#sharjah-host .actions.vertical button:has(.good) {
   min-height: 50px;
   padding: 5px 15px;
   gap: 16px;
 }
-.product .good {
+#sharjah-host .product .good {
   width: 110px;
 }
-.processing .good {
+#sharjah-host .processing .good {
   filter: grayscale(calc(1 - var(--progress)));
   opacity: calc(0.32 + var(--progress));
 }
-.product.processing svg:first-child {
+#sharjah-host .product.processing svg:first-child {
   opacity: calc(1 - var(--progress) * 0.8);
 }
 @media (max-width: 1050px) {
-  header {
+  #sharjah-host header {
     padding-right: 198px;
   }
 }
 @media (max-width: 1100px) and (orientation: portrait) {
-  #game {
+  #sharjah-host #game {
     grid-template-rows: auto auto 1fr auto;
   }
-  header {
+  #sharjah-host header {
     padding: 5px 3vw 10px;
     min-height: 108px;
     gap: 5px 9px;
   }
-  #guide {
+  #sharjah-host #guide {
     position: static;
     display: flex;
     align-items: center;
@@ -1119,14 +1121,14 @@ button .good {
     gap: 8px;
     background: #0c242d;
   }
-  #guide.lifting {
+  #sharjah-host #guide.lifting {
     opacity: 1;
   }
-  #guide #scan,
-  #guide #mentor {
+  #sharjah-host #guide #scan,
+  #sharjah-host #guide #mentor {
     position: static;
   }
-  #guide #mentor {
+  #sharjah-host #guide #mentor {
     max-width: none;
     width: auto;
     flex: 1;
@@ -1137,857 +1139,765 @@ button .good {
     padding: 0;
     align-items: center;
   }
-  #mentor .face {
+  #sharjah-host #mentor .face {
     display: block;
     width: 41px;
   }
-  #tip {
+  #sharjah-host #tip {
     font-size: 13px;
   }
-  #scan {
+  #sharjah-host #scan {
     min-height: 44px;
   }
-  #app:lang(ar) #guide {
+  #sharjah-host #app:lang(ar) #guide {
     flex-direction: row-reverse;
   }
-  #app:lang(ar) #mentor {
+  #sharjah-host #app:lang(ar) #mentor {
     justify-content: flex-start;
   }
-  #status {
+  #sharjah-host #status {
     height: 60px;
   }
-  .bin svg {
+  #sharjah-host .bin svg {
     margin-top: 5%;
   }
 }
 @media (max-width: 358px) and (orientation: portrait) {
-  #brand b {
+  #sharjah-host #brand b {
     font-size: 15px;
   }
-  #brand small {
+  #sharjah-host #brand small {
     font-size: 9px;
   }
-  #tip {
+  #sharjah-host #tip {
     font-size: 12px;
   }
-  #mentor .face {
+  #sharjah-host #mentor .face {
     width: 34px;
   }
-  #deck {
+  #sharjah-host #deck {
     padding-bottom: 8px;
   }
-  #steps {
+  #sharjah-host #steps {
     gap: 7px;
     margin: 8px 0;
   }
-  #intro {
+  #sharjah-host #intro {
     padding-inline: 4vw;
   }
-  #poster {
+  #sharjah-host #poster {
     margin-inline: -4vw;
   }
-  #practice,
-  #start {
+  #sharjah-host #practice,
+  #sharjah-host #start {
     width: auto;
     min-height: 43px;
     font-size: 14px;
     padding: 8px 9px;
   }
-  #region {
+  #sharjah-host #region {
     font-size: 10px;
   }
-  h1 {
+  #sharjah-host h1 {
     font-size: 38px;
   }
 }
 @media (max-height: 620px) and (orientation: landscape) {
-  #guide {
+  #sharjah-host #guide {
     top: calc(50px + 3.4vh);
   }
-  header {
+  #sharjah-host header {
     padding-right: 168px;
   }
-  #poster {
+  #sharjah-host #poster {
     background:
       linear-gradient(90deg, transparent 25%, #081d29c9 47%, #061a24 100%),
-      url(noora.webp) left 21% / cover;
+      var(--ww-noora) left 21% / cover;
   }
-  .actions.vertical button:has(.good) {
+  #sharjah-host .actions.vertical button:has(.good) {
     flex-direction: column;
     gap: 1px;
     font-size: 14px !important;
   }
-  #inside .good {
+  #sharjah-host #inside .good {
     width: 64px;
   }
-  #inside button .good {
+  #sharjah-host #inside button .good {
     width: 45px;
   }
-  #inside .medal {
+  #sharjah-host #inside .medal {
     font-size: 27px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  #sharjah-host * {
     transition: none !important;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  dialog {
+  #sharjah-host dialog {
     width: min(94vw, 680px);
     max-height: 96dvh;
   }
-  #inside {
+  #sharjah-host #inside {
     gap: 8px;
     padding: 12px 22px;
   }
-  #inside h2 {
+  #sharjah-host #inside h2 {
     font-size: 22px;
   }
-  #inside p {
+  #sharjah-host #inside p {
     font-size: 14px;
     line-height: 1.37;
   }
-  #inside .actions:not(.vertical) .gold {
+  #sharjah-host #inside .actions:not(.vertical) .gold {
     width: auto;
   }
-  #inside .actions button {
+  #sharjah-host #inside .actions button {
     font-size: 14px;
     min-height: 40px;
     padding: 7px 14px;
   }
-  #inside .photo {
+  #sharjah-host #inside .photo {
     width: 62px;
   }
-  #inside:has(.medal) {
+  #sharjah-host #inside:has(.medal) {
     grid-template-columns: 21% 1fr;
     column-gap: 16px;
     align-items: center;
     row-gap: 10px;
     padding-block: 20px;
   }
-  #inside:has(.medal) .good {
+  #sharjah-host #inside:has(.medal) .good {
     grid-column: 1;
     grid-row: 1/4;
     width: 100%;
   }
-  #inside:has(.medal) .medal {
+  #sharjah-host #inside:has(.medal) .medal {
     grid-column: 1;
     grid-row: 4;
     align-self: start;
   }
-  #inside:has(.medal) :is(h2, p, .kicker, .actions) {
+  #sharjah-host #inside:has(.medal) :is(h2, p, .kicker, .actions) {
     grid-column: 2;
   }
-  #inside:has(.medal) .kicker {
+  #sharjah-host #inside:has(.medal) .kicker {
     grid-row: 1;
   }
-  #inside:has(.medal) h2 {
+  #sharjah-host #inside:has(.medal) h2 {
     grid-row: 2;
   }
-  #inside:has(.medal) p {
+  #sharjah-host #inside:has(.medal) p {
     grid-row: 3;
   }
-  #inside:has(.medal) .actions {
+  #sharjah-host #inside:has(.medal) .actions {
     grid-row: 4;
   }
-  #inside:has(.medal) .hint {
+  #sharjah-host #inside:has(.medal) .hint {
     display: none;
   }
 }
 @media (max-width: 760px) and (orientation: landscape) {
-  #inside {
+  #sharjah-host #inside {
     padding-inline: 11px;
   }
-  #inside .actions {
+  #sharjah-host #inside .actions {
     gap: 6px;
   }
 }
 @media (max-width: 375px) and (orientation: portrait) {
-  #inside {
+  #sharjah-host #inside {
     padding: 16px;
     gap: 11px;
   }
-  #inside .photo {
+  #sharjah-host #inside .photo {
     width: 72px;
   }
-  #inside .good {
+  #sharjah-host #inside .good {
     width: 63px;
   }
-  #inside button .good {
+  #sharjah-host #inside button .good {
     width: 43px;
   }
-  #inside .actions button {
+  #sharjah-host #inside .actions button {
     font-size: 14px;
   }
-  #inside h2 {
+  #sharjah-host #inside h2 {
     font-size: 21px;
   }
-  #inside p {
+  #sharjah-host #inside p {
     font-size: 14px;
   }
-  #inside .medal {
+  #sharjah-host #inside .medal {
     font-size: 32px;
   }
 }
 @media (max-height: 620px) and (orientation: landscape) {
-  #region {
+  #sharjah-host #region {
     margin-inline: 0;
     margin-right: 90px;
   }
 }
 @media (max-height: 370px) and (orientation: landscape),
   (max-width: 675px) and (orientation: landscape) {
-  #intro {
+  #sharjah-host #intro {
     padding: 9px 3vw;
   }
-  .brief {
+  #sharjah-host .brief {
     width: 55vw;
   }
-  #region {
+  #sharjah-host #region {
     font-size: 10px;
     min-height: 28px;
     margin-right: 95px;
   }
-  #region svg {
+  #sharjah-host #region svg {
     display: none;
   }
-  h1,
-  h1:lang(ar) {
+  #sharjah-host h1,
+  #sharjah-host h1:lang(ar) {
     font-size: 32px;
     line-height: 1.12;
     margin: 6px 0;
   }
-  #subtitle {
+  #sharjah-host #subtitle {
     font-size: 15px;
   }
-  #story {
+  #sharjah-host #story {
     font-size: 13px;
     line-height: 1.36;
   }
-  #steps {
+  #sharjah-host #steps {
     gap: 5px;
   }
-  .step {
+  #sharjah-host .step {
     font-size: 12px;
   }
-  #start,
-  #practice {
+  #sharjah-host #start,
+  #sharjah-host #practice {
     font-size: 13px;
     padding: 7px;
   }
-  #inside .photo {
+  #sharjah-host #inside .photo {
     width: 48px;
   }
-  #inside .product svg {
+  #sharjah-host #inside .product svg {
     height: 33px;
   }
-  #inside .actions button {
+  #sharjah-host #inside .actions button {
     font-size: 13px !important;
   }
-  #inside h2 {
+  #sharjah-host #inside h2 {
     font-size: 18px;
   }
-  #inside p {
+  #sharjah-host #inside p {
     font-size: 13px;
   }
-  #inside:has(.medal) {
+  #sharjah-host #inside:has(.medal) {
     padding-block: 10px;
   }
-  #mentor {
+  #sharjah-host #mentor {
     max-width: 33vw;
   }
 }
-/* Two-stage expo shift */
-.phase {
-  display: block;
-  color: var(--gold);
-  font-size: 1.08em;
-  margin-bottom: 3px;
+
+/* Expo controls and second-stage cards. Preserve the board and material art. */
+#sharjah-host #segments i:nth-child(12) {
+  box-shadow: none;
 }
-#steps,
-#story {
-  font-size: clamp(15px, 1.23vw, 21px);
-  line-height: 1.38;
+#sharjah-host #segments i:nth-child(7) {
+  box-shadow: 0 0 0 1px var(--gold);
 }
-#story {
-  margin: 1.1em 0 0.5em;
-}
-#steps {
-  margin: 0.5em 0 1.1em;
-}
-.starGuide {
-  color: #bcddd7;
-  font-size: 0.86em;
-  border-top: 1px solid #c3e2d82f;
-  padding-top: 10px;
-}
-#practice {
-  color: #b3ffe5;
-  border: 1px solid #81cfbc;
-  background: linear-gradient(#246057, #123e3d);
-  font-size: clamp(16px, 1.3vw, 22px);
-  box-shadow:
-    inset 0 1px #cefff74a,
-    0 4px #082627;
-  padding: 0.84em 1.18em;
-}
-#progress {
-  display: block;
-  min-width: 0;
-}
-header {
-  gap: 2.2vw;
-}
-#safe strong,
-#progress strong {
-  color: var(--light);
-  font-size: clamp(14px, 1.18vw, 21px);
-  white-space: normal;
-  line-height: 1.3;
-  text-align: start;
+#sharjah-host #goal,
+#sharjah-host #safe small,
+#sharjah-host #brand small {
   letter-spacing: 0;
 }
-header strong bdi,
-.recap bdi {
+#sharjah-host #status {
+  column-gap: clamp(4px, 1vw, 14px);
+}
+#sharjah-host #rejectTray {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 9px;
+  font-size: clamp(10px, 1.25vw, 15px);
+  line-height: 1.12;
+  color: #ffe1a6;
+  white-space: normal;
+  border-color: #9f8360;
+}
+#sharjah-host #rejectTray svg {
+  width: 15px;
+  height: 15px;
+}
+#sharjah-host #now {
+  min-width: 0;
+  white-space: normal;
+}
+#sharjah-host #practice {
+  margin-inline-start: 0;
+}
+#sharjah-host #start {
+  font-size: clamp(14px, 1.25vw, 17px);
+}
+#sharjah-host #inside .batch-choice {
+  flex: 1 1 40%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 5px 9px;
+  gap: 4px;
+  white-space: normal;
+}
+#sharjah-host .batch-sprite {
+  display: block;
+  width: clamp(46px, 14vh, 92px);
+  height: auto;
+}
+#sharjah-host #inside .product .fabric {
+  width: clamp(46px, 14vh, 86px);
+  height: auto;
+}
+#sharjah-host .process-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+#sharjah-host .process-steps li {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  color: #d7e2df;
+  font-size: clamp(12px, 1.25vw, 16px);
+  border-block-end: 3px solid #658080;
+}
+#sharjah-host .process-steps .current {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+#sharjah-host .process-steps .done {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+#sharjah-host #inside .actions button {
+  min-height: 44px;
+}
+@media (max-width: 520px), (max-height: 500px) {
+  #sharjah-host #rejectTray svg {
+    display: none;
+  }
+  #sharjah-host #status #combo {
+    display: none;
+  }
+  #sharjah-host #status #now {
+    flex: 1;
+  }
+  #sharjah-host #goal,
+  #sharjah-host #safe small {
+    font-size: clamp(9px, 2.5vw, 11px);
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  #sharjah-host #mentor {
+    max-width: none;
+  }
+  #sharjah-host #progress {
+    width: auto;
+    min-width: 0;
+  }
+  #sharjah-host #rejectTray {
+    padding-inline: 5px;
+  }
+}
+#sharjah-host #status {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+#sharjah-host #rejectTray {
+  justify-self: end;
+}
+@media (max-width: 520px), (max-height: 500px) {
+  #sharjah-host #status {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #sharjah-host #brand small {
+    display: block;
+    font-size: 8px;
+  }
+  #sharjah-host #rejectTray {
+    min-height: 36px;
+  }
+}
+#sharjah-host .fabric-reveal {
   color: var(--mint);
 }
-#segments {
-  margin-top: 5px;
+#sharjah-host .fabric-reveal svg {
+  width: 60px;
+  height: 60px;
 }
-#segments i:nth-child(7) {
-  outline: 2px solid var(--gold);
-}
-:lang(ar) #score {
-  direction: rtl;
-}
-#safe {
-  flex-shrink: 0;
-}
-.bin.lesson {
-  outline: 2px solid var(--gold);
-  box-shadow: 0 0 22px #fac6594d;
-}
-#game.second {
-  grid-template-rows: auto minmax(0, 1fr);
-}
-#game.second :is(#line, #guide, #deck) {
+#sharjah-host .fabric-reveal:has(+ .good) {
   display: none;
 }
-#recycle {
+#sharjah-host #inside .result-lines {
   display: grid;
-  place-items: center;
-  min-height: 0;
-  overflow: auto;
-  padding: 2vh 3vw;
-  background:
-    linear-gradient(#041d26a8, #03131dcf),
-    url(plant.webp) center / cover;
+  gap: 0.85em;
 }
-#recycle article {
-  width: min(860px, 100%);
-  background: linear-gradient(130deg, #244951f7, #0e252ffc);
-  border-radius: 24px;
-  box-shadow:
-    0 20px 50px #07161e75,
-    inset 0 1px #cefff73b;
-  border: 1px solid #649293;
-  padding: clamp(17px, 3vh, 32px) clamp(15px, 2vw, 36px);
-  display: grid;
-  gap: clamp(14px, 2.6vh, 32px);
-}
-.instructions,
-.track,
-.batch,
-.rescue,
-.routes {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-:lang(ar) #recycle article {
-  direction: rtl;
-}
-.track {
-  gap: 8px;
-  font-size: clamp(14px, 1.2vw, 21px);
-  font-weight: bold;
-  letter-spacing: 0.02em;
-}
-.track span {
-  text-align: center;
-  flex: 1;
-  color: #b8c9cb;
-  padding-bottom: 10px;
-  border-bottom: 4px solid #577177;
-}
-.track span.on {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-.track .done {
-  border-color: var(--mint);
-  color: var(--mint);
-}
-.instructions h2 {
-  font-size: clamp(23px, 2vw, 35px);
-  line-height: 1.15;
-  margin-bottom: 6px;
-}
-.instructions p {
-  font-size: clamp(16px, 1.3vw, 21px);
-  color: #e1f2f0;
-  line-height: 1.45;
-}
-.batch button {
-  background: radial-gradient(ellipse at center, #315f60, #0c2731);
-  border-radius: 17px;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  padding: 12px;
-  gap: 5px;
-  border: 1px solid #81b2a993;
-}
-.batch button span {
-  display: grid;
-  place-items: center;
-  background: #30575c;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  color: #e0fcf6;
-}
-.batch button.keep {
-  border-color: #ffc475;
-  filter: brightness(0.78);
-}
-.batch canvas,
-.rescue canvas {
-  width: 100%;
-  max-width: 240px;
-  filter: drop-shadow(0px 6px 5px #021e2b66);
-}
-.rescue {
-  justify-content: space-evenly;
-}
-.rescue canvas {
-  width: 34%;
-}
-.routes {
-  align-items: stretch;
-  flex-direction: column;
-  min-width: 35%;
-}
-#chamber {
-  border-radius: 15px;
-  box-shadow:
-    0 1px #89bcbb,
-    0 -4px #04171f;
-  width: min(100%, 86vh);
-  justify-self: center;
-}
-#operate {
-  min-width: 48%;
-  justify-self: center;
-  font-size: clamp(17px, 1.3vw, 22px);
-}
-#operate:disabled {
-  background: var(--mint);
-  filter: none;
-  box-shadow: none;
-  border-color: #80dbbe;
-}
-#inside .recap,
-#inside .materials,
-#inside .lesson,
-#inside .notes {
+#sharjah-host #inside .route-line {
   display: block;
 }
-.recap {
-  font-size: 0.93em;
-  margin-bottom: 10px;
-  font-weight: bold;
-}
-#inside .materials {
-  margin-bottom: 7px;
-}
-#inside .lesson {
-  color: #e1f6f0;
-  margin-top: 11px;
-  border-top: 1px solid #48706e;
-  padding-top: 10px;
-}
-#inside .notes {
-  color: var(--gold);
-  font-size: 0.92em;
-  margin-top: 7px;
-}
-#panel[data-type="won"] {
-  width: min(96vw, 685px);
-}
-#panel[data-type="won"] #inside {
-  gap: 10px;
-  padding: clamp(15px, 2.2vh, 28px);
-}
-#panel[data-type="won"] .photo {
-  width: min(14vh, 132px);
-}
-#panel[data-type="won"] p {
-  font-size: clamp(14px, 1.1vw, 17px);
-}
-#inside .actions .gold {
-  width: auto;
-}
-.earned {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--gold);
-  font-size: 32px;
-  line-height: 1;
-}
-.stamp {
-  width: 42px;
-  height: 42px;
-  background: url(goods.webp) 100% 100%/300% 200%;
-}
-@media (max-width: 1100px) and (orientation: portrait) {
-  header {
-    grid-template-columns: 1.45fr 1.2fr auto;
-    gap: 6px;
-  }
-  #progress strong,
-  #safe strong {
-    font-size: clamp(12px, 3.25vw, 16px);
-  }
-  #safe {
-    justify-self: center;
-  }
-  #brand small {
-    font-size: 9px;
-    letter-spacing: 0.03em;
-  }
-  #brand b {
-    font-size: clamp(15px, 4vw, 24px);
-  }
-  #guide {
-    min-height: 84px;
-  }
-  #mentor {
-    padding: 0;
-  }
-  #score,
-  #safe strong {
-    text-wrap: balance;
-  }
-  #practice {
-    margin-inline: 0;
-  }
-  .batch,
-  .instructions {
+@media (max-height: 420px) and (orientation: landscape) {
+  #sharjah-host #inside {
+    padding: 10px 16px;
     gap: 7px;
   }
-  .batch button {
-    padding: 5px;
+  #sharjah-host #inside p {
+    line-height: 1.32;
   }
-  .batch button span {
-    width: 24px;
-    height: 24px;
-    font-size: 13px;
+  #sharjah-host #inside .result-lines {
+    gap: 3px;
   }
-  .track {
-    font-size: clamp(11px, 3vw, 16px);
-    gap: 4px;
+  #sharjah-host #inside .fabric-reveal {
+    display: none;
   }
-  .instructions p {
-    font-size: 15px;
+  #sharjah-host #inside .medal {
+    font-size: 24px;
   }
-  .instructions h2 {
-    font-size: 21px;
-  }
-  .instructions .face {
-    width: 46px;
-  }
-  #operate {
-    width: 100%;
-  }
-  #poster {
-    height: 38vh;
-  }
-  #steps {
-    gap: 9px;
-  }
-  #step,
-  #story,
-  #steps {
-    font-size: 15px;
-  }
-  #recycle {
-    padding-inline: 2.5vw;
-  }
-}
-@media (max-width: 440px) and (orientation: portrait) {
-  .brief {
-    margin-top: -7vh;
-  }
-  #intro {
-    padding-inline: 4vw;
-  }
-  #poster {
-    margin-inline: -4vw;
-  }
-  #practice,
-  #start {
-    width: 100%;
-    margin-inline: 0;
-    min-height: 46px;
-    padding: 9px 6px;
-    font-size: 16px;
-  }
-  #steps,
-  #story {
-    font-size: 14px;
-  }
-  .step {
-    font-size: 14px;
-  }
-  #tip {
-    font-size: 12px;
-  }
-  #brand small {
-    max-width: 40vw;
-  }
-}
-@media (max-height: 725px) and (orientation: portrait) {
-  #poster {
-    height: 29vh;
-  }
-  #story,
-  #steps,
-  .step {
-    font-size: 13px;
-    margin-block: 5px;
+  #sharjah-host #inside .actions {
     gap: 5px;
   }
-  .starGuide {
-    padding-top: 4px;
-    font-size: 12px;
-  }
-  #subtitle {
-    font-size: 16px;
-  }
-  #practice,
-  #start {
-    font-size: 14px;
-    margin-top: 6px;
-    width: 48%;
-  }
-  #start {
-    margin-inline-end: 1%;
-  }
-  #app:lang(ar) h1 {
-    font-size: 34px;
-  }
-  #inside .actions {
-    gap: 5px;
-  }
-  #guide {
-    min-height: 72px;
-  }
-  #guide #mentor .face {
+  #sharjah-host #inside:has(.medal) .good {
     display: none;
   }
 }
-@media (orientation: landscape) and (max-height: 650px) {
-  #intro {
-    padding-block: 10px;
+
+/* Five untimed process stations. The sorting board still uses the original art. */
+#sharjah-host #panel[data-lab] {
+  width: min(94vw, 680px);
+}
+#sharjah-host #panel[data-lab] #inside {
+  padding: clamp(12px, 2.5vw, 27px);
+  gap: clamp(7px, 1.5vh, 13px);
+}
+#sharjah-host #panel[data-lab] #inside h2 {
+  font-size: clamp(19px, 2.25vw, 30px);
+}
+#sharjah-host #panel[data-lab] #inside p {
+  font-size: clamp(13px, 1.2vw, 16px);
+  line-height: 1.44;
+  max-width: 58ch;
+}
+#sharjah-host #panel[data-lab] .actions button {
+  min-height: 44px;
+}
+#sharjah-host #panel[data-lab] .kicker {
+  line-height: 1.3;
+}
+#sharjah-host #panel[data-lab="map"] .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+#sharjah-host #panel[data-lab="map"] .lab-route,
+#sharjah-host #panel[data-lab="map"] .lab-results {
+  grid-column: 1/-1;
+}
+#sharjah-host #panel[data-lab="map"] .lab-tile {
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr);
+  column-gap: 9px;
+  row-gap: 4px;
+  padding: 8px;
+  text-align: start;
+  white-space: normal;
+  justify-content: stretch;
+  min-height: 68px;
+}
+#sharjah-host .lab-map-icon {
+  color: var(--lab-tint);
+}
+#sharjah-host .lab-map-icon svg {
+  width: 27px;
+  height: 27px;
+}
+#sharjah-host .lab-map-name {
+  display: grid;
+  gap: 2px;
+}
+#sharjah-host .lab-map-name strong {
+  font-size: clamp(12px, 1.24vw, 17px);
+  line-height: 1.15;
+}
+#sharjah-host .lab-map-name small,
+#sharjah-host .lab-map-tag {
+  font-size: clamp(10px, 1.02vw, 13px);
+  line-height: 1.2;
+  color: #c4e1d8;
+}
+#sharjah-host .lab-map-tag {
+  grid-column: 2;
+  color: #ffe0a1;
+  font-weight: 600;
+}
+#sharjah-host .lab-map-tag.lab-map-done {
+  color: #a5ebc9;
+}
+#sharjah-host .lab-tally {
+  border: 1px solid #6b969b;
+  border-radius: 15px;
+  padding: 3px 12px;
+  color: var(--mint);
+  font-size: 13px;
+}
+#sharjah-host .lab-source {
+  color: var(--mint);
+  font-size: clamp(11px, 1.25vw, 15px);
+}
+#sharjah-host .lab-source.lab-sample {
+  color: var(--gold);
+}
+#sharjah-host #workArt {
+  width: 100%;
+  max-width: 575px;
+  max-height: min(31vh, 265px);
+  aspect-ratio: 640/304;
+  object-fit: contain;
+  display: block;
+  background:
+    radial-gradient(ellipse at 60% 55%, #22424eaa, #081b23ee),
+    var(--ww-plant) center 48% / cover;
+  border: 1px solid #719a9b;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px #315055;
+  border-block-end: 3px solid
+    color-mix(in srgb, var(--mint) calc(var(--run, 0) * 100%), #719a9b);
+}
+#sharjah-host #inside .lab-steps {
+  max-width: 560px;
+}
+#sharjah-host #inside .lab-steps li {
+  padding: 3px;
+  font-size: clamp(11px, 1.22vw, 15px);
+}
+#sharjah-host #inside .lab-choice-art {
+  display: block;
+  width: clamp(45px, 10vh, 79px);
+  height: auto;
+}
+#sharjah-host #inside .lab-pick {
+  min-height: 66px;
+  justify-content: center;
+}
+#sharjah-host #inside .lab-back {
+  font-weight: 600;
+}
+#sharjah-host .lab-hold {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#sharjah-host .lab-range {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--mint);
+}
+#sharjah-host .lab-range input {
+  width: min(76vw, 380px);
+  margin: 0 auto;
+  min-height: 36px;
+  accent-color: #e8bf6d;
+  cursor: pointer;
+}
+#sharjah-host #panel[data-lab] button:disabled {
+  opacity: 0.55;
+}
+#sharjah-host .lab-special {
+  display: flex;
+  gap: 12px;
+  color: var(--mint);
+}
+#sharjah-host .lab-special div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #548c8b;
+  border-radius: 9px;
+  padding: 3px;
+}
+#sharjah-host .lab-special canvas {
+  display: block;
+  width: clamp(38px, 12vw, 82px);
+}
+#sharjah-host .lab-special svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 480px) {
+  #sharjah-host #panel[data-lab] #inside {
+    padding: 12px;
+    gap: 8px;
   }
-  #story,
-  #steps,
-  .step {
-    font-size: clamp(12px, 1.58vw, 15px);
-    line-height: 1.23;
-    margin-block: 6px;
-  }
-  #steps {
-    gap: 6px;
-  }
-  .starGuide {
-    font-size: 12px;
-    padding-top: 5px;
-  }
-  .phase {
-    display: inline;
-    margin-inline-end: 7px;
-  }
-  #practice,
-  #start {
-    font-size: 14px;
-    padding: 9px 10px;
-    min-height: 40px;
-  }
-  #progress strong,
-  #safe strong {
+  #sharjah-host #panel[data-lab] #inside button {
+    padding: 5px 8px;
     font-size: 13px;
   }
-  #recycle article {
-    grid-template-columns: 1fr 1.25fr;
-    gap: 10px 20px;
-    width: min(100%, 870px);
-    padding: 14px 18px;
+  #sharjah-host #panel[data-lab="map"] .lab-tile {
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 5px;
   }
-  .instructions {
+  #sharjah-host .lab-map-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (orientation: landscape) and (max-height: 470px) {
+  #sharjah-host #panel[data-lab="station"] #inside {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+  }
+  #sharjah-host #panel[data-lab="station"] .kicker {
+    grid-column: 1/-1;
+  }
+  #sharjah-host #panel[data-lab="station"] .lab-source,
+  #sharjah-host #panel[data-lab="station"] #workArt,
+  #sharjah-host #panel[data-lab="station"] .lab-steps {
+    grid-column: 1;
+  }
+  #sharjah-host #panel[data-lab="station"] #inside h2 {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  #sharjah-host #panel[data-lab="station"] #inside p {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  #sharjah-host #panel[data-lab="station"] #inside .actions {
+    grid-column: 2;
+    grid-row: 4 / span 2;
+  }
+  #sharjah-host #panel[data-lab="station"] #inside .hint {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  #sharjah-host #panel[data-lab="station"] #workArt {
+    max-height: 35vh;
+  }
+  #sharjah-host #inside .lab-choice-art {
+    width: 42px;
+  }
+  #sharjah-host #panel[data-lab="station"] .lab-range input {
+    width: 100%;
+  }
+}
+#sharjah-host #panel[data-lab="map"] .lab-tile.lab-route {
+  grid-column: auto;
+  display: flex;
+  text-align: center;
+  justify-content: center;
+  border-style: dashed;
+}
+#sharjah-host .lab-map-tag:not(.lab-map-sample) {
+  color: #b5e9d5;
+}
+#sharjah-host .lab-gallery {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+#sharjah-host .lab-gallery canvas {
+  width: clamp(26px, 11vw, 50px);
+  border: 1px solid var(--lab-tint);
+  border-radius: 5px;
+  background: #061f2a;
+}
+#sharjah-host #inside:has(.lab-gallery):has(.medal) .good {
+  display: none;
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #sharjah-host #inside:has(.lab-gallery):has(.medal) .lab-gallery {
     grid-column: 1;
     grid-row: 2;
-    align-self: center;
-  }
-  .instructions h2 {
-    font-size: 19px;
-  }
-  .instructions p {
-    font-size: 14px;
-  }
-  .instructions .face {
-    display: none;
-  }
-  .track {
-    grid-column: 1/-1;
-    font-size: 14px;
-  }
-  .track span {
-    padding-bottom: 5px;
-  }
-  #operate {
-    grid-column: 1;
-    grid-row: 3;
-    width: 100%;
-    font-size: 15px;
-    padding: 7px;
-  }
-  .rescue,
-  .batch,
-  #chamber {
-    grid-column: 2;
-    grid-row: 2/4;
-    width: 100%;
-  }
-  .rescue button {
-    padding: 6px;
-    min-height: 36px;
-    font-size: 14px;
-  }
-  .routes,
-  .batch {
-    gap: 6px;
-  }
-  .batch button {
-    padding: 5px;
-  }
-  #panel[data-type="won"] {
-    width: min(96vw, 850px);
-  }
-  #panel[data-type="won"] #inside {
-    grid-template-columns: 20% 1fr;
-    grid-template-rows: auto auto 1fr auto;
-    column-gap: 13px;
-  }
-  #inside:has(.earned) .photo {
-    grid-area: 1/1/4/2;
-    width: 90%;
-  }
-  .earned {
-    grid-area: 4/1/5/2;
-    font-size: 24px;
-    gap: 4px;
-  }
-  #inside:has(.earned) :is(.kicker, h2, p, .actions) {
-    grid-column: 2;
-  }
-  #panel[data-type="won"] #inside {
-    gap: 6px;
-    padding-block: 10px;
-  }
-  #panel[data-type="won"] #inside p {
-    font-size: 13px;
-    line-height: 1.28;
-  }
-  #panel[data-type="won"] #inside span {
-    margin-block: 3px;
-    padding-block: 0;
-  }
-  #panel[data-type="won"] #inside .photo {
-    grid-area: 1/1/4/2;
-    width: 90%;
-  }
-  #panel[data-type="won"] .actions {
-    grid-column: 2;
-  }
-}
-@media (orientation: landscape) and (max-width: 790px) {
-  #brand {
-    display: block;
-    max-width: 15vw;
-  }
-  #brand b {
-    font-size: 12px;
-    white-space: normal;
-  }
-  #progress {
-    width: 22vw;
-  }
-  #safe {
-    max-width: 17vw;
-  }
-  #progress strong,
-  #safe strong {
-    font-size: 11px;
-  }
-  header {
-    gap: 6px;
-    padding-right: 155px;
-  }
-  #mentor {
-    max-width: 36vw;
-  }
-  #mentor #tip {
-    font-size: 11px;
-  }
-  #start,
-  #practice {
-    font-size: 12px;
-    padding: 6px;
-  }
-  #intro .brief {
-    width: 56vw;
-  }
-  h1,
-  h1:lang(ar) {
-    font-size: 30px;
-  }
-  .instructions p {
-    font-size: 12px;
-  }
-}
-.elapsed {
-  display: block;
-  color: #a9cecb;
-  margin-bottom: 6px;
-}
-@media (orientation: landscape) and (max-height: 385px) {
-  #panel[data-type="won"] #inside p {
-    font-size: 12px;
-    line-height: 1.22;
-  }
-  #panel[data-type="won"] #inside {
-    gap: 4px;
-  }
-  #panel[data-type="won"] .actions {
     flex-wrap: wrap;
-    gap: 5px;
   }
-  #panel[data-type="won"] .actions :is(button, a) {
-    font-size: 13px;
-    padding: 6px 9px;
+  #sharjah-host #inside:has(.lab-gallery):has(.medal) .lab-gallery canvas {
+    width: 25px;
   }
 }
+@media (max-width: 480px) {
+  #sharjah-host #inside:has(.lab-range) .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #sharjah-host #inside:has(.lab-range) .lab-go {
+    grid-column: 1/-1;
+    grid-row: 1;
+    width: 100%;
+  }
+  #sharjah-host #inside:has(.lab-range) .lab-range input {
+    min-height: 32px;
+  }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #sharjah-host #panel[data-lab] #inside {
+    padding: 9px 12px;
+    gap: 5px 10px;
+  }
+  #sharjah-host #panel[data-lab="station"] #inside p {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  #sharjah-host #panel[data-lab="station"] .actions button {
+    padding: 5px;
+    font-size: 12px !important;
+  }
+}
+
+#sharjah-host { position:relative; text-align:start; width:100%; line-height:1.35; }
+#sharjah-host #app { height:auto; min-height:0; overflow:hidden; }
+#sharjah-host #intro { min-height:560px; }
+#sharjah-host #game { height:700px; grid-template-columns:minmax(0, 1fr); }
+#sharjah-host #bins { grid-template-columns:repeat(6,minmax(0,1fr)); }
+#sharjah-host #panel { position:fixed; max-height:min(90vh, 700px); width:min(92vw, 530px); }
+@media (min-width:840px) {
+  #sharjah-host header { gap:clamp(12px,1.8vw,32px); padding-right:205px; }
+  #sharjah-host .bin { height:130px; }
+}
+@media (max-width:839px) {
+  #sharjah-host #intro {display:block; min-height:0; padding:0 4vw 16px;}
+  #sharjah-host #poster {position:relative; inset:auto; height:clamp(190px,52vw,330px); margin-inline:-4vw; background-position: center, 4% 20%; background-size: auto, cover;}
+  #sharjah-host #poster { background-image:linear-gradient(transparent 50%, #0a2029 99%),var(--ww-noora); }
+  #sharjah-host .brief { width:100%; margin:-45px 0 0; position:relative; }
+  #sharjah-host #game { grid-template-rows:auto auto minmax(115px,1fr) auto; height:clamp(565px,160vw,680px); }
+  #sharjah-host header { height:auto; min-height:105px; display:grid; grid-template-columns:1.45fr 1fr .7fr; padding:7px 9px; gap:4px 8px; }
+  #sharjah-host nav { right:8px; gap:5px; height:50px; }
+  #sharjah-host nav button { min-width:37px; width:auto; min-height:40px; height:40px; padding-inline:7px; }
+  #sharjah-host #brand { grid-column:1/-1; width:calc(100% - 138px); height:40px; }
+  #sharjah-host #brand b {font-size:14px; white-space:normal;}
+  #sharjah-host #brand small {font-size:9px; display:block;}
+  #sharjah-host #progress { width:100%; }
+  #sharjah-host #guide { display:flex; position:static; padding:4px 8px; align-items:center;}
+  #sharjah-host #mentor { flex:1; width:auto; max-width:none; position:static; padding:2px 4px; gap:4px; }
+  #sharjah-host #mentor .face { width:32px; }
+  #sharjah-host #scan {position:static; padding:6px 10px;}
+  #sharjah-host #deck { padding:0 9px 16px; }
+  #sharjah-host #status { grid-template-columns:auto minmax(0,1fr) auto; min-height:56px; height:auto; }
+  #sharjah-host #combo { display:none; }
+  #sharjah-host #bins { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  #sharjah-host .bin { height:clamp(67px,18vw,96px); }
+  #sharjah-host #inside { padding:14px; gap:9px; }
+  #sharjah-host #inside .result-lines { gap:0.55em; }
+  #sharjah-host #inside .photo { width:65px; }
+}
+#sharjah-host #app.ww-in-workshop{display:none}
+#sharjah-host .lab-gallery img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid #527781}
+#sharjah-host .lab-map-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}

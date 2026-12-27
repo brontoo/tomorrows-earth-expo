@@ -1,36 +1,25 @@
 # Waste Warriors · Sharjah
 
-Play as Noora in a simulated materials recovery facility. The target counts individual decisions in this game. Real facilities measure diversion by weight and follow local acceptance rules. This simulation is independent of any operator.
+This bilingual simulation is an optional game in the Sharjah chapter and the UAE Eco Missions hub. It has no affiliation with a waste operator. A score counts correctly routed items in a fictional load, not real diversion by weight. Material acceptance varies locally. The plant's rules send only the pizza box's clean lid to Paper and the greasy base to general waste. The battery collection unit and the electronics specialist are separate off-line destinations. Players do not dismantle hazardous items.
 
-## Stage 1 — Sort
+## Play
 
-Tap one of six bins. You can also drag from the framed item or press 1–6. Scan with the button, a tap on the object or S. Use Pause, P or Escape for help. Belt speed affects automatic motion only. The timed game allows 105 seconds of decisions. The clock stops during reading, feedback, pauses and automatic motion. The summary shows decision time in either mode.
+1. **Sort.** Choose “Try without a timer” or “Timed shift.” Tap a bin, drag the framed object, or press keys 1–6. Tap the object or press S to scan. The reject tray (or R) is for contaminated items that this plant won't accept. P and Escape pause, and 1×/2× changes the machine animation speed. The existing timed decision allowance is 105 seconds, pending observation of students at the expo. Scanning, reading, and automatic machine movement don't use decision time. Sort at least **7 of 9, including both hazards**. A correct rejection can earn a point; in Practice a wrong answer gets one correction per item. An unsafe hazard attempt is always blocked. In Timed mode, a wrong answer is a miss, not an opportunity to earn the point on a retry.
+2. **Recycle.** Pick any untimed station. Prepare and crush PET, rinse it, spin the fibres and hold to weave fabric. Pulp, drain and press paper. Remelt, roll and form aluminium. Melt, mould and cool glass. Mix, aerate and mature compost. Hold the main control or use the tap-to-start/pause option. Space or Enter can operate the hold control. The game labels sorted batches and practice samples separately; samples never change the score. Leaving a station pauses it and keeps progress until you leave the run. Inspect each product to finish the workshop. The battery collection unit and whole-phone specialist route have a separate display and do not feed the machines.
 
-| Order | Item | Route |
-| --- | --- | --- |
-| 1 | Plastic bottle | Plastic |
-| 2 | Glass bottle | Glass |
-| 3 | Metal can | Metal |
-| 4 | Clean paper | Paper |
-| 5 | Banana peel | Organics |
-| 6 | Dirty cup | Plastic for inspection at this plant. Remove the contaminated cup at the quality check. |
-| 7 | Greasy pizza box | Scan, separate the clean lid, then choose Paper. Keep the greasy base out. |
-| 8 | Batteries | Isolate for battery collection |
-| 9 | Broken phone | Isolate the whole device for electronics collection |
+A timed run gets one star for passing sorting, another for finishing all five stations, and a third for a clean first-try sort. The stamp requires both stages. Practice and demo do not change the best timed score. Replay clears the run, not the saved best. The chapter's storage key is unchanged; the saved stamp is a browser souvenir, not a verified school record.
 
-A pass requires 7 correct choices including both items marked Isolate. A safety system blocks unsafe destinations and sends the device or batteries to specialist collection. Only a correct student choice earns the point. In a timed game, mistakes cost the point immediately. Try without a timer gives one correction per item, including a shared retry for the box and lid.
+## Development and review
 
-## Stage 2 — Recycle
+With repository dependencies installed, run these from `games/sharjah-waste-warriors/`:
 
-A pass unlocks recycling. Practice also offers a guided route after a failed sort. Recover a missed bottle in Plastic without changing the score. Tap the dirty cup to remove it. Quality checks allow unlimited attempts. Tap once each to wash, shred and mould the plastic into a plant pot.
+- `node test.js` checks the model and scoring boundaries.
+- `node build.js` builds the web entry and copies workshop art to `client/public/games/sharjah-waste-warriors/rich/`. It also writes standalone `dist/index.html` with the artwork and fonts embedded. Do not commit `dist/`. React and esbuild are repository dependencies.
+- With Playwright installed, use `CHROMIUM=/path/to/chrome node controls.cjs`. The default runs cover English desktop, 390px Arabic touch and 320px English touch, including specialist routing, sorted vs sample inputs, hold, touch cancellation, tap-to-pause, slider, material changes, finished products, scoring and replay. `CASE` selects one run, `SHOTS` is an existing screenshot directory, and `GAME_URL` points at an optional served copy.
+- Before publishing, watch students try the first-turn instructions and time a few shifts. Retest on the actual expo screen and a physical phone including iOS Safari. The preview used Chromium emulation, not physical devices. The preview is separate from production.
 
-Scored play awards one star for passing the sort, a second for finishing recycling and a third for 9 correct decisions plus a first-try quality check. The expo stamp is saved after both stages. Practice awards no stars or stamp. Replay starts a fresh round in the same mode. The best completed scored run stays in browser storage where available. The book reads the v2 key, leaving earlier scores untouched. The stamp is separate from verified school challenges.
+**Background for the lesson:** [Association of Plastic Recyclers: The plastic recycling process](https://plasticsrecycling.org/how-recycling-works/the-plastic-recycling-process/) [Recycling Today: recycled plastic bottle fibre](https://www.recyclingtoday.com/article/weaving-a-plastics-sustainability-story/), [AF&PA: paper recycling process](https://www.afandpa.org/priorities/recycling/paper-recycling-process), [Novelis: aluminium can recycling](https://www.novelisrecycling.co.uk/corporate-social-responsibility/the-recycling-process/), [Glass Packaging Institute: glass recycling facts](https://www.gpi.org/facts-about-glass) and [US EPA: composting](https://www.epa.gov/recycle/composting-home).
 
-## Build and verify
+DM Sans and Noto Sans Arabic are shared with Troubled Waters and attributed by the builder. The original canvas, box artwork and audio remain in use, with residue drawn on the contaminated bottle. No external connections are needed during play.
 
-Use Node 22 or newer. In the full project, install its dependencies. For the source archive alone, install esbuild and Playwright locally and use a Chromium executable. In this directory run the following commands.
-
-- `node build.js` writes the web entry into `client/public/games/sharjah-waste-warriors` and an offline single file into `dist/index.html`. The public folder holds the WebP artwork. Shared DM Sans and Noto Sans Arabic fonts and their licence notices come from Troubled Waters. No network requests are required for offline play.
-- `node test.js` checks every pattern of correct and missed answers in each mode, the time limit and recycling logic.
-- `node controls.cjs` runs Chromium playthroughs against the offline file. Set CHROMIUM to the executable path, GAME_URL to test a served build, or SHOTS to an existing folder for screenshots.
-- Use the pilot sheet on the actual devices with students before choosing a shorter time limit.
+The illustrated workshop backdrops and material sprites were generated for this prototype and are educational illustrations rather than photographs of a real plant. Stage 1 retains its original game artwork. No network access is required to play or to use the standalone package.

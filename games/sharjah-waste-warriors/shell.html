@@ -12,6 +12,7 @@
     </style>
   </head>
   <body>
+  <div id="sharjah-host">
     <main id="app">
       <section id="intro">
         <div id="poster"></div>
@@ -21,21 +22,21 @@
           <h2 id="subtitle"></h2>
           <p id="story"></p>
           <div id="steps"></div>
-          <button class="gold" id="start" disabled></button>
-          <button class="textButton" id="practice" disabled></button>
+          <button class="gold" id="practice" disabled></button>
+          <button class="textButton" id="start" disabled></button>
         </div>
       </section>
       <section id="game" hidden>
         <header>
           <div id="brand"></div>
           <div id="progress">
+            <div class="label" id="goal"></div>
             <strong id="score"></strong>
             <div id="segments"></div>
           </div>
           <div class="stat" id="safe"></div>
           <div class="stat" id="clock"></div>
         </header>
-        <section id="recycle" hidden></section>
         <div id="guide">
           <div id="mentor">
             <div class="face"></div>
@@ -54,6 +55,7 @@
           <div id="status">
             <button id="speed"></button>
             <div id="now" role="status"></div>
+            <button id="rejectTray" data-bin="6" aria-keyshortcuts="R"></button>
             <div id="combo"></div>
           </div>
           <div id="bins"></div>
@@ -66,7 +68,9 @@
     </main>
     <dialog id="panel"><div id="inside"></div></dialog>
     <img hidden id="sprites" src="materials.webp" alt="" />
-    <img hidden id="cycle" src="cycle.webp" alt="" />
+    <audio id="music" loop preload="auto" src="music.mp3"></audio>
+  </div>
+    <div id="rich-workshops" hidden></div>
     <script>
       /*CODE*/
     </script>

@@ -1,150 +1,200 @@
 import assert from "node:assert/strict";
 import {
-  order,
-  materials,
   shift,
-  clock,
-  inspect,
-  split,
+  quota,
+  total,
+  item,
+  target,
   route,
-  acknowledge,
   settle,
+  recovered,
   passed,
-  recycle,
-  quality,
-  recover,
-  operate,
-  advance,
+  skip,
+  canCorrect,
+  correct,
+  protocol,
+  checks,
+  answers,
+  hazards,
+  rejectTray,
+  dirtyBottle,
+  beginRecycling,
+  selectStation,
+  leaveStation,
+  setStationRange,
+  stationAction,
+  advanceStation,
+  finishWorkshop,
+  completedWorkshop,
   stars,
-  stamp,
-  duration,
+  earnedStamp,
+  clock,
 } from "./model.js";
+import { stations } from "./workshop.js";
 
-assert.deepEqual(order, [0, 3, 2, 14, 4, 16, 12, 5, 11]);
-assert.deepEqual(
-  order.map(id => materials[id][0]),
-  [0, 3, 2, 1, 4, 0, 1, 5, 5]
-);
-const expired = shift();
-expired.phase = "ready";
-clock(expired, duration);
-assert.equal(expired.phase, "expired");
-route(expired, 0);
-recycle(expired);
-assert.equal(expired.phase, "expired");
-assert.equal(stamp(expired), 0);
-
-for (const practice of [false, true]) {
-  for (let mask = 0; mask < 512; mask++) {
-    const s = shift(practice);
-    const correct = order.filter((_, idx) => mask & (1 << idx));
-    for (const [i, id] of order.entries()) {
-      assert.equal(s.phase, "feed");
-      s.phase = "ready";
-      clock(s, 1);
-      assert.equal(s.time, practice ? duration : duration - i - 1);
-      inspect(s);
-      clock(s, 120);
+function play({
+  practice = false,
+  miss = [],
+  correctFirst = false,
+  unsafeChoice = false,
+} = {}) {
+  const s = shift(practice, () => 0.42);
+  assert.equal(new Set(s.deck).size, total);
+  assert.equal(s.deck[0], 0);
+  assert.equal(s.deck.filter(id => hazards.includes(id)).length, 2);
+  assert.equal(s.deck.filter(id => id === dirtyBottle).length, 1);
+  for (const id of s.deck) {
+    assert.equal(item(s), id);
+    s.phase = "ready";
+    if (
+      miss.includes(id) ||
+      (correctFirst && id === 0) ||
+      (unsafeChoice && id === 11)
+    ) {
+      if (unsafeChoice && id === 11) {
+        route(s, target(s));
+        assert.equal(s.phase, "scan");
+        s.phase = "report";
+        assert.equal(protocol(s, 1 - answers[id]), false);
+      } else route(s, target(s) === 0 ? 1 : 0);
+      assert.equal(s.phase, hazards.includes(id) ? "interlock" : "reject");
+      settle(s);
+      assert.equal(s.phase, "review");
+      if (!(correctFirst && id === 0)) {
+        skip(s);
+        continue;
+      }
+      assert.equal(canCorrect(s), true);
+      correct(s);
+      assert.equal(canCorrect(s), false);
+    }
+    if (checks[id]) {
+      route(s, target(s));
       assert.equal(s.phase, "scan");
       s.phase = "report";
-      clock(s, 120);
-      const target = materials[id][0];
-      if (id === 12) {
-        if (!correct.includes(id)) {
-          split(s, false);
-          assert.equal(s.phase, "feedback");
-          acknowledge(s);
-          if (practice) {
-            route(s, 1);
-            assert.equal(s.phase, "scan");
-            s.phase = "report";
-            split(s, false);
-            acknowledge(s);
-          }
-          assert.equal(s.phase, "reject");
-          settle(s);
-          continue;
-        }
-        split(s, true);
-        assert(s.cleared);
-      } else s.phase = "ready";
-      if (practice || !correct.includes(id)) {
-        route(s, (target + 1) % 6);
-        assert.equal(s.phase, "feedback");
-        clock(s, 120);
-        assert.equal(s.retry, practice);
-        acknowledge(s);
-        if (practice) {
-          assert.equal(s.phase, "ready");
-          if (!correct.includes(id)) {
-            route(s, (target + 1) % 6);
-            assert.equal(s.retry, false);
-            acknowledge(s);
-          }
-        }
-      }
-      if (correct.includes(id)) route(s, target);
-      if (i >= 7) {
-        assert.equal(s.phase, "lift");
-        assert.equal(s.bin, 5);
-      } else if (!correct.includes(id)) assert.equal(s.phase, "reject");
-      settle(s);
-      settle(s);
+      assert.equal(protocol(s, answers[id]), true);
+      s.phase = "ready";
     }
-    assert.equal(s.phase, "summary");
-    assert.deepEqual(s.sorted, correct);
-    assert.equal(s.missed.length, 9 - correct.length);
-    const ok =
-      correct.length >= 7 && correct.includes(5) && correct.includes(11);
-    assert.equal(passed(s), ok);
-    assert.equal(stars(s), ok && !practice ? 1 : 0);
-    assert.equal(stamp(s), 0);
-    recycle(s, () => (mask % 3) / 3);
-    if (!ok && !practice) {
-      assert.equal(s.phase, "summary");
-      continue;
-    }
-    if (!correct.includes(0)) {
-      assert.equal(s.phase, "recover");
-      assert(!recover(s, 3));
-      assert(recover(s, 0));
-    }
-    assert.deepEqual(s.sorted, correct);
-    assert.equal(s.phase, "quality");
-    assert.deepEqual(
-      [...s.batch].sort((a, b) => a - b),
-      [0, 16, 17]
-    );
-    const saved = s.time;
-    clock(s, 500);
-    assert.equal(s.time, saved);
-    for (const retry of [true, false]) {
-      const copy = structuredClone(s);
-      if (retry) {
-        assert.equal(quality(copy, 0), false);
-        assert.equal(quality(copy, 17), false);
-      }
-      operate(copy);
-      assert.equal(copy.phase, "quality");
-      assert(quality(copy, 16));
-      assert.deepEqual(copy.batch, [0, 17]);
-      for (let step = 0; step < 3; step++) {
-        assert.equal(stamp(copy), 0);
-        assert.equal(copy.step, step);
-        operate(copy);
-        advance(copy, 0.5);
-        operate(copy);
-        assert(copy.stage > 0);
-        advance(copy, 5);
-      }
-      assert.equal(copy.phase, "won");
-      assert.equal(
-        stamp(copy),
-        practice ? 0 : correct.length === 9 && !retry ? 3 : 2
-      );
-    }
+    route(s, target(s));
+    assert.equal(s.phase, target(s) === rejectTray ? "divert" : "lift");
+    settle(s);
+    settle(s);
   }
+  assert.equal(s.pos, total);
+  assert.equal(s.sorted.length + s.missed.length, total);
+  assert.equal(
+    s.counts.reduce((sum, n) => sum + n, 0),
+    s.sorted.length - Number(s.sorted.includes(dirtyBottle))
+  );
+  return s;
 }
+function process(s, { qualityMiss = false } = {}) {
+  const preserved = recovered(s);
+  beginRecycling(s);
+  assert.equal(s.phase, "workshop");
+  assert.equal(s.workshop.lines.length, 5);
+  assert.equal(selectStation(s, 5), false);
+  assert.equal(finishWorkshop(s), false);
+  const snapshot = s.workshop.lines.map(v => [v.input, v.source]);
+  for (const id of [3, 1, 4, 2, 0]) {
+    const station = stations[id];
+    assert(selectStation(s, id));
+    for (const step of station.steps) {
+      if (step.kind === "pick" && qualityMiss) {
+        assert.equal(
+          stationAction(s, step.options.find(([v]) => v !== step.answer)[0]),
+          false
+        );
+        assert.equal(s.phase, "station");
+      }
+      if (step.kind === "range") {
+        assert.equal(stationAction(s), undefined);
+        assert.equal(setStationRange(s, step.max + 1), false);
+        assert.equal(setStationRange(s, step.max), true);
+      }
+      for (let i = 0; i < (step.repeats ?? 1); i++) {
+        assert(stationAction(s, step.answer));
+        assert.equal(stationAction(s, step.answer), undefined);
+        clock(s, 999);
+        assert.equal(s.phase, "workMotion");
+        advanceStation(s);
+      }
+    }
+    assert.equal(s.workshop.lines[id].status, "done");
+    leaveStation(s);
+    assert.equal(s.phase, "workshop");
+  }
+  assert(completedWorkshop(s));
+  assert.equal(recovered(s), preserved);
+  assert(!earnedStamp(s));
+  assert(finishWorkshop(s));
+  assert.equal(s.phase, "won");
+  return snapshot;
+}
+const all = play();
+assert(passed(all));
+assert.equal(stars(all), 1);
+assert(!earnedStamp(all));
+assert(process(all).every(([, source]) => source === "saved"));
+assert.equal(stars(all), 3);
+assert(earnedStamp(all));
+const badQuality = play();
+process(badQuality, { qualityMiss: true });
+assert.equal(stars(badQuality), 2);
+const sevenNoBottle = play({ miss: [0, 2] });
+assert.equal(recovered(sevenNoBottle), quota);
+assert(passed(sevenNoBottle));
+const partial = process(sevenNoBottle);
+assert.deepEqual(partial[0], [0, "sample"]);
+assert.deepEqual(partial[2], [2, "sample"]);
+assert.equal(recovered(sevenNoBottle), quota);
+assert(!sevenNoBottle.sorted.includes(0));
+assert.equal(stars(sevenNoBottle), 2);
+assert(earnedStamp(sevenNoBottle));
+const six = play({ miss: [0, 2, 3] });
+assert.equal(recovered(six), quota - 1);
+assert(!passed(six));
+const below = process(six);
+assert.deepEqual(below[0], [0, "sample"]);
+assert.deepEqual(below[3], [3, "sample"]);
+assert(!earnedStamp(six));
+const badHazard = play({ unsafeChoice: true });
+assert.equal(recovered(badHazard), 8);
+assert(!passed(badHazard));
+process(badHazard);
+assert(!earnedStamp(badHazard));
+assert.equal(stars(badHazard), 0);
+const practice = play({ practice: true, correctFirst: true });
+assert.equal(recovered(practice), total);
+process(practice);
+assert(!earnedStamp(practice));
+assert.equal(stars(practice), 0);
+const twice = shift(true);
+twice.phase = "ready";
+route(twice, 1);
+settle(twice);
+correct(twice);
+route(twice, 1);
+settle(twice);
+assert(!canCorrect(twice));
+skip(twice);
+assert.equal(twice.pos, 1);
+assert.equal(recovered(twice), 0);
+const timeout = shift();
+const t = timeout.time;
+clock(timeout, t);
+assert.equal(timeout.time, t);
+timeout.phase = "ready";
+clock(timeout, t);
+assert.equal(timeout.phase, "expired");
+assert(process(timeout).every(([, source]) => source === "sample"));
+assert(!earnedStamp(timeout));
+const replay = shift();
+assert.equal(replay.pos, 0);
+assert.equal(replay.workshop, null);
+assert.equal(replay.time, t);
+const paperLid = play({ miss: [14] });
+assert.deepEqual(process(paperLid)[1], [12, "saved"]);
 console.log(
-  "Passed all 512 scoring patterns in each mode, plus timeout and quality retries."
+  "PASS: deck, perfect and lower stars, quota boundary, both hazards, sample sources, all five stations, controls and quality retries, practice correction limit, timeout, demo, replay and stamp gating"
 );

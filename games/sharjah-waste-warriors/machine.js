@@ -16,16 +16,13 @@ const cells = [
   [371, 939, 195, 303],
   [632, 952, 288, 287],
   [949, 955, 288, 287],
-  [15, 15, 605, 600],
-  [639, 15, 607, 600],
-  [15, 640, 605, 596],
-  [640, 640, 598, 596],
 ];
 const clamp = v => Math.min(1, Math.max(0, v)),
   ease = v => clamp(v) ** 2 * (3 - 2 * clamp(v));
+import { dirtyBottle } from "./model.js";
 const tau = Math.PI * 2;
 export function sprite(c, id, x, y, size, trimmed = false) {
-  const [l, t, w, h] = cells[id],
+  const [l, t, w, h] = cells[id === dirtyBottle ? 0 : id],
     k = size / Math.max(w, h);
   c.save();
   c.translate(x, y);
@@ -45,7 +42,7 @@ export function sprite(c, id, x, y, size, trimmed = false) {
     c.strokeRect(-size * 0.43, -size * 0.34, size * 0.86, size * 0.51);
   } else
     c.drawImage(
-      document.getElementById(id >= 16 ? "cycle" : "sprites"),
+      document.getElementById("sprites"),
       l,
       t,
       w,
@@ -55,6 +52,22 @@ export function sprite(c, id, x, y, size, trimmed = false) {
       w * k,
       h * k
     );
+  if (id === dirtyBottle) {
+    // Food residue on the existing bottle sprite, not a new material artwork.
+    c.shadowBlur = 0;
+    c.fillStyle = "#93582d";
+    for (const [x, y, r] of [
+      [0, 0.07, 0.11],
+      [0.05, 0.2, 0.09],
+      [-0.08, -0.05, 0.06],
+      [-0.1, 0.17, 0.055],
+      [0.09, -0.13, 0.035],
+    ]) {
+      c.beginPath();
+      c.ellipse(x * size, y * size, r * size, r * size * 0.66, -0.7, 0, tau);
+      c.fill();
+    }
+  }
   c.restore();
 }
 export function machine($) {
@@ -323,7 +336,7 @@ export function machine($) {
       }
       c.restore();
     }
-    const shape = cells[s.deck[s.pos]];
+    const shape = cells[s.deck[s.pos] === dirtyBottle ? 0 : s.deck[s.pos]];
     const width = shape ? Math.min(1, shape[2] / shape[3]) : 1;
     claw(clawX, clawY, 1 - grip, lifting || phase === "scan", width);
     if (drag) {
