@@ -13,7 +13,7 @@ import spool from './photos/spool.webp';
 export type StationProps={ar:boolean;active:boolean;batch:string;input:string;onBack:()=>void;onMade:()=>void};
 const drops=Array.from({length:49},(_,i)=>({x:((i*53)%107)/107,y:((i*23)%53)/53,n:i}));
 export function Pet({ar,active,batch,input,onBack,onMade}:StationProps){
- const [step,setStep]=useState(0), [task,setTask]=useState(0),[motion,setMotion]=useState(''),[drive,setDrive]=useState<'hold'|'auto'|null>(null),[wash,setWash]=useState(0),[wound,setWound]=useState(0),[dial,setDial]=useState(25),[woven,setWoven]=useState(0),[done,setDone]=useState(false),[zoom,setZoom]=useState(false);
+ const [step,setStep]=useState(0), [task,setTask]=useState(0),[motion,setMotion]=useState(''),[drive,setDrive]=useState<'hold'|'auto'|null>(null),[wash,setWash]=useState(0),[wound,setWound]=useState(0),[woven,setWoven]=useState(0),[done,setDone]=useState(false),[zoom,setZoom]=useState(false);
  const timeout=useRef<ReturnType<typeof setTimeout>|null>(null);
  const title=useRef<HTMLHeadingElement|null>(null), pending=useRef(false), loomZone=useRef<HTMLDivElement|null>(null);
  const owner=useRef<number|'key'|null>(null), driving=useRef<'hold'|'auto'|null>(null), history=useRef([0,0,0]);
@@ -53,16 +53,16 @@ export function Pet({ar,active,batch,input,onBack,onMade}:StationProps){
  },[drive,step,task]);
  useEffect(()=>{if(pending.current&&active){title.current?.focus({preventScroll:true});pending.current=false}},[step,done,active]);
  const jump=(n:number)=>{pending.current=true;setStep(n);setTask(0)};
- const reset=()=>{if(timeout.current)clearTimeout(timeout.current);setMotion('');stop();history.current=[0,0,0];loomZone.current?.removeAttribute('style');setWash(0);setWound(0);setDial(25);setWoven(0);setDone(false);setZoom(false);jump(0)};
+ const reset=()=>{if(timeout.current)clearTimeout(timeout.current);setMotion('');stop();history.current=[0,0,0];loomZone.current?.removeAttribute('style');setWash(0);setWound(0);setWoven(0);setDone(false);setZoom(false);jump(0)};
  const go=(label:string, fn:()=>void, disabled=false, kind='primary')=><button type="button" className={'pet-btn pet-'+kind} onClick={fn} disabled={disabled}>{label}</button>;
  const spr=step<2?(step===1&&task===2?1:0):step===2||step===3&&task===0?1:2;
  const spray=step===2&&!!drive&&wash<100;
  const spinPhase=step===3&&task===0&&(!!drive||wound>0);
  const phase=spinPhase?'spin':motion;
  const progress=step===2?wash:step===3?wound:woven;
- const canRun=step!==3||validDial(dial);
+ const canRun=true;
  const holdLabel=step===2?t.holdRinse:step===3?t.holdSpin:t.holdWeave;
- function validDial(value:number){return value>=44&&value<=68}
+
  const startHold=(id:number|'key')=>{if(!canRun||progress===100||driving.current==='auto'||owner.current!==null)return false;owner.current=id;setRun('hold');return true};
  const endHold=(id:number|'key')=>{if(owner.current===id)stop()};
  const holdControl=
@@ -82,7 +82,7 @@ export function Pet({ar,active,batch,input,onBack,onMade}:StationProps){
  const current=t.stages[step];
  const inspect=()=>move('scan',()=>setTask(1),900);
 
- const speed=dial<44?t.low:dial>68?t.high:t.steady, valid=dial>=44&&dial<=68;
+
  return <section className="pet-shell" dir={ar?'rtl':'ltr'} data-step={step} data-done={done}>
   <header className="pet-head"><div className="pet-brand"><span aria-hidden="true" className="pet-emblem">♻</span><div><b>{t.brand}</b><small>{t.site}</small></div></div><button type="button" className="pet-lang" onClick={onBack}>{ar?'العودة إلى الورشة':'Back to workshop'}</button></header>
   <div className="pet-title"><h1>{t.title}</h1><span><i aria-hidden="true"/>{input}</span></div>
@@ -122,7 +122,6 @@ export function Pet({ar,active,batch,input,onBack,onMade}:StationProps){
       {step===4&&(woven===100?t.weaveDone:drive?t.weaving:woven>0?t.paused:'')}
     </div>}
     {step===2&&task===0&&!done&&<label className="pet-meter">{t.cleanliness}<bdi>{num(wash)}%</bdi><progress value={wash} max={100}/></label>}
-    {step===3&&task===0&&!done&&<label className="pet-meter" htmlFor="pet-dial">{t.dial}<span className={valid?'pet-good':''}>{speed}</span><input id="pet-dial" type="range" min="0" max="100" dir="ltr" value={dial} aria-valuetext={speed} disabled={!!drive} onChange={e=>setDial(+e.currentTarget.value)}/></label>}
     {step===3&&task===0&&!done&&<label className="pet-meter">{t.spinProgress}<bdi>{num(wound)}%</bdi><progress value={wound} max={100}/></label>}
     {step===4&&!done&&<label className="pet-meter">{t.weaveProgress}<bdi>{num(woven)}%</bdi><progress value={woven} max={100}/></label>}
     <div className="pet-actions">
@@ -133,7 +132,6 @@ export function Pet({ar,active,batch,input,onBack,onMade}:StationProps){
       step===3?(task===1?go(t.advance,()=>jump(4)):controls):
       woven<100?controls:go(t.unveil,()=>{pending.current=true;setDone(true);onMade()})}
     </div>
-    {step===3&&task===0&&!valid&&<small className="pet-hint">{t.noSpin}</small>}
     {!done&&(step>0||task>0)&&go(t.reset,reset,false,'reset')}
    </div>
   </div>

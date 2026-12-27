@@ -224,3 +224,29 @@
 @media (max-width:380px){#rich-workshops .pet-title>span{font-size:10px}.ww-steps b{font-size:9px}}
 
 .ww-scene{--ww-phase:0;--ww-from:1;--ww-to:0}
+
+/* Fit a whole workshop on one screen. On a short desktop window the picture
+   was sized from its width, which pushed the instructions and the action
+   button below the fold. Here the shell takes the window height, the header,
+   title, step bar and process line keep their size, and the picture scales
+   down to whatever is left, letterboxed rather than cropped. */
+@media (min-width:900px) and (max-height:1000px){
+  .pet-shell{display:flex;flex-direction:column;height:100dvh;max-height:100dvh}
+  .pet-head,.pet-title,.pet-steps,.pet-sources{flex:none}
+  .pet-head{padding-block:9px}
+  .pet-title{padding-block:10px 8px}
+  .pet-title h1{font-size:clamp(22px,2.6vw,40px)}
+  .pet-steps{margin-bottom:9px}
+  .pet-steps li{padding:5px 3px}
+  .pet-steps b{font-size:11px}
+  .pet-play{flex:1 1 auto;min-height:0;align-items:stretch;margin-bottom:4px}
+  .pet-scene{height:100%;width:auto;aspect-ratio:4/3;max-width:100%;justify-self:center;align-self:center}
+  .pet-backdrop{object-fit:contain}
+  .pet-console{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:clamp(12px,1.6vw,20px)}
+  .pet-console h2{font-size:clamp(19px,2.1vw,28px);margin:9px 0 7px}
+  .pet-instruction{font-size:clamp(12px,1.15vw,15px);margin-bottom:8px}
+  .pet-feedback{font-size:11px;padding:6px 8px;min-height:0}
+  .pet-meter{margin:3px 0 8px;font-size:11px}
+  .pet-actions{gap:6px}
+  .pet-sources summary{padding-block:8px;min-height:0}
+}
