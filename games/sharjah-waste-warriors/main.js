@@ -213,15 +213,22 @@ function audioIcon() {
   $("sound").setAttribute("aria-pressed", !muted);
 }
 // Background music: one quiet loop, started by the player's first gesture.
+// It steps aside while a recycling workshop is open, so the workshop's own
+// machine and tool sounds are heard on their own.
 const music = $("music");
 if (music) music.volume = 0.14;
+let musicHold = false;
 const playMusic = () => {
-  if (music && !muted) music.play().catch(() => {});
+  if (music && !muted && !musicHold) music.play().catch(() => {});
 };
 const syncMusic = () => {
   if (!music) return;
-  if (muted) music.pause();
+  if (muted || musicHold) music.pause();
   else playMusic();
+};
+const holdMusic = on => {
+  musicHold = on;
+  syncMusic();
 };
 addEventListener("pointerdown", playMusic, { once: true });
 addEventListener("keydown", playMusic, { once: true });
@@ -380,7 +387,7 @@ function close() {
   prev = 0;
   cancelDrag();
 }
-function clearRich(){rich.reset(); $("app").classList.remove("ww-in-workshop");}
+function clearRich(){rich.reset(); $("app").classList.remove("ww-in-workshop"); holdMusic(false);}
 function start(practice) {
   clearRich();
   enableAudio();
@@ -902,6 +909,7 @@ function goToLab() {
   rich.hide();
   $("app").classList.remove("ww-in-workshop");
   leaveStation(s);
+  holdMusic(false);
   transition();
 }
 function renderStation() {
@@ -909,6 +917,7 @@ function renderStation() {
   const sorted = line.source === "saved";
   close();
   $("app").classList.add("ww-in-workshop");
+  holdMusic(true);
   rich.open({
     id, ar,
     batch: sourceText(line),
