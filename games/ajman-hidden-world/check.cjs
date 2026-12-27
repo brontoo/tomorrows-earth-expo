@@ -19,3 +19,19 @@ for(const w of [320,375,390,430,568,640,768,820,844,1024,1280,1440,1920]){
  }
 }
 console.log('Camera geometry passed at 130 viewport sizes.');
+
+const {poseAt}=new Function(script.split('// UI')[0]+';return {poseAt}')();
+const initial=poseAt(0);
+const peaks={...initial},lowest={...initial};
+for(let n=0;n<=3600;n++){
+ const pose=poseAt(n/60);
+ for(const [key,value] of Object.entries(pose)){
+  assert(Number.isFinite(value));
+  peaks[key]=Math.max(peaks[key],value);
+  lowest[key]=Math.min(lowest[key],value);
+ }
+}
+for(const name of ['bill','fox','tail','neck','tongue','foxBlink','wingBlink','lizBlink']){
+ assert(peaks[name]-lowest[name]>.1,'missing motion in '+name);
+}
+console.log('Animal motion passed over 60 simulated seconds.');
