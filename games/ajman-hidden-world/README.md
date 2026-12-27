@@ -2,43 +2,37 @@
 
 Ajman chapter 04 • Wildlife Explorer • Masfout, Hajar Mountains
 
-## Play the first field study
+## Play as Noora
 
-Download The-Hidden-World.html and open it in a browser. Everything needed to play is embedded. The standalone copy embeds its artwork, bilingual fonts and font licences. The web version at /games/ajman-hidden-world/index.html uses the shared project fonts.
+Download The-Hidden-World.html and open it in a modern browser. This offline copy embeds the artwork, game, bilingual fonts and licences. The website uses /games/ajman-hidden-world/index.html and the shared fonts in the neighbouring Sharjah game directory.
 
-Play as Noora. Find a bird, a mammal and a reptile, then photograph each one and identify how it uses its surroundings. There is no timer. Photos stay in memory during the current visit. The completed journal compares all three microhabitats. This is an optional discovery activity with no account, stamp or change to school progress.
+Two untimed trails lead to a six-entry field journal. Choose either tool at camp. Complete one trail and use the first button in the journal to continue with the other. Returning to camp or starting a new full game clears the journal. Switching languages keeps the current observations and photos. There is no account, expo stamp, persistent score or upload.
 
-- Drag the view, pinch or use the mouse wheel to zoom, then tap a subject for autofocus. Press the shutter when it turns gold.
-- For manual control, pan using the arrow keys and zoom with + and −. Use Space with the scene focused. H gives a clue. P or the pause button freezes the wildlife. Users who prefer reduced motion start with a still scene.
-- Open the journal at any time. Both languages share the same photos.
-- Switch languages in camp or in the finder. The field kit opens the character and equipment sheet.
+## Wildlife camera
 
-## Direction for the art team
+Find a bird, a mammal and a reptile. Photograph each and answer a question about its surroundings. A branch offers a hunting perch, an overhang gives shade and a sunlit stone offers warmth.
 
-Use the tawny, sunlit stone, grey-blue ridges and scattered flowering scrub of a dry Hajar mountain landscape. The central idea is that a single landscape holds different resources at the scale of individual animals. A branch provides a hunting perch, a rock overhang gives shade and a sunlit stone offers warmth. Keep these visual clues legible without labels on the animals.
+- Drag to explore. Pinch or use the mouse wheel to zoom. Tap an animal for autofocus. Press the shutter when it turns gold.
+- Use the arrows to pan, + and − to zoom and Space to shoot while the viewfinder is focused.
+- The roller, fox and rock lizard move independently. Each saved photo uses the animal pose in the viewfinder at capture time.
 
-Noora wears a dark teal hijab, sand-coloured field shirt, sage sleeves, olive pack and practical boots. The compact camera and journal are active in this first study. The hand lens belongs to the later miniature-life activity.
+## Hand lens
 
-Use warm ivory for the camera frame, gold for a focused animal and deep pine for controls. Avoid alerts, racing timers and rescue mechanics. The camera should encourage looking closely at the mountain from a respectful distance.
+Tap a detail or drag the lens and release to inspect it. On tall phones, move the marker in the lower picture and look at the magnified view above. Keyboard players can move the lens with the arrows, hold Shift for larger steps and press Enter to inspect.
 
-## Scope and validation
+1. **Pollen express** — Examine the bee, watch it fly to the second flower and locate the centre where pollen could land.
+2. **The seed trail** — Inspect the open pod, find an ant carrying a seed and follow the trail to the nest entrance without disturbing it.
+3. **A cooler refuge** — Measure sunlit and shaded stone with the virtual sensor. Compare the readings and choose a shelter for the beetle. The values of 47°C and 32°C are simulated examples, independent of local weather.
 
-The scene is a stylised illustration inspired by Masfout. Wildlife appearances and sizes are illustrative. The site is fictional and does not identify nesting or den locations. Do a local naturalist review of species artwork and labels before classroom release. ## Phase 2 · Motion
+H gives a clue and P pauses or resumes motion on both trails. With reduced motion enabled, the animals start still and travel steps resolve immediately. Students can retry an observation as often as they wish.
 
-The illustrated mountain is a clean background. The roller, fox and rock lizard are articulated 2D animals on separate drawing layers. Each species has its own cadence and independent gaze or posture movements. The roller turns its bill to inspect the ground. The fox tilts its head and sways its tail. The lizard raises its head and flicks its tongue. Butterflies, dust and wind-driven grasses give the scene movement. Each photograph is rendered from the same scene time used by the viewfinder.
+## Development and testing
 
-The three animals stay near their original observation points. There are no free-roaming 3D characters. No external runtime scripts, camera permissions or media uploads are needed.
+The editable game files and WebP and PNG artwork are in client/public/games/ajman-hidden-world. The WebP copy of the camp portrait is small enough for the embedded CSS background. Keep its original PNG for future art work. Run the following commands from games/ajman-hidden-world.
 
+- Run `node package.cjs` after any source change to update the standalone HTML. Keep the folder structure for access to the shared fonts and licences.
+- Run `node check.cjs` to verify camera geometry, hit areas and pose ranges.
+- With Playwright and Chromium installed, run `node controls.cjs` to exercise the standalone build. Set CHROMIUM to a custom browser executable if needed. Set GAME_URL to the full web game URL to test a served build.
+- For release review, try a real phone in both orientations and the expo display. Check that the controls, Arabic text and readings remain legible. Test a drag onto a moving ant, pause mid-flight, swap languages and complete both trails in each order.
 
-## Development
-
-The editable source and PNG art are under client/public/games/ajman-hidden-world. Run node check.cjs in this directory to check the framing math, hit areas and zoom across different aspect ratios. To regenerate the offline copy run node package.cjs. For browser regression tests, install Playwright with Chromium in the development environment and run node controls.cjs from this folder. For device review, use a phone in both orientations and a desktop, and verify the following in English and Arabic.
-
-1. Start with an empty journal. Photograph the fox first.
-2. Pick a wrong answer, then the correct one. Only one photo should be saved.
-3. Try the same animal again. The count must stay at one.
-4. Find the bird and the lizard, using the hint when needed.
-5. Inspect the finished journal and replay. All three slots should be empty.
-6. Open the kit, switch languages, rotate the display and repeat with the keyboard.
-
-Future studies will use a handheld lens to observe small life and a habitat model for food-web experiments. They are outside this prototype.
+This illustrated landscape is inspired by Masfout. Species, relative sizes and site details are illustrative. The game does not identify real nest or den locations. Seek a local naturalist review before classroom release.

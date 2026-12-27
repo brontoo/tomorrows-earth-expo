@@ -1,0 +1,356 @@
+.launch {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+.launch #start,
+.launch #tiny {
+  margin: 0;
+  padding: 14px clamp(16px, 1.5vw, 26px);
+  font-size: clamp(16px, 1.2vw, 22px);
+  gap: 10px;
+}
+.launch #tiny {
+  color: #fff7de;
+  background: #133c3ce8;
+  border-color: #9bb5a6;
+}
+.launch #tiny:enabled:hover {
+  background: #265759;
+}
+#micro {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #0b2223;
+  min-height: 305px;
+}
+#micro header {
+  background: linear-gradient(110deg, #153c39, #0b252a);
+  padding-block: 13px;
+}
+#survey {
+  font-size: clamp(18px, 1.6vw, 27px);
+}
+#lensBox {
+  flex: auto;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #162f2d;
+}
+#lensBox:before {
+  content: "";
+  position: absolute;
+  inset: -26px;
+  background: var(--location) center/cover;
+  filter: blur(18px) brightness(0.53);
+  z-index: -1;
+}
+#lens {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  width: 100%;
+  height: 100%;
+}
+#lens:focus-visible {
+  outline-offset: -4px;
+}
+#glassLabel,
+#hintTag {
+  position: absolute;
+  top: 16px;
+  color: var(--cream);
+  background: #071f21e8;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid #fff4;
+  border-radius: 24px;
+  padding: 7px 15px;
+  pointer-events: none;
+}
+#glassLabel {
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+#glassLabel svg {
+  width: 18px;
+  height: 18px;
+}
+#hintTag {
+  inset-inline-start: 16px;
+  max-width: min(70%, 500px);
+  line-height: 1.45;
+}
+#dock {
+  background: linear-gradient(125deg, #163a38, #092329);
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  border-top: 1px solid #ffd89a54;
+  padding: 20px clamp(18px, 3vw, 52px) max(20px, env(safe-area-inset-bottom));
+  min-height: 125px;
+}
+#ranger {
+  border-radius: 50%;
+  background: var(--mountain) 14% 15% / 550% auto;
+  border: 2px solid #dca758;
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+#brief {
+  flex: 1;
+}
+#task {
+  font:
+    700 clamp(17px, 1.35vw, 24px) / 1.4 DM,
+    Ar,
+    sans-serif;
+  margin: 4px 0 0;
+  max-width: 65ch;
+}
+#tools {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+#tools button {
+  min-height: 48px;
+}
+#step {
+  font-size: 12px;
+}
+#freeze[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+#content .record {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.record img {
+  width: 28%;
+  aspect-ratio: 1.26;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.record small {
+  display: block;
+  color: var(--mist);
+  margin-top: 3px;
+  font-size: 14px;
+}
+#content .record b {
+  color: var(--gold);
+}
+@media (max-width: 940px) {
+  #dock {
+    gap: 12px;
+    padding: 14px 18px;
+    min-height: 105px;
+  }
+  #tools {
+    gap: 6px;
+  }
+  #tools button {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+  #notes span {
+    display: none;
+  }
+  #ranger {
+    width: 48px;
+    height: 48px;
+  }
+  .launch {
+    margin-top: 16px;
+  }
+  .launch #start,
+  .launch #tiny {
+    font-size: 15px;
+    padding: 10px 15px;
+  }
+}
+@media (orientation: portrait) {
+  #lensBox {
+    flex: 1;
+    min-height: 32vh;
+  }
+  #dock {
+    flex-wrap: wrap;
+    padding: 20px 5vw 24px;
+    min-height: 208px;
+    align-content: center;
+  }
+  #ranger {
+    align-self: flex-start;
+  }
+  #tools {
+    width: 100%;
+    padding-top: 8px;
+  }
+  #tools button {
+    flex: auto;
+    font-size: 16px;
+  }
+  #notes span {
+    display: block;
+  }
+  #task {
+    font-size: clamp(16px, 3vw, 23px);
+  }
+  #micro header {
+    padding: 12px;
+  }
+  #micro .nav {
+    gap: 4px;
+  }
+  #micro .round {
+    width: 38px;
+    height: 40px;
+  }
+  #survey {
+    font-size: 16px;
+  }
+  #habitat {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  .launch #start,
+  .launch #tiny {
+    font-size: 14px;
+    flex-grow: 1;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .launch #start .arrow {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  #micro header {
+    gap: 4px;
+  }
+  #ranger {
+    display: none;
+  }
+  #tools button {
+    font-size: 14px;
+  }
+  #dock {
+    min-height: 187px;
+    padding: 16px;
+  }
+  #micro .round {
+    height: 37px;
+    width: 35px;
+  }
+  #habitat {
+    letter-spacing: 0;
+  }
+  #hintTag {
+    inset-inline-start: 8px;
+    font-size: 13px;
+    top: 8px;
+    border-radius: 14px;
+  }
+  #glassLabel {
+    right: 8px;
+    top: 8px;
+    padding: 6px 10px;
+  }
+  #intro {
+    margin: 45vh 6vw 4vh;
+  }
+}
+#micro:lang(ar) #glassLabel {
+  left: 12px;
+  right: auto;
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  #micro header {
+    padding: 5px 12px;
+  }
+  #habitat,
+  #ranger {
+    display: none;
+  }
+  #micro .nav {
+    gap: 4px;
+  }
+  #micro .round {
+    height: 37px;
+    width: 37px;
+  }
+  #dock {
+    min-height: 75px;
+    gap: 7px;
+    padding: 8px 14px;
+  }
+  #step {
+    font-size: 10px;
+  }
+  #task {
+    font-size: 14px;
+    line-height: 1.22;
+  }
+  #tools button {
+    min-height: 40px;
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  #glassLabel {
+    font-size: 12px;
+    padding: 4px 10px;
+    top: 6px;
+  }
+  #hintTag {
+    font-size: 12px;
+    padding: 5px 10px;
+    top: 6px;
+    max-width: 64%;
+  }
+  .launch {
+    margin-top: 10px;
+    gap: 4px;
+  }
+  .launch #start,
+  .launch #tiny {
+    font-size: 13px;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .launch #start .arrow,
+  #notes span,
+  #clue span {
+    display: none;
+  }
+}
+#album {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+#album canvas {
+  border-radius: 9px;
+  width: calc((100% - 16px) / 3);
+  height: auto;
+}

@@ -10,7 +10,7 @@
 @font-face{font-family:Ar;src:url(../sharjah-waste-warriors/6.ttf)}
 @font-face{font-family:Ar;font-weight:700;src:url(../sharjah-waste-warriors/8.ttf)}
 *{box-sizing:border-box}
-:root{--mountain:url(noora.png);color-scheme:dark;--ink:#102e2f;--deep:#091f22;--gold:#ffcd76;--mist:#c4d9d4;--cream:#fff7e6;--line:#ffffff36}
+:root{--mountain:url(noora.webp);color-scheme:dark;--ink:#102e2f;--deep:#091f22;--gold:#ffcd76;--mist:#c4d9d4;--cream:#fff7e6;--line:#ffffff36}
 body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.45 DM,Ar,system-ui,sans-serif}
 button,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--gold);touch-action:manipulation}
 button{background:#102c2edb;border:1px solid var(--line);border-radius:30px;display:inline-flex;justify-content:center;align-items:center;gap:9px;font-weight:700;min-height:44px;padding:9px 17px;transition:background .18s,transform .18s}
@@ -172,6 +172,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
  #content .choices button{font-size:14px;line-height:1.3}
 }
 </style>
+<link rel="stylesheet" href="lens.css">
 </head>
 <body>
 <main id="home">
@@ -181,7 +182,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <div id="region" class="label"></div>
 <h1 id="title"></h1>
 <p id="story"></p>
-<button class="gold" id="start" disabled></button>
+<div class="launch"><button class="gold" id="start" disabled></button><button id="tiny" disabled></button></div>
 <small id="caption"></small>
 </section>
 </main>
@@ -200,6 +201,25 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <button id="shoot"></button>
 <div id="right"><button id="hint"></button><button id="journal"></button></div>
 </footer>
+</main>
+<main id="micro" hidden>
+<header>
+<div><div class="label" id="habitat"></div><b id="survey"></b></div>
+<div class="nav">
+<button class="round" id="locale"></button><button class="round" id="freeze"></button>
+<button class="round" id="tips"></button><button class="round" id="camp"></button>
+</div>
+</header>
+<section id="lensBox">
+<canvas id="lens" tabindex="0" aria-describedby="task"></canvas>
+<div id="glassLabel" dir="ltr"></div>
+<div id="hintTag" role="status" hidden></div>
+</section>
+<section id="dock">
+<div id="ranger"></div>
+<div id="brief" aria-live="polite"><div class="label" id="step"></div><h2 id="task"></h2></div>
+<div id="tools"><button id="clue"></button><button id="nextStudy" class="gold" hidden></button><button id="notes"></button></div>
+</section>
 </main>
 <dialog id="modal"><button id="close" class="round"></button><section id="content"></section></dialog>
 <script>
@@ -378,6 +398,7 @@ function renderLandscape(c,x,y,w,h,t){
 // UI
 const $=id=>document.getElementById(id);
 const paths={
+ glass:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6M6 10a4 4 0 0 1 4-4',
  pause:'M7 4h3v16H7zM14 4h3v16h-3z',resume:'M7 4l13 8-13 8z',
  crest:'M2 18 9 6l3 5 3-4 7 11H2ZM6 12l3-1 2 2 2-1 2 2 3-2M3 21h18M15 3h.2',
  camera:'M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM16.5 13a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0M18.5 9h.3',
@@ -427,7 +448,7 @@ function paint(){
  const i=readyIn(view);reticle(view,subjects[i],i>=0&&!photos.has(i))
 }
 document.addEventListener('visibilitychange',()=>{stamp=0;if(document.hidden){resetInput();cancel()}else runScene()});
-motionPref.addEventListener('change',e=>{still=e.matches;sync();runScene()});
+motionPref.addEventListener('change',e=>{still=e.matches;sync();runScene();if(!$('micro').hidden)resumeLens()});
 function motionLabel(){
  const toggle=$('motion');
  const desc=still?L('Resume wildlife motion','استئناف حركة الحيوانات'):L('Pause wildlife motion','إيقاف حركة الحيوانات');
@@ -450,11 +471,12 @@ function sync(){
  put('badge',icon('crest')+'<span>'+L('Ajman · 04','عجمان · ٠٤')+'</span>');
  put('kit',icon('bag')+L('Field kit','معدات الرحلة'));
  for(const id of ['lang','language']){put(id,L('عربي','EN'));attr(id,L('العربية','English'))}
+ put('tiny',icon('glass')+L('Hand lens','العدسة المكبّرة'));
  put('region',L('Masfout · Hajar Mountains','مصفوت · جبال الحجر'));
  put('title',L('The Hidden <em>World</em>','العالم <em>الخفي</em>'));
- put('story',L('You’re Noora, a mountain ranger in Ajman. Photograph three animals and discover how each uses a different part of the mountain.','أنتِ نورة، حارسة طبيعة في جبال عجمان. صوّري ثلاثة حيوانات واكتشفي كيف يستفيد كلّ منها من مكان مختلف في الجبل.'));
- put('start',icon('camera')+(missing?L('Reload','إعادة التحميل'):L('Start exploring','ابدئي الاستكشاف'))+icon('arrow'));
- put('caption',missing?L('The scene could not load.','تعذّر تحميل المشهد.'):L('Wildlife Explorer  ·  3 photographs  ·  No timer','مستكشفة الحياة البرية  ·  ٣ صور  ·  بلا مؤقت'));
+ put('story',L('You’re Noora, a mountain ranger in Ajman. Photograph wildlife or pick up your hand lens to explore the tiny worlds at your feet.','أنتِ نورة، حارسة طبيعة في جبال عجمان. صوّري الحيوانات أو استخدمي العدسة المكبّرة لاكتشاف العوالم الصغيرة تحت قدميكِ.'));
+ put('start',icon('camera')+(missing?L('Reload','إعادة التحميل'):L('Wildlife camera','كاميرا الحياة البرية'))+icon('arrow'));
+ put('caption',missing?L('The scene could not load.','تعذّر تحميل المشهد.'):L('Two trails  ·  Six discoveries  ·  No timer','مساران  ·  ستة اكتشافات  ·  بلا مؤقت'));
  put('place',L('Ajman  /  Masfout','عجمان  /  مصفوت'));
  put('goal',L('Wildlife Explorer','استكشاف الحياة البرية'));
  put('exit',icon('home'));put('help',icon('help'));put('close',icon('close'));
@@ -584,7 +606,7 @@ $('hint').onclick=()=>{
  const t=subjects[i],v=view;
  glide(optics(v.w,v.h,1,t.x,t.y),()=>say(T(t.clue)))
 };
-function dismiss(){modal.close();tracked=-1;if(playing){draw();runScene()}}
+function dismiss(){modal.close();if(!$('micro').hidden)resumeLens();tracked=-1;if(playing){draw();runScene()}}
 function card(type,kicker,heading,body,options=[]){
  cancel();resetInput();stamp=0;
  modal.dataset.type=type;
@@ -598,7 +620,7 @@ function card(type,kicker,heading,body,options=[]){
  modal.scrollTop=0;($('content').querySelector('button')||$('close')).focus({preventScroll:true})
 }
 $('close').onclick=dismiss;modal.oncancel=e=>{e.preventDefault();dismiss()};
-$('kit').onclick=()=>card('kit',L('Field kit  /  Masfout','معدات الرحلة  /  مصفوت'),L('Meet Ranger Noora','تعرّفي إلى نورة'),'<img src="kit.png" class="plate" alt="'+L('Noora with her mountain gear, camera, binoculars, magnifier and field journal','نورة مع معدات الجبل والكاميرا والمنظار والعدسة المكبرة والدفتر')+'"><p>'+L('For this trail, use the camera and field journal. The magnifier is for a later expedition. Stay on the trail and use zoom to keep your distance.','في هذه الرحلة استخدمي الكاميرا والدفتر. سنستخدم العدسة المكبرة في رحلة لاحقة. التزمي بالمسار واستخدمي التقريب لمراقبة الحيوانات من بعيد.')+'</p>',[[L('Back to camp','العودة إلى المخيم'),dismiss,true]]);
+$('kit').onclick=()=>card('kit',L('Field kit  /  Masfout','معدات الرحلة  /  مصفوت'),L('Meet Ranger Noora','تعرّفي إلى نورة'),'<img src="kit.png" class="plate" alt="'+L('Noora with her mountain gear, camera, binoculars, magnifier and field journal','نورة مع معدات الجبل والكاميرا والمنظار والعدسة المكبرة والدفتر')+'"><p>'+L('Photograph three animals with the camera. Use the hand lens to follow a bee, trace an ant trail and compare sun and shade. Keep your distance and leave each habitat untouched.','صوّري ثلاثة حيوانات بالكاميرا. استخدمي العدسة لتتبّع نحلة ومسار النمل ومقارنة الشمس والظل. راقبي من بعيد واتركي كل موطن كما هو.')+'</p>',[[L('Back to camp','العودة إلى المخيم'),dismiss,true]]);
 $('help').onclick=()=>card('help',L('Ranger guide','دليل الاستكشاف'),L('How to take a photo','طريقة التصوير'),'<p>'+L('Drag to explore. Pinch to zoom or tap an animal to focus. Use the pause button to freeze a pose. When the frame turns gold, tap the round shutter. Answer the question to save your photo.','اسحبي للاستكشاف. باعدي بين إصبعين للتقريب أو اضغطي على الحيوان للتركيز. استخدمي زر الإيقاف لتثبيت الحركة. عندما يصبح الإطار ذهبياً، اضغطي على زر التصوير الدائري ثم أجيبي عن السؤال لحفظ صورتك.')+'</p><p>'+L('On a keyboard, use the arrows to pan, + or − to zoom and Space to shoot. H gives you a clue.','استخدمي الأسهم للتنقّل و + أو − للتقريب والإبعاد ومسطرة المسافات للتصوير. اضغطي H لتلميح.')+'</p>',[[L('Resume','متابعة'),dismiss,true]]);
 function photo(i){
  // Crop the player's framing, keeping the tapped subject inside the photo.
@@ -626,11 +648,13 @@ function shoot(){
  }]));
  plate(p,t)
 }
+let finishedLens=false;
 function journal(){
+ if(finishedLens)return lensJournal(true);
  const full=photos.size===3;
  card('journal',L('Masfout  /  Field journal','مصفوت  /  دفتر الملاحظات'),full?L('Three homes on one mountain','ثلاثة مواطن في جبل واحد'):L('Your discoveries','اكتشافاتك'),
  '<p>'+ (full?L('One branch for hunting, a shady shelter and a warm rock. These small places are called microhabitats.','غصن للصيد وملجأ ظليل وصخرة دافئة. تُسمّى هذه الأماكن الصغيرة مواطن بيئية دقيقة.'):L('Find one bird, one mammal and one reptile.','ابحثي عن طائر وحيوان ثديي وزاحف.'))+'</p><div id="book"></div>',
- full?[[L('Play again','العبِي مجدداً'),start,true],[L('Back to camp','العودة إلى المخيم'),home]]:[[L('Keep exploring','واصلي الاستكشاف'),dismiss,true]]);
+ full?[[L('Explore with the hand lens','استكشفي بالعدسة'),()=>beginLens(true),true],[L('Replay photography','أعيدي التصوير'),start],[L('Back to camp','العودة إلى المخيم'),home]]:[[L('Keep exploring','واصلي الاستكشاف'),dismiss,true]]);
  subjects.forEach((t,i)=>{
   const e=document.createElement('div');e.className='entry';
   const pic=photos.get(i);
@@ -642,16 +666,18 @@ function journal(){
  })
 }
 function resetView(){dismiss();glide(optics(view.w,view.h,1,.5,.5),()=>say(T(words.aim)))}
-function start(){
- if(missing){location.reload();return}
+function start(keepLens=false){
+ if(keepLens!==true)finishedLens=false;
+ stopLens();if(missing){location.reload();return}
  cancel();modal.close();photos.clear();progress();resetInput();view=null;playing=true;sceneTime=stamp=0;
  $('home').hidden=true;$('field').hidden=false;resize();runScene();canvas.focus({preventScroll:true})
 }
 function home(){
- cancel();modal.close();playing=false;resetInput();cancelAnimationFrame(loopId);loopId=0;$('field').hidden=true;$('home').hidden=false;
+ finishedLens=false;
+ photos.clear();stopLens();cancel();modal.close();playing=false;resetInput();cancelAnimationFrame(loopId);loopId=0;$('field').hidden=true;$('home').hidden=false;
  $('start').focus({preventScroll:true})
 }
-$('exit').onclick=()=>card('exit',L('Masfout','مصفوت'),L('Return to camp?','العودة إلى المخيم؟'),'<p>'+L('Returning to camp clears this field journal.','ستُمسح صور هذه الجولة عند العودة إلى المخيم.')+'</p>',[[L('Keep exploring','واصلي الاستكشاف'),dismiss,true],[L('Return to camp','العودة إلى المخيم'),home]]);
+$('exit').onclick=()=>card('exit',L('Masfout','مصفوت'),L('Return to camp?','العودة إلى المخيم؟'),'<p>'+L('Returning to camp clears this field journal.','ستُمسح صور هذه الجولة وملاحظاتها عند العودة إلى المخيم.')+'</p>',[[L('Keep exploring','واصلي الاستكشاف'),dismiss,true],[L('Return to camp','العودة إلى المخيم'),home]]);
 $('journal').onclick=journal;$('shoot').onclick=shoot;$('start').onclick=start;
 $('lang').onclick=$('language').onclick=()=>{ar=!ar;tracked=-1;sync()};
 document.addEventListener('keydown',e=>{
@@ -673,4 +699,5 @@ art.src='ridge.png';
 rig.src='rig.png';
 Promise.all([art.decode(),rig.decode()]).then(()=>{ $('start').disabled=false }).catch(()=>{missing=true;$('start').disabled=false;sync()});
 </script>
+<script src="lens.js"></script>
 </body></html>
