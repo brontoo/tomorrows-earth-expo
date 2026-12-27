@@ -2,11 +2,11 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Pet,type StationProps} from './Pet';
 import {Station} from './Station';
-import {renderArt,products} from './rich-media';
+import {renderArt,products,stationArt} from './rich-media';
 import type {Material} from './rich-copy';
 const kinds=[null,'paper','aluminium','glass','compost'] as const;
 type Item=Omit<StationProps,'active'>&{id:number};
-export {products};
+export {products,stationArt};
 export function createRich(root:HTMLElement){
  const app=createRoot(root);const sessions=new Map<number,Item>();
  let active=-1;

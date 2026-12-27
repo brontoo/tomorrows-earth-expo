@@ -4,6 +4,7 @@ const paths = {
   arrow: "M3 12h17m-7-7 7 7-7 7",
   time: "M22 12a10 10 0 11-20 0 10 10 0 0120 0M12 6v6l4 2",
   shield: "M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6",
+  check: "M4 12.5 9.5 18 20 6",
   scan: "M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M1 12h22M8 8h8M8 16h8",
   pause: "M7 5h3v14H7zM15 5h3v14h-3z",
   sound: "M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12",

@@ -31,7 +31,7 @@ import {
   completedWorkshop,
 } from "./model.js";
 import { stations } from "./workshop.js";
-import { createRich, products } from "./rich-mount";
+import { createRich, products, stationArt } from "./rich-mount";
 import { machine, sprite } from "./machine.js";
 import { icon } from "./icons.js";
 const $ = id => document.getElementById(id),
@@ -791,17 +791,44 @@ function labMap() {
   const done = workshopDone(s),
     all = completedWorkshop(s);
   const list = stations.map((station, id) => {
-    const line = s.workshop.lines[id];
+    const line = s.workshop.lines[id],
+      made = line.status === "done";
     return [
-      `<span class="lab-map-icon" style="--lab-tint:${station.color}"><img src="${products[id]}" alt=""></span>` +
-        `<span class="lab-map-name"><strong>${pair(station.title)}</strong><small>${pair(station.product)}</small></span>` +
-        `<small class="lab-map-tag${line.status === "done" ? " lab-map-done" : line.source === "sample" ? " lab-map-sample" : ""}">${line.status === "done" ? L("Made", "تمّ الصنع") : sourceText(line)}</small>`,
+      `<span class="lab-card-art" style="--lab-tint:${station.color}">` +
+        `<img src="${stationArt[id]}" alt="">` +
+        (made ? `<span class="lab-card-check">${icon("check")}</span>` : "") +
+        `</span>` +
+        `<span class="lab-card-text">` +
+        `<strong class="lab-card-name">${pair(station.title)}</strong>` +
+        `<small class="lab-card-product">${pair(station.product)}</small>` +
+        (made
+          ? `<small class="lab-map-tag lab-map-done">${L("Made", "تمّ الصنع")}</small>`
+          : line.source === "sample"
+            ? `<small class="lab-map-tag lab-map-sample">${L("Practice sample", "عينة تدريبية")}</small>`
+            : "") +
+        `</span>`,
       () => {
         if (selectStation(s, id)) transition();
       },
       `lab-tile lab-tile-${id}`,
     ];
   });
+  const shelf =
+    '<div class="lab-shelf">' +
+    '<span class="lab-shelf-slots" aria-hidden="true">' +
+    stations
+      .map(
+        (station, id) =>
+          `<span class="lab-slot${s.workshop.lines[id].status === "done" ? " is-filled" : ""}"><img src="${products[id]}" alt=""></span>`
+      )
+      .join("") +
+    "</span>" +
+    '<span class="lab-tally" aria-live="polite">' +
+    count(done, stations.length) +
+    " " +
+    L("products made", "منتجات جاهزة") +
+    "</span>" +
+    "</div>";
   card(
     stepTwo() + " · " + L("Untimed", "دون مؤقت"),
     L("Recycling workshop", "ورشة إعادة التدوير"),
@@ -815,7 +842,8 @@ function labMap() {
     [
       ...list,
       [
-        L("See the battery and phone routes", "شاهدي مسارَي البطاريات والهاتف"),
+        icon("shield") +
+          L("See the battery and phone routes", "شاهدي مسارَي البطاريات والهاتف"),
         specialistCard,
         "lab-route lab-tile",
       ],
@@ -832,11 +860,7 @@ function labMap() {
         : []),
     ],
     null,
-    '<div class="lab-tally" aria-live="polite">' +
-      count(done, stations.length) +
-      " " +
-      L("products made", "منتجات جاهزة") +
-      "</div>"
+    shelf
   );
   const focus = panel.querySelector(
     all

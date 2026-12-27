@@ -1599,54 +1599,45 @@ html,body{margin:0;background:#09232b;}
 #sharjah-host #panel[data-lab] .kicker {
   line-height: 1.3;
 }
-#sharjah-host #panel[data-lab="map"] .actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
+/* Station picker: picture cards, with a display shelf that fills as products are made. */
+#sharjah-host #panel[data-lab="map"] {
+  width: min(94vw, 820px);
+  max-height: min(94dvh, 900px);
 }
-#sharjah-host #panel[data-lab="map"] .lab-route,
-#sharjah-host #panel[data-lab="map"] .lab-results {
-  grid-column: 1/-1;
+#sharjah-host .lab-shelf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
 }
-#sharjah-host #panel[data-lab="map"] .lab-tile {
-  display: grid;
-  grid-template-columns: 31px minmax(0, 1fr);
-  column-gap: 9px;
-  row-gap: 4px;
-  padding: 8px;
-  text-align: start;
-  white-space: normal;
-  justify-content: stretch;
-  min-height: 68px;
+#sharjah-host .lab-shelf-slots {
+  display: flex;
+  gap: 6px;
 }
-#sharjah-host .lab-map-icon {
-  color: var(--lab-tint);
+#sharjah-host .lab-slot {
+  width: clamp(30px, 6.4vh, 44px);
+  aspect-ratio: 1;
+  border: 1px dashed #5d8a90;
+  border-radius: 9px;
+  background: #0a2731;
+  overflow: hidden;
 }
-#sharjah-host .lab-map-icon svg {
-  width: 27px;
-  height: 27px;
+#sharjah-host .lab-slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.26;
+  filter: grayscale(1) contrast(0.8);
 }
-#sharjah-host .lab-map-name {
-  display: grid;
-  gap: 2px;
+#sharjah-host .lab-slot.is-filled {
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 10px #ffc05e40;
 }
-#sharjah-host .lab-map-name strong {
-  font-size: clamp(12px, 1.24vw, 17px);
-  line-height: 1.15;
-}
-#sharjah-host .lab-map-name small,
-#sharjah-host .lab-map-tag {
-  font-size: clamp(10px, 1.02vw, 13px);
-  line-height: 1.2;
-  color: #c4e1d8;
-}
-#sharjah-host .lab-map-tag {
-  grid-column: 2;
-  color: #ffe0a1;
-  font-weight: 600;
-}
-#sharjah-host .lab-map-tag.lab-map-done {
-  color: #a5ebc9;
+#sharjah-host .lab-slot.is-filled img {
+  opacity: 1;
+  filter: none;
 }
 #sharjah-host .lab-tally {
   border: 1px solid #6b969b;
@@ -1654,6 +1645,183 @@ html,body{margin:0;background:#09232b;}
   padding: 3px 12px;
   color: var(--mint);
   font-size: 13px;
+}
+#sharjah-host #panel[data-lab="map"] .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(8px, 1.1vw, 13px);
+}
+#sharjah-host #panel[data-lab="map"] .lab-route,
+#sharjah-host #panel[data-lab="map"] .lab-results {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+#sharjah-host #panel[data-lab="map"] .lab-tile:not(.lab-route):not(.lab-results) {
+  --lab-col: calc((100% - 2 * clamp(8px, 1.1vw, 13px)) / 3);
+  flex: 1 1 var(--lab-col);
+  min-width: 0;
+  max-width: var(--lab-col);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #4f7d83;
+  border-radius: 15px;
+  background: linear-gradient(#12353f, #0d2933);
+  text-align: start;
+  white-space: normal;
+  box-shadow: 0 4px 12px #00161f3d;
+}
+#sharjah-host .lab-card-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #0a2731;
+  overflow: hidden;
+  box-shadow: inset 0 3px 0 var(--lab-tint, #8ce7cb);
+}
+#sharjah-host .lab-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+#sharjah-host .lab-card-art:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0000 58%, #0b2530c9);
+}
+#sharjah-host .lab-card-check {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 7px;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #0b2029;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px #00161f80;
+}
+#sharjah-host .lab-card-check svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+#sharjah-host .lab-card-text {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px 11px;
+}
+#sharjah-host .lab-card-name {
+  font-size: clamp(13px, 1.15vw, 17px);
+  line-height: 1.16;
+}
+#sharjah-host .lab-card-product {
+  font-size: clamp(11px, 0.95vw, 14px);
+  line-height: 1.24;
+  color: #b9dbd2;
+}
+#sharjah-host .lab-map-tag {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border: 1px solid #ffe0a152;
+  border-radius: 999px;
+  font-size: clamp(10px, 0.9vw, 12px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffe0a1;
+}
+#sharjah-host .lab-map-tag.lab-map-done {
+  color: #a5ebc9;
+  border-color: #a5ebc952;
+}
+#sharjah-host #panel[data-lab="map"] .lab-tile.lab-route {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-style: dashed;
+  background: #0d2a34;
+  color: #d9ece4;
+  font-size: clamp(13px, 1.1vw, 16px);
+}
+@media (max-height: 830px) {
+  #sharjah-host .lab-card-art {
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (max-height: 800px) {
+  #sharjah-host .lab-card-art {
+    aspect-ratio: 16 / 9;
+  }
+  #sharjah-host #panel[data-lab="map"] #inside {
+    padding: clamp(10px, 2vw, 18px);
+    gap: 8px;
+  }
+}
+@media (hover: hover) {
+  #sharjah-host #panel[data-lab="map"] .lab-tile:hover .lab-card-art img {
+    transform: scale(1.04);
+  }
+}
+@media (max-width: 620px) {
+  #sharjah-host #panel[data-lab="map"] .lab-tile:not(.lab-route):not(.lab-results) {
+    --lab-col: calc((100% - 9px) / 2);
+  }
+  #sharjah-host #panel[data-lab="map"] .actions {
+    gap: 9px;
+  }
+  #sharjah-host .lab-card-text {
+    padding: 7px 9px 9px;
+  }
+  #sharjah-host .lab-card-name {
+    font-size: 13px;
+  }
+  #sharjah-host .lab-card-product {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #sharjah-host #panel[data-lab="map"] {
+    width: min(96vw, 1000px);
+  }
+  #sharjah-host #panel[data-lab="map"] .lab-tile:not(.lab-route):not(.lab-results) {
+    --lab-col: calc((100% - 4 * 8px) / 5);
+  }
+  #sharjah-host #panel[data-lab="map"] .actions {
+    gap: 8px;
+  }
+  #sharjah-host #panel[data-lab="map"] #inside {
+    gap: 7px;
+  }
+  #sharjah-host .lab-card-text {
+    padding: 5px 7px 7px;
+  }
+  #sharjah-host .lab-card-name {
+    font-size: 12px;
+  }
+  #sharjah-host .lab-card-product {
+    font-size: 10px;
+  }
+  #sharjah-host .lab-map-tag {
+    display: none;
+  }
 }
 #sharjah-host .lab-source {
   color: var(--mint);
@@ -1749,14 +1917,6 @@ html,body{margin:0;background:#09232b;}
     padding: 5px 8px;
     font-size: 13px;
   }
-  #sharjah-host #panel[data-lab="map"] .lab-tile {
-    grid-template-columns: 18px minmax(0, 1fr);
-    column-gap: 5px;
-  }
-  #sharjah-host .lab-map-icon svg {
-    width: 17px;
-    height: 17px;
-  }
 }
 @media (orientation: landscape) and (max-height: 470px) {
   #sharjah-host #panel[data-lab="station"] #inside {
@@ -1797,16 +1957,6 @@ html,body{margin:0;background:#09232b;}
   #sharjah-host #panel[data-lab="station"] .lab-range input {
     width: 100%;
   }
-}
-#sharjah-host #panel[data-lab="map"] .lab-tile.lab-route {
-  grid-column: auto;
-  display: flex;
-  text-align: center;
-  justify-content: center;
-  border-style: dashed;
-}
-#sharjah-host .lab-map-tag:not(.lab-map-sample) {
-  color: #b5e9d5;
 }
 #sharjah-host .lab-gallery {
   display: flex;
@@ -1899,5 +2049,4 @@ html,body{margin:0;background:#09232b;}
   #sharjah-host #inside .photo { width:65px; }
 }
 #sharjah-host #app.ww-in-workshop{display:none}
-#sharjah-host .lab-gallery img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid #527781}
-#sharjah-host .lab-map-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#sharjah-host .lab-gallery img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid #527781}/* Option B: collectible sticker cards. Bright card face, machine portrait with

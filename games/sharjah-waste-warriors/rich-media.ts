@@ -1,4 +1,5 @@
 import petProduct from './photos/textile.webp';
+import petMachine from './photos/spin.webp';
 import paperMachine from './photos/paper-machine.webp';
 import glassMachine from './photos/glass-machine.webp';
 import aluminiumMachine from './photos/aluminium-machine.webp';
@@ -18,6 +19,8 @@ export const renderArt={
  compost:{machine:compostMachine,product:compostProduct,parts:[c0,c1,c2,c3]},
 };
 export const products=[petProduct,paperProduct,aluminiumProduct,glassProduct,compostProduct];
+// The machine at each station, in the same order as products.
+export const stationArt=[petMachine,paperMachine,aluminiumMachine,glassMachine,compostMachine];
 export const links={
  paper:{name:'American Forest & Paper Association',url:'https://www.afandpa.org/priorities/recycling/paper-recycling-process'},
  glass:{name:'Glass Packaging Institute',url:'https://www.gpi.org/facts-about-glass'},
