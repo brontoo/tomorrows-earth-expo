@@ -19,10 +19,10 @@ const guideSteps = [
   ],
   [
     "web",
-    ["Trail", "المسار"],
+    ["Nature Lab", "مختبر الطبيعة"],
     [
-      "Build a food web, predict who could lose prey and guide hikers around three habitats.",
-      "ابني شبكة غذائية وتوقّعي من قد يخسر فريسة، ثم وجّهي المتنزّهين بعيداً عن ثلاثة مواطن.",
+      "Predict how clearing flowers affects bees, run the clock and test your own plan.",
+      "توقّعي كيف تؤثر إزالة الأزهار في النحل، ثمّ سرّعي الزمن وجرّبي خطّتك.",
     ],
   ],
 ];
@@ -79,7 +79,6 @@ function showJourney(active, plan = 0) {
     )
     .join("<i></i>");
   button.onclick = () => {
-    if (active === 2) $("eco").classList.add("frozen");
     const rows = guideSteps.map(([key, name, copy], i) => {
       const count = counts[i],
         state =
@@ -105,7 +104,7 @@ function showJourney(active, plan = 0) {
     card(
       "assignment",
       L("Noora’s field plan", "خطّة نورة الميدانية"),
-      L("A safe trail through Masfout", "مسار آمن عبر مصفوت"),
+      L("Wildlife of Masfout", "الحياة البرية في مصفوت"),
       rows.join(""),
       [[L("Back to the mission", "العودة إلى المهمة"), dismiss, true]]
     );
@@ -120,10 +119,10 @@ function showJourney(active, plan = 0) {
   const shots = [
     {
       name: ["Masfout  /  Ajman", "مصفوت  /  عجمان"],
-      title: ["A new mountain trail", "مسار جبلي جديد"],
+      title: ["A mountain of clues", "أسرار الجبل"],
       line: [
-        "You’re Noora, a wildlife ranger. Hikers need a path through Masfout. Where can they walk without disturbing the animals?",
-        "أنتِ نورة، حارسة الحياة البرية. يحتاج المتنزّهون إلى مسار عبر مصفوت. أين يمكنهم السير دون إزعاج الحيوانات؟",
+        "You’re Noora, a wildlife ranger. Two patches of flowers may be cleared. What could that change for wildlife here?",
+        "أنتِ نورة، حارسة الحياة البرية. قد تُزال بقعتان من الأزهار. كيف سيؤثر ذلك في الكائنات هنا؟",
       ],
       seconds: 6.8,
     },
@@ -146,11 +145,11 @@ function showJourney(active, plan = 0) {
       seconds: 5.8,
     },
     {
-      name: ["03  /  Trail plan", "٠٣  /  تخطيط المسار"],
-      title: ["Where should the trail go?", "أين يجب أن يمرّ المسار؟"],
+      name: ["03  /  Nature Lab", "٠٣  /  مختبر الطبيعة"],
+      title: ["The Missing Flowers", "الأزهار المفقودة"],
       line: [
-        "The proposed route crosses three habitats. Use your discoveries to redraw it. First, pick up your camera.",
-        "يقطع المسار المقترح ثلاثة مواطن. استفيدي من اكتشافاتك لتغييره. ابدئي الآن بالكاميرا.",
+        "Test two plans in a virtual meadow. Which one helps bees carry pollen between flowers? Start by picking up your camera.",
+        "جرّبي خطّتين في مرج افتراضي. أيّهما تساعد النحل على نقل حبوب اللقاح بين الأزهار؟ ابدئي الآن بالكاميرا.",
       ],
       seconds: 5.8,
     },
@@ -217,72 +216,6 @@ function showJourney(active, plan = 0) {
     drawBee(c, state);
     c.restore();
   }
-  function trailShot(u) {
-    // The line matches the unsolved walking route on the final game board.
-    cover(trailArtwork, 1.04, 0.5, 0.45);
-    c.fillStyle = "#092527c2";
-    c.fillRect(0, 0, W, H);
-    const scale = Math.min((0.93 * W) / 1672, (0.75 * H) / 941);
-    const w = 1672 * scale,
-      h = 941 * scale;
-    c.save();
-    c.translate((W - w) / 2, Math.max(H * 0.105, (H * 0.84 - h) / 2));
-    c.shadowColor = "#031c20ab";
-    c.shadowBlur = 20;
-    c.fillStyle = "#ffda97";
-    c.beginPath();
-    c.roundRect(-2, -2, w + 4, h + 4, 16);
-    c.fill();
-    c.shadowBlur = 0;
-    c.beginPath();
-    c.roundRect(0, 0, w, h, 14);
-    c.clip();
-    c.drawImage(trailArtwork, 0, 0, w, h);
-    const route = [
-      [0.04, 0.48],
-      [0.2, 0.62],
-      [0.49, 0.34],
-      [0.76, 0.62],
-      [0.96, 0.48],
-    ];
-    const limit = clamp(u * 1.55, 0, 1) * 4;
-    const line = new Path2D();
-    line.moveTo(w * route[0][0], h * route[0][1]);
-    for (let n = 0; n < 4; n++) {
-      const [x, y] = route[n],
-        [nx, ny] = route[n + 1],
-        v = clamp(limit - n, 0, 1);
-      line.lineTo(w * (x + v * (nx - x)), h * (y + v * (ny - y)));
-      if (v < 1) break;
-    }
-    c.lineCap = c.lineJoin = "round";
-    const lw = clamp(w / 138, 3, 8);
-    c.lineWidth = lw + 4;
-    c.strokeStyle = "#422a1f";
-    c.stroke(line);
-    c.lineWidth = lw;
-    c.strokeStyle = "#ffbd64";
-    c.stroke(line);
-    for (const [n, [x, y]] of route.entries()) {
-      if (limit < n) continue;
-      const r = lw * 2.8;
-      c.translate(x * w, y * h);
-      c.fillStyle = n === 0 || n === 4 ? "#0e4443" : "#94361b";
-      c.strokeStyle = "#fff1c2";
-      c.lineWidth = 2;
-      c.beginPath();
-      c.arc(0, 0, r, 0, TAU);
-      c.fill();
-      c.stroke();
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.fillStyle = "#fff4da";
-      c.font = "bold " + Math.round(1.35 * r) + "px DM,Ar,sans-serif";
-      c.fillText(n === 0 || n === 4 ? "•" : "!", 0, 1);
-      c.translate(-x * w, -y * h);
-    }
-    c.restore();
-  }
   function drawFrame() {
     if (!isOpen() || !W || !H) return;
     const fraction = t / shots[scene].seconds,
@@ -299,7 +232,7 @@ function showJourney(active, plan = 0) {
       );
     if (scene === 1) wildlifeShot(u);
     if (scene === 2) insects(u);
-    if (scene === 3) trailShot(u);
+    if (scene === 3) meadow.render(c, W, H, t, { dolly: u, pollen: true });
     // A brief dip in light separates shots without moving the controls.
     if (!paused && !motionPref.matches) {
       const fade = clamp(
@@ -418,13 +351,13 @@ function showJourney(active, plan = 0) {
     b.onclick = () => go(i);
     bar.append(b);
   }
-  $("missionStart").onclick = () => {
+  $("missionStart").onclick = async () => {
     if (missing) return location.reload();
-    if (!lensReady || !trailArtwork.naturalWidth) {
+    if (!lensReady || !(await meadow.ready)) {
       card(
         "load",
         L("Masfout", "مصفوت"),
-        L("The trail could not load", "تعذّر تحميل المسار"),
+        L("The meadow could not load", "تعذّر تحميل المرج"),
         "<p>" +
           L(
             "Try again or choose a single activity from camp.",
@@ -489,9 +422,10 @@ function showJourney(active, plan = 0) {
     }
   });
   new ResizeObserver(resizeMovie).observe(surface);
-  Promise.allSettled(
-    [opening, art, rig, trailArtwork, ...tiles].map(img => img.decode())
-  ).then(() => {
+  Promise.allSettled([
+    meadow.ready,
+    ...[opening, art, rig, ...tiles].map(img => img.decode()),
+  ]).then(() => {
     $("missionStart").disabled = false;
   });
 })();

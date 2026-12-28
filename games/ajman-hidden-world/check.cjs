@@ -1,37 +1,75 @@
-const assert=require('node:assert/strict');
-const source=require('node:fs').readFileSync(__dirname+'/../../client/public/games/ajman-hidden-world/index.html','utf8');
-const script=source.split('<script>')[1].split('</script>')[0];
+const assert = require("node:assert/strict");
+const source = require("node:fs").readFileSync(
+  __dirname + "/../../client/public/games/ajman-hidden-world/index.html",
+  "utf8"
+);
+const script = source.split("<script>")[1].split("</script>")[0];
 new Function(script);
-const {subjects,optics,readyIn,frameTarget,identify}=new Function(script.split('// UI')[0]+';return {subjects,optics,readyIn,frameTarget,identify}')();
-for(const w of [320,375,390,430,568,640,768,820,844,1024,1280,1440,1920]){
- for(const h of [192,210,290,400,530,660,720,820,900,1080]){
-  assert.equal(readyIn(optics(w,h,1,.5,.5)),-1);
-  subjects.forEach((t,i)=>{
-   const aim=optics(w,h,1,t.x,t.y);
-   const x=t.x*aim.W+aim.left,y=t.y*aim.H+aim.top;
-   assert(x>=0&&y>=0&&x<=w&&y<=h);
-   assert.equal(identify((x-aim.left)/aim.W,(y-aim.top)/aim.H),i);
-   const v=frameTarget(w,h,i);
-   assert(v.z<=4&&v.z>=1);
-   assert.equal(readyIn(v),i);
-   assert(t.answers[t.correct].length===2);
-  })
- }
+const { subjects, optics, readyIn, frameTarget, identify } = new Function(
+  script.split("// UI")[0] +
+    ";return {subjects,optics,readyIn,frameTarget,identify}"
+)();
+for (const w of [
+  320, 375, 390, 430, 568, 640, 768, 820, 844, 1024, 1280, 1440, 1920,
+]) {
+  for (const h of [192, 210, 290, 400, 530, 660, 720, 820, 900, 1080]) {
+    assert.equal(readyIn(optics(w, h, 1, 0.5, 0.5)), -1);
+    subjects.forEach((t, i) => {
+      const aim = optics(w, h, 1, t.x, t.y);
+      const x = t.x * aim.W + aim.left,
+        y = t.y * aim.H + aim.top;
+      assert(x >= 0 && y >= 0 && x <= w && y <= h);
+      assert.equal(identify((x - aim.left) / aim.W, (y - aim.top) / aim.H), i);
+      const v = frameTarget(w, h, i);
+      assert(v.z <= 4 && v.z >= 1);
+      assert.equal(readyIn(v), i);
+      assert(t.answers[t.correct].length === 2);
+    });
+  }
 }
-console.log('Camera geometry passed at 130 viewport sizes.');
+console.log("Camera geometry passed at 130 viewport sizes.");
 
-const {poseAt}=new Function(script.split('// UI')[0]+';return {poseAt}')();
-const initial=poseAt(0);
-const peaks={...initial},lowest={...initial};
-for(let n=0;n<=3600;n++){
- const pose=poseAt(n/60);
- for(const [key,value] of Object.entries(pose)){
-  assert(Number.isFinite(value));
-  peaks[key]=Math.max(peaks[key],value);
-  lowest[key]=Math.min(lowest[key],value);
- }
+const { poseAt } = new Function(
+  script.split("// UI")[0] + ";return {poseAt}"
+)();
+const initial = poseAt(0);
+const peaks = { ...initial },
+  lowest = { ...initial };
+for (let n = 0; n <= 3600; n++) {
+  const pose = poseAt(n / 60);
+  for (const [key, value] of Object.entries(pose)) {
+    assert(Number.isFinite(value));
+    peaks[key] = Math.max(peaks[key], value);
+    lowest[key] = Math.min(lowest[key], value);
+  }
 }
-for(const name of ['bill','fox','tail','neck','tongue','foxBlink','wingBlink','lizBlink']){
- assert(peaks[name]-lowest[name]>.1,'missing motion in '+name);
+for (const name of [
+  "bill",
+  "fox",
+  "tail",
+  "neck",
+  "tongue",
+  "foxBlink",
+  "wingBlink",
+  "lizBlink",
+]) {
+  assert(peaks[name] - lowest[name] > 0.1, "missing motion in " + name);
 }
-console.log('Animal motion passed over 60 simulated seconds.');
+console.log("Animal motion passed over 60 simulated seconds.");
+const meadowModel = new Function(
+  require("node:fs")
+    .readFileSync(
+      __dirname + "/../../client/public/games/ajman-hidden-world/meadow.js",
+      "utf8"
+    )
+    .split("const meadow =")[0] + ";return meadowModel"
+)();
+const results = [];
+for (let m = 0; m < 32; m++) {
+  const r = meadowModel(m);
+  if (r.plots.filter(Boolean).length !== 3) continue;
+  assert.equal(r.seedlings, 3 + r.links * 2);
+  results.push(r.seedlings);
+}
+assert.deepEqual(results.sort(), [3, 5, 5, 5, 5, 5, 5, 7, 7, 7]);
+console.log("All ten clearing patterns passed.");

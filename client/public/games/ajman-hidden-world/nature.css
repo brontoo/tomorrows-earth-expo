@@ -1,0 +1,921 @@
+/* The interactive meadow shares the field journal's type and colours. */
+#eco {
+  --inset: clamp(18px, 4.1vw, 94px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 340px;
+  grid-template-rows: minmax(195px, 1fr) auto;
+  background: #092426;
+  overflow: hidden;
+}
+#eco header {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: clamp(12px, 3.1vh, 34px) var(--inset) 6vh;
+  background: linear-gradient(180deg, #031d22aa, transparent);
+  border: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+#eco header > * {
+  pointer-events: auto;
+}
+#eco header .round,
+#eco header .journey,
+#labReadout button,
+#trialLabels span,
+#trialName {
+  background: #0a292af0;
+  border: 1px solid #fff3ca55;
+  box-shadow: 0 4px 12px #1c1c1024;
+}
+#eco header .round:hover,
+#eco header .journey:hover,
+#labReadout button:hover {
+  background: #26514d;
+}
+#eco header .journey {
+  font-size: 14px;
+}
+#eco[data-phase="intro"] .journey {
+  display: none;
+}
+#labBrand,
+#labPanel,
+#labActions,
+#labReadout,
+#timePanel {
+  display: flex;
+  align-items: center;
+}
+#labBrand {
+  gap: 12px;
+  text-shadow: 0 1px 4px #0008;
+}
+#labBrand small {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.17em;
+  font-weight: bold;
+  color: #fff4d4;
+}
+#labBrand small:lang(ar) {
+  letter-spacing: 0;
+  font-size: 12px;
+}
+#labBrand b {
+  display: block;
+  line-height: 1.22;
+  font-size: clamp(17px, 1.55vw, 27px);
+}
+#butterfly {
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffda8eab;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  background: #092a2ce6;
+  color: #ffda91;
+}
+#butterfly svg {
+  width: 31px;
+  height: 31px;
+  stroke-width: 1.12;
+}
+#meadowView {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: -3.5vh;
+}
+#meadowCanvas,
+#beds,
+#compare {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#beds {
+  touch-action: none;
+  pointer-events: none;
+}
+#eco:is([data-phase="clear"], [data-phase="design"]) #beds {
+  pointer-events: auto;
+}
+#labDock {
+  padding: 0 var(--inset) clamp(18px, 3.6vh, 60px);
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(105deg, #0e3031, #081e22);
+  border-top: 1px solid #f8ce883d;
+  box-shadow: 0 -4px 26px #3822012b;
+}
+#labDock:before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  height: 7vh;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, #05181957);
+  pointer-events: none;
+}
+#labPanel {
+  gap: clamp(12px, 1.9vw, 32px);
+  max-width: 1640px;
+  min-height: clamp(85px, 14vh, 173px);
+  margin: auto;
+  padding-top: clamp(17px, 3vh, 48px);
+}
+#nooraLens {
+  background: var(--mountain) 16.5% 9% /420% no-repeat;
+  border: 2px solid #e4c18a;
+  border-radius: 50%;
+  width: clamp(65px, 6.8vw, 118px);
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 5px #ffdfa212;
+  flex: none;
+}
+#labCopy {
+  flex: auto;
+}
+#labKicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(10px, 0.87vw, 16px);
+  color: #ffcf80;
+}
+#labKicker:before {
+  content: "";
+  width: 28px;
+  height: 1.5px;
+  background: #e9be72;
+}
+#labHeading {
+  letter-spacing: -0.035em;
+  font-weight: 400;
+  font-size: clamp(25px, 2.35vw, 54px);
+  line-height: 1.15;
+  margin: 6px 0;
+}
+#labHeading:lang(ar) {
+  letter-spacing: 0;
+  font-size: clamp(23px, 2vw, 40px);
+}
+#labText {
+  line-height: 1.4;
+  font-size: clamp(15px, 1.18vw, 26px);
+  max-width: 74ch;
+  color: #e2efea;
+}
+#labActions {
+  gap: 10px;
+  flex: none;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+#labActions button {
+  min-height: clamp(48px, 6.7vh, 76px);
+  padding: 10px clamp(16px, 1.8vw, 39px);
+  font-size: clamp(15px, 1.22vw, 25px);
+}
+#labActions button:not(.gold) {
+  background: #224543;
+  border-color: #81b3a3ab;
+}
+#labActions button:not(.gold):hover {
+  background: #345d58;
+}
+#labActions button:disabled {
+  background: #284c4a;
+  color: #cbd6c9;
+  box-shadow: none;
+}
+#eco[data-phase="intro"] #labDock {
+  border: 0;
+  background: #071f22;
+  box-shadow: none;
+}
+#eco[data-phase="intro"] #labDock:before {
+  height: 19vh;
+  background: linear-gradient(transparent, #071f226b 39%, #071f22);
+}
+#eco[data-phase="intro"] #labPanel {
+  padding-top: 0;
+  margin-top: -3.8vh;
+  position: relative;
+  align-items: flex-end;
+}
+#eco[data-phase="intro"] #meadowView {
+  margin-bottom: 0;
+}
+#eco[data-phase="intro"] #nooraLens {
+  display: none;
+}
+#eco[data-phase="intro"] #labHeading {
+  font-size: clamp(44px, 5.15vw, 114px);
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+  margin: 9px 0 13px;
+}
+#eco[data-phase="intro"] #labHeading:lang(ar) {
+  letter-spacing: 0;
+  font-size: clamp(38px, 4.75vw, 92px);
+  line-height: 1.38;
+}
+#labHeading em {
+  color: #ffcf7a;
+  font-weight: 400;
+}
+#labHeading em:lang(ar) {
+  font-style: normal;
+}
+#eco[data-phase="intro"] #labText {
+  font-size: clamp(16px, 1.4vw, 26px);
+}
+#eco[data-phase="intro"] #labActions {
+  margin-bottom: 6px;
+}
+#eco[data-phase="intro"] #labActions button {
+  min-height: 56px;
+  gap: 19px;
+}
+#eco #labActions .arrow {
+  transition: translate 0.25s;
+}
+#eco #labActions button:hover .arrow {
+  translate: 4px;
+}
+#eco #labActions button:lang(ar):hover .arrow {
+  translate: -4px;
+}
+#eco[data-phase="award"] #nooraLens {
+  background: radial-gradient(#2b5648, #092023);
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  box-shadow:
+    0 0 0 6px #ffce7a22,
+    0 0 27px #ffce7a36;
+}
+#nooraLens svg {
+  height: 65%;
+  width: 65%;
+  stroke-width: 1.45;
+}
+#beds .bed {
+  position: absolute;
+  display: flex;
+  translate: -50% -50%;
+  border: none;
+  border-radius: 45%;
+  padding: 0;
+  background: transparent;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+  transition: none;
+}
+#beds .bed span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #ffdb92;
+  border: 1.7px solid #ffdd98;
+  background: #092b2b;
+  box-shadow: 0 4px 9px #27170a6b;
+  transition: transform 0.22s;
+}
+#beds .bed[aria-pressed="false"]:not(.dim) span {
+  animation: guideGlow 2.6s ease-in-out infinite;
+}
+#beds .bed:focus-visible span,
+#beds .bed:hover span {
+  transform: scale(1.09);
+  background: #254f43;
+}
+#beds .bed[aria-pressed="true"] span {
+  color: #f7ffed;
+  border-color: #fff9dd;
+  background: #345646;
+}
+#beds .bed:disabled {
+  opacity: 1;
+}
+#beds .dim span {
+  opacity: 0;
+}
+#eco[data-phase="clear"] .bed[aria-pressed="false"]:after {
+  content: "";
+  position: absolute;
+  inset: 4% 1% 5%;
+  border-radius: 50%;
+  border: 2px dashed #fff3b8;
+  filter: drop-shadow(1px 2px 2px #431b03);
+  z-index: -1;
+}
+@keyframes guideGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 3px 9px #24150055,
+      0 0 0 3px #ffdf9966;
+  }
+  50% {
+    box-shadow:
+      0 3px 9px #24150055,
+      0 0 0 9px #fff1d537;
+  }
+}
+#labReadout,
+#trialLabels {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#labReadout {
+  bottom: calc(100% + 12px);
+  inset-inline-start: var(--inset);
+}
+#labReadout button,
+#trialName,
+#trialLabels span {
+  padding: 6px 14px;
+  font-size: 14px;
+  min-height: 38px;
+  font-weight: 700;
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#labReadout button[aria-pressed="true"] {
+  background: #ffdd95;
+  color: #20372f;
+}
+#trialLabels {
+  top: clamp(72px, 13vh, 140px);
+  left: 4%;
+  right: 4%;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#trialLabels span:last-child {
+  color: var(--gold);
+}
+#timePanel {
+  margin: 0 auto;
+  gap: 32px;
+  max-width: 1640px;
+  position: relative;
+  border-bottom: 1px solid #ffffff2b;
+  padding: 12px 0 9px;
+}
+#scrubber {
+  flex: auto;
+  position: relative;
+  margin: 0 48px 0 12px;
+}
+#season {
+  appearance: none;
+  display: block;
+  height: 32px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(to right, #ffcf76 var(--t), #638481 var(--t))
+    center/100% 4px no-repeat;
+}
+#season::-webkit-slider-thumb {
+  appearance: none;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 3px solid #183636;
+  box-shadow:
+    0 0 0 1px var(--gold),
+    0 0 11px #ffc55155;
+}
+#season::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+#timeLabels {
+  height: 26px;
+  position: relative;
+}
+#timeLabels button {
+  position: absolute;
+  top: -4px;
+  font-size: clamp(13px, 1vw, 22px);
+  border: 0;
+  background: none;
+  color: #abc8c3;
+  translate: -50%;
+  padding: 0 2px;
+  min-height: 30px;
+  white-space: nowrap;
+}
+#timeLabels button:nth-child(1) {
+  left: 10px;
+}
+#timeLabels button:nth-child(2) {
+  left: 33.33%;
+}
+#timeLabels button:nth-child(3) {
+  left: 66.67%;
+}
+#timeLabels button:nth-child(4) {
+  left: calc(100% - 10px);
+}
+#timeLabels button[aria-current="step"],
+#timeLabels button:hover,
+#timeLabels button.reached {
+  color: var(--gold);
+}
+#runTime {
+  border-color: #ffcf7b88;
+  color: var(--gold);
+  background: #183f3d;
+  width: 50px;
+  height: 50px;
+}
+#compare {
+  appearance: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+  margin: 0;
+}
+#splitLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  translate: -50%;
+  background: #ffebb7;
+  box-shadow: 0 0 6px #3d2f1c88;
+  display: grid;
+  place-items: center;
+}
+#splitLine span {
+  position: absolute;
+  top: 50%;
+  background: #102d2f;
+  border: 2px solid #ffebb7;
+  border-radius: 50%;
+  width: 49px;
+  height: 49px;
+  line-height: 40px;
+  font-size: 21px;
+  font-weight: bold;
+  color: #ffe7ac;
+  text-align: center;
+}
+#meadowView:has(#compare:focus-visible) #splitLine span {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+#eco.still *,
+#eco.still *:before,
+#eco.still *:after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-width: 1050px) {
+  #eco {
+    --inset: 2.8vw;
+  }
+  #labPanel {
+    gap: 15px;
+  }
+  #eco header .nav {
+    gap: 5px;
+  }
+  #eco header .journey b {
+    display: none;
+  }
+  #labActions button {
+    padding: 9px 14px;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  #eco:is([data-phase="compare"], [data-phase="award"], [data-phase="predict"])
+    #nooraLens {
+    display: none;
+  }
+  #labHeading {
+    font-size: 24px;
+  }
+}
+@media (max-width: 499px), (max-width: 740px) and (min-height: 541px) {
+  #eco {
+    --inset: 5vw;
+    min-height: 520px;
+  }
+  #eco header {
+    padding: 16px var(--inset) 5vh;
+    gap: 6px;
+  }
+  #eco #butterfly,
+  #eco #labBrand small,
+  #eco #nooraLens,
+  #eco header .journey {
+    display: none;
+  }
+  #labBrand b {
+    font-size: 16px;
+  }
+  #eco header .round {
+    width: 37px;
+    height: 37px;
+    min-height: 37px;
+  }
+  #labDock {
+    padding-bottom: max(17px, env(safe-area-inset-bottom));
+  }
+  #labPanel {
+    display: block;
+    min-height: 0;
+    padding-top: 18px;
+  }
+  #labActions,
+  #eco[data-phase="intro"] #labActions {
+    margin: 15px 0 0;
+    gap: 6px;
+  }
+  #labActions button,
+  #eco[data-phase="intro"] #labActions button {
+    flex: 1;
+    min-height: 46px;
+    padding: 8px 6px;
+    white-space: normal;
+    font-size: 14px;
+  }
+  #eco[data-phase="intro"] #labActions button {
+    font-size: 16px;
+  }
+  #labHeading,
+  #labHeading:lang(ar) {
+    font-size: clamp(21px, 6.2vw, 34px);
+  }
+  #eco[data-phase="intro"] #labHeading {
+    font-size: clamp(39px, 11.6vw, 73px);
+  }
+  #eco[data-phase="intro"] #labText,
+  #labText {
+    font-size: 15px;
+    line-height: 1.39;
+  }
+  #labReadout {
+    bottom: calc(100% + 8px);
+  }
+  #trialLabels {
+    left: 3%;
+    right: 3%;
+    top: 70px;
+  }
+  #trialLabels span,
+  #trialName,
+  #labReadout button {
+    font-size: 12px;
+    min-height: 33px;
+    padding: 5px 10px;
+  }
+  #timePanel {
+    gap: 10px;
+    padding: 8px 0 5px;
+  }
+  #scrubber {
+    margin: 0 0 0 2px;
+  }
+  #timeLabels {
+    height: 23px;
+  }
+  #timeLabels button {
+    font-size: 11px;
+  }
+  #timeLabels button:first-child {
+    left: 0;
+    translate: 0;
+  }
+  #timeLabels button:last-child {
+    right: 0;
+    left: auto;
+    translate: 0;
+  }
+  #timeLabels button:nth-child(2) {
+    left: 30%;
+  }
+  #timeLabels button:nth-child(3) {
+    left: 58%;
+  }
+  #runTime {
+    width: 37px;
+    height: 37px;
+    min-height: 37px;
+  }
+  #beds .bed span {
+    width: 35px;
+    height: 35px;
+  }
+  #beds .bed span svg {
+    width: 18px;
+  }
+  #eco[data-phase="predict"] #labActions button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 540px) and (min-width: 500px) {
+  #eco {
+    --inset: 3vw;
+    min-height: 320px;
+    grid-template-rows: minmax(152px, 1fr) auto;
+  }
+  #eco header {
+    padding: 8px var(--inset) 4vh;
+  }
+  #eco header .round,
+  #runTime {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  #eco header .journey,
+  #eco #butterfly,
+  #nooraLens,
+  #labBrand small {
+    display: none;
+  }
+  #labBrand b {
+    font-size: 15px;
+  }
+  #labDock {
+    padding-bottom: 10px;
+  }
+  #labPanel {
+    padding-top: 9px;
+    min-height: 0;
+    gap: 10px;
+  }
+  #labKicker {
+    font-size: 10px;
+  }
+  #labHeading,
+  #labHeading:lang(ar) {
+    font-size: 19px;
+    margin: 3px 0;
+  }
+  #eco[data-phase="intro"] #labHeading,
+  #eco[data-phase="intro"] #labHeading:lang(ar) {
+    font-size: 34px;
+    margin: 6px 0;
+  }
+  #eco[data-phase="intro"] #labText,
+  #labText {
+    font-size: 13px;
+    line-height: 1.26;
+  }
+  #labActions button,
+  #eco[data-phase="intro"] #labActions button {
+    min-height: 39px;
+    font-size: 13px;
+    padding: 5px 11px;
+  }
+  #labActions {
+    gap: 5px;
+  }
+  #timePanel {
+    padding: 2px 0;
+    gap: 17px;
+  }
+  #scrubber {
+    margin: 0 32px 0 4px;
+  }
+  #timeLabels {
+    height: 20px;
+  }
+  #timeLabels button {
+    font-size: 11px;
+    min-height: 22px;
+  }
+  #season {
+    height: 24px;
+  }
+  #trialLabels {
+    top: 47px;
+  }
+  #trialName {
+    display: none;
+  }
+  #labReadout {
+    bottom: calc(100% + 5px);
+  }
+  #labReadout button,
+  #trialLabels span {
+    min-height: 30px;
+    padding: 3px 9px;
+    font-size: 11px;
+  }
+  #beds .bed span {
+    width: 30px;
+    height: 30px;
+  }
+  #beds .bed span svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (max-height: 640px) and (max-width: 499px) {
+  #eco header {
+    padding-top: 8px;
+  }
+  #labHeading {
+    margin: 4px 0;
+  }
+  #labPanel {
+    padding-top: 11px;
+  }
+  #labActions {
+    margin-top: 9px;
+  }
+  #labText {
+    font-size: 14px;
+  }
+  #trialLabels {
+    top: 53px;
+  }
+  #labReadout button,
+  #trialLabels span,
+  #trialName {
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+  #timeLabels button {
+    font-size: 10px;
+  }
+}
+#eco:focus {
+  outline: 0;
+}
+#eco[data-phase="award"] #nooraLens {
+  background: radial-gradient(#366951, #092824);
+  border: 3px double #ffdb8d;
+  animation: badgeIn 0.7s both;
+}
+#eco[data-phase="award"] #nooraLens svg {
+  stroke-width: 1.25;
+}
+@keyframes badgeIn {
+  from {
+    scale: 0.72;
+    rotate: -14deg;
+    opacity: 0;
+  }
+  70% {
+    scale: 1.07;
+  }
+  to {
+    scale: 1;
+    rotate: 0deg;
+    opacity: 1;
+  }
+}
+#eco[data-phase="watch"] #labText {
+  min-height: 2.8em;
+}
+@media (max-width: 740px) and (min-height: 541px) {
+  #eco[data-phase="design"] #labReadout,
+  #eco[data-phase="watch"] #labReadout {
+    bottom: auto;
+    top: calc(-100dvh + 100% + clamp(54px, 9.5vh, 85px));
+    left: var(--inset);
+    right: var(--inset);
+    justify-content: space-between;
+  }
+  #eco[data-phase="award"] #nooraLens {
+    width: 52px;
+    float: inline-end;
+    margin: 3px 4px 8px 8px;
+  }
+  #timeLabels button:lang(ar) {
+    font-size: 0;
+  }
+  #timeLabels button:lang(ar):after {
+    content: attr(data-short);
+    font-size: 11px;
+  }
+  #eco[data-phase="watch"] #labText {
+    min-height: 4.2em;
+  }
+}
+@media (max-height: 540px) and (min-width: 500px) {
+  #eco #labText {
+    font-size: 12px;
+  }
+  #eco #labHeading {
+    font-size: 18px;
+  }
+  #eco #labActions button {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  #eco header {
+    padding-top: 6px;
+  }
+  #eco #labActions {
+    gap: 3px;
+  }
+  #eco[data-phase="watch"] #labText {
+    min-height: 2.52em;
+  }
+}
+@media (max-width: 680px) and (max-height: 540px) {
+  #eco[data-phase="predict"] #labActions {
+    display: grid;
+    gap: 3px;
+    grid-template-columns: 1fr 1fr;
+  }
+  #eco[data-phase="predict"] #labActions button:last-child {
+    grid-column: span 2;
+  }
+  #eco #labHeading {
+    font-size: 16px;
+  }
+  #eco #labActions button {
+    padding: 4px 8px;
+  }
+  #eco #labActions button svg {
+    display: none;
+  }
+  #eco #labPanel {
+    padding-top: 6px;
+  }
+  #eco #labDock {
+    padding-bottom: 6px;
+  }
+  #eco #trialLabels span {
+    font-size: 10px;
+  }
+}
+#eco[data-phase="award"] #nooraLens {
+  border: 0;
+  box-shadow: none;
+  display: grid;
+  background: none;
+}
+#nooraLens img {
+  display: block;
+  width: 114%;
+  height: 114%;
+  margin: -7%;
+  filter: drop-shadow(0 3px 6px #06191caa);
+}
+@media (min-width: 741px) {
+  #eco[data-phase="award"] #labActions {
+    max-width: 36%;
+    gap: 7px;
+  }
+  #eco[data-phase="award"] #labActions button {
+    padding: 8px 15px;
+    min-height: 43px;
+  }
+  #eco[data-phase="award"] #saveBadge {
+    order: -1;
+  }
+}
+@media (max-height: 540px) and (min-width: 500px) {
+  #eco[data-phase="award"] #labActions {
+    flex-direction: column;
+    gap: 4px;
+  }
+  #eco[data-phase="award"] #labActions button {
+    font-size: 12px;
+    min-height: 30px;
+    padding: 4px 9px;
+  }
+  #eco[data-phase="award"] #nooraLens {
+    width: 50px;
+  }
+}
+@media (max-width: 740px) and (min-height: 541px) {
+  #eco[data-phase="award"] #labActions button {
+    font-size: 13px;
+  }
+  #eco[data-phase="award"] #labActions button svg {
+    display: none;
+  }
+}

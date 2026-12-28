@@ -18,12 +18,16 @@ const portable = fs
     () => "<script>" + read("lens.js") + "</script>"
   )
   .replace(
-    '<link rel="stylesheet" href="balance.css">',
-    () => "<style>" + read("balance.css") + "</style>"
+    '<link rel="stylesheet" href="nature.css">',
+    () => "<style>" + read("nature.css") + "</style>"
   )
   .replace(
-    '<script src="balance.js"></script>',
-    () => "<script>" + read("balance.js") + "</script>"
+    '<script src="meadow.js"></script>',
+    () => "<script>" + read("meadow.js") + "</script>"
+  )
+  .replace(
+    '<script src="nature.js"></script>',
+    () => "<script>" + read("nature.js") + "</script>"
   )
   .replace(
     '<link rel="stylesheet" href="mission.css">',
@@ -34,7 +38,7 @@ const portable = fs
     () => "<script>" + read("mission.js") + "</script>"
   )
   .replace(
-    /(briefing|trail|noora|flowers|seeds|stone|insects)\.webp/g,
+    /(protector|briefing|meadow|asters|noora|flowers|seeds|stone|insects)\.webp/g,
     file => "data:image/webp;base64," + data(file)
   )
   .replace(
@@ -55,4 +59,11 @@ const portable = fs
     /(kit|ridge|rig)\.png/g,
     file => "data:image/png;base64," + data(file)
   );
-fs.writeFileSync(__dirname + "/The-Hidden-World.html", portable);
+if (process.argv[2]) {
+  fs.writeFileSync(
+    process.argv[2],
+    portable.replace("<body>", "<body data-lab>")
+  );
+} else {
+  fs.writeFileSync(__dirname + "/The-Hidden-World.html", portable);
+}

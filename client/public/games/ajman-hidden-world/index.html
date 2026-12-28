@@ -173,7 +173,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 }
 </style>
 <link rel="stylesheet" href="lens.css">
-<link rel="stylesheet" href="balance.css">
+<link rel="stylesheet" href="nature.css">
 <link rel="stylesheet" href="mission.css">
 </head>
 <body>
@@ -241,23 +241,40 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 </section>
 </main>
 <main id="eco" hidden>
+<div id="meadowView" dir="ltr">
+<canvas id="meadowCanvas" aria-hidden="true"></canvas>
+<div id="beds"></div>
+<div id="splitLine" hidden><span>‹　›</span></div>
+<input hidden type="range" min="3" max="97" value="50" id="compare">
+<div id="trialLabels" hidden><span></span><span></span></div>
+</div>
 <header>
-<div><div class="label" id="ecoPlace"></div><b id="ecoTitle"></b></div>
+<div id="labBrand"><span id="butterfly"></span><div><small id="labPlace"></small><b id="labTitle"></b></div></div>
 <div class="nav">
-<button class="round" id="ecoLang"></button><button class="round" id="ecoMotion"></button>
-<button class="round" id="ecoGuide"></button><button class="round" id="ecoCamp"></button>
+<button id="labLang" class="round"></button>
+<button id="labMotion" class="round"></button>
+<button id="labHelp" class="round"></button>
+<button id="labHome" class="round"></button>
 </div>
 </header>
-<section id="terrain" dir="ltr">
-<div id="terrainArt"></div>
-<svg id="routes" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
-<div id="species"></div>
-<div id="stakes" hidden></div>
-</section>
-<section id="ecoBar">
-<div id="ecoRanger"></div>
-<div id="ecoText" role="status" aria-atomic="true"><div id="ecoCount" class="label"></div><div id="ecoTask"></div></div>
-<div id="ecoTools"><button id="ecoHint"></button><button id="ecoNotes"></button><button id="ecoNext" class="gold"></button></div>
+<section id="labDock">
+<div id="labReadout" hidden><span id="trialName"></span><button id="pollen"></button></div>
+<div id="timePanel" dir="ltr" hidden>
+<button id="runTime" class="round"></button>
+<div id="scrubber">
+<input id="season" type="range" min="0" max="300" step="1" value="0">
+<div id="timeLabels"></div>
+</div>
+</div>
+<div id="labPanel">
+<div id="nooraLens" aria-hidden="true"></div>
+<div id="labCopy" role="status" aria-atomic="true">
+<div id="labKicker" class="label"></div>
+<h2 id="labHeading"></h2>
+<p id="labText"></p>
+</div>
+<div id="labActions"></div>
+</div>
 </section>
 </main>
 <dialog id="modal"><button id="close" class="round"></button><section id="content"></section></dialog>
@@ -512,12 +529,12 @@ function sync(){
  put('kit',icon('bag')+L('Field kit','معدات الرحلة'));
  for(const id of ['lang','language']){put(id,L('عربي','EN'));attr(id,L('العربية','English'))}
  put('missionStart', (missing?L('Reload','إعادة التحميل'):L('Start mission','ابدئي المهمة'))+icon('arrow'));
- put('balance',icon('web')+L('Trail','المسار'));
- attr('balance',L('Balance the ecosystem','توازن النظام البيئي'));
+ put('balance',icon('web')+L('Nature Lab','مختبر الطبيعة'));
+ attr('balance',L('Nature Lab · The Missing Flowers','مختبر الطبيعة · الأزهار المفقودة'));
  put('tiny',icon('glass')+L('Hand lens','العدسة'));
  put('region',L('Masfout · Hajar Mountains','مصفوت · جبال الحجر'));
  put('title',L('The Hidden <em>World</em>','العالم <em>الخفي</em>'));
- put('story',L('You’re Noora, a ranger in Ajman. Can you guide hikers through the mountains without disturbing wildlife?','أنتِ نورة، حارسة طبيعة في عجمان. هل يمكنكِ إرشاد المتنزّهين عبر الجبال دون إزعاج الحيوانات؟'));
+ put('story',L('You’re Noora, a ranger in Ajman. Find the wildlife of Masfout and discover how a change to one flower patch can affect its neighbours.','أنتِ نورة، حارسة طبيعة في عجمان. استكشفي الحياة البرية في مصفوت واكتشفي كيف يؤثر تغيّر بقعة من الأزهار في جاراتها.'));
  put('start',icon('camera')+(missing?L('Reload','إعادة التحميل'):L('Camera','الكاميرا')));
  put('caption',missing?L('The scene could not load.','تعذّر تحميل المشهد.'):L('Jump to an activity','انتقلي مباشرةً إلى نشاط'));
  put('place',L('Ajman  /  Masfout','عجمان  /  مصفوت'));
@@ -664,7 +681,7 @@ function card(type,kicker,heading,body,options=[]){
  modal.scrollTop=0;($('content').querySelector('button')||$('close')).focus({preventScroll:true})
 }
 $('close').onclick=dismiss;modal.oncancel=e=>{e.preventDefault();dismiss()};
-$('kit').onclick=()=>card('kit',L('Field kit  /  Masfout','معدات الرحلة  /  مصفوت'),L('Meet Ranger Noora','تعرّفي إلى نورة'),'<img src="kit.png" class="plate" alt="'+L('Noora with her mountain gear, camera, binoculars, magnifier and field journal','نورة مع معدات الجبل والكاميرا والمنظار والعدسة المكبرة والدفتر')+'"><p>'+L('Photograph three animals with the camera. Use the hand lens to follow a bee, trace an ant trail and compare sun and shade. Use your discoveries to build a food web and plan a walking trail. Leave each habitat untouched.','صوّري ثلاثة حيوانات بالكاميرا. استخدمي العدسة لتتبّع نحلة ومسار النمل ومقارنة الشمس والظل. استفيدي من اكتشافاتك لبناء شبكة غذائية وتخطيط مسار للمشي. اتركي كل موطن كما هو.')+'</p>',[[L('Back to camp','العودة إلى المخيم'),dismiss,true]]);
+$('kit').onclick=()=>card('kit',L('Field kit  /  Masfout','معدات الرحلة  /  مصفوت'),L('Meet Ranger Noora','تعرّفي إلى نورة'),'<img src="kit.png" class="plate" alt="'+L('Noora with her mountain gear, camera, binoculars, magnifier and field journal','نورة مع معدات الجبل والكاميرا والمنظار والعدسة المكبرة والدفتر')+'"><p>'+L('Photograph three animals with the camera. Use the hand lens to follow a bee, trace an ant trail and compare sun and shade. Use Nature Lab to test how flower patches affect bees. Leave wild habitats untouched.','صوّري ثلاثة حيوانات بالكاميرا. استخدمي العدسة لتتبّع نحلة ومسار النمل ومقارنة الشمس والظل. استخدمي مختبر الطبيعة لاختبار تأثير بقع الأزهار على النحل. اتركي المواطن الطبيعية كما هي.')+'</p>',[[L('Back to camp','العودة إلى المخيم'),dismiss,true]]);
 $('help').onclick=()=>card('help',L('Ranger guide','دليل الاستكشاف'),L('How to take a photo','طريقة التصوير'),'<p>'+L('Drag to explore. Pinch to zoom or tap an animal to focus. Use the pause button to freeze a pose. When the frame turns gold, tap the round shutter. Answer the question to save your photo.','اسحبي للاستكشاف. باعدي بين إصبعين للتقريب أو اضغطي على الحيوان للتركيز. استخدمي زر الإيقاف لتثبيت الحركة. عندما يصبح الإطار ذهبياً، اضغطي على زر التصوير الدائري ثم أجيبي عن السؤال لحفظ صورتك.')+'</p><p>'+L('On a keyboard, use the arrows to pan, + or − to zoom and Space to shoot. H gives you a clue.','استخدمي الأسهم للتنقّل و + أو − للتقريب والإبعاد ومسطرة المسافات للتصوير. اضغطي H لتلميح.')+'</p>',[[L('Resume','متابعة'),dismiss,true]]);
 function photo(i){
  // Crop the player's framing, keeping the tapped subject inside the photo.
@@ -745,6 +762,7 @@ rig.src='rig.png';
 Promise.all([art.decode(),rig.decode()]).then(()=>{ $('start').disabled=false }).catch(()=>{missing=true;$('start').disabled=false;sync()});
 </script>
 <script src="lens.js"></script>
-<script src="balance.js"></script>
+<script src="meadow.js"></script>
+<script src="nature.js"></script>
 <script src="mission.js"></script>
 </body></html>

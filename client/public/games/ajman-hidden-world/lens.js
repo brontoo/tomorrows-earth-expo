@@ -501,9 +501,9 @@ function lensJournal(inCamera = false) {
     ? [
         [
           both
-            ? L("Balance the ecosystem", "توازن النظام البيئي")
+            ? L("Explore Nature Lab", "استكشفي مختبر الطبيعة")
             : L("Explore with the camera", "استكشفي بالكاميرا"),
-          () => (both ? beginBalance() : start(true)),
+          () => (both ? natureLab.enter(true) : start(true)),
           true,
         ],
         ...(both
@@ -535,8 +535,8 @@ function lensJournal(inCamera = false) {
         ? "<p>" +
           (both
             ? L(
-                "Bees need flowers, ants collect seeds and beetles shelter in shade. Trace the food web, then move the trail away from all three places.",
-                "يحتاج النحل إلى الأزهار، ويجمع النمل البذور، وتحتمي الخنافس بالظلّ. تتبّعي الشبكة الغذائية ثم أبعدي المسار عن هذه الأماكن الثلاثة."
+                "Remember the pollen you saw on the bee? Try clearing two patches in Nature Lab and see what changes by next season.",
+                "هل تذكرين حبوب اللقاح على جسم النحلة؟ جرّبي إزالة بقعتين في مختبر الطبيعة وشاهدي ما يتغيّر بحلول الموسم المقبل."
               )
             : L(
                 "You found three tiny habitats. Pick up your camera to discover which larger animals live nearby.",
