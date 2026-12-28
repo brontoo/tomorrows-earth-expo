@@ -500,11 +500,14 @@ function lensJournal(inCamera = false) {
     ? [
         [
           both
-            ? L("Play again", "العبِي مجدداً")
+            ? L("Balance the ecosystem", "توازن النظام البيئي")
             : L("Explore with the camera", "استكشفي بالكاميرا"),
-          () => start(!both),
+          () => (both ? beginBalance() : start(true)),
           true,
         ],
+        ...(both
+          ? [[L("Restart photography", "إعادة التصوير"), () => start()]]
+          : []),
         [L("Replay the hand lens", "إعادة مسار العدسة"), () => beginLens(true)],
         [L("Back to camp", "عودة إلى المخيم"), home],
       ]
@@ -516,7 +519,9 @@ function lensJournal(inCamera = false) {
     "<p>" +
       count +
       '</p><div id="album"></div>' +
+      '<section id="observations">' +
       entries +
+      "</section>" +
       (!n
         ? "<p>" +
           L(
@@ -528,8 +533,8 @@ function lensJournal(inCamera = false) {
       (finished
         ? "<p>" +
           L(
-            "On your next walk, look for one small patch that offers food or shelter. Leave it just as you found it.",
-            "في نزهتك القادمة ابحثي عن بقعة صغيرة توفّر غذاءً أو مأوى. اتركيها كما وجدتها."
+            "Use your observations to plan a trail that protects food and shelter for wildlife.",
+            "استفيدي من ملاحظاتك لتخطيط مسار يحمي غذاء الحيوانات ومأواها."
           ) +
           "</p>"
         : ""),
@@ -651,8 +656,8 @@ function pollen(c, x, y, count, r) {
     c.fill();
   }
 }
-function beePose() {
-  const { t, since, done, step } = study;
+function beePose(state = study) {
+  const { t, since, step } = state;
   const u = step === 0 ? 0 : step === 1 ? easeLens((t - since) / 2.55) : 1;
   const flight = Math.sin(Math.PI * u);
   const x = 324 + u * 895 + Math.sin(3 * t) * 3,
@@ -664,9 +669,9 @@ function beePose() {
       3 * Math.cos(2.2 * t);
   return { x, y, flight };
 }
-function drawBee(c) {
-  const { t, since, done } = study;
-  const { x, y, flight } = beePose();
+function drawBee(c, state = study) {
+  const { t, since, done } = state;
+  const { x, y, flight } = beePose(state);
   bodyShadow(c, x + 8, y + 68, 126, 31, 0.65 * (1 - flight));
   c.save();
   c.translate(x, y);
@@ -730,7 +735,7 @@ function legPair(c, phase, x, y, side, index, beetle = false) {
     c.stroke();
   }
 }
-function ant(c, u, carrying) {
+function ant(c, u, carrying, state = study) {
   const p = trail(u, carrying ? -17 : 19);
   const phase = (carrying ? u : 1 - u) * 77,
     theta = Math.atan2(-261 - 81 * TAU * Math.cos(TAU * u), 851);
@@ -747,7 +752,7 @@ function ant(c, u, carrying) {
     c.beginPath();
     c.moveTo(20, 2 * side);
     c.lineTo(29, side * 9);
-    c.lineTo(35, side * (9 + 2 * Math.cos(study.t * 6)));
+    c.lineTo(35, side * (9 + 2 * Math.cos(state.t * 6)));
     c.lineWidth = 1.1;
     c.strokeStyle = "#612b16";
     c.stroke();
@@ -784,11 +789,11 @@ function ant(c, u, carrying) {
   }
   c.restore();
 }
-function drawBeetle(c) {
-  const u = study.done
+function drawBeetle(c, state = study) {
+  const u = state.done
     ? 1
-    : study.step === 3
-      ? easeLens((study.t - study.since) / 3.5)
+    : state.step === 3
+      ? easeLens((state.t - state.since) / 3.5)
       : 0;
   const x = 598 + u * 607,
     y = 633 - 63 * u - 15 * Math.sin(Math.PI * u),
@@ -799,7 +804,7 @@ function drawBeetle(c) {
   bodyShadow(c, -4, 35, 92, 14, 0.72);
   for (let i = 0; i < 3; i++) legPair(c, phase, -17 + 24 * i, 0, -1, i, true);
   c.save();
-  c.translate(0, Math.sin(phase * TAU) * 1.6 + 0.46 * Math.cos(study.t * 3));
+  c.translate(0, Math.sin(phase * TAU) * 1.6 + 0.46 * Math.cos(state.t * 3));
   // The body sits over the animated legs. Trace its underside at the joints.
   c.beginPath();
   c.moveTo(-85, 9);

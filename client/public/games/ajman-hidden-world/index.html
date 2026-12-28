@@ -173,6 +173,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 }
 </style>
 <link rel="stylesheet" href="lens.css">
+<link rel="stylesheet" href="balance.css">
 </head>
 <body>
 <main id="home">
@@ -182,7 +183,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <div id="region" class="label"></div>
 <h1 id="title"></h1>
 <p id="story"></p>
-<div class="launch"><button class="gold" id="start" disabled></button><button id="tiny" disabled></button></div>
+<div class="launch"><button class="gold" id="start" disabled></button><button id="tiny" disabled></button><button id="balance" disabled></button></div>
 <small id="caption"></small>
 </section>
 </main>
@@ -219,6 +220,26 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <div id="ranger"></div>
 <div id="brief" aria-live="polite"><div class="label" id="step"></div><h2 id="task"></h2></div>
 <div id="tools"><button id="clue"></button><button id="nextStudy" class="gold" hidden></button><button id="notes"></button></div>
+</section>
+</main>
+<main id="eco" hidden>
+<header>
+<div><div class="label" id="ecoPlace"></div><b id="ecoTitle"></b></div>
+<div class="nav">
+<button class="round" id="ecoLang"></button><button class="round" id="ecoMotion"></button>
+<button class="round" id="ecoGuide"></button><button class="round" id="ecoCamp"></button>
+</div>
+</header>
+<section id="terrain" dir="ltr">
+<div id="terrainArt"></div>
+<svg id="routes" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="species"></div>
+<div id="stakes" hidden></div>
+</section>
+<section id="ecoBar">
+<div id="ecoRanger"></div>
+<div id="ecoText" role="status" aria-atomic="true"><div id="ecoCount" class="label"></div><div id="ecoTask"></div></div>
+<div id="ecoTools"><button id="ecoHint"></button><button id="ecoNotes"></button><button id="ecoNext" class="gold"></button></div>
 </section>
 </main>
 <dialog id="modal"><button id="close" class="round"></button><section id="content"></section></dialog>
@@ -398,6 +419,7 @@ function renderLandscape(c,x,y,w,h,t){
 // UI
 const $=id=>document.getElementById(id);
 const paths={
+ web:'M5 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6M19 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6M12 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6M6 15l5-6m2 0 5 6M8 18h8',
  glass:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6M6 10a4 4 0 0 1 4-4',
  pause:'M7 4h3v16H7zM14 4h3v16h-3z',resume:'M7 4l13 8-13 8z',
  crest:'M2 18 9 6l3 5 3-4 7 11H2ZM6 12l3-1 2 2 2-1 2 2 3-2M3 21h18M15 3h.2',
@@ -471,12 +493,13 @@ function sync(){
  put('badge',icon('crest')+'<span>'+L('Ajman · 04','عجمان · ٠٤')+'</span>');
  put('kit',icon('bag')+L('Field kit','معدات الرحلة'));
  for(const id of ['lang','language']){put(id,L('عربي','EN'));attr(id,L('العربية','English'))}
+ put('balance',icon('web')+L('Balance the ecosystem','توازن النظام البيئي'));
  put('tiny',icon('glass')+L('Hand lens','العدسة المكبّرة'));
  put('region',L('Masfout · Hajar Mountains','مصفوت · جبال الحجر'));
  put('title',L('The Hidden <em>World</em>','العالم <em>الخفي</em>'));
- put('story',L('You’re Noora, a mountain ranger in Ajman. Photograph wildlife or pick up your hand lens to explore the tiny worlds at your feet.','أنتِ نورة، حارسة طبيعة في جبال عجمان. صوّري الحيوانات أو استخدمي العدسة المكبّرة لاكتشاف العوالم الصغيرة تحت قدميكِ.'));
+ put('story',L('You’re Noora, a ranger in Ajman. Photograph wildlife, follow tiny insects and plan a trail that protects their homes.','أنتِ نورة، حارسة طبيعة في عجمان. صوّري الحيوانات وتتبّعي الحشرات وخطّطي لمسار يحمي مواطنها.'));
  put('start',icon('camera')+(missing?L('Reload','إعادة التحميل'):L('Wildlife camera','كاميرا الحياة البرية'))+icon('arrow'));
- put('caption',missing?L('The scene could not load.','تعذّر تحميل المشهد.'):L('Two trails  ·  Six discoveries  ·  No timer','مساران  ·  ستة اكتشافات  ·  بلا مؤقت'));
+ put('caption',missing?L('The scene could not load.','تعذّر تحميل المشهد.'):L('Three activities  ·  Start anywhere  ·  No timer','ثلاثة أنشطة  ·  ابدئي من أي مكان  ·  بلا مؤقت'));
  put('place',L('Ajman  /  Masfout','عجمان  /  مصفوت'));
  put('goal',L('Wildlife Explorer','استكشاف الحياة البرية'));
  put('exit',icon('home'));put('help',icon('help'));put('close',icon('close'));
@@ -620,7 +643,7 @@ function card(type,kicker,heading,body,options=[]){
  modal.scrollTop=0;($('content').querySelector('button')||$('close')).focus({preventScroll:true})
 }
 $('close').onclick=dismiss;modal.oncancel=e=>{e.preventDefault();dismiss()};
-$('kit').onclick=()=>card('kit',L('Field kit  /  Masfout','معدات الرحلة  /  مصفوت'),L('Meet Ranger Noora','تعرّفي إلى نورة'),'<img src="kit.png" class="plate" alt="'+L('Noora with her mountain gear, camera, binoculars, magnifier and field journal','نورة مع معدات الجبل والكاميرا والمنظار والعدسة المكبرة والدفتر')+'"><p>'+L('Photograph three animals with the camera. Use the hand lens to follow a bee, trace an ant trail and compare sun and shade. Keep your distance and leave each habitat untouched.','صوّري ثلاثة حيوانات بالكاميرا. استخدمي العدسة لتتبّع نحلة ومسار النمل ومقارنة الشمس والظل. راقبي من بعيد واتركي كل موطن كما هو.')+'</p>',[[L('Back to camp','العودة إلى المخيم'),dismiss,true]]);
+$('kit').onclick=()=>card('kit',L('Field kit  /  Masfout','معدات الرحلة  /  مصفوت'),L('Meet Ranger Noora','تعرّفي إلى نورة'),'<img src="kit.png" class="plate" alt="'+L('Noora with her mountain gear, camera, binoculars, magnifier and field journal','نورة مع معدات الجبل والكاميرا والمنظار والعدسة المكبرة والدفتر')+'"><p>'+L('Photograph three animals with the camera. Use the hand lens to follow a bee, trace an ant trail and compare sun and shade. Use your discoveries to build a food web and plan a walking trail. Leave each habitat untouched.','صوّري ثلاثة حيوانات بالكاميرا. استخدمي العدسة لتتبّع نحلة ومسار النمل ومقارنة الشمس والظل. استفيدي من اكتشافاتك لبناء شبكة غذائية وتخطيط مسار للمشي. اتركي كل موطن كما هو.')+'</p>',[[L('Back to camp','العودة إلى المخيم'),dismiss,true]]);
 $('help').onclick=()=>card('help',L('Ranger guide','دليل الاستكشاف'),L('How to take a photo','طريقة التصوير'),'<p>'+L('Drag to explore. Pinch to zoom or tap an animal to focus. Use the pause button to freeze a pose. When the frame turns gold, tap the round shutter. Answer the question to save your photo.','اسحبي للاستكشاف. باعدي بين إصبعين للتقريب أو اضغطي على الحيوان للتركيز. استخدمي زر الإيقاف لتثبيت الحركة. عندما يصبح الإطار ذهبياً، اضغطي على زر التصوير الدائري ثم أجيبي عن السؤال لحفظ صورتك.')+'</p><p>'+L('On a keyboard, use the arrows to pan, + or − to zoom and Space to shoot. H gives you a clue.','استخدمي الأسهم للتنقّل و + أو − للتقريب والإبعاد ومسطرة المسافات للتصوير. اضغطي H لتلميح.')+'</p>',[[L('Resume','متابعة'),dismiss,true]]);
 function photo(i){
  // Crop the player's framing, keeping the tapped subject inside the photo.
@@ -673,6 +696,7 @@ function start(keepLens=false){
  $('home').hidden=true;$('field').hidden=false;resize();runScene();canvas.focus({preventScroll:true})
 }
 function home(){
+ $('eco').hidden=true;
  finishedLens=false;
  photos.clear();stopLens();cancel();modal.close();playing=false;resetInput();cancelAnimationFrame(loopId);loopId=0;$('field').hidden=true;$('home').hidden=false;
  $('start').focus({preventScroll:true})
@@ -700,4 +724,5 @@ rig.src='rig.png';
 Promise.all([art.decode(),rig.decode()]).then(()=>{ $('start').disabled=false }).catch(()=>{missing=true;$('start').disabled=false;sync()});
 </script>
 <script src="lens.js"></script>
+<script src="balance.js"></script>
 </body></html>

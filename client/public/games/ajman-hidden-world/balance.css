@@ -1,0 +1,576 @@
+.launch {
+  display: grid;
+  grid-template-columns: auto auto;
+  max-width: fit-content;
+}
+.launch #balance {
+  grid-column: 1/-1;
+  background: #09272bd9;
+  border: 1px solid #f1cd8a9e;
+  color: #ffe0a0;
+  font-size: clamp(15px, 1.18vw, 21px);
+}
+.launch #balance:hover {
+  background: #154340;
+}
+#eco {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 310px;
+  flex-direction: column;
+  background: #0a2021;
+}
+#eco header {
+  z-index: 2;
+  box-shadow: 0 2px 18px #071f2130;
+}
+#ecoMotion[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+#terrain {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+#terrainArt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  z-index: -2;
+}
+#terrainArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.65) saturate(0.74);
+}
+#terrain:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #17271c0f, #091d2099);
+  z-index: -1;
+}
+#eco:is([data-stage="2"], [data-stage="3"]) #terrainArt img {
+  object-fit: fill;
+  filter: none;
+}
+#eco:is([data-stage="2"], [data-stage="3"]) #terrain:before {
+  background: radial-gradient(ellipse, transparent 48%, #170f0966);
+}
+#routes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: none;
+  pointer-events: none;
+}
+.flow {
+  animation: flow 2.2s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -38;
+  }
+}
+#eco .organism,
+#eco .stake {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  min-height: 0;
+  border-radius: 50%;
+  touch-action: none;
+  box-shadow:
+    0 3px 13px #0007,
+    0 0 0 4px #082424b3;
+  opacity: 1;
+  cursor: pointer;
+}
+#eco .organism {
+  border: clamp(2px, 0.22vw, 4px) solid #f9efcd;
+  width: var(--face);
+  height: var(--face);
+  background: #163335;
+  transition:
+    scale 0.22s,
+    border-color 0.22s;
+}
+.organism canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.organism span {
+  position: absolute;
+  top: 90%;
+  padding: 3px 13px;
+  line-height: 1.25;
+  border-radius: 19px;
+  background: #0a292a;
+  color: var(--cream);
+  border: 1px solid #ead8acb0;
+  font-size: clamp(12px, 1.12vw, 20px);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px #0003;
+}
+#eco .organism.origin,
+#eco .organism.suggest {
+  border-color: #ffcb67;
+  cursor: grab;
+  box-shadow:
+    0 0 0 4px #453715c7,
+    0 0 0 6px #ffcf7699,
+    0 0 28px #ffcc698c;
+}
+.organism.origin span,
+.organism.suggest span {
+  background: #ffd281;
+  color: #1a312c;
+  border-color: #e3aa4a;
+}
+.organism.origin:before,
+.organism.suggest:before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px solid #ffcd74;
+  border-radius: 50%;
+  animation: wave 1.9s ease-out infinite;
+}
+@keyframes wave {
+  to {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+#eco .organism.loss {
+  border-color: #ff9366;
+}
+.organism.loss span {
+  background: #692d1d;
+  border-color: #ff9669;
+}
+#eco .organism.chosen {
+  border-color: #60ffd4;
+  box-shadow:
+    0 0 0 4px #0f493d,
+    0 0 25px #b9ffdfaa;
+}
+.organism.chosen:after {
+  content: "✓";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  border: 2px solid #16352e;
+  background: #84ffda;
+  color: #133933;
+  border-radius: 50%;
+  width: 1.6em;
+  height: 1.6em;
+  font-size: clamp(14px, 1.4vw, 21px);
+}
+.organism.chosen span {
+  background: #99f2d9;
+  color: #103427;
+}
+#eco.frozen * {
+  animation-play-state: paused !important;
+}
+#eco .stake {
+  color: #102522;
+  background: #ffd382;
+  width: clamp(41px, 4.2vw, 68px);
+  aspect-ratio: 1;
+  border: 3px solid #fff4d4;
+  font-size: clamp(19px, 1.8vw, 30px);
+  cursor: grab;
+}
+#eco .stake.safe {
+  background: #77f5c7;
+}
+#eco .stake:active {
+  cursor: grabbing;
+}
+#eco .stake:focus-visible,
+#eco .organism:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 7px;
+}
+#ecoBar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 3vw max(20px, env(safe-area-inset-bottom));
+  min-height: 132px;
+  background: linear-gradient(115deg, #193d3b, #071e22);
+  border-top: 1px solid #fae1ae66;
+}
+#ecoRanger {
+  width: 66px;
+  aspect-ratio: 1;
+  flex: none;
+  background: var(--mountain) 14% 15% / 550% auto;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+}
+#ecoText {
+  flex: auto;
+}
+#ecoTask {
+  margin-top: 4px;
+  line-height: 1.4;
+  font-size: clamp(17px, 1.36vw, 23px);
+  font-weight: 700;
+  max-width: 60ch;
+}
+#ecoTask.caution {
+  color: #ffce9f;
+}
+#ecoTools {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+#ecoTools button {
+  min-height: 48px;
+}
+#ecoHint {
+  background: #25504a;
+}
+#ecoNotes {
+  border-color: #f0e3b685;
+}
+#ecoNext:disabled {
+  opacity: 0.58;
+}
+.summaryMap {
+  position: relative;
+}
+.summaryMap canvas {
+  width: 100%;
+  display: block;
+  border-radius: 14px;
+}
+.summaryMap b {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  background: #0a292bd9;
+  color: #ffdc97;
+  padding: 6px 12px;
+  border-radius: 30px;
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+  align-items: center;
+}
+#medals {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 12px 0;
+}
+#medals strong {
+  font-size: 15px;
+}
+#findings {
+  margin-top: 10px;
+}
+#findings details {
+  padding-block: 7px;
+  border-top: 1px solid var(--line);
+}
+#findings summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #a0e9d7;
+}
+#content #findings p {
+  font-size: 15px;
+}
+@media (hover: hover) {
+  #eco .organism:enabled:hover {
+    scale: 1.055;
+  }
+}
+@media (max-width: 1070px) {
+  #ecoBar {
+    min-height: 115px;
+    padding: 16px;
+    gap: 14px;
+  }
+  #ecoNotes span {
+    display: none;
+  }
+  #ecoRanger {
+    width: 46px;
+  }
+  #ecoTools button {
+    padding: 8px 13px;
+  }
+}
+@media (orientation: portrait) {
+  .launch {
+    max-width: 100%;
+    grid-template-columns: auto auto;
+  }
+  #intro {
+    margin-top: 40vh;
+  }
+  #ecoBar {
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 179px;
+    align-content: center;
+    padding: 14px 5vw max(16px, env(safe-area-inset-bottom));
+  }
+  #ecoText {
+    flex: 1;
+  }
+  #ecoTools {
+    width: 100%;
+    gap: 6px;
+  }
+  #ecoTools button {
+    flex: auto;
+    padding: 6px 10px;
+  }
+  #ecoNotes span {
+    display: inline;
+  }
+  #ecoTask {
+    font-size: clamp(16px, 2.7vw, 22px);
+  }
+  #eco .nav {
+    gap: 4px;
+  }
+  .organism span {
+    padding: 3px 9px;
+  }
+}
+@media (max-width: 550px) {
+  #ecoRanger {
+    display: none;
+  }
+  #eco .round {
+    width: 36px;
+    height: 38px;
+  }
+  #ecoTools button {
+    font-size: 14px;
+    min-height: 44px;
+  }
+  #ecoTask {
+    font-size: 15px;
+  }
+  #ecoTitle {
+    font-size: 15px;
+    line-height: 1.3;
+    display: block;
+  }
+  #eco header {
+    min-height: 61px;
+    padding-inline: 10px;
+  }
+  #ecoCount {
+    font-size: 11px;
+  }
+  #ecoNotes span {
+    display: none;
+  }
+  #ecoBar {
+    padding: 14px;
+    min-height: 169px;
+  }
+  .launch {
+    gap: 7px;
+  }
+  .launch #balance {
+    font-size: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .launch #tiny,
+  .launch #start {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+  #ecoTools button {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  #ecoTitle {
+    font-size: 13px;
+  }
+  #ecoBar {
+    min-height: 151px;
+    padding: 10px;
+  }
+  #ecoTask {
+    font-size: 14px;
+  }
+  #eco .round {
+    width: 34px;
+    height: 36px;
+  }
+  #ecoTools button span {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  #eco header {
+    padding: 5px 12px;
+  }
+  #ecoRanger,
+  #ecoNotes span,
+  #ecoHint span,
+  #ecoPlace {
+    display: none;
+  }
+  #ecoBar {
+    min-height: 78px;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+  #ecoTask {
+    font-size: 14px;
+    line-height: 1.28;
+  }
+  #ecoCount {
+    font-size: 11px;
+  }
+  #eco .round {
+    height: 36px;
+    width: 36px;
+  }
+  #ecoTools button {
+    min-height: 40px;
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+  #ecoTools {
+    gap: 5px;
+  }
+  .organism span {
+    font-size: 11px;
+    padding: 2px 7px;
+    top: 87%;
+  }
+  .launch #balance,
+  .launch #start,
+  .launch #tiny {
+    font-size: 13px;
+    min-height: 36px;
+    padding: 5px 9px;
+    gap: 5px;
+  }
+  #intro {
+    margin-top: 48px;
+    margin-bottom: 9px;
+  }
+  .launch {
+    gap: 4px;
+    margin-top: 8px;
+  }
+}
+#impactChain {
+  display: flex;
+  align-items: center;
+  gap: 8%;
+  justify-content: center;
+  background: linear-gradient(#79948d, #79948d) center 42% / 60% 2px no-repeat;
+  padding-block: 12px;
+}
+#impactChain div {
+  display: grid;
+  gap: 5px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 15px;
+}
+#impactChain canvas {
+  width: min(19vw, 92px);
+  height: auto;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+}
+#eco[data-stage="2"] .stake.safe {
+  transition: background 0.2s;
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  .organism span {
+    font-size: 11px;
+    top: 84%;
+    padding: 2px 6px;
+  }
+}
+@media (min-width: 880px) and (min-height: 560px) {
+  dialog:is([data-type="log"], [data-type="fieldReport"]) {
+    width: min(93vw, 1010px);
+  }
+  dialog:is([data-type="log"], [data-type="fieldReport"]) #content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 34px;
+    align-content: start;
+    align-items: start;
+  }
+  dialog:is([data-type="log"], [data-type="fieldReport"]) #content > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+  dialog[data-type="fieldReport"] #content > .recap {
+    grid-column: 2;
+    grid-row: 2/9;
+  }
+  dialog[data-type="fieldReport"] #content > .label:not(:first-child) {
+    padding: 0;
+  }
+  dialog[data-type="log"] #content > #observations {
+    grid-column: 2;
+    grid-row: 2/6;
+  }
+  dialog[data-type="log"] #content > .choices {
+    grid-column: 1/-1;
+    grid-template-columns: 1fr 1fr;
+  }
+  dialog[data-type="log"] #content .record:first-child {
+    padding-top: 0;
+    border: 0;
+  }
+  #content .recap p:first-child {
+    margin-top: 0;
+  }
+}
+@media (max-width: 879px), (max-height: 559px) {
+  dialog:is([data-type="log"], [data-type="fieldReport"]) #content .choices {
+    display: contents;
+  }
+  dialog:is([data-type="log"], [data-type="fieldReport"])
+    #content
+    .choices
+    button {
+    display: flex;
+    margin-top: 9px;
+  }
+  dialog:is([data-type="log"], [data-type="fieldReport"])
+    #content
+    .choices
+    .gold {
+    position: sticky;
+    bottom: 10px;
+    z-index: 1;
+    box-shadow: 0 5px 14px #051617aa;
+  }
+}
