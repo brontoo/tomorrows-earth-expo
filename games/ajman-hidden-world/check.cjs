@@ -73,3 +73,34 @@ for (let m = 0; m < 32; m++) {
 }
 assert.deepEqual(results.sort(), [3, 5, 5, 5, 5, 5, 5, 7, 7, 7]);
 console.log("All ten clearing patterns passed.");
+const { model, dawn } = new Function(
+  require("node:fs")
+    .readFileSync(
+      __dirname + "/../../client/public/games/ajman-hidden-world/mountain.js",
+      "utf8"
+    )
+    .split("const mountainArt")[0] + ";return sunLab"
+)();
+const morning = model(dawn, 0, 9).readings;
+assert(morning.slice(1).every(t => t > morning[0]));
+function layouts(parts) {
+  return parts.length
+    ? parts.flatMap(k =>
+        layouts(parts.filter(p => p !== k)).map(rest => [k, ...rest])
+      )
+    : [[]];
+}
+const outcomes = [];
+for (const plan of layouts([-1, 0, 1, 2])) {
+  for (const angle of [0, Math.PI / 2]) {
+    const trial = model(plan, angle);
+    assert.equal(trial.pass, plan[3] === -1 && plan[1] === 2 && angle === 0);
+    outcomes.push(trial);
+  }
+}
+assert.equal(outcomes.length, 48);
+assert.equal(outcomes.filter(t => t.pass).length, 2);
+const gapTrial = model([0, 2, 1, -1], Math.PI / 2);
+assert(gapTrial.readings.slice(0, 3).every(v => v <= 35));
+assert.equal(gapTrial.gaps.length, 2);
+console.log("All 48 shelter layouts and both hot gaps passed.");

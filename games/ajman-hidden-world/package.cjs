@@ -38,7 +38,19 @@ const portable = fs
     () => "<script>" + read("mission.js") + "</script>"
   )
   .replace(
-    /(protector|briefing|meadow|asters|noora|flowers|seeds|stone|insects)\.webp/g,
+    '<link rel="stylesheet" href="heat.css">',
+    () => "<style>" + read("heat.css") + "</style>"
+  )
+  .replace(
+    '<script src="mountain.js"></script>',
+    () => "<script>" + read("mountain.js") + "</script>"
+  )
+  .replace(
+    '<script src="heat.js"></script>',
+    () => "<script>" + read("heat.js") + "</script>"
+  )
+  .replace(
+    /(heat-cover|engineer|shelters|ledge|protector|briefing|meadow|asters|noora|flowers|seeds|stone|insects)\.webp/g,
     file => "data:image/webp;base64," + data(file)
   )
   .replace(
@@ -62,7 +74,10 @@ const portable = fs
 if (process.argv[2]) {
   fs.writeFileSync(
     process.argv[2],
-    portable.replace("<body>", "<body data-lab>")
+    portable.replace(
+      "<body>",
+      process.argv[3] === "heat" ? "<body data-heat>" : "<body data-lab>"
+    )
   );
 } else {
   fs.writeFileSync(__dirname + "/The-Hidden-World.html", portable);

@@ -275,6 +275,12 @@ async function run(b, width, height, ar = false, reduce = false) {
       await state("intro");
       await press("#labHome");
       await press(".choices button:nth-child(2)");
+    } else if (width === 390 && full) {
+      await press("#nextHeat");
+      await p.waitForSelector("#startHeat:visible");
+      assert(await ev(() => $("eco").hidden && photos.size === 3));
+      await press("#heatHome");
+      await press(".choices button:nth-child(2)");
     } else await press("#finishLab");
     assert(
       await ev(

@@ -55,12 +55,31 @@ This is a teaching model. Bees can cross gaps. Species, flowering time, weather,
 
 The game uses a fixed-view, layered Canvas scene. The botanical atlas provides independent flowers, leaves and shoots. The renderer models depth, moving stems, bee landings, wing strokes, seed dispersal, time of day and pollen transfer. There is no audio track. Replay resets the experiment. Returning to camp clears observations while retaining language and motion preferences. Saved cards remain on the device.
 
+## Nature Lab — The Burning Mountain
+
+The second Butterfly Effect experiment explores how shade affects small animals on a rocky ledge above Masfout. Select **The Burning Mountain** from the first experiment’s opening screen or its field badge. The web route is `/games/ajman-hidden-world/index.html#heat`. The offline preview Ajman-The-Burning-Mountain.html opens directly here.
+
+1. **Survey the ledge.** Switch on thermal vision and choose the coolest morning shelter for the beetle. Compare the numbers as well as the colours. Try again if you pick a warmer spot.
+2. **Observe the change.** A fictional construction project removes two shelters. Watch the clock advance from 09:00 to 14:00, or move it by hand. Scrub back to see where the beetle and lizard started.
+3. **Build a crossing.** Drag the three shelters onto the sites, or select each tool and then a site. You can swap shelters by selecting an occupied site followed by another. Rotate the sail to change the shape of the shaded area.
+4. **Test and revise.** Check for hot gaps between the three readings. Leave the sun rock exposed so the lizard can warm up. After a successful test, watch the animals return and save the Habitat Engineer field card as a PNG.
+
+Use Tab and Enter for the controls and arrows on the time slider. Press P to pause or resume motion. Reduced motion starts the clock paused. Select Skip to 14:00 to proceed directly to the design task. Replay clears the current design. The experiment uses a silent, layered Canvas scene with animated wildlife.
+
+### Teacher notes
+
+The illustration and surface temperatures are simulated. The game checks 101 positions along each of two segments. Its goal is a peak of at most 35°C along the crossing and at least 40°C on the basking rock, rounded to whole degrees. These thresholds are game rules. They do not establish safe temperatures for real animals. Air temperature, surface temperature and body temperature differ. In the field, leave shelters and wildlife undisturbed.
+
+For a class demonstration, place the rock at A, shrub at C and sail at B. Test before rotating the sail. All three marked points can be cool while the spaces between them remain hot. Ask students where they would measure next. Rotate the sail and compare the two heat maps. Swapping the rock and shrub also works.
+
 ## Development and testing
 
 The editable game files and WebP and PNG artwork are in client/public/games/ajman-hidden-world. The WebP copy of the camp portrait is small enough for the embedded CSS background. Keep its original PNG for future art work. Run the following commands from games/ajman-hidden-world.
 
 - Run `node package.cjs` after any source change to update the standalone HTML. Use `node package.cjs Ajman-The-Missing-Flowers.html` to generate the experiment-first build. Keep the folder structure for access to the shared fonts and licences.
-- Run `node check.cjs` to verify camera geometry, hit areas, pose ranges and all ten clearing combinations.
+- Run `node package.cjs Ajman-The-Burning-Mountain.html heat` for the second experiment preview.
+- Run `node check.cjs` to verify camera geometry, hit areas, pose ranges, all ten clearing combinations and all 48 shade layouts.
+- Run `node heat-controls.cjs` with Playwright and Chromium to check the thermal experiment, wrong answers, drag and tap, swaps, clock controls, field cards and replay. It also accepts CHROMIUM and GAME_URL.
 - With Playwright and Chromium installed, run `node controls.cjs` to exercise the standalone build. Set CHROMIUM to a custom browser executable if needed. Set GAME_URL to the full web game URL to test a served build.
 - For release review, try a real phone in both orientations and the expo display. Check that the controls, Arabic text and readings remain legible. Test a drag onto a moving ant, pause mid-flight, swap languages and complete both trails in each order. Test both clearing patterns, the comparison slider, the badge download and replay.
 

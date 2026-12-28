@@ -1,0 +1,772 @@
+#burn {
+  --pad: clamp(20px, 4vw, 82px);
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 310px;
+  display: grid;
+  grid-template-rows: minmax(170px, 1fr) auto;
+  isolation: isolate;
+  background: #092427;
+  outline: none;
+}
+#burn header {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: clamp(12px, 3vh, 36px) var(--pad) 7vh;
+  background: linear-gradient(#051d23bb, transparent);
+  border: none;
+  z-index: 4;
+  pointer-events: none;
+}
+#burn header > * {
+  pointer-events: auto;
+}
+#burn .round,
+#heatHud > *,
+#heatStatus {
+  background: #08282bef;
+  border: 1px solid #ffedba66;
+  box-shadow: 0 3px 12px #220e0e20;
+}
+#burn button:hover:enabled:not(.gold) {
+  background: #315759;
+}
+.heat-brand,
+.heat-info,
+#heatHud,
+#heatStatus,
+#scaleHeat,
+#heatActions,
+#supply,
+#heatDay,
+#heatKit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.heat-brand {
+  line-height: 1.2;
+  text-shadow: 0 1px 5px #051714;
+}
+#heatEmblem {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1px solid #ffd994bc;
+  background: #08282be6;
+  color: var(--gold);
+  border-radius: 50%;
+}
+#heatEmblem svg {
+  width: 33px;
+  height: 33px;
+  stroke-width: 1.25;
+}
+#heatPlace {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.16em;
+  color: #fff1cd;
+}
+#heatPlace:lang(ar) {
+  letter-spacing: 0;
+}
+#heatTitle {
+  font-size: clamp(16px, 1.6vw, 28px);
+}
+#heatView {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+#ledge,
+#sites {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#heatHud,
+#heatStatus {
+  position: absolute;
+  bottom: 15px;
+  gap: 10px;
+}
+#heatHud {
+  left: var(--pad);
+}
+#heatStatus {
+  right: var(--pad);
+  padding: 7px 15px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: bold;
+  pointer-events: none;
+}
+#heatStatus svg {
+  color: var(--gold);
+  width: 19px;
+}
+#heatHud button {
+  font-size: 15px;
+  min-height: 40px;
+}
+#heatHud button[aria-pressed="true"] {
+  background: #ffda91;
+  color: #132c29;
+}
+#scaleHeat {
+  padding: 9px 17px;
+  border-radius: 36px;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+#scaleHeat i {
+  height: 7px;
+  width: clamp(90px, 11vw, 230px);
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    #142058,
+    #2444a6,
+    #149ade,
+    #49e3ec,
+    #5c50b2,
+    #b22f7a,
+    #de333d,
+    #ff721e,
+    #ffc232,
+    #fff7a3
+  );
+}
+#sites button {
+  position: absolute;
+  direction: ltr;
+  translate: -50% 12px;
+  padding: 5px 12px 5px 6px;
+  min-height: 42px;
+  background: #561e19f5;
+  border: 1px solid #ffd995;
+  color: #fff7ce;
+  box-shadow: 0 3px 8px #220e1236;
+  gap: 7px;
+  font-size: clamp(14px, 1.28vw, 24px);
+  touch-action: manipulation;
+}
+#sites button:before {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  height: 14px;
+  width: 2px;
+  background: #fff6d6;
+  content: "";
+}
+#sites button:after {
+  position: absolute;
+  left: 50%;
+  translate: -40% 0;
+  top: -19px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #fff6d6;
+  background: #de6d34;
+  content: "";
+}
+#sites button.cold {
+  background: #0a314afa;
+  color: #e6feff;
+  border-color: #aaf9fa;
+}
+#sites button.cold:after {
+  background: #35bac2;
+}
+#sites bdi:first-child {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  background: #ffffff2a;
+}
+#sites button svg {
+  width: 18px;
+  height: 18px;
+}
+#sites button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#sites .over,
+#sites .pinHint,
+#sites .picked {
+  outline: 3px solid #ffdf83;
+  outline-offset: 4px;
+}
+#burn[data-phase="scan"] #sites button {
+  animation: pingHeat 2.8s ease-in-out infinite;
+}
+@keyframes pingHeat {
+  50% {
+    box-shadow:
+      0 0 0 5px #ffeed648,
+      0 4px 15px #052a2830;
+  }
+}
+#heatDock {
+  position: relative;
+  border-top: 1px solid #ffdca344;
+  background: linear-gradient(105deg, #133636, #071e22);
+  padding: 0 var(--pad) clamp(18px, 3.2vh, 52px);
+}
+#heatDock:before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 5vh;
+  pointer-events: none;
+  background: linear-gradient(transparent, #10131942);
+}
+.heat-info {
+  max-width: 1650px;
+  margin: auto;
+  gap: clamp(14px, 2vw, 40px);
+  padding-top: clamp(17px, 3vh, 48px);
+}
+#heatWords {
+  flex: 1;
+}
+#heatPortrait {
+  background: var(--mountain) 16.5% 9% /420% no-repeat;
+  border-radius: 50%;
+  border: 2px solid #f6ce8a;
+  width: clamp(62px, 6.5vw, 106px);
+  aspect-ratio: 1;
+  flex: none;
+  box-shadow: 0 0 0 5px #ffdb9221;
+}
+#heatStep {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: clamp(10px, 0.88vw, 17px);
+  color: #ffcf80;
+}
+#heatStep:before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+}
+#heatHeading {
+  font-size: clamp(26px, 2.42vw, 55px);
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.036em;
+  margin: 6px 0;
+}
+#heatHeading em {
+  color: var(--gold);
+}
+#heatDetail {
+  max-width: 80ch;
+  font-size: clamp(15px, 1.21vw, 24px);
+  color: #e6f2ea;
+  line-height: 1.4;
+}
+#heatActions {
+  flex: none;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#heatActions button {
+  font-size: clamp(15px, 1.26vw, 25px);
+  min-height: clamp(48px, 6.6vh, 72px);
+  padding: 10px clamp(16px, 1.8vw, 42px);
+}
+#heatActions button:disabled {
+  background: #345451;
+  color: #cbd6c9;
+  box-shadow: none;
+}
+#burn[data-phase="intro"] #heatPortrait,
+#burn[data-phase="survey"] #heatHud {
+  display: none;
+}
+#burn[data-phase="intro"] #heatDock {
+  background: #071f22;
+  border: none;
+}
+#burn[data-phase="intro"] #heatDock:before {
+  height: 20vh;
+  background: linear-gradient(transparent, #071f2260 45%, #071f22);
+}
+#burn[data-phase="intro"] .heat-info {
+  position: relative;
+  margin-top: -4.5vh;
+  padding: 0;
+  align-items: flex-end;
+}
+#burn[data-phase="intro"] #heatHeading {
+  font-size: clamp(43px, 5.2vw, 108px);
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  margin: 11px 0;
+}
+#burn #heatHeading:lang(ar) {
+  letter-spacing: 0;
+  line-height: 1.38;
+}
+#heatHeading:lang(ar) em {
+  font-style: normal;
+}
+#burn[data-phase="intro"] #heatDetail {
+  font-size: clamp(16px, 1.37vw, 27px);
+  max-width: 70ch;
+}
+#burn[data-phase="intro"] #heatActions button {
+  gap: 17px;
+  margin-bottom: 6px;
+  min-height: 55px;
+}
+#heatDay,
+#heatKit {
+  padding: 11px 0;
+  max-width: 1650px;
+  margin: auto;
+  border-bottom: 1px solid #ffffff2e;
+  gap: 20px;
+}
+#heatDay output {
+  font-weight: bold;
+  color: var(--gold);
+  font-size: 19px;
+}
+#sunRange {
+  flex: 1;
+  min-width: 54px;
+  appearance: none;
+  height: 32px;
+  margin: 0;
+  background: linear-gradient(to right, #ffce76 var(--f), #61817c var(--f))
+    center/100% 5px no-repeat;
+}
+#sunRange::-webkit-slider-thumb {
+  appearance: none;
+  border-radius: 50%;
+  border: 3px solid #133236;
+  box-shadow: 0 0 0 1.5px #ffcd76;
+  width: 22px;
+  height: 22px;
+  background: #ffcd76;
+}
+#heatKit {
+  justify-content: space-between;
+}
+#supply button {
+  border-radius: 18px;
+  border-color: #ffffff38;
+  min-height: 58px;
+  padding: 4px 19px 4px 9px;
+  background: #254746;
+  touch-action: none;
+}
+#supply canvas {
+  width: 58px;
+  height: 47px;
+  pointer-events: none;
+}
+#supply button[aria-pressed="true"] {
+  border-color: #fecd79;
+  background: #594b2d;
+  color: #ffe5ad;
+  box-shadow: inset 0 0 0 1px #fdd48c;
+}
+#supply .used:after {
+  content: "✓";
+  font-size: 15px;
+  color: #a1eccd;
+}
+#supply button span {
+  pointer-events: none;
+}
+#turn {
+  color: var(--gold);
+  background: #214342;
+}
+#turn:disabled {
+  opacity: 0.38;
+}
+#burn[data-phase="award"] #heatPortrait {
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+#heatPortrait img {
+  width: 118%;
+  margin: -9%;
+  display: block;
+  filter: drop-shadow(0 4px 7px #02191f80);
+  animation: badgeIn 0.72s both;
+}
+#burn.quiet * {
+  animation: none !important;
+  transition: none !important;
+}
+#eco:is([data-phase="intro"], [data-phase="award"]) #labActions {
+  max-width: 38%;
+}
+#eco[data-phase="intro"] #openHeat {
+  font-size: clamp(13px, 1vw, 19px);
+  min-height: 39px;
+  padding: 8px 19px;
+}
+@media (max-width: 1050px) {
+  #burn {
+    --pad: 2.7vw;
+  }
+  #heatActions button {
+    font-size: 14px;
+    min-height: 43px;
+    padding: 9px 12px;
+  }
+  #supply button {
+    padding: 3px 11px;
+    gap: 6px;
+    min-height: 46px;
+  }
+  #supply canvas {
+    width: 44px;
+    height: 36px;
+  }
+  #heatHeading {
+    font-size: 23px;
+  }
+  #heatDetail {
+    font-size: 14px;
+  }
+  #heatActions {
+    max-width: 38%;
+  }
+}
+@media (max-width: 740px) and (min-height: 541px), (max-width: 499px) {
+  #burn {
+    --pad: 4.6vw;
+    min-height: 510px;
+    grid-template-rows: minmax(224px, 1fr) auto;
+  }
+  #burn header {
+    padding: 15px var(--pad) 6vh;
+    gap: 7px;
+  }
+  #heatEmblem,
+  #heatPlace,
+  #heatPortrait,
+  #heatStatus {
+    display: none;
+  }
+  #heatTitle {
+    font-size: 16px;
+  }
+  #burn header .nav {
+    gap: 5px;
+  }
+  #burn .round {
+    width: 36px;
+    height: 36px;
+  }
+  #heatHud {
+    bottom: 10px;
+    right: var(--pad);
+    justify-content: space-between;
+    gap: 5px;
+  }
+  #heatHud button,
+  #scaleHeat {
+    font-size: 12px;
+    padding: 5px 10px;
+    min-height: 34px;
+    gap: 5px;
+  }
+  #heatHud svg {
+    width: 18px;
+  }
+  #scaleHeat i {
+    width: clamp(48px, 18vw, 112px);
+  }
+  #burn #sites button {
+    min-height: 36px;
+    font-size: 13px;
+    gap: 4px;
+    padding: 4px 7px 4px 4px;
+  }
+  #sites bdi:first-child {
+    width: 23px;
+    height: 23px;
+  }
+  #heatDock {
+    padding-bottom: max(17px, env(safe-area-inset-bottom));
+  }
+  .heat-info {
+    display: block;
+    padding-top: 16px;
+  }
+  #heatActions,
+  #eco:is([data-phase="intro"], [data-phase="award"]) #labActions {
+    max-width: none;
+    gap: 7px;
+  }
+  #heatActions:not(:empty) {
+    margin-top: 13px;
+  }
+  #heatActions button,
+  #burn[data-phase="intro"] #heatActions button {
+    flex: 1;
+    min-height: 44px;
+    font-size: 14px;
+    padding: 8px 7px;
+    margin: 0;
+  }
+  #burn[data-phase="intro"] #heatHeading {
+    font-size: clamp(40px, 11vw, 72px);
+  }
+  #heatDay,
+  #heatKit {
+    padding: 8px 0;
+    gap: 9px;
+  }
+  #heatDay output {
+    font-size: 14px;
+  }
+  #skipDay {
+    font-size: 12px;
+    padding: 6px;
+    min-height: 36px;
+  }
+  #heatKit .nav {
+    gap: 5px;
+  }
+  #supply {
+    flex: 1;
+    gap: 4px;
+  }
+  #supply button {
+    flex: 1;
+    padding: 4px 1px;
+    display: grid;
+    position: relative;
+    justify-items: center;
+    gap: 2px;
+    border-radius: 13px;
+    font-size: 11px;
+    line-height: 1.15;
+  }
+  #supply canvas {
+    height: 30px;
+    width: 37px;
+  }
+  #supply .used:after {
+    position: absolute;
+    top: 2px;
+    inset-inline-end: 4px;
+    font-size: 12px;
+  }
+  #turn {
+    display: grid;
+    border-radius: 14px;
+    font-size: 11px;
+    padding: 5px;
+    gap: 3px;
+    justify-items: center;
+    min-height: 55px;
+  }
+  #burn[data-phase="award"] #heatPortrait {
+    width: 54px;
+    display: grid;
+    float: inline-end;
+    margin: 4px 6px;
+  }
+  #burn[data-phase="award"] #heatActions button {
+    font-size: 13px;
+  }
+  #burn[data-phase="award"] #heatActions svg {
+    display: none;
+  }
+  #eco:is([data-phase="intro"], [data-phase="award"]) #labActions button {
+    min-width: 41%;
+  }
+  #eco[data-phase="intro"] #openHeat {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+}
+@media (max-height: 670px) and (max-width: 499px) {
+  #burn header {
+    padding-top: 8px;
+  }
+  #heatTitle {
+    font-size: 14px;
+  }
+  #heatDock {
+    padding-bottom: 10px;
+  }
+  #heatHeading {
+    font-size: 20px;
+    margin: 4px 0;
+  }
+  #heatDetail {
+    font-size: 13px;
+  }
+  .heat-info {
+    padding-top: 9px;
+  }
+  #heatHud {
+    top: 51px;
+    bottom: auto;
+  }
+  #heatHud button,
+  #scaleHeat {
+    min-height: 30px;
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+  #heatActions:not(:empty) {
+    margin-top: 9px;
+  }
+  #heatStep {
+    font-size: 9px;
+  }
+}
+@media (max-height: 540px) and (min-width: 500px) {
+  #burn header {
+    padding: 7px var(--pad) 4vh;
+  }
+  #burn .round {
+    height: 33px;
+    width: 33px;
+  }
+  #heatEmblem,
+  #heatPlace,
+  #heatPortrait,
+  #heatStatus {
+    display: none;
+  }
+  #heatTitle {
+    font-size: 15px;
+  }
+  #heatDock {
+    padding-bottom: 8px;
+  }
+  .heat-info {
+    padding-top: 8px;
+    gap: 10px;
+  }
+  #heatDetail,
+  #burn[data-phase="intro"] #heatDetail {
+    font-size: 12px;
+    line-height: 1.24;
+  }
+  #heatStep {
+    font-size: 10px;
+  }
+  #heatHeading {
+    font-size: 18px;
+    margin: 3px 0;
+  }
+  #burn[data-phase="intro"] #heatHeading {
+    font-size: 34px;
+    margin: 6px 0;
+  }
+  #heatActions button,
+  #burn[data-phase="intro"] #heatActions button {
+    padding: 6px 10px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  #heatHud {
+    bottom: 6px;
+    gap: 5px;
+  }
+  #heatHud button,
+  #scaleHeat {
+    font-size: 11px;
+    min-height: 28px;
+    padding: 4px 8px;
+    gap: 5px;
+  }
+  #heatHud svg {
+    height: 15px;
+    width: 15px;
+  }
+  #scaleHeat i {
+    width: 48px;
+  }
+  #burn #sites button {
+    min-height: 30px;
+    font-size: 11px;
+    padding: 3px 6px 3px 3px;
+    gap: 4px;
+    translate: -50% 6px;
+  }
+  #sites button:before {
+    top: -6px;
+    height: 6px;
+  }
+  #sites button:after {
+    top: -11px;
+    width: 6px;
+    height: 6px;
+  }
+  #sites bdi:first-child {
+    width: 19px;
+    height: 19px;
+  }
+  #sites button svg {
+    width: 15px;
+  }
+  #heatDay,
+  #heatKit {
+    padding: 4px 0;
+    gap: 8px;
+  }
+  #supply {
+    gap: 5px;
+  }
+  #heatDay output {
+    font-size: 14px;
+  }
+  #turn,
+  #skipDay,
+  #supply button {
+    font-size: 12px;
+    min-height: 34px;
+    padding: 3px 8px;
+    border-radius: 11px;
+    gap: 4px;
+  }
+  #supply canvas {
+    width: 31px;
+    height: 26px;
+  }
+  #burn[data-phase="award"] #heatPortrait {
+    display: block;
+    width: 51px;
+  }
+  #eco:is([data-phase="intro"], [data-phase="award"]) #labActions {
+    max-width: 40%;
+    gap: 4px;
+  }
+  #eco:is([data-phase="intro"], [data-phase="award"]) #labActions button,
+  #eco[data-phase="intro"] #openHeat {
+    font-size: 12px;
+    min-height: 33px;
+    padding: 5px 10px;
+    margin: 0;
+  }
+}

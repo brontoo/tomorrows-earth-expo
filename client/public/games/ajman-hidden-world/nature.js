@@ -408,6 +408,13 @@ const natureLab = (() => {
         () => go("predict"),
         "arrow"
       );
+      action(
+        "openHeat",
+        L("02 · The Burning Mountain", "٠٢ · الجبل الملتهب"),
+        () => burning.enter(true),
+        "",
+        false
+      );
     } else if (phase === "predict") {
       copy(
         L("01  /  Make a prediction", "٠١  /  ضعي توقّعاً"),
@@ -561,12 +568,19 @@ const natureLab = (() => {
             " في المحاكاة. ساعد تقارب الأزهار النحل على نقل اللقاح. في الطبيعة تختلف مسافات طيران النحل."
         )
       );
+      action(
+        "nextHeat",
+        L("The Burning Mountain", "الجبل الملتهب"),
+        () => burning.enter(true),
+        "arrow"
+      );
       action("replayLab", L("Replay", "إعادة"), reset, "back", false);
       action(
         "saveBadge",
         L("Save field card", "احفظي البطاقة"),
         saveCard,
-        "book"
+        "book",
+        false
       );
       action("finishLab", L("Camp", "المخيّم"), leave, "home", false);
     }

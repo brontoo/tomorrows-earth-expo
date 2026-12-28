@@ -175,6 +175,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <link rel="stylesheet" href="lens.css">
 <link rel="stylesheet" href="nature.css">
 <link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="heat.css">
 </head>
 <body>
 <main id="home">
@@ -276,6 +277,43 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <div id="labActions"></div>
 </div>
 </section>
+</main>
+<main id="burn" hidden tabindex="-1">
+ <header>
+  <div class="heat-brand"><span id="heatEmblem"></span><div><small id="heatPlace"></small><b id="heatTitle"></b></div></div>
+  <div class="nav">
+   <button class="round" id="heatLang"></button><button class="round" id="heatMotion"></button>
+   <button class="round" id="heatHelp"></button><button class="round" id="heatHome"></button>
+  </div>
+ </header>
+ <div id="heatView" dir="ltr">
+  <canvas id="ledge" aria-hidden="true"></canvas>
+  <div id="sites"></div>
+  <div id="heatHud">
+   <button id="infra"></button>
+   <div id="scaleHeat" dir="ltr"><span>25°</span><i></i><span>50°C</span></div>
+  </div>
+  <div id="heatStatus"></div>
+ </div>
+ <section id="heatDock">
+  <div id="heatDay" dir="ltr">
+   <button id="dayPlay" class="round"></button>
+   <output id="sunTime"></output><input type="range" id="sunRange" min="0" max="300" value="0">
+   <button id="skipDay"></button>
+  </div>
+  <div id="heatKit">
+   <div id="supply"></div>
+   <div class="nav">
+    <button id="turn"></button>
+    <button class="round" id="heatReset"></button>
+   </div>
+  </div>
+  <div class="heat-info">
+   <div id="heatPortrait"></div>
+   <div id="heatWords" aria-live="polite" aria-atomic="true"><div id="heatStep" class="label"></div><h2 id="heatHeading"></h2><p id="heatDetail"></p></div>
+   <div id="heatActions"></div>
+  </div>
+ </section>
 </main>
 <dialog id="modal"><button id="close" class="round"></button><section id="content"></section></dialog>
 <script>
@@ -765,4 +803,6 @@ Promise.all([art.decode(),rig.decode()]).then(()=>{ $('start').disabled=false })
 <script src="meadow.js"></script>
 <script src="nature.js"></script>
 <script src="mission.js"></script>
+<script src="mountain.js"></script>
+<script src="heat.js"></script>
 </body></html>

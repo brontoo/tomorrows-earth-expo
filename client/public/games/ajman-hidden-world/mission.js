@@ -21,8 +21,8 @@ const guideSteps = [
     "web",
     ["Nature Lab", "مختبر الطبيعة"],
     [
-      "Predict how clearing flowers affects bees, run the clock and test your own plan.",
-      "توقّعي كيف تؤثر إزالة الأزهار في النحل، ثمّ سرّعي الزمن وجرّبي خطّتك.",
+      "Test how flower patches help bees, then use thermal vision to restore shade for a beetle and a lizard.",
+      "اختبري أثر توزّع الأزهار على النحل، ثم استخدمي الرؤية الحرارية لاستعادة الظل لخنفساء وسحلية.",
     ],
   ],
 ];
