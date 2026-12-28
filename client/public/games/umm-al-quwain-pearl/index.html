@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Pearl Diver’s Secret · Umm Al Quwain</title>
+<style>
+@font-face{font-family:DM;src:url(../sharjah-waste-warriors/1.ttf)}
+@font-face{font-family:DM;src:url(../sharjah-waste-warriors/4.ttf);font-weight:bold}
+@font-face{font-family:Fraunces;src:url(fraunces.ttf)}
+@font-face{font-family:Ar;src:url(../sharjah-waste-warriors/6.ttf)}
+@font-face{font-family:Ar;src:url(../sharjah-waste-warriors/8.ttf);font-weight:bold}
+:root{--ink:#061e25;--rim:#d9e7df38;--sun:#ffdb9c;--sand:#fff6e2;--g:clamp(18px,4vw,80px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--sand);font:16px/1.5 DM,Ar,sans-serif;background:radial-gradient(ellipse at 35% 0,#143b40,var(--ink) 75%);min-height:100dvh}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{background:#092930ca;padding:10px 18px;border:1px solid var(--rim);border-radius:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:bold;min-height:44px}
+button:hover{background:#23535c}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+:lang(ar) .arrow {transform:scaleX(-1)}
+h1,h2,p,figure{margin:0}
+h1,h2{font:400 1em/1.06 Fraunces,Ar,Georgia,serif;letter-spacing:-.035em}
+h1:lang(ar),h2:lang(ar){font-family:Ar,sans-serif;font-weight:bold;line-height:1.4;letter-spacing:0}
+small,.tag{font-size:12px;letter-spacing:.17em;color:var(--sun);text-transform:uppercase;font-weight:bold}
+small:lang(ar),.tag:lang(ar){letter-spacing:0;font-size:14px}
+.row{display:flex;align-items:center;gap:10px}
+.circle{padding:0;width:46px;height:46px}
+.gold{background:var(--sun);color:#10282a;border:0}
+.gold:hover{background:#ffeac7}
+#book{min-height:100dvh;display:flex;flex-direction:column;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 var(--g);height:clamp(72px,10vh,96px);z-index:3}
+#brand{gap:14px;border:0;background:none;padding:0;text-align:start;letter-spacing:.15em;text-transform:uppercase;font-size:13px}
+#brand:lang(ar){letter-spacing:0;font-size:15px}
+#brand svg{width:40px;height:40px;color:var(--sun);stroke-width:1.4}
+#brand span{display:block;font-size:10px;color:#cce0db;letter-spacing:.16em}
+#brand:lang(ar) span{font-size:12px;letter-spacing:0}
+#cover{flex:1;display:flex;align-items:center;padding:4vh 0 9vh 6vw}
+#cover:before,#cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% 45%}
+#cover:before{content:"";z-index:1;background:linear-gradient(90deg,#031c23e0,#05202a80 33%,transparent 56%),linear-gradient(#03191f66,transparent 22%,transparent 68%,#03181f8a)}
+#opening{position:relative;z-index:2;width:39vw;text-shadow:0 2px 18px #03181fa6}
+#opening:lang(ar){margin-right:auto;margin-left:0}
+#origin{display:flex;align-items:center;gap:15px}
+#origin:before{content:"";width:35px;height:1px;background:var(--sun)}
+h1{font-size:clamp(49px,min(6.18vw,11vh),126px);line-height:1.01;margin:21px 0 26px;letter-spacing:-.048em}
+h1:lang(ar){font-size:clamp(46px,5.3vw,108px);margin:12px 0}
+h1 span{display:block;color:var(--sun)}
+#intro{max-width:34ch;font-size:clamp(17px,1.42vw,25px);color:#fff8ed}
+#begin{font-size:clamp(16px,1.15vw,21px);margin-top:clamp(20px,4vh,44px);padding:16px 24px;gap:24px}
+#gallery{margin:auto;display:grid;justify-items:center;width:100%;padding:0 var(--g) 2vh}
+figure{position:relative;aspect-ratio:1672/941;width:min(100%,max(50vw,calc((100dvh - 240px)*1.777)));background:#0c292e;box-shadow:0 12px 48px #0004;border-radius:10px;isolation:isolate;direction:ltr}
+figure img{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;display:block;pointer-events:none}
+#above{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#inspect{position:absolute;right:12px;top:12px;z-index:4;background:#041f28bc}
+#slide{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:2}
+#slide:focus-visible~#rule span{outline:3px solid var(--sun);outline-offset:4px}
+#rule{position:absolute;left:var(--split);height:100%;width:2px;transform:translateX(-50%);background:var(--sand);box-shadow:0 0 7px #06191b77;pointer-events:none}
+#rule span{border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--sand);color:var(--ink);display:grid;place-items:center;width:46px;height:46px;box-shadow:0 2px 8px #09192055}
+#times button{position:absolute;z-index:3;bottom:14px;font-size:14px;min-height:38px;padding:7px 14px}
+#past{left:14px}#present{right:14px}
+#tools button{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;background:none;border:0;padding:0}
+#tools button span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid #ffedc3;background:var(--ink);box-shadow:0 1px 6px #00141788}
+#tools button[aria-pressed=true] span,#tools button:hover span{background:var(--sun);color:var(--ink);border-color:#011f21}
+footer{padding:23px 0 14px;display:grid;width:min(100%,1640px);grid-template-columns:1.12fr 1.65fr auto;align-items:center;gap:3vw}
+footer h2{font-size:clamp(24px,2.55vw,48px);margin-top:6px}
+footer p{color:#caddd9;font-size:clamp(15px,1.15vw,20px);line-height:1.55}
+#counter{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums}
+#gallery.focus{position:fixed;inset:0;padding:0;z-index:6;background:#020c10;align-items:center;overflow:hidden}
+.focus figure{width:min(100vw,177.68dvh);border-radius:0}
+.focus footer,.focus #tools{display:none}
+dialog{background:#09252d;color:var(--sand);padding:0;border:1px solid var(--rim);width:min(1080px,94vw);border-radius:18px;max-height:92dvh}
+dialog::backdrop{background:#04171de6;backdrop-filter:blur(8px)}
+dialog header{position:sticky;top:0;background:#09252d;padding:0 30px;height:82px}
+dialog h2{font-size:30px}
+#grid{padding:0 30px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+#grid button{display:block;text-align:start;padding:0;border:0;border-radius:8px;overflow:hidden;background:#12353b}
+#grid button:hover,#grid button[aria-current=true]{outline:2px solid var(--sun)}
+#grid img{width:100%;display:block;aspect-ratio:1672/941}
+#grid span{display:block;padding:12px}
+#grid small{margin-inline-end:8px}
+#note{color:#bad3d3;margin:0 30px 25px;font-size:14px}
+@media(max-width:850px),(orientation:portrait){
+#cover{padding:0;flex-direction:column;justify-content:flex-end;align-items:stretch}
+#cover img{height:58%;object-position:67% 40%}
+#cover:before{background:linear-gradient(#03191f9c,transparent 18%,transparent 32%,#061e25 58%)}
+#opening{padding:0 7vw max(6vh,30px);width:100%;margin-top:38vh}
+h1,h1:lang(ar){font-size:clamp(46px,8vw,77px);margin:13px 0}
+#begin{padding:13px 21px;margin-top:20px}
+#gallery{padding:0 0 16px}
+figure{width:100%;border-radius:0}
+footer{grid-template-columns:1fr;gap:12px;padding:21px var(--g)}
+footer .row{justify-content:space-between}
+#grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:0 16px 16px}
+dialog header{padding:0 16px}
+#note{margin:0 16px 24px}
+#inspect{right:5px;top:5px;width:40px;height:40px;min-height:40px}
+#times button{bottom:7px;font-size:12px;min-height:32px;padding:6px 11px}
+#past{left:7px}#present{right:7px}
+}
+@media(max-width:600px){
+#browse span{display:none}#browse{width:44px;padding:0}
+#brand{font-size:11px;gap:7px}#brand svg{width:32px}
+#brand span{font-size:9px}header .row{gap:5px}
+#tools button span{width:26px;height:26px;font-size:13px}
+#gallery{margin-block:auto}
+#gallery.focus{margin:0}
+#grid button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:560px){
+header{height:55px}
+#cover{padding:2vh 0 4vh 5vw;display:flex;flex-direction:row;align-items:center;justify-content:flex-start}
+#cover img{height:100%;object-position:55% 42%}
+#cover:before{background:linear-gradient(90deg,#031c23df,transparent 66%)}
+#opening{margin-top:0;padding:0;width:46vw}
+h1,h1:lang(ar){font-size:clamp(30px,5.4vw,54px);margin:9px 0}
+#intro{font-size:14px}#begin{margin-top:12px;min-height:40px;padding:9px 15px;font-size:14px}
+#gallery{margin:0 auto;padding:0 var(--g) 10px}
+figure{width:min(100%,max(40vw,calc((100dvh - 165px)*1.777)))}
+footer{grid-template-columns:.85fr 1.65fr auto;padding:9px 0;gap:12px}
+footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
+}
+</style>
+<body>
+<div id="book">
+<header><button id="brand" class="row"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 32C13 30 1 21 2 14Q2 10 7 9Q8 5 13 5Q20 -1 27 5Q32 5 33 9Q38 10 38 14C39 21 27 30 23 32L25 36Q20 38 15 36Z M7 9Q8 16 15 25M13 5L17 23M20 4V22M27 5L23 23M33 9Q32 16 25 25"/><circle cx="20" cy="28" r="4" fill="currentColor"/></svg><div id="brandText"></div></button>
+<div class="row"><button id="lang"></button><button id="browse"></button></div></header>
+<main id="cover"><img id="hero" alt=""><section id="opening"><small id="origin"></small><h1 id="title"></h1><p id="intro"></p><button id="begin" class="gold"></button></section></main>
+<main hidden id="gallery">
+<figure id="frame"><img id="plate" alt=""><img id="above" hidden alt="">
+<div id="times" hidden>
+<input id="slide" type="range" value="48" min="0" max="100" step="1">
+<div id="rule"><span><svg viewBox="0 0 24 24"><path d="m9 6-6 6 6 6m6-12 6 6-6 6"/></svg></span></div>
+<button id="past"></button><button id="present"></button>
+</div>
+<div id="tools" hidden></div>
+<button class="circle" id="inspect"></button>
+</figure>
+<footer><div><small id="label"></small><h2 id="heading"></h2></div>
+<p id="bodyCopy" aria-live="polite"></p>
+<div class="row"><button id="prev" class="circle"></button><span id="counter" dir="ltr"></span><button id="next" class="gold circle"></button></div>
+</footer></main>
+</div>
+<dialog id="menu" aria-labelledby="menuTitle"><header><h2 id="menuTitle"></h2><button class="circle" id="closeMenu"></button></header><section id="grid"></section><p id="note"></p></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const art={"dhow":"art/dhow.webp","diver":"art/diver.webp","first-light":"art/first-light.webp","journal":"art/journal.webp","noora":"art/noora.webp","old-bank":"art/old-bank.webp","recovery":"art/recovery.webp","survey":"art/survey.webp","tools":"art/tools.webp"};
+const source=key=>art[key]||'art/'+key+'.png';
+const pages=[
+['first-light',['Key art','اللوحة الرئيسية'],['The Pearl Diver’s Secret','سرّ غوّاص اللؤلؤ'],['Noora shines her torch on a pearl oyster shell.','تسلّط نورة مصباحها على صدفة محار اللؤلؤ.']],
+['journal',['Prologue','المقدّمة'],['The forgotten journal','الدفتر المنسيّ'],['A sail in the journal matches the one outside Noora’s window. On the facing page, a split rock marks the way to the oyster bed.','تجد نورة رسمين في دفتر غوّاص لؤلؤ. شراع يشبه ما تراه من النافذة، وفي الصفحة المقابلة صخرة مشقوقة تدلّ على موقع هير المحار.']],
+['dhow',['Dive into history','غوص في الماضي'],['A sail at daybreak','شراع عند الفجر'],['The ink drawing fills with colour. The sail pulls taut, and the crew sets out for a hayr, the Gulf name for a pearl oyster bank.','تدبّ الألوان في الرسم. يشدّ الهواء الشراع وينطلق البحّارة إلى الهير، وهو موضع تجمّع محار اللؤلؤ في الخليج.']],
+['diver',['Dive into history','غوص في الماضي'],['A single breath','نَفَس واحد'],['In the world of the journal, a diver descends with a nose clip and a woven bag. Follow the line back to the boat. Who is watching over him?','في عالم الدفتر، يغوص الرجل مرتدياً الفطام وحاملاً الديين. تتبّعي الحبل إلى السفينة. مَن يراقبه من على سطحها؟']],
+['old-bank',['Dive into history','غوص في الماضي'],['Beneath the dhow','تحت السفينة'],['Find the notch in the rock and the curve in the sand. These two landmarks will help Noora recognise the same place when she returns.','ابحثي عن الشقّ في الصخرة والمنحنى في الرمل. ستساعد هاتان العلامتان نورة على التعرّف إلى الموقع نفسه عند عودتها.']],
+['survey',['The silent oyster bed','الهير الصامت'],['One bank, two eras','هير واحد في زمنين'],['Drag the divider to compare the journal with Noora’s dive. What changed? These imagined views give us a question. We need measurements to explain why.','اسحبي الفاصل للمقارنة بين رواية الدفتر وغوصة نورة. ما الذي تغيّر؟ يثير المشهدان المتخيّلان سؤالاً نحتاج إلى قياسات للإجابة عنه.']],
+['recovery',['Bring life back','عودة الحياة'],['A possible future','مستقبل محتمل'],['Small clusters of oysters occupy the ledges again. A ray glides by. In this imagined recovery, what would you keep counting over time?','تعود مجموعات صغيرة من المحار إلى الصخور وتمرّ سمكة الراي فوقها. هذا احتمال من نتائج محاكاة الاستعادة. ما الذي ستواصلين عدّه مع مرور الوقت؟']],
+['noora',['Character design','تصميم الشخصية'],['Noora on land and at sea','نورة في البرّ والبحر'],['The gold rim of Noora’s mask picks up the colour of the journal’s shell emblem. Her teal head covering and blue field shirt carry through to the hood and panels of her dive suit.','ينعكس لون الصدفة الذهبية على الدفتر في حافة قناع نورة. وتتكرّر ألوان حجابها وقميصها في غطاء الرأس وبدلة الغوص.']],
+['tools',['Equipment design','تصميم الأدوات'],['Tools across time','أدوات عبر الزمن'],['Select a number to inspect the diver’s belongings and Noora’s survey tools. Which could tell you how warm the water is today?','اختاري رقماً لاستكشاف مقتنيات الغوّاص وأدوات المسح التي تستخدمها نورة. أيّها يقيس درجة حرارة الماء اليوم؟']]
+];
+const objects=[
+ [22,44,['Journal','الدفتر'],['The diver’s sketch points to a place worth investigating. It cannot tell Noora exactly how many oysters lived there.','يدلّ الرسم على موقع يستحقّ البحث، لكنّه لا يحدّد عدد المحار الذي كان يعيش فيه.']],
+ [40,29,['Nose clip · Fitaam','الفطام'],['A traditional pearl diver wore this small clip over his nostrils during a dive.','كان غوّاص اللؤلؤ يضع هذه الأداة الصغيرة على أنفه أثناء الغوص.']],
+ [47,78,['Oyster bag · Dayyeen','الديين'],['Water passed through the mesh while shells stayed inside. The diver could keep his hands free.','كان الماء يمرّ عبر فتحات الشبكة ويبقى المحار في داخلها، فتظلّ يدا الغوّاص حرّتين.']],
+ [9,80,['Mother of pearl','عرق اللؤلؤ'],['The coloured sheen inside the shell comes from layers of nacre. Only some oysters contain a pearl.','تمنح طبقات عرق اللؤلؤ الصدفة بريقها الملوّن. ولا تحتوي كلّ محارة على لؤلؤة.']],
+ [74,13,['Dive light','مصباح الغوص'],['At close range a torch brings out the warm colours of the shell that fade as light travels through water.','يكشف المصباح من مسافة قريبة ألوان الصدفة الدافئة التي تخفت مع انتقال الضوء في الماء.']],
+ [84,36,['Water meter','جهاز قياس المياه'],['Noora can compare temperature and salinity at the same depth. A long record helps her distinguish a trend from one warm afternoon.','تقارن نورة الحرارة والملوحة عند العمق نفسه. وتساعدها سجلات طويلة على التمييز بين اتجاه ممتدّ ويوم دافئ واحد.']],
+ [63,77,['Underwater camera','كاميرا تحت الماء'],['The split rock helps Noora match her framing across visits. She can compare the same patch of seabed each time.','تساعد الصخرة المشقوقة نورة على تكرار زاوية التصوير لتقارن البقعة نفسها من القاع في كل زيارة.']]
+];
+let ar=false, index=0, selected=-1, focusMode=false;
+const L=pair=>pair[+ar];
+const num=n=>n.toLocaleString(ar?'ar-EG':'en',{minimumIntegerDigits:2});
+const path={next:'M4 12h16m-7-7 7 7-7 7',prev:'M20 12H4m7-7-7 7 7 7',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',close:'M5 5l14 14M5 19 19 5',expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',home:'M3 11l9-8 9 8v10h-7v-6h-4v6H3z'};
+const icon=k=>'<svg aria-hidden="true" class="'+(['next','prev'].includes(k)?'arrow':'')+'" viewBox="0 0 24 24"><path d="'+path[k]+'"/></svg>';
+function label(id,s){$(id).title=s;$(id).setAttribute('aria-label',s)}
+function position(){
+  $('frame').style.setProperty('--split',$('slide').value+'%');
+  $('slide').setAttribute('aria-valuetext',$('slide').value+'% '+L(['journal','الدفتر']));
+}
+function choose(id) {
+ selected=id;
+ const d=id<0?pages[index]:objects[id];
+ $('heading').textContent=L(d[2]);
+ $('bodyCopy').textContent=L(d[3]);
+ [...$('tools').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(id===i)));
+}
+function draw(){
+ const [img,tag,title,desc]=pages[index];
+ const compare=img==='survey', kit=img==='tools';
+ document.documentElement.lang=ar?'ar':'en'; document.documentElement.dir=ar?'rtl':'ltr';
+ document.title=L(pages[0][2])+(index?' · '+L(title):'');
+ $('brandText').innerHTML=L(['Umm Al Quwain<span>05 &nbsp; / &nbsp; Concept art</span>','أم القيوين<span>٠٥ &nbsp; / &nbsp; التصوّر الفني</span>']);
+ $('lang').textContent=ar?'EN':'عربي';
+ label('lang',ar?'English':'العربية');
+ label('brand',L(['Return to cover','العودة إلى الغلاف']));
+ const images=L(['Gallery','المعرض']);
+ $('browse').innerHTML=icon('grid')+'<span>'+images+'</span>';label('browse',images);
+ $('menuTitle').textContent=images;
+ $('note').textContent=L(['A fictional story inspired by the pearling heritage of Al Sinniyah Island. The illustrations do not document environmental change at the real site.','قصة خيالية مستوحاة من تراث الغوص على اللؤلؤ في جزيرة السينية. الرسوم لا توثّق تغيّراً بيئياً في الموقع الحقيقي.']);
+ $('closeMenu').innerHTML=icon('close');label('closeMenu',L(['Close','إغلاق']));
+ $('cover').hidden=index!==0;
+ $('gallery').hidden=index===0;
+ if(index===0){
+  $('origin').textContent=L(['Al Sinniyah Island','جزيرة السينية']);
+  $('title').innerHTML=L(['The Pearl<span>Diver’s Secret</span>','سرّ غوّاص<span>اللؤلؤ</span>']);
+  $('intro').textContent=L(['An old journal leads Noora to an oyster bed. Why does the seabed look so different today?','يقود دفتر قديم نورة إلى هير للمحار. لماذا يبدو قاع البحر مختلفاً اليوم؟']);
+  $('begin').innerHTML=L(['Open the journal','افتحي الدفتر'])+icon('next');
+  $('hero').alt=L(desc);return;
+ }
+ $('plate').src=source(img);$('plate').alt=L(title);
+ $('above').hidden=$('times').hidden=!compare;
+ if(compare){
+  $('above').src=source('old-bank');$('above').alt=L(pages[4][2]);
+  label('past',L(['Show journal or restore split','عرض الدفتر أو العودة للمقارنة']));
+  label('present',L(['Show today or restore split','عرض مشهد اليوم أو العودة للمقارنة']));
+  $('past').textContent=L(['Journal','الدفتر']);$('present').textContent=L(['Today','اليوم']);
+  label('slide',L(['Reveal the journal view','إظهار مشهد الدفتر']));position();
+ }
+ $('tools').hidden=!kit;
+ $('tools').replaceChildren();
+ if(kit)objects.forEach(([x,y,key],i)=>{
+  const b=document.createElement('button');b.title=L(key);b.setAttribute('aria-label',L(key));
+  b.innerHTML='<span>'+(i+1).toLocaleString(ar?'ar-EG':'en')+'</span>';b.style.left=x+'%';b.style.top=y+'%';
+  b.onclick=()=>choose(selected===i?-1:i);$('tools').appendChild(b);
+ });
+ $('label').textContent=L(tag);choose(selected);
+ $('counter').textContent=num(index)+' / '+num(pages.length-1);
+ $('prev').innerHTML=icon('prev');label('prev',L(['Previous image','الصورة السابقة']));
+ const last=index===pages.length-1;
+ $('next').innerHTML=icon(last?'home':'next');label('next',last?$('brand').title:L(['Next image','الصورة التالية']));
+ $('inspect').innerHTML=icon(focusMode?'close':'expand');
+ label('inspect',focusMode?L(['Back to gallery','العودة إلى المعرض']):L(['View full image','عرض الصورة كاملة']));
+}
+function expand(on){
+ focusMode=on;$('gallery').classList.toggle('focus',on);
+ $('book').querySelector('header').inert=on;
+ draw();$('inspect').focus({preventScroll:true});
+}
+function go(i){
+ index=(i+pages.length)%pages.length;selected=-1;
+ if(!index && focusMode){focusMode=false;$('gallery').classList.remove('focus');$('book').querySelector('header').inert=false;}
+ $('slide').value=48;draw();window.scrollTo(0,0);
+}
+$('hero').src=source('first-light');
+$('slide').oninput=position;
+$('past').onclick=()=>{$('slide').value=+$('slide').value===100?48:100;position()};
+$('present').onclick=()=>{$('slide').value=+$('slide').value===0?48:0;position()};
+$('lang').onclick=()=>{ar=!ar;draw()};
+$('begin').onclick=()=>go(1);
+$('brand').onclick=()=>go(0);
+$('prev').onclick=()=>go(index-1);
+$('next').onclick=()=>go(index+1);
+$('inspect').onclick=()=>expand(!focusMode);
+$('browse').onclick=()=>{
+ $('grid').replaceChildren();
+ pages.forEach(([img,tag,title],i)=>{
+  const b=document.createElement('button'),a=new Image();a.src=source(img);a.alt='';
+  b.appendChild(a);const span=document.createElement('span');
+  span.innerHTML='<small>'+num(i)+'</small>'+L(title);b.appendChild(span);
+  b.setAttribute('aria-current',String(index===i));b.onclick=()=>{$('menu').close();go(i)};
+  $('grid').appendChild(b);
+ });
+ $('menu').showModal();
+};
+$('closeMenu').onclick=()=>$('menu').close();
+document.addEventListener('keydown',e=>{
+ if($('menu').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='Escape'&&focusMode)expand(false);
+ if(e.target===$('slide'))return;
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(index+((e.key==='ArrowRight')!==ar?1:-1))}
+});
+draw();
+</script>
+</body>
+<!--
+Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</html>

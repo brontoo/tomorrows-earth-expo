@@ -52,3 +52,5 @@ The story draws inspiration from Umm Al Quwain’s pearling heritage. The journa
 The art folder contains nine original PNG concept illustrations generated with OpenAI image generation for this project. The viewer uses compressed WebP copies and the project’s DM Sans, Fraunces and Noto Sans Arabic fonts. Font licences are included. The gallery is a static art review with interactive controls. Gameplay, rigged characters, animation and sound are outside this phase.
 
 To rebuild the viewer from the source package, run `node package.cjs` in games/umm-al-quwain-pearl with Node and ImageMagick installed. Keep the included sibling font directory in place.
+
+Run `node package.cjs --web` after gallery changes to refresh the web version at `/games/umm-al-quwain-pearl/index.html`. The web build loads the artwork on demand and shares the DM Sans and Noto Sans Arabic fonts with Sharjah.
