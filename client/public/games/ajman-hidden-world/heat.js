@@ -44,6 +44,7 @@ const burning = (() => {
   const step = () =>
     phase === "survey" || phase === "scan" || phase === "found";
   const go = s => {
+    if (s === "found" || s === "check") soundscape.play("confirm");
     phase = s;
     notice = "";
     bad = false;
@@ -528,6 +529,7 @@ const burning = (() => {
           arrivals[before] = time;
         }
         arrivals[i] = time;
+        soundscape.play(["stone","leaves","flutter"][active]);
         plan[i] = active;
         active = tools.findIndex((_, k) => !plan.includes(k));
       }
@@ -537,6 +539,7 @@ const burning = (() => {
     refresh();
   }
   function toggleView() {
+    soundscape.play(thermal ? "switch" : "thermal");
     thermal = !thermal;
     if (phase === "survey") {
       thermal = true;
@@ -743,6 +746,7 @@ const burning = (() => {
     };
   }
   $("turn").onclick = () => {
+    soundscape.play("flutter", .85);
     target = target === 0 ? right : 0;
     bad = false;
     notice = "";

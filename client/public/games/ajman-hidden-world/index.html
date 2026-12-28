@@ -177,6 +177,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="heat.css">
 <link rel="stylesheet" href="night.css">
+<link rel="stylesheet" href="sound.css">
 </head>
 <body>
 <main id="home">
@@ -346,6 +347,14 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
   </div>
  </section>
 </main>
+<dialog id="soundPanel" aria-labelledby="audioTitle">
+<section>
+<h2 id="audioTitle"></h2>
+<label><span id="musicLabel"></span><output id="musicLevel" for="musicRange"></output><input id="musicRange" type="range" min="0" max="100" aria-labelledby="musicLabel"></label>
+<label><span id="effectsLabel"></span><output id="effectsLevel" for="effectsRange"></output><input id="effectsRange" type="range" min="0" max="100" aria-labelledby="effectsLabel"></label>
+<footer><button id="muteAll"></button><button id="audioDone" class="gold"></button></footer>
+</section>
+</dialog>
 <dialog id="modal"><button id="close" class="round"></button><section id="content"></section></dialog>
 <script>
 'use strict';
@@ -595,6 +604,7 @@ function sync(){
  for(const id of ['intro','tag','status','badge'])$(id).dir=dir;
  document.title=L('The Hidden World · Masfout','العالم الخفي · مصفوت');
  put('badge',icon('crest')+'<span>'+L('Ajman · 04','عجمان · ٠٤')+'</span>');
+ attr('kit',L('Field kit','معدات الرحلة'));
  put('kit',icon('bag')+L('Field kit','معدات الرحلة'));
  for(const id of ['lang','language']){put(id,L('عربي','EN'));attr(id,L('العربية','English'))}
  put('missionStart', (missing?L('Reload','إعادة التحميل'):L('Start mission','ابدئي المهمة'))+icon('arrow'));
@@ -672,7 +682,7 @@ function tap(x,y){
  let i=identify(cx,cy,1.3);
  if(i<0&&Math.min(v.w,v.h)<450)i=identify(cx,cy,1.55);
  tracked=-1;
- if(i>=0)glide(frameTarget(v.w,v.h,i));
+ if(i>=0){if(i===0)soundscape.play('bird',.94,.74);glide(frameTarget(v.w,v.h,i))}
  else glide(optics(v.w,v.h,v.z,cx,cy),()=>{if(readyIn(view)<0)say(T(words.blank))})
 }
 const pointers=new Map();
@@ -740,6 +750,7 @@ function dismiss(){modal.close();if(!$('micro').hidden)resumeLens();tracked=-1;i
 function card(type,kicker,heading,body,options=[]){
  cancel();resetInput();stamp=0;
  modal.dataset.type=type;
+ if(type==='journal'||type==='log')soundscape.play('pencil');
  put('content','<div class="label">'+kicker+'</div><h2 id="cardTitle">'+heading+'</h2>'+body+'<div class="choices"></div>');
  modal.setAttribute('aria-labelledby','cardTitle');
  options.forEach(([label,fn,primary])=>{
@@ -767,11 +778,12 @@ function shoot(){
  const i=readyIn(view);
  if(i<0){say(T(words[identify(view.cx,view.cy)<0?'blank':'zoom']));return}
  if(photos.has(i)){say(T(words.captured));return}
+ soundscape.play('shutter');
  const t=subjects[i],p=photo(i);
  $('finder').classList.remove('snap');void $('finder').offsetWidth;$('finder').classList.add('snap');
  card('quiz',L('Photo study','دراسة الصورة')+'  /  '+T(t.location),T(t.name),'<p>'+T(t.question)+'</p><div id="feedback" role="status"></div>',t.answers.map((option,n)=>[T(option),button=>{
   if(n!==t.correct){button.disabled=true;put('feedback',T(t.tryAgain));return}
-  photos.set(i,p);progress();
+  photos.set(i,p);progress();soundscape.play('confirm');
   const full=photos.size===3;
   card('note',L('Photo saved','حُفظت الصورة')+'  ·  '+num(photos.size)+' / '+num(3),T(t.name),'<p>'+T(t.note)+'</p>',[[full?L('See your field journal','شاهدي دفتر الملاحظات'):L('Find the next animal','ابحثي عن الحيوان التالي'),full?journal:resetView,true]]);
   plate(p,t);
@@ -830,6 +842,7 @@ art.src='ridge.png';
 rig.src='rig.png';
 Promise.all([art.decode(),rig.decode()]).then(()=>{ $('start').disabled=false }).catch(()=>{missing=true;$('start').disabled=false;sync()});
 </script>
+<script src="sound.js"></script>
 <script src="lens.js"></script>
 <script src="meadow.js"></script>
 <script src="nature.js"></script>

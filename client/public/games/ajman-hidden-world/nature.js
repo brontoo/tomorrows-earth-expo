@@ -612,6 +612,7 @@ const natureLab = (() => {
     )
       return;
     if (!(mask & bit) && total() === 2) return;
+    soundscape.play("leaves", mask & bit ? .85 : 1.1);
     mask ^= bit;
     if (still) coverage = meadowModel(mask).plots.map(Number);
     labCopy();
@@ -625,6 +626,7 @@ const natureLab = (() => {
     pollen = true;
     rewinding = still ? 0 : 1;
     if (still) coverage.fill(1);
+    soundscape.play("flutter",.8);
     go("design");
   }
   function reset() {
@@ -769,6 +771,8 @@ const natureLab = (() => {
       else {
         stage = Math.min(3, stage + dt * (stage >= 2 ? 0.41 : 0.56));
         if (Math.floor(stage) > index) {
+          if (index === 0) soundscape.play("bee",1,.74);
+          if (index === 2) soundscape.play("leaves",.82,.65);
           hold = 1.72;
         }
         if (stage === 3) {

@@ -113,6 +113,9 @@ const nightLab = (() => {
     else last = 0;
   }
   function go(to) {
+    if (to === "distract") soundscape.play("switch");
+    if (to === "trial" || to === "distract") soundscape.play("flutter",1.05,.75);
+    if (to === "compare") soundscape.play("confirm");
     phase = to;
     elapsed = to === "question" ? 5 : 0;
     wrong = false;
@@ -484,6 +487,7 @@ const nightLab = (() => {
   }
   aim.oninput = power.oninput = change;
   hood.onclick = () => {
+    soundscape.play("switch",setting.hood ? 1 : .82);
     setting.hood = 1 - setting.hood;
     change();
   };

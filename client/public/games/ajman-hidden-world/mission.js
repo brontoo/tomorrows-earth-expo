@@ -124,7 +124,7 @@ function showJourney(active, plan = 0) {
         "You’re Noora, a wildlife ranger. Two patches of flowers may be cleared. What could that change for wildlife here?",
         "أنتِ نورة، حارسة الحياة البرية. قد تُزال بقعتان من الأزهار. كيف سيؤثر ذلك في الكائنات هنا؟",
       ],
-      seconds: 6.8,
+      seconds: 6.4,
     },
     {
       name: ["01  /  Wildlife camera", "٠١  /  كاميرا الحياة البرية"],
@@ -133,7 +133,7 @@ function showJourney(active, plan = 0) {
         "Photograph three animals. Look closely at the places they use to hunt, rest and warm up.",
         "صوّري ثلاثة حيوانات. تأمّلي الأماكن التي تصطاد فيها وتستريح وتتدفّأ.",
       ],
-      seconds: 5.6,
+      seconds: 5.7,
     },
     {
       name: ["02  /  Hand lens", "٠٢  /  العدسة المكبّرة"],
@@ -151,9 +151,15 @@ function showJourney(active, plan = 0) {
         "Test two plans in a virtual meadow. Which one helps bees carry pollen between flowers? Start by picking up your camera.",
         "جرّبي خطّتين في مرج افتراضي. أيّهما تساعد النحل على نقل حبوب اللقاح بين الأزهار؟ ابدئي الآن بالكاميرا.",
       ],
-      seconds: 5.8,
+      seconds: 7.3,
     },
   ];
+  const offset = () => shots.slice(0, scene).reduce((sum, shot) => sum + shot.seconds, t);
+  function scoreShot(jump) {
+    soundscape.film(offset(), paused, jump);
+    if (!paused && scene === 1) soundscape.play("bird");
+    if (!paused && scene === 2) soundscape.play("bee");
+  }
   let scene = 0,
     t = 0,
     raf = 0,
@@ -312,7 +318,7 @@ function showJourney(active, plan = 0) {
   function tick(now) {
     if (paused || !isOpen() || document.hidden) return;
     if (!last || now - last >= 31) {
-      if (last) t += Math.min((now - last) / 1000, 0.1);
+      if (last) t += (now - last) / 1000;
       last = now;
       if (t >= shots[scene].seconds) {
         if (scene === 3) {
@@ -324,7 +330,9 @@ function showJourney(active, plan = 0) {
           t = 0;
         }
         labels();
+        scoreShot(false);
       }
+      if (!paused) soundscape.clock(offset());
       drawFrame();
     }
     if (!paused) raf = requestAnimationFrame(tick);
@@ -332,7 +340,8 @@ function showJourney(active, plan = 0) {
   function go(n) {
     scene = clamp(n, 0, 3);
     ended = false;
-    t = paused ? shots[scene].seconds * 0.72 : 0;
+    t = 0;
+    scoreShot(true);
     labels();
     resizeMovie();
     schedule();
@@ -389,6 +398,7 @@ function showJourney(active, plan = 0) {
       return;
     }
     paused = !paused;
+    soundscape.film(offset(), paused, true);
     labels();
     drawFrame();
     schedule();

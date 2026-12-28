@@ -10,6 +10,17 @@ const read = file => fs.readFileSync(base + file, "utf8");
 const portable = fs
   .readFileSync(base + "index.html", "utf8")
   .replace(
+    '<link rel="stylesheet" href="sound.css">',
+    () => "<style>" + read("sound.css") + "</style>"
+  )
+  .replace(
+    '<script src="sound.js"></script>',
+    () => "<script>" + read("sound.js").replace(
+      /sound\/aj-[a-z]+\.mp3/g,
+      file => "data:audio/mpeg;base64," + data(file)
+    ) + "</script>"
+  )
+  .replace(
     '<link rel="stylesheet" href="lens.css">',
     () => "<style>" + read("lens.css") + "</style>"
   )

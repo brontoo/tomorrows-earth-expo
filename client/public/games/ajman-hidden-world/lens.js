@@ -329,6 +329,9 @@ function targetLens() {
   return step === 0 ? { x: 423, y: 621 } : { x: 1245, y: 591 };
 }
 function setStep(step, lock = false) {
+  if (study.i === 0 && step === 1) soundscape.play("bee");
+  else if (study.i === 2 && step < 3) soundscape.play("thermal",step === 1 ? 1 : .75,.65);
+  else if (study.i !== 0) soundscape.play("leaves",1.3,.45);
   study.step = step;
   study.since = study.t;
   study.tip = false;
@@ -355,6 +358,7 @@ function completeStudy() {
   s.tip = false;
   s.error = null;
   locked = false;
+  soundscape.play("confirm");
   s.records.push(s.i);
   s.since = s.t;
   if (s.i === 2) {

@@ -4,9 +4,9 @@ Ajman chapter 04 • Wildlife Explorer • Masfout, Hajar Mountains
 
 ## Play as Noora
 
-Download The-Hidden-World.html and open it in a modern browser. This offline copy embeds the artwork, game, bilingual fonts and licences. The website uses /games/ajman-hidden-world/index.html and the shared fonts in the neighbouring Sharjah game directory.
+Download The-Hidden-World.html and open it in a modern browser. This offline copy embeds the artwork, audio, game, bilingual fonts and licences. The website uses /games/ajman-hidden-world/index.html and the shared fonts in the neighbouring Sharjah game directory.
 
-Choose **Start mission** to meet Noora. In this fictional assignment, Noora investigates how changes to flowers, shade and night lighting affect wildlife. Four illustrated scenes introduce the camera, hand lens and Nature Lab. The silent briefing runs for about 24 seconds and waits for the student to select **Open camera**.
+Choose **Start mission** to meet Noora. In this fictional assignment, Noora investigates how changes to flowers, shade and night lighting affect wildlife. Four illustrated scenes introduce the camera, hand lens and Nature Lab. The scored briefing runs for about 25 seconds and waits for the student to select **Open camera**.
 
 - Pause or resume with P. Choose a scene on the progress bar or use the left and right arrows. When the last scene ends, select Replay to watch again. Reduced motion starts with static scenes that students can advance at their own pace.
 - Change languages during the briefing, choose **Skip to camera** to begin observing or return to camp with the home button or Escape.
@@ -15,6 +15,12 @@ Choose **Start mission** to meet Noora. In this fictional assignment, Noora inve
 For shorter expo visits, jump straight to Camera, Hand lens or Nature Lab from camp. Starting with either observation tool lets students continue with the other from the journal. All six discoveries lead into Nature Lab. Each experiment is untimed. Skipping activities leaves them uncredited.
 
 Returning to camp or starting a new full game clears the journal. Switching languages keeps the current observations and photos. There is no account, expo stamp, persistent score or upload.
+
+## Listening in Masfout
+
+Choose **Start mission** or an activity to enable sound. The speaker in each header opens volume sliders for music and nature sounds with effects. **Mute all** silences both. The browser remembers the settings on this device if storage is available. The briefing's pause and chapter controls also control its score. During play, motion controls freeze the animals independently of music. Leaving the tab suspends the audio.
+
+The original instrumental music and effects were generated with Sound, edited for timing, and mixed for this game. The wildlife sounds are illustrative. The opening moves from oud to flute and light plucked strings. The camera and hand lens have individual themes. A lilting meadow, a measured pulse in the heat and sparse piano at night accompany the experiments. Earning a badge plays a short musical resolution. The ten local MP3s in the sound folder include a single file of effects with cue positions in sound.js.
 
 ## Wildlife camera
 
@@ -53,7 +59,7 @@ This is a teaching model. Bees can cross gaps. Species, flowering time, weather,
 
 ### Art and device use
 
-The game uses a fixed-view, layered Canvas scene. The botanical atlas provides independent flowers, leaves and shoots. The renderer models depth, moving stems, bee landings, wing strokes, seed dispersal, time of day and pollen transfer. There is no audio track. Replay resets the experiment. Returning to camp clears observations while retaining language and motion preferences. Saved cards remain on the device.
+The game uses a fixed-view, layered Canvas scene. The botanical atlas provides independent flowers, leaves and shoots. The renderer models depth, moving stems, bee landings, wing strokes, seed dispersal, time of day and pollen transfer. Replay resets the experiment. Returning to camp clears observations while retaining language and motion preferences. Saved cards remain on the device.
 
 ## Nature Lab — The Burning Mountain
 
@@ -64,7 +70,7 @@ The second Butterfly Effect experiment explores how shade affects small animals 
 3. **Build a crossing.** Drag the three shelters onto the sites, or select each tool and then a site. You can swap shelters by selecting an occupied site followed by another. Rotate the sail to change the shape of the shaded area.
 4. **Test and revise.** Check for hot gaps between the three readings. Leave the sun rock exposed so the lizard can warm up. After a successful test, watch the animals return and save the Habitat Engineer field card as a PNG.
 
-Use Tab and Enter for the controls and arrows on the time slider. Press P to pause or resume motion. Reduced motion starts the clock paused. Select Skip to 14:00 to proceed directly to the design task. Replay clears the current design. The experiment uses a silent, layered Canvas scene with animated wildlife.
+Use Tab and Enter for the controls and arrows on the time slider. Press P to pause or resume motion. Reduced motion starts the clock paused. Select Skip to 14:00 to proceed directly to the design task. Replay clears the current design. The experiment uses a layered Canvas scene with animated wildlife.
 
 ### Teacher notes
 
@@ -81,7 +87,7 @@ The third Butterfly Effect experiment takes place on a fictional night trail in 
 3. **Field test.** Run a trial to see how many moths return. Try with the light off, then with the beam on the stones at full power. Compare which requirement each design misses. Adjust and test again. Several settings work.
 4. **Compare.** After a successful test, move the slider or select either end to revisit the change. Collect the Night Guardian badge and download a field card. Replay resets the lamp and starts at the opening scene.
 
-The scene is silent and uses layered Canvas artwork, moving wing pairs, antennae, a nectar feeding tube and a rotating lamp. Use Tab and Enter to activate controls and arrow keys on the sliders. P pauses or resumes motion. With reduced motion enabled, flights resolve immediately. The results and comparison remain available.
+The scene uses layered Canvas artwork, moving wing pairs, antennae, a nectar feeding tube and a rotating lamp. Use Tab and Enter to activate controls and arrow keys on the sliders. P pauses or resumes motion. With reduced motion enabled, flights resolve immediately. The results and comparison remain available.
 
 ### Teacher notes
 
@@ -96,6 +102,7 @@ The editable game files and WebP and PNG artwork are in client/public/games/ajma
 - Run `node package.cjs` after any source change to update the standalone HTML. Use `node package.cjs Ajman-The-Missing-Flowers.html` to generate the experiment-first build. Keep the folder structure for access to the shared fonts and licences.
 - Run `node package.cjs Ajman-The-Burning-Mountain.html heat` for the second experiment preview.
 - Run `node package.cjs Ajman-The-Stolen-Night.html night` for the third experiment preview. Use `node night-controls.cjs` to test both languages, input methods, adjustments, failed trials, comparison, the field card and replay. The test accepts CHROMIUM and GAME_URL.
+- Run `node sound-controls.cjs` with Playwright and Chromium to check offline decoding, chapter jumps, volume, language, effects and music changes. Set GAME_URL to exercise the web build.
 - Run `node check.cjs` to verify camera geometry, hit areas, pose ranges, all ten clearing combinations all 48 shade layouts and all 882 light settings.
 - Run `node heat-controls.cjs` with Playwright and Chromium to check the thermal experiment, wrong answers, drag and tap, swaps, clock controls, field cards and replay. It also accepts CHROMIUM and GAME_URL.
 - With Playwright and Chromium installed, run `node controls.cjs` to exercise the standalone build. Set CHROMIUM to a custom browser executable if needed. Set GAME_URL to the full web game URL to test a served build.
