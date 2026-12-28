@@ -140,6 +140,7 @@ function pauseLabel() {
   $("freeze").setAttribute("aria-pressed", String(still));
 }
 function lensLabels() {
+  showJourney(1);
   const { i, step, done, tip, error } = study,
     s = studies[i];
   put("locale", L("عربي", "EN"));
@@ -532,10 +533,15 @@ function lensJournal(inCamera = false) {
         : "") +
       (finished
         ? "<p>" +
-          L(
-            "Use your observations to plan a trail that protects food and shelter for wildlife.",
-            "استفيدي من ملاحظاتك لتخطيط مسار يحمي غذاء الحيوانات ومأواها."
-          ) +
+          (both
+            ? L(
+                "Bees need flowers, ants collect seeds and beetles shelter in shade. Trace the food web, then move the trail away from all three places.",
+                "يحتاج النحل إلى الأزهار، ويجمع النمل البذور، وتحتمي الخنافس بالظلّ. تتبّعي الشبكة الغذائية ثم أبعدي المسار عن هذه الأماكن الثلاثة."
+              )
+            : L(
+                "You found three tiny habitats. Pick up your camera to discover which larger animals live nearby.",
+                "اكتشفتِ ثلاثة مواطن صغيرة. خذي الكاميرا لاكتشاف الحيوانات الأكبر التي تعيش بالقرب منها."
+              )) +
           "</p>"
         : ""),
     buttons

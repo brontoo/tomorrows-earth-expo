@@ -174,6 +174,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 </style>
 <link rel="stylesheet" href="lens.css">
 <link rel="stylesheet" href="balance.css">
+<link rel="stylesheet" href="mission.css">
 </head>
 <body>
 <main id="home">
@@ -183,8 +184,25 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <div id="region" class="label"></div>
 <h1 id="title"></h1>
 <p id="story"></p>
-<div class="launch"><button class="gold" id="start" disabled></button><button id="tiny" disabled></button><button id="balance" disabled></button></div>
+<button id="missionStart" class="gold" disabled></button>
 <small id="caption"></small>
+<div id="quick"><button id="start" disabled></button><button id="tiny" disabled></button><button id="balance" disabled></button></div>
+</section>
+</main>
+<main id="briefing" hidden>
+<canvas id="cinema" aria-hidden="true"></canvas>
+<div id="reelNav"><button class="round" id="filmExit"></button>
+<b id="reelPlace" class="label"></b><button id="filmLang" class="round"></button><button id="skipFilm"></button></div>
+<section id="storyboard">
+<div id="narrative" aria-live="polite" aria-atomic="true">
+<div class="label" id="sceneName"></div>
+<h2 id="sceneTitle"></h2><p id="sceneLine"></p>
+</div>
+<div id="filmActions">
+<button id="filmBack" class="round"></button><button class="round" id="filmMotion"></button>
+<div id="chapterBar"></div>
+<button id="filmNext" class="gold"></button>
+</div>
 </section>
 </main>
 <main id="field" hidden>
@@ -493,13 +511,15 @@ function sync(){
  put('badge',icon('crest')+'<span>'+L('Ajman · 04','عجمان · ٠٤')+'</span>');
  put('kit',icon('bag')+L('Field kit','معدات الرحلة'));
  for(const id of ['lang','language']){put(id,L('عربي','EN'));attr(id,L('العربية','English'))}
- put('balance',icon('web')+L('Balance the ecosystem','توازن النظام البيئي'));
- put('tiny',icon('glass')+L('Hand lens','العدسة المكبّرة'));
+ put('missionStart', (missing?L('Reload','إعادة التحميل'):L('Start mission','ابدئي المهمة'))+icon('arrow'));
+ put('balance',icon('web')+L('Trail','المسار'));
+ attr('balance',L('Balance the ecosystem','توازن النظام البيئي'));
+ put('tiny',icon('glass')+L('Hand lens','العدسة'));
  put('region',L('Masfout · Hajar Mountains','مصفوت · جبال الحجر'));
  put('title',L('The Hidden <em>World</em>','العالم <em>الخفي</em>'));
- put('story',L('You’re Noora, a ranger in Ajman. Photograph wildlife, follow tiny insects and plan a trail that protects their homes.','أنتِ نورة، حارسة طبيعة في عجمان. صوّري الحيوانات وتتبّعي الحشرات وخطّطي لمسار يحمي مواطنها.'));
- put('start',icon('camera')+(missing?L('Reload','إعادة التحميل'):L('Wildlife camera','كاميرا الحياة البرية'))+icon('arrow'));
- put('caption',missing?L('The scene could not load.','تعذّر تحميل المشهد.'):L('Three activities  ·  Start anywhere  ·  No timer','ثلاثة أنشطة  ·  ابدئي من أي مكان  ·  بلا مؤقت'));
+ put('story',L('You’re Noora, a ranger in Ajman. Can you guide hikers through the mountains without disturbing wildlife?','أنتِ نورة، حارسة طبيعة في عجمان. هل يمكنكِ إرشاد المتنزّهين عبر الجبال دون إزعاج الحيوانات؟'));
+ put('start',icon('camera')+(missing?L('Reload','إعادة التحميل'):L('Camera','الكاميرا')));
+ put('caption',missing?L('The scene could not load.','تعذّر تحميل المشهد.'):L('Jump to an activity','انتقلي مباشرةً إلى نشاط'));
  put('place',L('Ajman  /  Masfout','عجمان  /  مصفوت'));
  put('goal',L('Wildlife Explorer','استكشاف الحياة البرية'));
  put('exit',icon('home'));put('help',icon('help'));put('close',icon('close'));
@@ -512,6 +532,7 @@ function sync(){
  progress();if(playing)draw()
 }
 function progress(){
+ if(playing)showJourney(0);
  const label=L('Journal','الدفتر');
  put('journal',icon('book')+'<span>'+label+'</span><bdi dir="ltr">'+num(photos.size)+'/'+num(3)+'</bdi>');
  attr('journal',label+' '+photos.size+'/3')
@@ -537,7 +558,7 @@ function updateControls(v,i,t,good){
  $('shoot').classList.toggle('ready',good);
  $('tag').hidden=!t;if(t)put('tag',T(t.name));
  const state=good?'shoot':t?'captured':identify(v.cx,v.cy)>=0?'zoom':'aim';
- if(tracked!==state){say(T(words[state]));tracked=state}
+ if(tracked!==state){say(state==='aim'?cameraPrompt():T(words[state]));tracked=state}
 }
 function resize(){
  if(!playing)return;
@@ -676,7 +697,7 @@ function journal(){
  if(finishedLens)return lensJournal(true);
  const full=photos.size===3;
  card('journal',L('Masfout  /  Field journal','مصفوت  /  دفتر الملاحظات'),full?L('Three homes on one mountain','ثلاثة مواطن في جبل واحد'):L('Your discoveries','اكتشافاتك'),
- '<p>'+ (full?L('One branch for hunting, a shady shelter and a warm rock. These small places are called microhabitats.','غصن للصيد وملجأ ظليل وصخرة دافئة. تُسمّى هذه الأماكن الصغيرة مواطن بيئية دقيقة.'):L('Find one bird, one mammal and one reptile.','ابحثي عن طائر وحيوان ثديي وزاحف.'))+'</p><div id="book"></div>',
+ '<p>'+ (full?L('You found a perch, a shelter and a warm rock. Each is a tiny habitat. Now use your lens to see who else depends on this hillside.','وجدتِ غصناً للصيد ومأوى وصخرة دافئة. كلٌّ منها موطن صغير. استخدمي العدسة لاكتشاف كائنات أخرى تعيش هنا.'):L('Find one bird, one mammal and one reptile.','ابحثي عن طائر وحيوان ثديي وزاحف.'))+'</p><div id="book"></div>',
  full?[[L('Explore with the hand lens','استكشفي بالعدسة'),()=>beginLens(true),true],[L('Replay photography','أعيدي التصوير'),start],[L('Back to camp','العودة إلى المخيم'),home]]:[[L('Keep exploring','واصلي الاستكشاف'),dismiss,true]]);
  subjects.forEach((t,i)=>{
   const e=document.createElement('div');e.className='entry';
@@ -688,18 +709,18 @@ function journal(){
   e.appendChild(d);$('book').appendChild(e)
  })
 }
-function resetView(){dismiss();glide(optics(view.w,view.h,1,.5,.5),()=>say(T(words.aim)))}
+function resetView(){dismiss();glide(optics(view.w,view.h,1,.5,.5),()=>say(cameraPrompt()))}
 function start(keepLens=false){
  if(keepLens!==true)finishedLens=false;
  stopLens();if(missing){location.reload();return}
- cancel();modal.close();photos.clear();progress();resetInput();view=null;playing=true;sceneTime=stamp=0;
+ cancel();modal.close();photos.clear();progress();resetInput();view=null;playing=true;showJourney(0);sceneTime=stamp=0;
  $('home').hidden=true;$('field').hidden=false;resize();runScene();canvas.focus({preventScroll:true})
 }
 function home(){
  $('eco').hidden=true;
  finishedLens=false;
  photos.clear();stopLens();cancel();modal.close();playing=false;resetInput();cancelAnimationFrame(loopId);loopId=0;$('field').hidden=true;$('home').hidden=false;
- $('start').focus({preventScroll:true})
+ $('missionStart').focus({preventScroll:true})
 }
 $('exit').onclick=()=>card('exit',L('Masfout','مصفوت'),L('Return to camp?','العودة إلى المخيم؟'),'<p>'+L('Returning to camp clears this field journal.','ستُمسح صور هذه الجولة وملاحظاتها عند العودة إلى المخيم.')+'</p>',[[L('Keep exploring','واصلي الاستكشاف'),dismiss,true],[L('Return to camp','العودة إلى المخيم'),home]]);
 $('journal').onclick=journal;$('shoot').onclick=shoot;$('start').onclick=start;
@@ -725,4 +746,5 @@ Promise.all([art.decode(),rig.decode()]).then(()=>{ $('start').disabled=false })
 </script>
 <script src="lens.js"></script>
 <script src="balance.js"></script>
+<script src="mission.js"></script>
 </body></html>

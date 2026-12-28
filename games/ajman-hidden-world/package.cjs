@@ -26,7 +26,15 @@ const portable = fs
     () => "<script>" + read("balance.js") + "</script>"
   )
   .replace(
-    /(trail|noora|flowers|seeds|stone|insects)\.webp/g,
+    '<link rel="stylesheet" href="mission.css">',
+    () => "<style>" + read("mission.css") + "</style>"
+  )
+  .replace(
+    '<script src="mission.js"></script>',
+    () => "<script>" + read("mission.js") + "</script>"
+  )
+  .replace(
+    /(briefing|trail|noora|flowers|seeds|stone|insects)\.webp/g,
     file => "data:image/webp;base64," + data(file)
   )
   .replace(

@@ -1,11 +1,12 @@
 // A small, illustrative Masfout food web. Arrows go from food to consumer.
+const trailArtwork = new Image();
+trailArtwork.src = "trail.webp";
 const beginBalance = (() => {
   const board = $("terrain"),
     overlay = $("routes"),
     screen = $("eco"),
     bg = $("terrainArt");
-  const map = new Image();
-  map.src = "trail.webp";
+  const map = trailArtwork;
   const names = {
     plant: ["Plants", "النباتات"],
     bee: ["Bee", "النحلة"],
@@ -271,6 +272,7 @@ const beginBalance = (() => {
         num(3)
     );
     put("ecoTitle", T(stages[stage]));
+    showJourney(2, stage);
     for (const id in pieces) {
       const el = pieces[id];
       el.lastChild.textContent = T(names[id]);

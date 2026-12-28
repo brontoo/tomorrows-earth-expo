@@ -6,7 +6,15 @@ Ajman chapter 04 • Wildlife Explorer • Masfout, Hajar Mountains
 
 Download The-Hidden-World.html and open it in a modern browser. This offline copy embeds the artwork, game, bilingual fonts and licences. The website uses /games/ajman-hidden-world/index.html and the shared fonts in the neighbouring Sharjah game directory.
 
-Start with the wildlife camera or hand lens, then use the first button in the journal to continue with the other tool. All six discoveries lead into the untimed ecosystem challenge. Visitors with limited time can start the challenge directly at camp. Returning to camp or starting a new full game clears the journal. Switching languages keeps the current observations and photos. There is no account, expo stamp, persistent score or upload.
+Choose **Start mission** to meet Noora. In this fictional assignment, hikers need a route through Masfout that protects wildlife. Four illustrated scenes introduce the camera, hand lens and trail map. The silent briefing runs for about 24 seconds and waits for the student to select **Open camera**.
+
+- Pause or resume with P. Choose a scene on the progress bar or use the left and right arrows. When the last scene ends, select Replay to watch again. Reduced motion starts with static scenes that students can advance at their own pace.
+- Change languages during the briefing, choose **Skip to camera** to begin observing or return to camp with the home button or Escape.
+- In each activity, tap the progress indicator in the header to open Noora’s field plan. It shows what to look for and counts discoveries made so far.
+
+For shorter expo visits, jump straight to Camera, Hand lens or Trail from camp. Starting with either observation tool lets students continue with the other from the journal. All six discoveries lead into the untimed ecosystem challenge. Skipping activities leaves them uncredited.
+
+Returning to camp or starting a new full game clears the journal. Switching languages keeps the current observations and photos. There is no account, expo stamp, persistent score or upload.
 
 ## Wildlife camera
 

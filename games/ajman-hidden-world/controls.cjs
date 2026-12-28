@@ -31,7 +31,32 @@ async function run(b, width, height, ar = false, reduce = false) {
   if (ar) await press("#lang");
   await press("#kit");
   await press("#close");
-  await press("#start");
+  await press("#missionStart");
+  const shot = () => ev(() => $("briefing").dataset.shot);
+  assert.equal(await shot(), "0");
+  if (!reduce) await p.keyboard.press("p");
+  const progress = () =>
+    p.locator("#chapterBar button").first().getAttribute("style");
+  const held = await progress();
+  await p.waitForTimeout(130);
+  assert.equal(await progress(), held);
+  await press("#filmNext");
+  assert.equal(await shot(), "1");
+  await press("#filmLang");
+  assert.equal(await ev(() => ar), !ar);
+  assert.equal(await shot(), "1");
+  await press("#filmLang");
+  await press("#filmBack");
+  assert.equal(await shot(), "0");
+  await press("#chapterBar button:nth-child(3)");
+  assert.equal(await shot(), "2");
+  await press("#filmNext");
+  assert.equal(await shot(), "3");
+  await press("#filmNext");
+  await press("#field .journey");
+  assert.equal(await ev(() => modal.dataset.type), "assignment");
+  assert.equal(await p.locator(".guideRow").count(), 3);
+  await press("#close");
   await p.waitForFunction(() => playing && view);
   assert.equal(await ev(() => still), reduce);
   assert.equal(
@@ -119,6 +144,9 @@ async function run(b, width, height, ar = false, reduce = false) {
   await press(first);
   assert.equal(await ev(() => photos.size), 3);
   assert.equal(await ev(() => study.i), 0);
+  assert.equal(await p.locator("#micro .journey .achieved").count(), 1);
+  await press("#micro .journey");
+  await press("#close");
   await press("#freeze");
   assert.equal(await ev(() => still), !reduce);
   await press("#freeze");
@@ -162,6 +190,12 @@ async function run(b, width, height, ar = false, reduce = false) {
     const stage = async n =>
       assert.equal(await ev(() => $("eco").dataset.stage), String(n));
     await stage(0);
+    assert.equal(
+      await p.locator("#eco .journey .achieved").count(),
+      full ? 2 : 0
+    );
+    await press("#eco .journey");
+    await press("#close");
     assert.equal(await p.locator("#routes > g").count(), 2);
     await press("#ecoMotion");
     await press("#ecoMotion");
@@ -308,6 +342,15 @@ async function run(b, width, height, ar = false, reduce = false) {
   await press("#exit");
   await press(".choices button:nth-child(2)");
   assert.equal(await ev(() => playing), false);
+  await press("#missionStart");
+  await p.keyboard.press("Escape");
+  assert(await ev(() => $("briefing").hidden && !$("home").hidden));
+  await press("#missionStart");
+  await press("#skipFilm");
+  await p.waitForFunction(() => playing && view);
+  assert.equal(await p.locator("#field .journey .achieved").count(), 0);
+  await press("#exit");
+  await press(".choices button:nth-child(2)");
   assert.deepEqual(errors, []);
   await p.close();
   console.log(

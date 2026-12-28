@@ -1,0 +1,530 @@
+#intro #missionStart {
+  padding: 15px 28px;
+  font-size: clamp(18px, 1.4vw, 24px);
+  margin-top: 24px;
+  gap: 28px;
+  box-shadow:
+    0 4px 20px #0c171c54,
+    inset 0 -3px #8f53174a;
+}
+#intro #caption {
+  font-size: 14px;
+  color: #fff8e6;
+  margin-top: 28px;
+}
+#quick {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+#quick button {
+  border-color: #ffecc474;
+  background: #102b2de3;
+  gap: 8px;
+  font-size: clamp(15px, 1.05vw, 19px);
+  padding: 9px 16px;
+  margin: 0;
+}
+#quick button svg {
+  color: #ffdd98;
+  width: 19px;
+}
+#quick button:hover {
+  background: #235554;
+}
+#briefing {
+  position: relative;
+  isolation: isolate;
+  background: #061c20;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#cinema {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: -2;
+}
+#briefing:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    #001b248f 0,
+    transparent 20%,
+    transparent 40%,
+    #04181945 56%,
+    #061a1ee6 85%,
+    #06191d
+  );
+}
+#reelNav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(18px, 3.4vh, 44px) 5vw;
+}
+#reelNav button,
+#filmActions .round {
+  border-color: #fff6;
+  background: #09282adc;
+}
+#reelPlace {
+  margin-inline-end: auto;
+  color: #fff7d6;
+  text-shadow: 0 1px 6px #000;
+}
+#storyboard {
+  padding: 30px 6vw max(5vh, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #061b1d61 50%, #06181bc9);
+}
+#narrative {
+  text-shadow:
+    0 3px 14px #000b,
+    0 1px 3px #000a;
+}
+#sceneName {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(12px, 1vw, 18px);
+}
+#sceneName:before {
+  content: "";
+  width: 32px;
+  height: 2px;
+  background: var(--gold);
+}
+#sceneTitle {
+  font-size: clamp(36px, 4.7vw, 94px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  margin: 12px 0;
+}
+#sceneTitle:lang(ar) {
+  font-size: clamp(33px, 4vw, 80px);
+  letter-spacing: 0;
+  line-height: 1.34;
+  font-weight: 700;
+}
+#sceneLine {
+  font-size: clamp(17px, 1.55vw, 32px);
+  line-height: 1.46;
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+#filmActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 3.8vh;
+}
+#filmActions button:focus-visible {
+  outline-offset: 4px;
+}
+#filmNext {
+  font-size: clamp(17px, 1.4vw, 25px);
+  min-height: 52px;
+  padding: 12px 25px;
+}
+#filmBack .arrow {
+  transform: rotate(180deg);
+}
+#filmBack:lang(ar) .arrow {
+  transform: none;
+}
+#filmActions #filmBack:disabled {
+  opacity: 0.4;
+}
+#chapterBar {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  align-items: center;
+  margin-inline: 1vw 4vw;
+}
+#chapterBar button {
+  border: 0;
+  background: transparent;
+  min-width: 12px;
+  flex: 1;
+  position: relative;
+  padding: 0;
+}
+#chapterBar button:before,
+#chapterBar button:after {
+  content: "";
+  position: absolute;
+  background: #e4efe642;
+  height: 4px;
+  inset-inline-start: 0;
+  width: 100%;
+  border-radius: 12px;
+}
+#chapterBar button:after {
+  width: var(--filled);
+  background: var(--gold);
+}
+#chapterBar [aria-current="step"]:before {
+  background: #f8db9a88;
+}
+#chapterBar button:hover:before {
+  background: #ffedbd;
+}
+#briefing[data-shot="3"] #cinema {
+  height: 76%;
+}
+#briefing[data-shot="3"]:before {
+  background: linear-gradient(
+    #001b2488,
+    transparent 13%,
+    transparent 48%,
+    #061c20 76%
+  );
+}
+#briefing[data-shot="3"] #sceneTitle {
+  font-size: clamp(31px, 3.4vw, 78px);
+}
+#briefing[data-shot="3"] #storyboard {
+  text-align: center;
+}
+#briefing[data-shot="3"] #sceneName {
+  justify-content: center;
+}
+#briefing[data-shot="3"] #sceneName:before {
+  display: none;
+}
+#briefing[data-shot="3"] #sceneLine {
+  max-width: 76ch;
+  margin-inline: auto;
+}
+header .journey {
+  display: flex;
+  gap: 9px;
+  padding: 6px 12px;
+  background: #09222578;
+  font-size: 13px;
+  flex: none;
+  min-height: 42px;
+}
+.journey span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #c5d8d4;
+}
+.journey span.here {
+  color: var(--gold);
+}
+.journey span.achieved {
+  color: #98ecc9;
+}
+.journey span svg {
+  width: 17px;
+  height: 17px;
+}
+.journey i {
+  display: block;
+  width: 14px;
+  height: 1px;
+  background: #e2ecd44a;
+}
+.guideRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 0;
+  border-top: 1px solid #fff2;
+}
+.guideRow > svg {
+  color: #c9ddd8;
+  height: 28px;
+  width: 28px;
+}
+.guideRow.here > svg {
+  color: var(--gold);
+}
+.guideRow > div {
+  flex: auto;
+}
+.guideRow small {
+  float: inline-end;
+  color: #bce6cd;
+}
+#content .guideRow p {
+  font-size: 15px;
+  margin: 4px 0 0;
+}
+@media (max-width: 1150px) {
+  .journey span:not(.here) b {
+    display: none;
+  }
+  .journey i {
+    width: 7px;
+  }
+}
+@media (max-width: 960px) {
+  #quick button {
+    padding: 8px 11px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  #quick {
+    gap: 5px;
+  }
+  .journey span.here b {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  header .journey {
+    gap: 4px;
+    padding: 5px 8px;
+    min-height: 38px;
+  }
+  .journey i {
+    width: 4px;
+  }
+  #quick button {
+    font-size: 14px;
+    flex: auto;
+    padding: 6px 9px;
+  }
+  #intro #missionStart {
+    margin-top: 16px;
+    padding: 12px 24px;
+    min-height: 50px;
+  }
+  #intro #caption {
+    margin-top: 17px;
+    font-size: 13px;
+  }
+  #reelPlace {
+    font-size: 10px;
+  }
+  #reelNav {
+    gap: 7px;
+    padding: 16px 4vw;
+  }
+  #filmActions {
+    gap: 7px;
+  }
+  #chapterBar {
+    gap: 4px;
+    margin: 0 6px;
+  }
+  #filmNext {
+    font-size: 15px;
+    padding: 10px 15px;
+    min-height: 46px;
+    gap: 6px;
+  }
+}
+@media (max-width: 570px) {
+  header .journey {
+    width: 36px;
+    padding: 0;
+  }
+  .journey span:not(.here),
+  .journey i {
+    display: none;
+  }
+  .journey span.here {
+    font-weight: bold;
+  }
+  #reelPlace {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+  #reelPlace:lang(ar) {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  #sceneTitle,
+  #briefing[data-shot="3"] #sceneTitle {
+    font-size: clamp(30px, 8.65vw, 48px);
+  }
+  #sceneTitle:lang(ar) {
+    font-size: clamp(28px, 7vw, 42px);
+  }
+  #filmNext .camera {
+    display: none;
+  }
+  #sceneLine {
+    font-size: 17px;
+  }
+  #intro p {
+    margin-bottom: 0;
+  }
+}
+@media (orientation: portrait) {
+  #cinema {
+    height: 73%;
+  }
+  #briefing:before {
+    background: linear-gradient(
+      180deg,
+      #071f2466,
+      transparent 14%,
+      transparent 38%,
+      #061c2088 50%,
+      #061c20 73%
+    );
+  }
+  #briefing[data-shot="3"] #cinema {
+    height: 69%;
+  }
+  #briefing[data-shot="3"]:before {
+    background: linear-gradient(
+      #071f2470,
+      transparent 14%,
+      transparent 45%,
+      #061c20 69%
+    );
+  }
+  #storyboard {
+    padding: 40px 5vw max(4vh, env(safe-area-inset-bottom));
+  }
+  #filmActions {
+    margin-top: 4vh;
+  }
+  #quick {
+    max-width: 435px;
+  }
+}
+@media (max-width: 380px) {
+  #reelPlace {
+    visibility: hidden;
+    width: 0;
+  }
+  #quick button {
+    padding: 5px 7px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  #quick button svg {
+    width: 15px;
+  }
+  #intro #missionStart {
+    padding: 8px 19px;
+    min-height: 44px;
+    margin-top: 10px;
+    font-size: 16px;
+  }
+  #intro #caption {
+    margin-top: 9px;
+  }
+  #intro {
+    margin-top: 38vh;
+    margin-bottom: 14px;
+  }
+  #intro p {
+    font-size: 15px;
+  }
+  #title {
+    font-size: 39px;
+  }
+  #filmActions {
+    margin-top: 12px;
+  }
+  #filmNext {
+    font-size: 14px;
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  #sceneLine {
+    font-size: 15px;
+  }
+  #filmNext .arrow {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  #reelNav {
+    padding: 9px 3vw;
+  }
+  #reelNav .round,
+  #filmActions .round {
+    width: 36px;
+    height: 36px;
+  }
+  #skipFilm {
+    font-size: 14px;
+    min-height: 38px;
+    padding: 6px 12px;
+  }
+  #storyboard {
+    padding: 12px 4vw 10px;
+  }
+  #sceneTitle,
+  #sceneTitle:lang(ar),
+  #briefing[data-shot="3"] #sceneTitle {
+    font-size: clamp(24px, 4.3vw, 36px);
+    margin: 5px 0;
+  }
+  #sceneName {
+    font-size: 10px;
+  }
+  #sceneLine {
+    font-size: clamp(14px, 1.75vw, 16px);
+    line-height: 1.36;
+    max-width: 68ch;
+  }
+  #filmActions {
+    margin-top: 8px;
+    gap: 7px;
+  }
+  #filmNext {
+    min-height: 39px;
+    padding: 7px 15px;
+    font-size: 14px;
+  }
+  #briefing[data-shot="3"] #sceneName {
+    display: none;
+  }
+  #intro #missionStart {
+    margin-top: 10px;
+    padding: 7px 18px;
+    min-height: 40px;
+    font-size: 15px;
+  }
+  #intro #caption {
+    font-size: 12px;
+    margin-top: 9px;
+  }
+  #quick {
+    margin-top: 4px;
+    gap: 5px;
+  }
+  #quick button {
+    font-size: 13px;
+    min-height: 36px;
+    padding: 4px 10px;
+    gap: 5px;
+  }
+  #quick button svg {
+    width: 16px;
+  }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  #sceneName,
+  #quick svg,
+  #intro #caption {
+    display: none;
+  }
+  #quick {
+    margin-top: 9px;
+  }
+  #quick button {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+}
