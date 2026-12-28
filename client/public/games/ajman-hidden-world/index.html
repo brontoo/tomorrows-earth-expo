@@ -176,6 +176,7 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
 <link rel="stylesheet" href="nature.css">
 <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="heat.css">
+<link rel="stylesheet" href="night.css">
 </head>
 <body>
 <main id="home">
@@ -312,6 +313,36 @@ dialog:is([data-type=quiz],[data-type=note]) #content .plate{grid-area:1/1/7/2;a
    <div id="heatPortrait"></div>
    <div id="heatWords" aria-live="polite" aria-atomic="true"><div id="heatStep" class="label"></div><h2 id="heatHeading"></h2><p id="heatDetail"></p></div>
    <div id="heatActions"></div>
+  </div>
+ </section>
+</main>
+<main id="night" hidden tabindex="-1">
+ <header>
+  <div class="heat-brand"><span id="nightEmblem"></span><div><small id="nightPlace"></small><b id="nightTitle"></b></div></div>
+  <div class="nav">
+   <button class="round" id="nightLang"></button><button class="round" id="nightMotion"></button>
+   <button class="round" id="nightHelp"></button><button class="round" id="nightHome"></button>
+  </div>
+ </header>
+ <div id="nightView" dir="ltr">
+  <canvas id="moon" aria-hidden="true"></canvas>
+  <button id="slowNight"></button>
+  <div id="visitCount"></div>
+ </div>
+ <section id="nightDock">
+  <div id="nightCompare" dir="ltr"><button id="oldLight"></button><input id="compareNight" type="range" min="0" max="100" value="100"><button id="newLight"></button></div>
+  <div id="consoleNight">
+   <div id="nightTools">
+    <label><span id="aimName"></span><input type="range" dir="ltr" min="0" max="100" step="5" id="beamAim"></label>
+    <label><span id="powerName"></span><input type="range" dir="ltr" min="0" max="100" step="5" id="beamPower"></label>
+    <button id="hood"></button>
+   </div>
+   <div id="nightMeters"><div id="stoneMeter"></div><div id="bloomMeter"></div></div>
+  </div>
+  <div class="heat-info">
+   <div id="nightPortrait"></div>
+   <div id="nightWords" aria-live="polite" aria-atomic="true"><div id="nightStep" class="label"></div><h2 id="nightHeading"></h2><p id="nightDetail"></p></div>
+   <div id="nightActions"></div>
   </div>
  </section>
 </main>
@@ -568,7 +599,7 @@ function sync(){
  for(const id of ['lang','language']){put(id,L('عربي','EN'));attr(id,L('العربية','English'))}
  put('missionStart', (missing?L('Reload','إعادة التحميل'):L('Start mission','ابدئي المهمة'))+icon('arrow'));
  put('balance',icon('web')+L('Nature Lab','مختبر الطبيعة'));
- attr('balance',L('Nature Lab · The Missing Flowers','مختبر الطبيعة · الأزهار المفقودة'));
+ attr('balance',L('Nature Lab · Three experiments','مختبر الطبيعة · ثلاث تجارب'));
  put('tiny',icon('glass')+L('Hand lens','العدسة'));
  put('region',L('Masfout · Hajar Mountains','مصفوت · جبال الحجر'));
  put('title',L('The Hidden <em>World</em>','العالم <em>الخفي</em>'));
@@ -805,4 +836,6 @@ Promise.all([art.decode(),rig.decode()]).then(()=>{ $('start').disabled=false })
 <script src="mission.js"></script>
 <script src="mountain.js"></script>
 <script src="heat.js"></script>
+<script src="moonlight.js"></script>
+<script src="night.js"></script>
 </body></html>

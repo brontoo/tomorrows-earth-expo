@@ -1,4 +1,4 @@
-#burn {
+:is(#burn, #night) {
   --pad: clamp(20px, 4vw, 82px);
   position: relative;
   height: 100vh;
@@ -10,7 +10,7 @@
   background: #092427;
   outline: none;
 }
-#burn header {
+:is(#burn, #night) header {
   position: absolute;
   inset: 0 0 auto;
   padding: clamp(12px, 3vh, 36px) var(--pad) 7vh;
@@ -19,17 +19,17 @@
   z-index: 4;
   pointer-events: none;
 }
-#burn header > * {
+:is(#burn, #night) header > * {
   pointer-events: auto;
 }
-#burn .round,
+:is(#burn, #night) .round,
 #heatHud > *,
 #heatStatus {
   background: #08282bef;
   border: 1px solid #ffedba66;
   box-shadow: 0 3px 12px #220e0e20;
 }
-#burn button:hover:enabled:not(.gold) {
+:is(#burn, #night) button:hover:enabled:not(.gold) {
   background: #315759;
 }
 .heat-brand,
@@ -37,7 +37,7 @@
 #heatHud,
 #heatStatus,
 #scaleHeat,
-#heatActions,
+:is(#heatActions, #nightActions),
 #supply,
 #heatDay,
 #heatKit {
@@ -49,7 +49,7 @@
   line-height: 1.2;
   text-shadow: 0 1px 5px #051714;
 }
-#heatEmblem {
+:is(#heatEmblem, #nightEmblem) {
   display: grid;
   place-items: center;
   width: 50px;
@@ -59,30 +59,30 @@
   color: var(--gold);
   border-radius: 50%;
 }
-#heatEmblem svg {
+:is(#heatEmblem, #nightEmblem) svg {
   width: 33px;
   height: 33px;
   stroke-width: 1.25;
 }
-#heatPlace {
+:is(#heatPlace, #nightPlace) {
   display: block;
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 0.16em;
   color: #fff1cd;
 }
-#heatPlace:lang(ar) {
+:is(#heatPlace, #nightPlace):lang(ar) {
   letter-spacing: 0;
 }
-#heatTitle {
+:is(#heatTitle, #nightTitle) {
   font-size: clamp(16px, 1.6vw, 28px);
 }
-#heatView {
+:is(#heatView, #nightView) {
   position: relative;
   min-height: 0;
   overflow: hidden;
 }
-#ledge,
+:is(#ledge, #moon),
 #sites {
   position: absolute;
   inset: 0;
@@ -208,7 +208,7 @@
   outline: 3px solid #ffdf83;
   outline-offset: 4px;
 }
-#burn[data-phase="scan"] #sites button {
+:is(#burn, #night)[data-phase="scan"] #sites button {
   animation: pingHeat 2.8s ease-in-out infinite;
 }
 @keyframes pingHeat {
@@ -218,13 +218,13 @@
       0 4px 15px #052a2830;
   }
 }
-#heatDock {
+:is(#heatDock, #nightDock) {
   position: relative;
   border-top: 1px solid #ffdca344;
   background: linear-gradient(105deg, #133636, #071e22);
   padding: 0 var(--pad) clamp(18px, 3.2vh, 52px);
 }
-#heatDock:before {
+:is(#heatDock, #nightDock):before {
   content: "";
   position: absolute;
   inset: auto 0 100%;
@@ -238,10 +238,10 @@
   gap: clamp(14px, 2vw, 40px);
   padding-top: clamp(17px, 3vh, 48px);
 }
-#heatWords {
+:is(#heatWords, #nightWords) {
   flex: 1;
 }
-#heatPortrait {
+:is(#heatPortrait, #nightPortrait) {
   background: var(--mountain) 16.5% 9% /420% no-repeat;
   border-radius: 50%;
   border: 2px solid #f6ce8a;
@@ -250,87 +250,87 @@
   flex: none;
   box-shadow: 0 0 0 5px #ffdb9221;
 }
-#heatStep {
+:is(#heatStep, #nightStep) {
   display: flex;
   align-items: center;
   gap: 11px;
   font-size: clamp(10px, 0.88vw, 17px);
   color: #ffcf80;
 }
-#heatStep:before {
+:is(#heatStep, #nightStep):before {
   content: "";
   width: 28px;
   height: 1px;
   background: currentColor;
 }
-#heatHeading {
+:is(#heatHeading, #nightHeading) {
   font-size: clamp(26px, 2.42vw, 55px);
   line-height: 1.12;
   font-weight: 400;
   letter-spacing: -0.036em;
   margin: 6px 0;
 }
-#heatHeading em {
+:is(#heatHeading, #nightHeading) em {
   color: var(--gold);
 }
-#heatDetail {
+:is(#heatDetail, #nightDetail) {
   max-width: 80ch;
   font-size: clamp(15px, 1.21vw, 24px);
   color: #e6f2ea;
   line-height: 1.4;
 }
-#heatActions {
+:is(#heatActions, #nightActions) {
   flex: none;
   gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
-#heatActions button {
+:is(#heatActions, #nightActions) button {
   font-size: clamp(15px, 1.26vw, 25px);
   min-height: clamp(48px, 6.6vh, 72px);
   padding: 10px clamp(16px, 1.8vw, 42px);
 }
-#heatActions button:disabled {
+:is(#heatActions, #nightActions) button:disabled {
   background: #345451;
   color: #cbd6c9;
   box-shadow: none;
 }
-#burn[data-phase="intro"] #heatPortrait,
-#burn[data-phase="survey"] #heatHud {
+:is(#burn, #night)[data-phase="intro"] :is(#heatPortrait, #nightPortrait),
+:is(#burn, #night)[data-phase="survey"] #heatHud {
   display: none;
 }
-#burn[data-phase="intro"] #heatDock {
+:is(#burn, #night)[data-phase="intro"] :is(#heatDock, #nightDock) {
   background: #071f22;
   border: none;
 }
-#burn[data-phase="intro"] #heatDock:before {
+:is(#burn, #night)[data-phase="intro"] :is(#heatDock, #nightDock):before {
   height: 20vh;
   background: linear-gradient(transparent, #071f2260 45%, #071f22);
 }
-#burn[data-phase="intro"] .heat-info {
+:is(#burn, #night)[data-phase="intro"] .heat-info {
   position: relative;
   margin-top: -4.5vh;
   padding: 0;
   align-items: flex-end;
 }
-#burn[data-phase="intro"] #heatHeading {
+:is(#burn, #night)[data-phase="intro"] :is(#heatHeading, #nightHeading) {
   font-size: clamp(43px, 5.2vw, 108px);
   letter-spacing: -0.05em;
   line-height: 1.05;
   margin: 11px 0;
 }
-#burn #heatHeading:lang(ar) {
+:is(#burn, #night) :is(#heatHeading, #nightHeading):lang(ar) {
   letter-spacing: 0;
   line-height: 1.38;
 }
-#heatHeading:lang(ar) em {
+:is(#heatHeading, #nightHeading):lang(ar) em {
   font-style: normal;
 }
-#burn[data-phase="intro"] #heatDetail {
+:is(#burn, #night)[data-phase="intro"] :is(#heatDetail, #nightDetail) {
   font-size: clamp(16px, 1.37vw, 27px);
   max-width: 70ch;
 }
-#burn[data-phase="intro"] #heatActions button {
+:is(#burn, #night)[data-phase="intro"] :is(#heatActions, #nightActions) button {
   gap: 17px;
   margin-bottom: 6px;
   min-height: 55px;
@@ -403,35 +403,35 @@
 #turn:disabled {
   opacity: 0.38;
 }
-#burn[data-phase="award"] #heatPortrait {
+:is(#burn, #night)[data-phase="award"] :is(#heatPortrait, #nightPortrait) {
   border: none;
   background: none;
   box-shadow: none;
 }
-#heatPortrait img {
+:is(#heatPortrait, #nightPortrait) img {
   width: 118%;
   margin: -9%;
   display: block;
   filter: drop-shadow(0 4px 7px #02191f80);
   animation: badgeIn 0.72s both;
 }
-#burn.quiet * {
+:is(#burn, #night).quiet * {
   animation: none !important;
   transition: none !important;
 }
 #eco:is([data-phase="intro"], [data-phase="award"]) #labActions {
   max-width: 38%;
 }
-#eco[data-phase="intro"] #openHeat {
+#eco[data-phase="intro"] :is(#openHeat, #openNight) {
   font-size: clamp(13px, 1vw, 19px);
   min-height: 39px;
   padding: 8px 19px;
 }
 @media (max-width: 1050px) {
-  #burn {
+  :is(#burn, #night) {
     --pad: 2.7vw;
   }
-  #heatActions button {
+  :is(#heatActions, #nightActions) button {
     font-size: 14px;
     min-height: 43px;
     padding: 9px 12px;
@@ -445,39 +445,39 @@
     width: 44px;
     height: 36px;
   }
-  #heatHeading {
+  :is(#heatHeading, #nightHeading) {
     font-size: 23px;
   }
-  #heatDetail {
+  :is(#heatDetail, #nightDetail) {
     font-size: 14px;
   }
-  #heatActions {
+  :is(#heatActions, #nightActions) {
     max-width: 38%;
   }
 }
 @media (max-width: 740px) and (min-height: 541px), (max-width: 499px) {
-  #burn {
+  :is(#burn, #night) {
     --pad: 4.6vw;
     min-height: 510px;
     grid-template-rows: minmax(224px, 1fr) auto;
   }
-  #burn header {
+  :is(#burn, #night) header {
     padding: 15px var(--pad) 6vh;
     gap: 7px;
   }
-  #heatEmblem,
-  #heatPlace,
-  #heatPortrait,
+  :is(#heatEmblem, #nightEmblem),
+  :is(#heatPlace, #nightPlace),
+  :is(#heatPortrait, #nightPortrait),
   #heatStatus {
     display: none;
   }
-  #heatTitle {
+  :is(#heatTitle, #nightTitle) {
     font-size: 16px;
   }
-  #burn header .nav {
+  :is(#burn, #night) header .nav {
     gap: 5px;
   }
-  #burn .round {
+  :is(#burn, #night) .round {
     width: 36px;
     height: 36px;
   }
@@ -500,7 +500,7 @@
   #scaleHeat i {
     width: clamp(48px, 18vw, 112px);
   }
-  #burn #sites button {
+  :is(#burn, #night) #sites button {
     min-height: 36px;
     font-size: 13px;
     gap: 4px;
@@ -510,30 +510,32 @@
     width: 23px;
     height: 23px;
   }
-  #heatDock {
+  :is(#heatDock, #nightDock) {
     padding-bottom: max(17px, env(safe-area-inset-bottom));
   }
   .heat-info {
     display: block;
     padding-top: 16px;
   }
-  #heatActions,
+  :is(#heatActions, #nightActions),
   #eco:is([data-phase="intro"], [data-phase="award"]) #labActions {
     max-width: none;
     gap: 7px;
   }
-  #heatActions:not(:empty) {
+  :is(#heatActions, #nightActions):not(:empty) {
     margin-top: 13px;
   }
-  #heatActions button,
-  #burn[data-phase="intro"] #heatActions button {
+  :is(#heatActions, #nightActions) button,
+  :is(#burn, #night)[data-phase="intro"]
+    :is(#heatActions, #nightActions)
+    button {
     flex: 1;
     min-height: 44px;
     font-size: 14px;
     padding: 8px 7px;
     margin: 0;
   }
-  #burn[data-phase="intro"] #heatHeading {
+  :is(#burn, #night)[data-phase="intro"] :is(#heatHeading, #nightHeading) {
     font-size: clamp(40px, 11vw, 72px);
   }
   #heatDay,
@@ -586,41 +588,43 @@
     justify-items: center;
     min-height: 55px;
   }
-  #burn[data-phase="award"] #heatPortrait {
+  :is(#burn, #night)[data-phase="award"] :is(#heatPortrait, #nightPortrait) {
     width: 54px;
     display: grid;
     float: inline-end;
     margin: 4px 6px;
   }
-  #burn[data-phase="award"] #heatActions button {
+  :is(#burn, #night)[data-phase="award"]
+    :is(#heatActions, #nightActions)
+    button {
     font-size: 13px;
   }
-  #burn[data-phase="award"] #heatActions svg {
+  :is(#burn, #night)[data-phase="award"] :is(#heatActions, #nightActions) svg {
     display: none;
   }
   #eco:is([data-phase="intro"], [data-phase="award"]) #labActions button {
     min-width: 41%;
   }
-  #eco[data-phase="intro"] #openHeat {
+  #eco[data-phase="intro"] :is(#openHeat, #openNight) {
     font-size: 13px;
     padding: 6px 8px;
   }
 }
 @media (max-height: 670px) and (max-width: 499px) {
-  #burn header {
+  :is(#burn, #night) header {
     padding-top: 8px;
   }
-  #heatTitle {
+  :is(#heatTitle, #nightTitle) {
     font-size: 14px;
   }
-  #heatDock {
+  :is(#heatDock, #nightDock) {
     padding-bottom: 10px;
   }
-  #heatHeading {
+  :is(#heatHeading, #nightHeading) {
     font-size: 20px;
     margin: 4px 0;
   }
-  #heatDetail {
+  :is(#heatDetail, #nightDetail) {
     font-size: 13px;
   }
   .heat-info {
@@ -636,55 +640,57 @@
     padding: 3px 5px;
     font-size: 11px;
   }
-  #heatActions:not(:empty) {
+  :is(#heatActions, #nightActions):not(:empty) {
     margin-top: 9px;
   }
-  #heatStep {
+  :is(#heatStep, #nightStep) {
     font-size: 9px;
   }
 }
 @media (max-height: 540px) and (min-width: 500px) {
-  #burn header {
+  :is(#burn, #night) header {
     padding: 7px var(--pad) 4vh;
   }
-  #burn .round {
+  :is(#burn, #night) .round {
     height: 33px;
     width: 33px;
   }
-  #heatEmblem,
-  #heatPlace,
-  #heatPortrait,
+  :is(#heatEmblem, #nightEmblem),
+  :is(#heatPlace, #nightPlace),
+  :is(#heatPortrait, #nightPortrait),
   #heatStatus {
     display: none;
   }
-  #heatTitle {
+  :is(#heatTitle, #nightTitle) {
     font-size: 15px;
   }
-  #heatDock {
+  :is(#heatDock, #nightDock) {
     padding-bottom: 8px;
   }
   .heat-info {
     padding-top: 8px;
     gap: 10px;
   }
-  #heatDetail,
-  #burn[data-phase="intro"] #heatDetail {
+  :is(#heatDetail, #nightDetail),
+  :is(#burn, #night)[data-phase="intro"] :is(#heatDetail, #nightDetail) {
     font-size: 12px;
     line-height: 1.24;
   }
-  #heatStep {
+  :is(#heatStep, #nightStep) {
     font-size: 10px;
   }
-  #heatHeading {
+  :is(#heatHeading, #nightHeading) {
     font-size: 18px;
     margin: 3px 0;
   }
-  #burn[data-phase="intro"] #heatHeading {
+  :is(#burn, #night)[data-phase="intro"] :is(#heatHeading, #nightHeading) {
     font-size: 34px;
     margin: 6px 0;
   }
-  #heatActions button,
-  #burn[data-phase="intro"] #heatActions button {
+  :is(#heatActions, #nightActions) button,
+  :is(#burn, #night)[data-phase="intro"]
+    :is(#heatActions, #nightActions)
+    button {
     padding: 6px 10px;
     min-height: 36px;
     font-size: 12px;
@@ -707,7 +713,7 @@
   #scaleHeat i {
     width: 48px;
   }
-  #burn #sites button {
+  :is(#burn, #night) #sites button {
     min-height: 30px;
     font-size: 11px;
     padding: 3px 6px 3px 3px;
@@ -754,7 +760,7 @@
     width: 31px;
     height: 26px;
   }
-  #burn[data-phase="award"] #heatPortrait {
+  :is(#burn, #night)[data-phase="award"] :is(#heatPortrait, #nightPortrait) {
     display: block;
     width: 51px;
   }
@@ -763,7 +769,7 @@
     gap: 4px;
   }
   #eco:is([data-phase="intro"], [data-phase="award"]) #labActions button,
-  #eco[data-phase="intro"] #openHeat {
+  #eco[data-phase="intro"] :is(#openHeat, #openNight) {
     font-size: 12px;
     min-height: 33px;
     padding: 5px 10px;

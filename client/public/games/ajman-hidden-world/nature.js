@@ -415,6 +415,13 @@ const natureLab = (() => {
         "",
         false
       );
+      action(
+        "openNight",
+        L("03 · The Stolen Night", "٠٣ · الليل المسروق"),
+        () => nightLab.enter(true),
+        "",
+        false
+      );
     } else if (phase === "predict") {
       copy(
         L("01  /  Make a prediction", "٠١  /  ضعي توقّعاً"),

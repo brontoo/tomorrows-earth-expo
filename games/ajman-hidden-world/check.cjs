@@ -104,3 +104,50 @@ const gapTrial = model([0, 2, 1, -1], Math.PI / 2);
 assert(gapTrial.readings.slice(0, 3).every(v => v <= 35));
 assert.equal(gapTrial.gaps.length, 2);
 console.log("All 48 shelter layouts and both hot gaps passed.");
+const lighting = new Function(
+  require("node:fs")
+    .readFileSync(
+      __dirname + "/../../client/public/games/ajman-hidden-world/moonlight.js",
+      "utf8"
+    )
+    .split("const moonlight")[0] + ";return nightModel"
+)();
+let options = 0,
+  valid = 0;
+const speciesCounts = new Set();
+for (let aim = 0; aim <= 100; aim += 5)
+  for (let hood of [0, 1]) {
+    let prev = { path: -1, spill: -1, visitors: 3 };
+    for (let power = 0; power <= 100; power += 5) {
+      const study = lighting.measure({ aim, hood, power });
+      const { at, pass, path, spill, visitors } = study;
+      assert(
+        path >= prev.path && spill >= prev.spill && visitors <= prev.visitors
+      );
+      assert.equal(
+        pass,
+        lighting.stones.every(x => Math.round(at(x)) >= 30) &&
+          lighting.flowers.every(x => Math.round(at(x)) <= 12)
+      );
+      if (pass) {
+        valid++;
+        assert.equal(visitors, 3);
+        assert.equal(hood, 1);
+      }
+      speciesCounts.add(visitors);
+      prev = study;
+      options++;
+    }
+  }
+assert.equal(options, 882);
+assert.equal(valid, 21);
+assert.equal(speciesCounts.size, 4);
+assert.equal(lighting.measure(lighting.initial).visitors, 0);
+assert.equal(lighting.measure({ ...lighting.initial, power: 0 }).pass, false);
+console.log(
+  "All " +
+    options +
+    " lighting choices passed, including " +
+    valid +
+    " successful designs."
+);

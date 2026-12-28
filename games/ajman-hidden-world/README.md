@@ -6,13 +6,13 @@ Ajman chapter 04 • Wildlife Explorer • Masfout, Hajar Mountains
 
 Download The-Hidden-World.html and open it in a modern browser. This offline copy embeds the artwork, game, bilingual fonts and licences. The website uses /games/ajman-hidden-world/index.html and the shared fonts in the neighbouring Sharjah game directory.
 
-Choose **Start mission** to meet Noora. In this fictional assignment, Noora investigates how clearing two flower patches might affect pollinators. Four illustrated scenes introduce the camera, hand lens and Nature Lab. The silent briefing runs for about 24 seconds and waits for the student to select **Open camera**.
+Choose **Start mission** to meet Noora. In this fictional assignment, Noora investigates how changes to flowers, shade and night lighting affect wildlife. Four illustrated scenes introduce the camera, hand lens and Nature Lab. The silent briefing runs for about 24 seconds and waits for the student to select **Open camera**.
 
 - Pause or resume with P. Choose a scene on the progress bar or use the left and right arrows. When the last scene ends, select Replay to watch again. Reduced motion starts with static scenes that students can advance at their own pace.
 - Change languages during the briefing, choose **Skip to camera** to begin observing or return to camp with the home button or Escape.
 - Where shown, tap the progress indicator in the header to open Noora’s field plan. It shows what to look for and counts discoveries made so far.
 
-For shorter expo visits, jump straight to Camera, Hand lens or Nature Lab from camp. Starting with either observation tool lets students continue with the other from the journal. All six discoveries lead into the untimed ecosystem challenge. Skipping activities leaves them uncredited.
+For shorter expo visits, jump straight to Camera, Hand lens or Nature Lab from camp. Starting with either observation tool lets students continue with the other from the journal. All six discoveries lead into Nature Lab. Each experiment is untimed. Skipping activities leaves them uncredited.
 
 Returning to camp or starting a new full game clears the journal. Switching languages keeps the current observations and photos. There is no account, expo stamp, persistent score or upload.
 
@@ -72,13 +72,31 @@ The illustration and surface temperatures are simulated. The game checks 101 pos
 
 For a class demonstration, place the rock at A, shrub at C and sail at B. Test before rotating the sail. All three marked points can be cool while the spaces between them remain hot. Ask students where they would measure next. Rotate the sail and compare the two heat maps. Swapping the rock and shrub also works.
 
+## Nature Lab — The Stolen Night
+
+The third Butterfly Effect experiment takes place on a fictional night trail in Masfout. Select **03 · The Stolen Night** from the first experiment or continue from the Habitat Engineer badge. The direct route is `/games/ajman-hidden-world/index.html#night`. The separate Ajman-The-Stolen-Night.html preview starts here.
+
+1. **Night watch.** Find the three moths taking nectar from flowers. Switch on the trail lamp. Follow the insects in flight and identify where they gather. Tap the lamp or choose its name. Replay and slow motion are available.
+2. **Lighting design.** The design preview shows how the light falls before wildlife is reintroduced. Drag across the scene, tap the path or use Aim. Fit the shield and vary power. The two readings show the dimmest stepping stone and the brightest flower. A check appears when each meets its target.
+3. **Field test.** Run a trial to see how many moths return. Try with the light off, then with the beam on the stones at full power. Compare which requirement each design misses. Adjust and test again. Several settings work.
+4. **Compare.** After a successful test, move the slider or select either end to revisit the change. Collect the Night Guardian badge and download a field card. Replay resets the lamp and starts at the opening scene.
+
+The scene is silent and uses layered Canvas artwork, moving wing pairs, antennae, a nectar feeding tube and a rotating lamp. Use Tab and Enter to activate controls and arrow keys on the sliders. P pauses or resumes motion. With reduced motion enabled, flights resolve immediately. The results and comparison remain available.
+
+### Teacher notes
+
+Some moths carry pollen and some can become disoriented near artificial lights. Species, weather, local vegetation, time and lamp spectrum can all influence real outcomes. The three flights, habitat and light indices are illustrative. The readings use a simplified beam and scattered light model. They are not lux measurements, engineering guidance or biological thresholds.
+
+Try Aim 75 and Power 100 with the shield fitted. Two moths return. At Power 55 all three can feed while the path still meets its target. The game checks for a minimum of 30 at the stones and a maximum of 12 at the flowers, using rounded indices. Ask the class what else they would measure to test their prediction in nature. A visit does not guarantee pollen transfer. Leave wildlife and outdoor electrical fixtures undisturbed.
+
 ## Development and testing
 
 The editable game files and WebP and PNG artwork are in client/public/games/ajman-hidden-world. The WebP copy of the camp portrait is small enough for the embedded CSS background. Keep its original PNG for future art work. Run the following commands from games/ajman-hidden-world.
 
 - Run `node package.cjs` after any source change to update the standalone HTML. Use `node package.cjs Ajman-The-Missing-Flowers.html` to generate the experiment-first build. Keep the folder structure for access to the shared fonts and licences.
 - Run `node package.cjs Ajman-The-Burning-Mountain.html heat` for the second experiment preview.
-- Run `node check.cjs` to verify camera geometry, hit areas, pose ranges, all ten clearing combinations and all 48 shade layouts.
+- Run `node package.cjs Ajman-The-Stolen-Night.html night` for the third experiment preview. Use `node night-controls.cjs` to test both languages, input methods, adjustments, failed trials, comparison, the field card and replay. The test accepts CHROMIUM and GAME_URL.
+- Run `node check.cjs` to verify camera geometry, hit areas, pose ranges, all ten clearing combinations all 48 shade layouts and all 882 light settings.
 - Run `node heat-controls.cjs` with Playwright and Chromium to check the thermal experiment, wrong answers, drag and tap, swaps, clock controls, field cards and replay. It also accepts CHROMIUM and GAME_URL.
 - With Playwright and Chromium installed, run `node controls.cjs` to exercise the standalone build. Set CHROMIUM to a custom browser executable if needed. Set GAME_URL to the full web game URL to test a served build.
 - For release review, try a real phone in both orientations and the expo display. Check that the controls, Arabic text and readings remain legible. Test a drag onto a moving ant, pause mid-flight, swap languages and complete both trails in each order. Test both clearing patterns, the comparison slider, the badge download and replay.

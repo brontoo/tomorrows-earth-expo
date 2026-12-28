@@ -50,7 +50,19 @@ const portable = fs
     () => "<script>" + read("heat.js") + "</script>"
   )
   .replace(
-    /(heat-cover|engineer|shelters|ledge|protector|briefing|meadow|asters|noora|flowers|seeds|stone|insects)\.webp/g,
+    '<link rel="stylesheet" href="night.css">',
+    () => "<style>" + read("night.css") + "</style>"
+  )
+  .replace(
+    '<script src="moonlight.js"></script>',
+    () => "<script>" + read("moonlight.js") + "</script>"
+  )
+  .replace(
+    '<script src="night.js"></script>',
+    () => "<script>" + read("night.js") + "</script>"
+  )
+  .replace(
+    /(night-portrait|night-cover|moonrise|moonflower|guardian|heat-cover|engineer|shelters|ledge|protector|briefing|meadow|asters|noora|flowers|seeds|stone|insects)\.webp/g,
     file => "data:image/webp;base64," + data(file)
   )
   .replace(
@@ -76,7 +88,11 @@ if (process.argv[2]) {
     process.argv[2],
     portable.replace(
       "<body>",
-      process.argv[3] === "heat" ? "<body data-heat>" : "<body data-lab>"
+      process.argv[3] === "night"
+        ? "<body data-night>"
+        : process.argv[3] === "heat"
+          ? "<body data-heat>"
+          : "<body data-lab>"
     )
   );
 } else {

@@ -21,8 +21,8 @@ const guideSteps = [
     "web",
     ["Nature Lab", "مختبر الطبيعة"],
     [
-      "Test how flower patches help bees, then use thermal vision to restore shade for a beetle and a lizard.",
-      "اختبري أثر توزّع الأزهار على النحل، ثم استخدمي الرؤية الحرارية لاستعادة الظل لخنفساء وسحلية.",
+      "Test how flowers, shade and light at night affect the animals of Masfout.",
+      "اختبري تأثير الأزهار والظلّ والإضاءة الليلية على حيوانات مصفوت.",
     ],
   ],
 ];

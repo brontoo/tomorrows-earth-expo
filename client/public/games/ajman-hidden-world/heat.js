@@ -449,10 +449,17 @@ const burning = (() => {
         )
       );
       button(
+        "nextNight",
+        L("The Stolen Night", "الليل المسروق"),
+        () => nightLab.enter(true),
+        "arrow"
+      );
+      button(
         "heatCard",
         L("Save field card", "احفظي البطاقة"),
         saveCard,
-        "book"
+        "book",
+        false
       );
       button("heatReplay", L("Replay", "إعادة"), reset, "back", false);
       button("heatFinish", L("Camp", "المخيّم"), leave, "home", false);

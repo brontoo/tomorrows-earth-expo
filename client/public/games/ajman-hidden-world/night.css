@@ -1,0 +1,349 @@
+#night {
+  background: #09182b;
+  --gold: #ffd181;
+}
+#night header {
+  background: linear-gradient(#051325ce, transparent);
+}
+#night button:not(.gold),
+#nightEmblem,
+#visitCount {
+  background: #102139eb;
+  border: 1px solid #cadcff44;
+}
+#night button:enabled:hover:not(.gold) {
+  background: #253d5a;
+}
+#nightDock {
+  background: linear-gradient(115deg, #142c42, #071929);
+}
+#night[data-phase="intro"] #nightDock {
+  background: #09182b;
+}
+#night[data-phase="intro"] #nightDock:before {
+  background: linear-gradient(transparent, #09182b60 45%, #09182b);
+}
+#nightDetail {
+  color: #e1edf7;
+}
+#night[data-phase="award"] #nightActions,
+#burn[data-phase="award"] #heatActions {
+  max-width: 40%;
+}
+#slowNight,
+#visitCount {
+  position: absolute;
+  bottom: 3.6%;
+  font-size: 14px;
+  line-height: 1.3;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  color: #fff5df;
+}
+#slowNight {
+  right: var(--pad);
+}
+#visitCount {
+  left: var(--pad);
+  pointer-events: none;
+}
+#visitCount b {
+  color: #ffd18c;
+}
+#night #slowNight[aria-pressed="true"],
+#night #hood[aria-pressed="true"] {
+  background: #96f0dc;
+  color: #05282c;
+}
+#consoleNight,
+#nightTools,
+#nightMeters {
+  display: flex;
+  gap: clamp(13px, 2vw, 34px);
+  align-items: center;
+  justify-content: center;
+}
+#consoleNight {
+  border-bottom: 1px solid #cee1ff38;
+  padding: 13px 0;
+  max-width: 1650px;
+  margin: auto;
+}
+#nightTools {
+  flex: 1.25;
+  min-width: 0;
+}
+#nightTools label {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+#nightTools label span {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  font-weight: bold;
+  font-size: 15px;
+}
+#nightTools label b {
+  color: var(--gold);
+}
+#nightTools input {
+  width: 100%;
+  margin: 0;
+  display: block;
+  height: 30px;
+  touch-action: pan-y;
+  appearance: none;
+  background: linear-gradient(to right, #ffce76 var(--v), #53667f var(--v))
+    center/100% 5px no-repeat;
+}
+#nightTools input::-webkit-slider-thumb {
+  appearance: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #112743;
+  box-shadow: 0 0 0 1px #ffd588;
+  background: #ffd588;
+}
+#nightTools input::-moz-range-thumb {
+  background: var(--gold);
+}
+#nightMeters {
+  flex: 1;
+  gap: 14px;
+}
+#nightMeters > div {
+  border: 1px solid #476179;
+  border-radius: 12px;
+  background: #08162699;
+  padding: 7px 14px;
+  flex: 1;
+  max-width: 320px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.35;
+}
+#nightMeters small {
+  color: #c6d6e8;
+  font-size: 13px;
+  font-weight: 400;
+}
+#nightMeters strong {
+  grid-area: 1/2/3/3;
+  justify-self: end;
+  font-size: 21px;
+  color: #ffb17b;
+}
+#nightMeters .ok strong {
+  color: #89e5c8;
+}
+#nightMeters .ok {
+  border-color: #6bd8b885;
+}
+#night #hood {
+  padding: 8px 15px;
+  gap: 6px;
+  font-size: 15px;
+}
+#night #moon.adjust {
+  cursor: crosshair;
+  touch-action: none;
+}
+#night[data-phase="adjust"] #slowNight {
+  display: none;
+}
+@media (max-width: 1050px) {
+  #nightTools,
+  #consoleNight,
+  #nightMeters {
+    gap: 9px;
+  }
+  #nightMeters > div {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  #nightMeters small {
+    font-size: 12px;
+  }
+  #nightMeters strong {
+    font-size: 16px;
+  }
+  #night #hood,
+  #nightTools label span {
+    font-size: 13px;
+  }
+  #night #hood {
+    padding: 6px 10px;
+  }
+}
+@media (max-width: 740px) and (min-height: 541px), (max-width: 499px) {
+  #night[data-phase="award"] #nightActions,
+  #burn[data-phase="award"] #heatActions {
+    max-width: none;
+  }
+  #consoleNight {
+    display: block;
+    padding: 9px 0;
+  }
+  #nightTools {
+    margin-bottom: 6px;
+  }
+  #night #hood {
+    min-height: 38px;
+  }
+  #night #hood svg {
+    display: none;
+  }
+  #nightMeters > div {
+    padding: 5px 10px;
+  }
+  #night #nightTitle {
+    font-size: 14px;
+  }
+  #night #nightActions button,
+  #burn[data-phase="award"] #heatActions button {
+    min-width: 41%;
+    padding: 6px 8px;
+  }
+  #night #nightActions button:only-child {
+    min-width: 60%;
+  }
+  #slowNight,
+  #visitCount {
+    font-size: 12px;
+    min-height: 35px;
+    padding: 6px 12px;
+    bottom: 2.3%;
+  }
+  #night[data-phase="adjust"] #nightPortrait {
+    display: none;
+  }
+  #nightTools label span {
+    font-size: 12px;
+  }
+  #night #nightHeading {
+    letter-spacing: -0.02em;
+  }
+  #eco[data-phase="intro"] #labActions #predict {
+    min-width: 94%;
+    order: 0;
+  }
+  #eco[data-phase="intro"] #labActions :is(#openHeat, #openNight) {
+    font-size: 12px;
+    padding: 5px;
+    min-height: 38px;
+  }
+}
+@media (max-height: 540px) and (min-width: 500px) {
+  #consoleNight {
+    padding: 4px 0;
+  }
+  #nightMeters > div {
+    font-size: 11px;
+    line-height: 1.2;
+    padding: 4px 6px;
+  }
+  #nightMeters small {
+    font-size: 10px;
+  }
+  #nightMeters strong {
+    font-size: 14px;
+  }
+  #nightTools input {
+    height: 23px;
+  }
+  #night #hood {
+    min-height: 34px;
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  #hood svg,
+  #nightActions svg,
+  #heatActions #nextNight svg {
+    display: none;
+  }
+  #nightTools label span {
+    font-size: 11px;
+  }
+  #slowNight,
+  #visitCount {
+    min-height: 30px;
+    font-size: 11px;
+    bottom: 3%;
+    padding: 5px 10px;
+  }
+  #night[data-phase="award"] #nightActions,
+  #burn[data-phase="award"] #heatActions {
+    max-width: 44%;
+    gap: 4px;
+  }
+  #burn[data-phase="award"] #heatActions button,
+  #night[data-phase="award"] #nightActions button {
+    min-height: 32px;
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  #nightTools,
+  #consoleNight,
+  #nightMeters {
+    gap: 6px;
+  }
+  #night #nightActions {
+    gap: 4px;
+  }
+}
+#nightCompare {
+  display: flex;
+  max-width: 1400px;
+  align-items: center;
+  gap: 14px;
+  margin: auto;
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff3b;
+}
+#nightCompare input {
+  flex: 1;
+  min-width: 55px;
+  accent-color: #ffce76;
+}
+#nightCompare button {
+  font-size: 14px;
+  padding: 7px 12px;
+  min-height: 38px;
+}
+@media (max-height: 540px), (max-width: 500px) {
+  #nightCompare {
+    padding: 4px 0;
+    gap: 7px;
+  }
+  #nightCompare button {
+    padding: 4px 9px;
+    font-size: 12px;
+    min-height: 32px;
+  }
+}
+@media (max-width: 740px) and (min-height: 541px), (max-width: 499px) {
+  #visitCount,
+  #slowNight {
+    top: 66px;
+    bottom: auto;
+  }
+  #night[data-phase="adjust"] #visitCount {
+    display: none;
+  }
+}
+@media (max-width: 499px) and (max-height: 670px) {
+  #slowNight,
+  #visitCount {
+    top: 51px;
+  }
+}
