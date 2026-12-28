@@ -332,7 +332,7 @@ const meadow = (() => {
     wing(false, 0, 0.9 - 0.45 * air);
     c.restore();
   }
-  function forage(plots, visibility, links, glow, history) {
+  function forage(plots, visibility, links, history) {
     // One local forager per patch. On fragmented plots it travels out to the
     // ridge, rather than taking an impossible shortcut through empty space.
     for (const i of [1, 3, 0, 4, 2]) {
@@ -434,24 +434,6 @@ const meadow = (() => {
           );
         }
       }
-      if (glow && visit > 0.75) {
-        const a = sin(time * 4) * 0.12 + 0.8;
-        for (let j = 0; j < 16; j++) {
-          const t = u - (b * (j + 0.15)) / 55;
-          if (t < 0 || t > 1) continue;
-          const px = mix(from.x, to.x, t),
-            py =
-              mix(from.y, to.y, t) -
-              sin(t * PI) * p.r * (0.27 + 0.11 * rand(i)) -
-              size * 0.27;
-          dot(
-            px,
-            py,
-            max(1.2, unit * 0.009) * (1 - j / 22),
-            "rgba(255,233,122," + a + ")"
-          );
-        }
-      }
       halo(
         x + size * 0.06,
         y + size * 0.38,
@@ -540,29 +522,13 @@ const meadow = (() => {
         stage,
         1 + Math.round((links[i - 1] || 0) + (links[i] || 0))
       );
-      if (pollen && i < 4 && links[i] > 0.8) {
-        const a = head(p, 0),
-          b = head(plots[i + 1], 0);
-        c.save();
-        c.beginPath();
-        c.moveTo(a.x, a.y);
-        c.quadraticCurveTo(
-          (a.x + b.x) / 2,
-          (a.y + b.y) / 2 - unit * 0.44,
-          b.x,
-          b.y
-        );
-        c.setLineDash([2, 7]);
-        c.lineDashOffset = -time * 18;
-        c.lineWidth = 2.1;
-        c.strokeStyle = "#fff1a1";
-        c.shadowBlur = 5;
-        c.shadowColor = "#914217";
-        c.stroke();
-        c.restore();
+      // Highlight neighbouring flowers locally without drawing over the sky.
+      if (pollen && (links[i - 1] > 0.8 || links[i] > 0.8)) {
+        const bloom = head(p, 0, coverage[i]);
+        halo(bloom.x, bloom.y, p.r * 0.16, p.r * 0.12, "255,225,92", 0.7);
       }
     }
-    forage(plots, coverage, links, pollen, stage);
+    forage(plots, coverage, links, stage);
     atmosphere(stage);
     c.restore();
   }

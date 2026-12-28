@@ -8,7 +8,6 @@ const natureLab = (() => {
     rewind: "M11 5 2 12l9 7zM22 5l-9 7 9 7z",
     cut: "M5 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M5 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6M8 9l13 10M8 16 21 5",
     tick: "M4 12l5 5L20 6",
-    pollen: "M2 17q4-13 10-5t10-6M2 12l1-2m3-3 2-1m3 0 2 1m3 2h1",
     clock: "M12 3a9 9 0 1 0 .01 0M12 7v5l4 2",
     medal: "M12 2a7 7 0 1 0 .1 0M7 14l-2 8 5-2 2 2 2-2 5 2-2-8M8 9l3 3 5-5",
     split: "M12 2v20M8 6H3v12h5m8 0h5V6h-5M8 10l-2 2 2 2m8-4 2 2-2 2",
@@ -383,7 +382,7 @@ const natureLab = (() => {
         ? L("Trial 1 · Gaps", "التجربة ١ · بقع متفرّقة")
         : L("Trial 2 · Your plan", "التجربة ٢ · خطّتكِ")
     );
-    put("pollen", icon("pollen") + L("Pollen paths", "مسارات اللقاح"));
+    put("pollen", icon("flower") + L("Highlight neighbours", "إبراز البقع المتجاورة"));
     $("pollen").setAttribute("aria-pressed", String(pollen));
     $("splitLine").hidden = split.hidden = $("trialLabels").hidden = !comp;
     put(
@@ -471,12 +470,12 @@ const natureLab = (() => {
           : plan
             ? pollen
               ? L(
-                  "Clear two patches. Gold lines show where bees can make short flights.",
-                  "أزيلي بقعتين. تبيّن الخطوط الذهبية مسارات الرحلات القصيرة."
+                  "Clear two patches. Flowers glow where bees can reach a neighbouring patch.",
+                  "أزيلي بقعتين. تضيء الأزهار حيث يستطيع النحل الوصول إلى بقعة مجاورة."
                 )
               : L(
-                  "Choose two patches to clear. Switch on Pollen paths to see short flights.",
-                  "اختاري بقعتين لإزالتهما. شغّلي مسارات اللقاح لرؤية الرحلات القصيرة."
+                  "Choose two patches to clear. Tap Highlight neighbours to find nearby flowers.",
+                  "اختاري بقعتين لإزالتهما. اضغطي على «إبراز البقع المتجاورة» لرؤية الأزهار القريبة."
                 )
             : L(
                 "Tap or swipe across the scissors to clear flowers in this simulation.",
@@ -541,8 +540,8 @@ const natureLab = (() => {
           put(
             "labText",
             L(
-              "Look for the gold paths. In the first trial the gaps were wider than our short flights. Try again.",
-              "ابحثي عن المسارات الذهبية. في التجربة الأولى كانت الفراغات أوسع من مسافة الرحلات القصيرة. حاولي مجدّداً."
+              "Look for flowers growing close together. In the first trial, the gaps were too wide for short flights. Try again.",
+              "ابحثي عن الأزهار المتقاربة. في التجربة الأولى كانت الفراغات أوسع من مسافة الرحلات القصيرة. حاولي مجدّداً."
             )
           );
         },

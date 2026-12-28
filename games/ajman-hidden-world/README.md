@@ -46,14 +46,14 @@ The third activity on this branch is the first Butterfly Effect experiment. Star
 
 1. **Predict.** Watch bees visit the flowers and predict how often they will visit after two patches are cleared. Every prediction can be tested.
 2. **Run the first trial.** Tap the two marked patches or swipe across them. Choose Run time. Drag the timeline, use Next or select a time label to examine the meadow from day one through the following season. The seedlings are the small green plants in front of each clump.
-3. **Redesign.** Rewind and choose two patches to clear. Tap a cleared patch to undo. The gold paths show short flights in the model. Leave three patches in a continuous chain to complete the challenge. You can try again after any other outcome.
+3. **Redesign.** Rewind and choose two patches to clear. Tap a cleared patch to undo. Choose Highlight neighbours to see which flower patches are within a short flight of each other. Leave three patches in a continuous chain to complete the challenge. You can try again after any other outcome.
 4. **Compare.** Drag the divider to inspect each layout and identify the plan with more opportunities to transfer pollen. Earn the Pollinator Protector badge. Save field card downloads a PNG. A full run also includes the three wildlife photos.
 
 The same controls support English and Arabic. On a keyboard use Tab and Enter to select patches and arrows on a focused slider. P pauses motion. With reduced motion enabled, Next advances without autoplay. Opening Help or leaving the browser tab pauses the simulation.
 
 ### Classroom model
 
-All plots represent equal areas. The model holds the cleared area constant and varies the arrangement of the three remaining plots. A surviving patch produces one illustrative seedling. Each adjacent pair contributes an extra seedling to each of its two plots. Zero, one and two adjacent pairs produce three, five and seven seedlings respectively. The gold lines show which patches count as neighbours. The animation illustrates potential pollen transfer. It does not count individual visits to predict real seed set.
+All plots represent equal areas. The model holds the cleared area constant and varies the arrangement of the three remaining plots. A surviving patch produces one illustrative seedling. Each adjacent pair contributes an extra seedling to each of its two plots. Zero, one and two adjacent pairs produce three, five and seven seedlings respectively. A soft glow marks flowers with a neighbouring patch. The animation illustrates potential pollen transfer. It does not count individual visits to predict real seed set.
 
 This is a teaching model. Bees can cross gaps. Species, flowering time, weather, nesting sites, water and soil affect real outcomes. Ask students what other conditions they would measure before applying their finding in the field. Keep real vegetation undisturbed.
 

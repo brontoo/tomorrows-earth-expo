@@ -238,7 +238,7 @@ function showJourney(active, plan = 0) {
       );
     if (scene === 1) wildlifeShot(u);
     if (scene === 2) insects(u);
-    if (scene === 3) meadow.render(c, W, H, t, { dolly: u, pollen: true });
+    if (scene === 3) meadow.render(c, W, H, t, { dolly: u });
     // A brief dip in light separates shots without moving the controls.
     if (!paused && !motionPref.matches) {
       const fade = clamp(
