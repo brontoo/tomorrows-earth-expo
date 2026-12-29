@@ -614,6 +614,14 @@ function BookJourney({
                 {chapter.id === "umm-al-quwain" && (
                   <PearlMission stars={pearlStars} />
                 )}
+                {chapter.id === "ras-al-khaimah" && (
+                  <a
+                    className="book-forest-entry"
+                    href="/games/ras-al-khaimah-before-the-flood/index.html?from=book"
+                  >
+                    Play Before the Flood
+                  </a>
+                )}
                 {chapter.id === "ajman" && (
                   <a
                     className="book-forest-entry"

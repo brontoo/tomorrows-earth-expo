@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UAE Eco Missions — Abu Dhabi, Dubai, Sharjah, Ajman &amp; Umm Al Quwain</title>
+  <title>UAE Eco Missions — Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain &amp; Ras Al Khaimah</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -68,7 +68,7 @@
     }
     .mission-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 22px;
     }
     .mission-card {
@@ -170,6 +170,10 @@
       background-image: linear-gradient(180deg, transparent 53%, rgba(6, 28, 39, .78)), url('../umm-al-quwain-pearl/art/first-light.webp');
       background-position: 70% center;
     }
+    .mission-thumb.rak {
+      background-image: linear-gradient(180deg, transparent 53%, rgba(6, 28, 39, .78)), url('../ras-al-khaimah-before-the-flood/art/lookout.webp');
+      background-position: 72% 23%;
+    }
     @media (min-width: 1201px) and (max-width: 1430px) {
       .mission-grid { gap: 14px; }
       .mission-body { padding: 16px; }
@@ -178,11 +182,6 @@
     @media (min-width: 901px) and (max-width: 1200px) {
       .mission-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
       .mission-card { grid-column: span 2; }
-      .mission-card:nth-child(n+4) { grid-column: span 3; }
-    }
-    @media (min-width: 641px) and (max-width: 900px) {
-      .mission-card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 45% 1fr; }
-      .mission-card:last-child .mission-thumb { height: 100%; }
     }
     @media (max-width: 900px) {
       .mission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -255,6 +254,17 @@
           <h2>The Pearl Diver’s Secret</h2>
           <p>Follow a pearl diver’s journal with Noora. Explore an oyster bed, test the water and bring a reef back to life.</p>
           <a class="launch-btn" href="../umm-al-quwain-pearl/index.html?from=hub">Play The Pearl Diver’s Secret →</a>
+        </div>
+      </article>
+
+      <article class="mission-card">
+        <div class="mission-thumb rak">
+          <span class="emirate-tag">Ras Al Khaimah · Flash floods</span>
+        </div>
+        <div class="mission-body">
+          <h2>Before the Flood</h2>
+          <p>Fly Noora’s rescue drone over the Hajar Mountains. Trace runoff through the wadi and warn the campers before the flood arrives.</p>
+          <a class="launch-btn gold" href="../ras-al-khaimah-before-the-flood/index.html?from=hub">Play Before the Flood →</a>
         </div>
       </article>
     </section>

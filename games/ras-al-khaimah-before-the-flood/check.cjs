@@ -1,25 +1,45 @@
 const { chromium } = require("playwright"),
   fs = require("node:fs"),
   assert = require("node:assert/strict");
+const url = process.env.GAME_URL,
+  flat = !process.env.WEBGL;
 (async () => {
   const b = await chromium.launch({
+    args: [flat ? "--disable-webgl" : "--enable-unsafe-swiftshader"],
     executablePath:
       process.env.CHROMIUM ||
       (fs.existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
   });
   try {
     const p = await b.newPage({
-      offline: true,
+      offline: !url,
       hasTouch: true,
       viewport: { width: 1440, height: 810 },
       reducedMotion: "reduce",
     });
     const errors = [];
     p.on("pageerror", e => errors.push(e.message.slice(0, 160)));
-    p.on("requestfailed", r => errors.push(r.url().slice(0, 90)));
-    await p.setContent(
-      fs.readFileSync(process.argv[2] || "Before-the-Flood.html", "utf8")
-    );
+    p.on("requestfailed", r => {
+      const reason = r.failure()?.errorText;
+      // Chromium cancels earlier range reads when seeking, pausing preloading or leaving the page.
+      if (
+        r.resourceType() === "media" &&
+        r.url().endsWith("/wadi.mp4") &&
+        reason === "net::ERR_ABORTED" &&
+        r.headers().range
+      )
+        return;
+      errors.push(reason + " " + r.url().slice(0, 90));
+    });
+    p.on("response", r => {
+      if (r.status() >= 400)
+        errors.push(r.status() + " " + r.url().slice(0, 90));
+    });
+    if (url) await p.goto(url + "?from=book");
+    else
+      await p.setContent(
+        fs.readFileSync(process.argv[2] || "Before-the-Flood.html", "utf8")
+      );
     await p.evaluate(() => document.fonts.ready);
     const tap = async (...ids) => {
       for (const id of ids) await p.tap("#" + id);
@@ -37,6 +57,11 @@ const { chromium } = require("playwright"),
       );
     };
     await check("menu");
+    await p.evaluate(() => {
+      film.addEventListener("error", () =>
+        console.error("Video decode error", film.error?.message)
+      );
+    });
     await tap("kit", "tab1", "tab2", "tab3", "lang");
     assert.match(await p.innerText("#itemName"), /إنذار/);
     await tap("home", "lang", "sound", "quick");
@@ -49,22 +74,116 @@ const { chromium } = require("playwright"),
     assert(Math.abs((await p.evaluate(() => film.currentTime)) - 13) < 0.3);
     await tap("speed", "sound", "lang", "skip", "again");
     assert(!(await p.evaluate(() => film.muted)));
-    await check("point0");
-    for (const [width, height] of [
-      [320, 568],
-      [390, 844],
-      [844, 390],
-      [1024, 768],
-      [1366, 768],
-      [1920, 1080],
-    ]) {
+    await check("guided");
+    await p.waitForSelector("#loading", { state: "hidden" });
+    assert.equal(
+      await p.getAttribute("#flycam", "data-mode"),
+      flat ? "map" : "3d"
+    );
+    await tap("manual", "up");
+    await p.waitForFunction(
+      () => parseInt(document.querySelector("#height").textContent) >= 36
+    );
+    await tap("down");
+    const before = await p.innerText("#targetDist");
+    await p.keyboard.down("ArrowUp");
+    await p.waitForTimeout(flat ? 500 : 1300);
+    await p.keyboard.up("ArrowUp");
+    await p.waitForFunction(
+      v => document.querySelector("#targetDist").textContent !== v,
+      before
+    );
+    await tap("help", "resume");
+    const joystick = await p.locator("#stick").boundingBox();
+    await p.mouse.move(
+      joystick.x + joystick.width / 2,
+      joystick.y + joystick.height / 2
+    );
+    await p.mouse.down();
+    await p.mouse.move(
+      joystick.x + joystick.width,
+      joystick.y + joystick.height / 2
+    );
+    assert(
+      (await p.locator("#stick i").getAttribute("style")).includes("translate")
+    );
+    await p.mouse.up();
+    await tap("home");
+    if (url)
+      assert.match(
+        await p.getAttribute("#exit", "href"),
+        /eco-journey.*ras-al-khaimah/
+      );
+    else assert(!(await p.isVisible("#exit")));
+    const snap = async id => {
+      if (process.env.SHOTS)
+        await p.screenshot({
+          path:
+            process.env.SHOTS +
+            "/" +
+            p.viewportSize().width +
+            "-" +
+            id +
+            ".jpg",
+          quality: 90,
+        });
+    };
+    const scan = async () => {
+      await p.waitForFunction(() =>
+        /Scan|افحصي/.test(document.getElementById("operate").textContent)
+      );
+      await check("operate");
+      await tap("operate");
+      await p.waitForSelector("#labTitle");
+    };
+    for (const [width, height] of process.env.SHORT
+      ? [
+          [390, 844],
+          [1280, 720],
+        ]
+      : [
+          [320, 568],
+          [390, 844],
+          [844, 390],
+          [1024, 768],
+          [1366, 768],
+          [1920, 1080],
+        ]) {
       await p.setViewportSize({ width, height });
-      await tap("home", "start", "point2");
-      assert(await p.isVisible("#instruction .hint"));
-      await tap("point0", "lang");
-      assert(await p.isDisabled("#point0"));
-      await tap("point1", "point2", "delay");
-      assert(await p.isVisible("#instruction .hint"));
+      if (!(await p.isVisible("#menu"))) await tap("home");
+      await tap("start");
+      await snap("brief");
+      await tap("guided");
+      await snap("flying");
+      await scan();
+      await tap("mm20");
+      assert(await p.innerText("#advice"));
+      await tap("mm40", "lang");
+      assert(await p.innerText("#advice"));
+      await snap("gauge");
+      await tap("mm30", "nextSite");
+      await scan();
+      await tap("stream1", "lang");
+      assert(await p.isDisabled("#stream1"));
+      await tap("stream2", "stream0");
+      await snap("flow");
+      if (width === 390) {
+        await p.keyboard.press("Escape");
+        await scan();
+        await check("nextSite");
+      }
+      await tap("nextSite");
+      await scan();
+      await tap("zoom");
+      await p.locator("#feed").tap({ position: { x: 10, y: 10 } });
+      assert(await p.innerText("#advice"));
+      await tap("tents", "lang", "delay");
+      assert(await p.innerText("#advice"));
+      await snap("warning");
+      if (width === 390) {
+        await p.keyboard.press("Escape");
+        await scan();
+      }
       await check("alertCamp");
       await tap("alertCamp");
       await ready();
@@ -81,10 +200,20 @@ const { chromium } = require("playwright"),
     await ready();
     await p.keyboard.press("Escape");
     await check("menu");
-    assert(await p.evaluate(() => film.paused));
-    assert.deepEqual(errors, []);
+    assert(await p.evaluate(() => film.paused && !film.error));
+    if (url) {
+      await p.goto(new URL("/games/uae-eco-missions/index.html", url).href);
+      await p.locator('a[href*="ras-al-khaimah"]').click();
+      await check("start");
+      await tap("exit");
+      await p.waitForURL("**/games/uae-eco-missions/index.html");
+    }
+    assert.deepEqual(
+      errors.filter(x => !x.startsWith("https://fonts.")),
+      []
+    );
     console.log(
-      "PASS offline, equipment, warning, replay, language, video and sound controls"
+      "PASS flight, equipment, warning, replay, language, video and sound controls"
     );
   } finally {
     await b.close();

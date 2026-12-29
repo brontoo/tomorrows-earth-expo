@@ -388,6 +388,14 @@ export default function FrameTravelBook() {
                 {active.id === "umm-al-quwain" && (
                   <PearlMission stars={pearlStars} />
                 )}
+                {active.id === "ras-al-khaimah" && (
+                  <a
+                    className="book-forest-entry"
+                    href="/games/ras-al-khaimah-before-the-flood/index.html?from=book"
+                  >
+                    Play Before the Flood
+                  </a>
+                )}
                 {active.id === "ajman" && (
                   <a
                     className="book-forest-entry"

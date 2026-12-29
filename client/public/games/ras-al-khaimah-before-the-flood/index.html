@@ -1,0 +1,2027 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#081724" />
+    <link rel="icon" href="data:," />
+    <title>Before the Flood · Ras Al Khaimah</title>
+    <style>
+      @font-face {
+        font-family: DM;
+        src: url(../sharjah-waste-warriors/1.ttf);
+      }
+      @font-face {
+        font-family: DM;
+        src: url(../sharjah-waste-warriors/4.ttf);
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: Peak;
+        src: url(../umm-al-quwain-pearl/fraunces.ttf);
+      }
+      @font-face {
+        font-family: Arabic;
+        src: url(../sharjah-waste-warriors/6.ttf);
+      }
+      @font-face {
+        font-family: Arabic;
+        src: url(../sharjah-waste-warriors/8.ttf);
+        font-weight: 700;
+      }
+      :root {
+        --sun: #ffbf6d;
+        --ink: #081724;
+        --paper: #fff7e9;
+        --mint: #a1eed6;
+        --edge: clamp(16px, 4vw, 92px);
+        --line: #e6f2fb45;
+        color: var(--paper);
+        background: var(--ink);
+        font:
+          16px/1.5 DM,
+          Arabic,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      p,
+      h1,
+      h2,
+      figure {
+        margin: 0;
+      }
+      body {
+        min-width: 300px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button {
+        background: #071623c4;
+        border: 1px solid var(--line);
+        padding: 10px 19px;
+        border-radius: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: 700;
+        min-height: 46px;
+        transition:
+          background 0.18s,
+          transform 0.18s,
+          border-color 0.18s;
+        line-height: 1.45;
+      }
+      button:hover {
+        border-color: var(--sun);
+        background: #24374a;
+      }
+      button:active {
+        transform: scale(0.966);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 4px;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      svg {
+        flex-shrink: 0;
+        width: 21px;
+        height: 21px;
+        vertical-align: middle;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      svg.logo {
+        color: var(--sun);
+        width: 54px;
+        height: 54px;
+        stroke-width: 1.4;
+      }
+      h1,
+      h2 {
+        font:
+          normal clamp(32px, min(4vw, 6vh), 80px) / 1.04 Peak,
+          Arabic,
+          serif;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      h1:lang(ar),
+      h2:lang(ar) {
+        font-family: Arabic;
+        font-weight: 700;
+        line-height: 1.46;
+        letter-spacing: 0;
+      }
+      .gold {
+        background: linear-gradient(104deg, #ffd696, #ffaf55);
+        color: #0a1923;
+        border-color: #ffc276;
+        box-shadow: 0 6px 32px #0a0d183b;
+      }
+      .gold:hover {
+        background: #ffdc9c;
+      }
+      .arrow:lang(ar) {
+        transform: rotate(180deg);
+      }
+      .icon {
+        width: 46px;
+        height: 46px;
+        padding: 0;
+      }
+      label,
+      small,
+      .code {
+        font-size: clamp(11px, 1vw, 18px);
+        text-transform: uppercase;
+        font-weight: bold;
+        letter-spacing: 0.16em;
+        color: var(--sun);
+      }
+      :lang(ar):is(label, small, .code, .tag, .brand b) {
+        letter-spacing: 0;
+      }
+      header {
+        position: absolute;
+        inset: 0 0 auto;
+        display: flex;
+        align-items: center;
+        padding: clamp(14px, 3.6vh, 52px) var(--edge);
+        gap: 12px;
+        z-index: 3;
+        background: linear-gradient(#06142375, transparent);
+        pointer-events: none;
+      }
+      header > * {
+        pointer-events: auto;
+      }
+      header .brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-inline-end: auto;
+      }
+      .brand b {
+        display: block;
+        font-size: clamp(14px, 1.24vw, 24px);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+      .brand small {
+        display: block;
+        line-height: 1.35;
+        font-size: clamp(10px, 0.86vw, 16px);
+      }
+      #lang {
+        font-size: 15px;
+        min-width: 64px;
+        padding: 5px 14px;
+      }
+      main {
+        position: relative;
+        isolation: isolate;
+        min-height: 100vh;
+        min-height: 100svh;
+        overflow: hidden;
+      }
+      #menu {
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        padding: 115px 6.6vw 85px;
+        position: relative;
+        direction: ltr;
+      }
+      #hero,
+      .back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+        object-fit: cover;
+        z-index: -2;
+      }
+      #hero {
+        object-position: 72% 15%;
+      }
+      #menu:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(90deg, #051321b8, #0613217f 31%, transparent 58%),
+          linear-gradient(0deg, #051321bd, transparent 24%);
+      }
+      #intro {
+        width: 41%;
+        text-shadow: 0 2px 18px #06142155;
+      }
+      #intro small {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 2vh;
+      }
+      #intro small:before {
+        content: "";
+        width: 32px;
+        height: 2px;
+        background: var(--sun);
+      }
+      h1 {
+        font-size: clamp(62px, min(7.55vw, 13.8vh), 176px);
+        line-height: 0.94;
+        letter-spacing: -0.049em;
+      }
+      h1 span {
+        display: block;
+        color: var(--sun);
+      }
+      h1:lang(ar) {
+        font-size: clamp(54px, min(6vw, 11vh), 140px);
+        line-height: 1.27;
+      }
+      #intro p {
+        font-size: clamp(17px, 1.42vw, 33px);
+        line-height: 1.52;
+        max-width: 25em;
+        margin: 3vh 0 4vh;
+        color: #f4f5f4;
+        text-wrap: pretty;
+      }
+      #intro p:lang(ar) {
+        line-height: 1.75;
+      }
+      .actions {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .actions button {
+        font-size: clamp(15px, 1.13vw, 24px);
+        padding: 15px clamp(17px, 1.55vw, 34px);
+      }
+      #quick {
+        border-color: #cde0f44d;
+      }
+      #basebar {
+        position: absolute;
+        bottom: clamp(15px, 3.5vh, 50px);
+        inset-inline: var(--edge);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      #kit {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-size: clamp(14px, 1.05vw, 22px);
+      }
+      #kit:hover {
+        color: var(--sun);
+      }
+      #kit svg {
+        color: var(--sun);
+      }
+      #basebar small {
+        font-size: clamp(10px, 0.8vw, 16px);
+        color: #ebedeecf;
+        letter-spacing: 0.11em;
+      }
+      #basebar small:lang(ar) {
+        letter-spacing: 0;
+      }
+      #cinema {
+        height: 100svh;
+        min-height: 490px;
+        display: grid;
+        position: relative;
+        align-content: center;
+        justify-items: center;
+      }
+      #cinema:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          #0615228a,
+          transparent 18%,
+          transparent 60%,
+          #061421e0 92%,
+          var(--ink)
+        );
+      }
+      @keyframes pulse {
+        0% {
+          opacity: 0.85;
+          transform: scale(1);
+        }
+        70%,
+        100% {
+          opacity: 0;
+          transform: scale(1.56);
+        }
+      }
+      #cinema {
+        background: #05121e;
+        grid-template-rows: 1fr;
+        position: relative;
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: contain;
+        display: block;
+      }
+      #cinema:before {
+        background: linear-gradient(
+          #06132168,
+          transparent 18%,
+          transparent 74%,
+          #061421d1
+        );
+        z-index: 1;
+      }
+      #player {
+        position: absolute;
+        inset: auto var(--edge) 2.8vh;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 14px;
+      }
+      #seek {
+        min-width: 0;
+        flex: 1;
+        accent-color: #ffba60;
+        height: 34px;
+      }
+      #timer {
+        font-variant-numeric: tabular-nums;
+        min-width: 36px;
+      }
+      #caption {
+        position: absolute;
+        bottom: calc(4vh + 56px);
+        max-width: 92vw;
+        z-index: 2;
+        padding: 9px 17px;
+        border-radius: 10px;
+        font-size: clamp(15px, 1.33vw, 25px);
+        background: #071623c9;
+        line-height: 1.5;
+        text-align: center;
+        text-wrap: balance;
+      }
+      #caption:empty {
+        display: none;
+      }
+      #case {
+        display: grid;
+        gap: 18px;
+        min-height: 100svh;
+        justify-items: center;
+        align-content: center;
+        padding: 110px var(--edge) 28px;
+        background: radial-gradient(
+          ellipse at center,
+          #23394b,
+          transparent 77%
+        );
+      }
+      #case figure {
+        position: relative;
+        width: min(95vw, 117vh, 1630px);
+      }
+      #case img {
+        width: 100%;
+        display: block;
+        border-radius: 14px;
+      }
+      #case section {
+        text-align: center;
+        width: min(100%, 950px);
+      }
+      #case h2 {
+        font-size: clamp(25px, 2.1vw, 46px);
+        margin-bottom: 8px;
+      }
+      #case p {
+        margin-bottom: 16px;
+        font-size: clamp(15px, 1.18vw, 23px);
+        text-wrap: balance;
+      }
+      #case .actions {
+        justify-content: center;
+        gap: 7px;
+      }
+      #case .actions button {
+        font-size: 15px;
+        padding: 8px 16px;
+        min-height: 44px;
+      }
+      #case button[aria-pressed="true"] {
+        background: var(--sun);
+        color: var(--ink);
+      }
+      #end {
+        display: grid;
+        min-height: 100svh;
+        justify-items: center;
+        align-content: center;
+        padding: 115px 20px 55px;
+        background: linear-gradient(#05132280, #051322e6);
+      }
+      #end .panel {
+        width: min(650px, 100%);
+        background: #0a1b29ed;
+        box-shadow: 0 12px 55px #0004;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: clamp(22px, 4vw, 48px);
+        text-align: center;
+      }
+      #end h2 {
+        margin: 13px 0 20px;
+      }
+      #end p {
+        margin: 0 auto 22px;
+        max-width: 32em;
+        font-size: clamp(16px, 1.25vw, 23px);
+        text-wrap: balance;
+      }
+      #end .actions {
+        justify-content: center;
+      }
+      #end small {
+        color: var(--mint);
+      }
+      #end small svg {
+        margin-inline-end: 8px;
+      }
+      @media (min-aspect-ratio: 2/1) {
+        #hero {
+          object-fit: contain;
+          object-position: right center;
+        }
+        #menu:before {
+          background: linear-gradient(
+            90deg,
+            var(--ink) calc(100% - 176vh),
+            transparent 66%
+          );
+        }
+      }
+      @media (max-aspect-ratio: 1.46/1) {
+        #intro {
+          width: 48%;
+        }
+        #intro p {
+          max-width: 22em;
+        }
+        #menu:before {
+          background:
+            linear-gradient(90deg, #051321e0, transparent 70%),
+            linear-gradient(0deg, #051321e6, transparent 32%);
+        }
+      }
+      @media (max-aspect-ratio: 1.13/1) {
+        #menu {
+          align-items: end;
+          padding: 46svh 6vw 86px;
+        }
+        #hero {
+          height: 63%;
+          object-position: 86% 10%;
+        }
+        #menu:before {
+          background: linear-gradient(
+            transparent 29%,
+            #081724ac 48%,
+            var(--ink) 63%
+          );
+        }
+        #intro {
+          width: 100%;
+          max-width: 690px;
+        }
+        #intro p {
+          max-width: 34em;
+          margin: 1.7vh 0 2.5vh;
+        }
+        h1,
+        h1:lang(ar) {
+          font-size: clamp(39px, 8.65vw, 77px);
+        }
+        h1 span {
+          display: inline;
+        }
+        #intro small {
+          margin-bottom: 12px;
+        }
+        #cinema {
+          min-height: 100svh;
+          height: auto;
+        }
+        #cinema {
+          grid-template-rows: auto;
+          align-content: center;
+          padding: 92px 0 152px;
+        }
+        #caption {
+          position: static;
+          margin: 22px 16px 0;
+        }
+        #cinema:before {
+          background: none;
+        }
+        #case {
+          padding-top: 100px;
+        }
+      }
+      @media (max-width: 760px), (max-height: 600px) {
+        header {
+          gap: 7px;
+          padding: 12px 16px;
+        }
+        header .brand {
+          gap: 8px;
+        }
+        .brand b {
+          font-size: 13px;
+        }
+        .brand small {
+          font-size: 10px;
+        }
+        svg.logo {
+          width: 38px;
+          height: 38px;
+        }
+        #lang,
+        .icon {
+          min-width: 41px;
+          height: 41px;
+          min-height: 41px;
+          width: 41px;
+          padding: 3px;
+          font-size: 14px;
+        }
+        #menu {
+          padding-inline: 5vw;
+        }
+        #intro p {
+          font-size: 16px;
+        }
+        .actions {
+          gap: 8px;
+        }
+        .actions button {
+          font-size: 14px;
+          min-height: 45px;
+          padding: 11px 15px;
+          gap: 6px;
+        }
+        #basebar small {
+          font-size: 9px;
+          max-width: 48%;
+          text-align: end;
+        }
+        #player {
+          gap: 7px;
+          font-size: 13px;
+        }
+        #skip {
+          padding: 7px 13px;
+          min-height: 41px;
+        }
+        #home {
+          flex-shrink: 0;
+        }
+        #case {
+          padding-top: 74px;
+        }
+        #case .actions button {
+          font-size: 14px;
+          padding: 8px 12px;
+        }
+      }
+      @media (max-width: 480px) {
+        .brand small {
+          font-size: 9px;
+        }
+        header .brand b {
+          font-size: 11px;
+        }
+        header:lang(ar) .brand b {
+          font-size: 12px;
+        }
+        header {
+          padding-inline: 12px;
+        }
+        #menu {
+          padding-top: 44svh;
+        }
+        #intro p {
+          font-size: clamp(15px, 4.2vw, 18px);
+        }
+        #hero {
+          height: 59%;
+          object-position: 85% 0;
+        }
+        #menu:before {
+          background: linear-gradient(
+            transparent 28%,
+            #081724b3 43%,
+            var(--ink) 59%
+          );
+        }
+        #menu .actions button {
+          padding: 11px 14px;
+        }
+        #case section {
+          min-height: 230px;
+        }
+      }
+      @media (min-aspect-ratio: 1.13/1) and (max-height: 610px) {
+        #menu {
+          padding-block: 70px 55px;
+        }
+        #intro {
+          width: 52%;
+        }
+        #intro small {
+          font-size: 10px;
+          margin-bottom: 6px;
+        }
+        h1,
+        h1:lang(ar) {
+          font-size: min(7.3vw, 13vh);
+        }
+        #intro p {
+          font-size: clamp(14px, 1.9vw, 17px);
+          margin: 10px 0 14px;
+        }
+        #basebar {
+          bottom: 4px;
+        }
+        #cinema {
+          min-height: 100svh;
+          padding-top: 0;
+          align-content: center;
+        }
+        #player {
+          bottom: 7px;
+        }
+        #caption {
+          bottom: 55px;
+          padding: 5px 9px;
+          font-size: 14px;
+        }
+        #case {
+          display: flex;
+          gap: 22px;
+          align-items: center;
+        }
+        #case figure {
+          width: 56%;
+        }
+        #case section {
+          width: 44%;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      /* In portrait, keep the valley landmarks inside the viewing window. */
+      #speed {
+        min-width: 50px;
+        font-size: 14px;
+        padding: 6px;
+        direction: ltr;
+      }
+      #speed[aria-pressed="true"] {
+        color: var(--ink);
+        background: var(--sun);
+      }
+      #timer {
+        direction: ltr;
+      }
+      header {
+        background: linear-gradient(180deg, rgba(4, 12, 22, 0.75), transparent);
+      }
+      header .brand {
+        text-shadow: 0 1px 5px #000;
+      }
+      #menu:lang(ar) #intro {
+        max-width: 39%;
+      }
+      @media (min-aspect-ratio: 113/100) and (max-aspect-ratio: 153/100) {
+        #menu:lang(ar) #intro {
+          max-width: 36%;
+        }
+        #intro:lang(ar) .actions button {
+          font-size: 14px;
+          padding: 12px 14px;
+        }
+        #intro:lang(ar) p {
+          font-size: 16px;
+        }
+        #intro:lang(ar) h1 {
+          font-size: min(5.9vw, 10vh);
+        }
+      }
+      @media (min-aspect-ratio: 153/100) {
+      }
+      @media (max-aspect-ratio: 113/100) {
+        #menu:lang(ar) #intro {
+          max-width: 100%;
+        }
+        #menu {
+          align-items: center;
+          padding-top: 52svh;
+        }
+        #hero {
+          top: 65px;
+          height: 55svh;
+          object-position: 86% 0;
+        }
+        #menu:before {
+          background: linear-gradient(
+            to bottom,
+            transparent 34svh,
+            #081724b0 49svh,
+            var(--ink) 60svh
+          );
+        }
+        #menu .actions {
+          flex-wrap: nowrap;
+        }
+        #menu .actions button {
+          font-size: clamp(12px, 3.5vw, 17px);
+          padding-inline: clamp(8px, 3vw, 23px);
+          gap: 6px;
+        }
+        #menu .actions svg {
+          width: 16px;
+          height: 16px;
+        }
+        #cinema {
+          padding: 84px 0 112px;
+          grid-template-columns: 100%;
+        }
+        video {
+          height: clamp(254px, 50svh, 73vw);
+          object-fit: cover;
+        }
+        #player {
+          inset: auto 5vw 3svh;
+          display: grid;
+          grid-template-columns: 44px 1fr auto auto;
+          gap: 12px;
+        }
+        #seek {
+          grid-row: 1;
+          grid-column: 1/-1;
+          width: 100%;
+          margin: 0;
+        }
+        #timer {
+          font-size: 16px;
+        }
+        #speed {
+          min-height: 41px;
+        }
+        #caption {
+          align-self: start;
+          font-size: 16px;
+          min-height: 70px;
+        }
+        #case figure {
+          width: 100%;
+        }
+        #case {
+          padding: 80px 8px 28px;
+        }
+        #case section {
+          padding: 0 12px;
+        }
+      }
+      @media (max-aspect-ratio: 113/100) and (min-width: 761px) {
+        #hero {
+          top: 9svh;
+          height: 56svh;
+        }
+        #menu:before {
+          background: linear-gradient(
+            transparent 35svh,
+            #081724b0 48svh,
+            var(--ink) 65svh
+          );
+        }
+        #menu {
+          padding-top: 50svh;
+        }
+      }
+      @media (max-width: 410px) {
+        #menu .actions button {
+          font-size: 3.53vw;
+        }
+        #intro p {
+          margin: 1.4vh 0 2.2vh;
+          line-height: 1.45;
+        }
+        #basebar {
+          bottom: 14px;
+        }
+        #menu {
+          padding-bottom: 70px;
+        }
+        #hero {
+          height: 51svh;
+          object-position: 84% 0;
+        }
+      }
+      @media (max-height: 480px) and (orientation: landscape) {
+        header {
+          padding: 7px 14px;
+        }
+        #menu .actions button {
+          font-size: 13px;
+          padding: 7px 12px;
+          min-height: 40px;
+        }
+        #menu {
+          padding-block: 58px 50px;
+        }
+        #intro p {
+          margin-block: 8px 11px;
+        }
+        #intro:lang(ar) p {
+          line-height: 1.55;
+        }
+        #menu:lang(ar) #intro {
+          max-width: 45%;
+        }
+        #menu:lang(ar) h1 {
+          font-size: 11vh;
+          line-height: 1.1;
+        }
+        #menu:lang(ar) .actions button {
+          padding: 7px 12px;
+          font-size: 13px;
+        }
+      }
+    </style>
+    <style>#extras {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+#exit {
+  color: var(--paper);
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+#overview {
+  position: relative;
+  height: 100svh;
+  min-height: 310px;
+  isolation: isolate;
+}
+#overview:focus,
+#labTitle:focus {
+  outline: none;
+}
+#cockpit,
+#flycam,
+#shade,
+#sweep,
+#lab,
+#loading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#flycam {
+  touch-action: none;
+  cursor: crosshair;
+}
+#shade {
+  pointer-events: none;
+  background: linear-gradient(
+    #07182885,
+    transparent 32%,
+    transparent 64%,
+    #061522b0
+  );
+}
+#console {
+  position: absolute;
+  top: clamp(84px, 13vh, 158px);
+  left: var(--edge);
+  padding: 15px 22px;
+  max-width: min(32%, 400px);
+  background: #061523df;
+  border: 1px solid #d7e4eb40;
+  box-shadow: 0 4px 24px #20181218;
+  border-radius: 18px;
+  pointer-events: none;
+}
+#console h2 {
+  font-size: clamp(23px, 2.1vw, 38px);
+  margin: 5px 0;
+}
+#console small {
+  font-size: 12px;
+}
+#hint {
+  font-size: clamp(14px, 1.08vw, 20px);
+  color: #edf1f3;
+}
+#beacon {
+  position: absolute;
+  translate: -50% -100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #132333;
+  font-weight: bold;
+}
+#targetDist {
+  font-size: 14px;
+  background: #ffcf82;
+  box-shadow: 0 1px 5px #0006;
+  border-radius: 15px;
+  padding: 3px 11px;
+}
+#locate {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #ffd282;
+  background: #142333bf;
+  box-shadow:
+    0 2px 15px #0007,
+    inset 0 0 0 2px #132333,
+    0 0 0 6px #ffa83842;
+  display: grid;
+  place-items: center;
+}
+#locate:before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  display: block;
+  background: var(--sun);
+  transform: rotate(45deg);
+}
+.off #locate:before {
+  clip-path: polygon(5% 0, 100% 50%, 5% 100%, 22% 50%);
+  transform: none;
+  width: 19px;
+  height: 19px;
+}
+#instruments {
+  position: absolute;
+  left: var(--edge);
+  bottom: 5vh;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+#stick {
+  position: relative;
+  border-radius: 50%;
+  width: clamp(100px, 15.5vh, 175px);
+  aspect-ratio: 1;
+  touch-action: none;
+  background:
+    radial-gradient(transparent 34%, #ffffff59 35%, transparent 36%), #0d1f2ec4;
+  box-shadow: 0 0 0 5px #fff2;
+  border-color: #e4e9eb94;
+}
+#stick:before,
+#stick:after {
+  content: "";
+  width: 81%;
+  height: 1px;
+  position: absolute;
+  background: #ffc885ad;
+}
+#stick:after {
+  transform: rotate(90deg);
+}
+#stick i {
+  width: 36%;
+  aspect-ratio: 1;
+  position: absolute;
+  z-index: 1;
+  border-radius: 100%;
+  background: radial-gradient(circle at 42% 14%, #495c68, #162736 70%);
+  box-shadow:
+    inset 0 0 0 3px #ffd897,
+    0 6px 8px #0004;
+}
+#lift {
+  display: grid;
+  place-items: center;
+  background: #061422c7;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+}
+#lift button {
+  min-height: 41px;
+  width: 46px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 23px;
+}
+#lift button:disabled {
+  opacity: 0.45;
+}
+#lift b {
+  font-size: 14px;
+  padding: 2px 7px;
+  color: var(--sun);
+}
+#commands {
+  position: absolute;
+  right: var(--edge);
+  bottom: 5vh;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#operate {
+  min-width: clamp(125px, 13vw, 260px);
+  font-size: clamp(16px, 1.34vw, 25px);
+  min-height: 55px;
+}
+#operate:before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--sun);
+  background: #071724;
+}
+#sweep {
+  pointer-events: none;
+  background: linear-gradient(
+    transparent 32%,
+    #8efee53b 49.3%,
+    #acfff3a3 49.5%,
+    transparent 50%
+  );
+  background-size: 100% 201%;
+  animation: pass 1.38s ease-in-out both;
+}
+@keyframes pass {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+#lab,
+#loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #04132192;
+  backdrop-filter: blur(9px);
+  padding: clamp(78px, 11vh, 136px) 4vw 4vh;
+  overflow: auto;
+}
+#loading {
+  background: var(--ink);
+}
+.dim #commands,
+.dim #console,
+.dim #instruments,
+.dim #beacon {
+  display: none;
+}
+#deck {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  width: min(1200px, 90vw);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(123deg, #193747, #081827);
+  box-shadow: 0 24px 68px #0005;
+  overflow: hidden;
+  margin: auto;
+}
+#feed {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(340px, 52svh, 610px);
+  background: #0d2133;
+  isolation: isolate;
+}
+#feed img {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  inset: 0;
+  z-index: -2;
+}
+#feed.brief img {
+  object-position: 89% 0;
+}
+#sheet {
+  padding: clamp(22px, 3.1vw, 58px);
+  align-self: center;
+}
+#labTitle {
+  font-size: clamp(30px, 3.2vw, 59px);
+  margin: 12px 0 16px;
+}
+#sheet p {
+  font-size: clamp(16px, 1.18vw, 24px);
+  text-wrap: pretty;
+}
+#sheet .pilotTip {
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  font-size: clamp(14px, 1.04vw, 19px);
+  color: #c6dbeb;
+}
+#answers {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+#answers button {
+  font-size: clamp(15px, 1.08vw, 21px);
+  padding: 12px 19px;
+}
+#answers button.gold {
+  flex-grow: 1;
+}
+#advice:not(:empty) {
+  font-weight: 700;
+  color: var(--sun);
+  margin-top: 18px;
+  font-size: 15px;
+}
+#feed.gauge {
+  display: grid;
+  place-items: center;
+}
+#feed.gauge img {
+  filter: brightness(0.51) blur(2px);
+}
+#gauge {
+  width: clamp(65px, 8vw, 117px);
+  height: 72%;
+  background: #07172794;
+  border: 3px solid #fff9;
+  border-top: 0;
+  border-radius: 8px;
+  position: relative;
+}
+#gauge:before {
+  content: "";
+  position: absolute;
+  width: 122%;
+  height: 10px;
+  background: #cedfe6;
+  border-radius: 6px;
+  top: 0;
+  left: -11%;
+}
+#gauge .glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  box-shadow:
+    inset 16px 0 9px -8px #fff4,
+    inset -6px 0 8px #fff6;
+}
+.glass > div {
+  background: linear-gradient(#75dfefdb, #207cbde0);
+  height: 60%;
+  position: absolute;
+  inset: auto 0 0;
+  border-top: 4px solid #b5fff7;
+  animation: fill 0.9s ease-out;
+}
+@keyframes fill {
+  0% {
+    height: 0;
+  }
+}
+#gauge b {
+  position: absolute;
+  left: calc(100% + 28px);
+  transform: translateY(50%);
+  text-shadow: 0 2px 6px #111;
+  font-size: clamp(16px, 1.4vw, 24px);
+}
+#gauge b:before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  width: 32px;
+  background: white;
+  height: 2px;
+}
+#gauge span {
+  position: absolute;
+  right: calc(100% + 15px);
+  top: 0;
+  font-weight: 700;
+}
+#feed.flow {
+  background: #081829;
+}
+#feed.flow img,
+#feed.flow svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: fill;
+  border-radius: 0;
+}
+#feed.flow img {
+  filter: brightness(0.75);
+}
+#feed.flow svg {
+  stroke-width: 11;
+  stroke: #92eafa;
+  filter: drop-shadow(0 1px 3px #075266);
+}
+#feed.flow path {
+  stroke-dasharray: 1;
+  animation: trace 1.05s ease-in-out both;
+}
+#feed.flow .river {
+  stroke: #fff4ca;
+  stroke-width: 18;
+  animation-delay: 0.75s;
+}
+@keyframes trace {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+#feed.flow button {
+  position: absolute;
+  translate: -50% -50%;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  background: #142333ec;
+  border: 2px solid var(--sun);
+  color: var(--sun);
+  padding: 0;
+}
+#feed.flow button:disabled {
+  background: var(--mint);
+  color: var(--ink);
+  border: none;
+}
+#runoff {
+  color: var(--mint);
+}
+#feed.camera {
+  cursor: crosshair;
+  background: #081827;
+}
+#feed.camera img {
+  object-fit: fill;
+  transition: transform 0.48s ease;
+  transform-origin: 67% 68%;
+  z-index: 0;
+}
+#feed.camera.zoomed img {
+  transform: scale(2);
+}
+#tents {
+  position: absolute;
+  left: 66%;
+  top: 68%;
+  translate: -50% -50%;
+  width: 22%;
+  height: 20%;
+  border: 0;
+  border-radius: 10%;
+  background: transparent;
+  padding: 0;
+}
+#tents:focus-visible,
+.captured #tents {
+  border: 3px solid var(--mint);
+  box-shadow: 0 0 0 2500px #06213340;
+}
+#feed.camera.zoomed #tents {
+  width: 32%;
+  height: 30%;
+}
+#deck:has(.camera) #feed {
+  min-height: 0;
+  aspect-ratio: 1672/941;
+  align-self: center;
+}
+@media (max-width: 940px), (max-height: 610px) {
+  #lab {
+    padding: 68px 2.5vw 14px;
+  }
+  #deck {
+    width: 100%;
+  }
+  #sheet {
+    padding: 19px;
+  }
+  #labTitle {
+    font-size: 25px;
+    margin: 5px 0 10px;
+  }
+  #answers {
+    margin-top: 14px;
+    gap: 7px;
+  }
+  #answers button {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+  #sheet p {
+    font-size: 15px;
+  }
+  #sheet .pilotTip {
+    font-size: 13px;
+    padding-top: 8px;
+    margin-top: 10px;
+  }
+  #console {
+    max-width: 34%;
+    padding: 9px 12px;
+    top: 67px;
+  }
+  #hint {
+    font-size: 13px;
+  }
+  #console h2 {
+    font-size: 20px;
+  }
+  #feed {
+    min-height: 260px;
+  }
+  #stick {
+    width: 92px;
+  }
+  #operate {
+    min-height: 48px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  #deck {
+    display: flex;
+    flex-direction: column;
+    max-width: 560px;
+  }
+  #feed {
+    height: clamp(172px, 32svh, 352px);
+    min-height: 0;
+    width: 100%;
+  }
+  #feed.brief img {
+    object-position: 66% 15%;
+  }
+  #deck:has(.camera) #feed {
+    height: auto;
+  }
+  #sheet {
+    padding: 20px;
+  }
+  #lab {
+    padding-inline: 12px;
+  }
+  #console {
+    top: auto;
+    bottom: 175px;
+    max-width: 100%;
+    right: 16px;
+    left: 16px;
+    text-align: center;
+    background: transparent;
+    padding: 0;
+    text-shadow: 0 2px 5px #000;
+  }
+  #console h2 {
+    font-size: 26px;
+  }
+  #shade {
+    background: linear-gradient(
+      #06142285,
+      transparent 25%,
+      transparent 45%,
+      #061422de 81%
+    );
+  }
+  #instruments,
+  #commands {
+    bottom: 24px;
+  }
+  #commands {
+    flex-direction: column-reverse;
+    align-items: end;
+  }
+  #instruments {
+    gap: 14px;
+  }
+  #instruments #stick {
+    width: clamp(77px, 22vw, 113px);
+  }
+  #extras {
+    gap: 10px;
+  }
+  #exit {
+    font-size: 12px;
+  }
+  #basebar small {
+    max-width: 27%;
+    font-size: 8px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #console {
+    top: 56px;
+    max-width: 33%;
+  }
+  #console h2 {
+    font-size: 17px;
+    margin: 0;
+  }
+  #hint {
+    font-size: 12px;
+  }
+  #instruments,
+  #commands {
+    bottom: 12px;
+  }
+  #deck {
+    grid-template-columns: 43% 57%;
+  }
+  #sheet {
+    padding: 13px;
+  }
+  #sheet p {
+    font-size: 14px;
+  }
+  #answers button {
+    padding: 7px 11px;
+    min-height: 40px;
+  }
+  #answers {
+    margin-top: 10px;
+  }
+  #feed {
+    min-height: 220px;
+  }
+}
+#feed.flow {
+  aspect-ratio: 3/2;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  align-self: center;
+}
+#topo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 66.667%;
+  height: 150%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+#topo button {
+  rotate: 90deg;
+}
+#feed.flow button {
+  width: clamp(38px, 4.25vw, 56px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#basebar {
+  pointer-events: none;
+}
+#extras > * {
+  pointer-events: auto;
+}
+@media (max-width: 410px) {
+  #basebar small {
+    display: none;
+  }
+  #extras {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sweep {
+    background: none;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #console {
+    max-width: 30%;
+    padding: 6px 10px;
+  }
+  #hint {
+    font-size: 12px;
+  }
+  #console small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  #commands {
+    gap: 7px;
+  }
+  #operate {
+    min-width: 116px;
+    font-size: 14px;
+    padding: 8px;
+  }
+  #instruments {
+    gap: 9px;
+  }
+  #console h2 {
+    font-size: 21px;
+  }
+  #console {
+    bottom: 150px;
+  }
+}
+</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <button class="icon" id="home" hidden></button>
+        <div class="brand">
+          <span id="stamp"></span>
+          <div><b id="region"></b><small id="chapter"></small></div>
+        </div>
+        <button class="icon" id="sound"></button
+        ><button id="lang" lang="ar">عربي</button>
+      </header>
+      <section id="menu">
+        <img id="hero" src="art/lookout.webp" alt="" />
+        <div id="intro" dir="auto">
+          <small id="ridgeline"></small>
+          <h1 id="title"></h1>
+          <p id="brief"></p>
+          <div class="actions">
+            <button class="gold" id="start"></button
+            ><button id="quick"></button>
+          </div>
+        </div>
+        <div id="basebar">
+          <div id="extras">
+            <button id="kit"></button><a id="exit" hidden></a>
+          </div>
+          <small id="fiction"></small>
+        </div>
+      </section>
+      <section id="overview" hidden>
+        <img hidden id="terrain" src="art/terrain.webp" alt="" /><img
+          hidden
+          id="airframe"
+          src="art/airframe.webp"
+          alt=""
+        />
+        <div id="cockpit" dir="ltr">
+          <canvas id="flycam" aria-hidden="true"></canvas>
+          <div id="shade"></div>
+          <button id="beacon">
+            <span id="targetDist"></span><span id="locate"></span>
+          </button>
+          <div id="instruments">
+            <button id="stick"><i></i></button>
+            <div id="lift">
+              <button id="up">+</button><b id="height"></b
+              ><button id="down">−</button>
+            </div>
+          </div>
+          <div id="console">
+            <small id="stageName"></small>
+            <h2 id="task"></h2>
+            <div id="hint" role="status"></div>
+          </div>
+          <div id="commands">
+            <button id="operate" class="gold"></button
+            ><button id="help" class="icon">?</button>
+          </div>
+          <div id="sweep" hidden></div>
+        </div>
+        <section id="lab" hidden></section>
+        <div id="loading" hidden></div>
+      </section>
+      <section id="cinema" hidden>
+        <video
+          id="film"
+          playsinline
+          preload="metadata"
+          poster="art/wadi.webp"
+          src="wadi.mp4"
+        ></video>
+        <div id="caption"></div>
+        <div id="player">
+          <button class="icon" id="play"></button
+          ><output id="timer" dir="ltr"></output
+          ><input
+            type="range"
+            id="seek"
+            min="0"
+            max="18"
+            step=".05"
+            value="0"
+            dir="ltr"
+          /><button id="speed"></button><button id="skip"></button>
+        </div>
+      </section>
+      <section id="case" hidden>
+        <figure><img src="art/equipment.webp" id="tools" alt="" /></figure>
+        <section>
+          <div aria-live="polite">
+            <h2 id="itemName"></h2>
+            <p id="itemText"></p>
+          </div>
+          <div class="actions" id="tabs"></div>
+        </section>
+      </section>
+      <section id="end" hidden>
+        <img class="back" id="valley" src="art/survey.webp" alt="" />
+        <div class="panel">
+          <small id="status"></small>
+          <h2 id="result"></h2>
+          <p id="lesson"></p>
+          <div class="actions">
+            <button class="gold" id="again"></button
+            ><button id="review"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="flight.bundle.js"></script>
+  </body>
+<!--
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+--></html>

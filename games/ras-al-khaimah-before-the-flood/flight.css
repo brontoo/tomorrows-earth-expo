@@ -1,0 +1,700 @@
+#extras {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+#exit {
+  color: var(--paper);
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+#overview {
+  position: relative;
+  height: 100svh;
+  min-height: 310px;
+  isolation: isolate;
+}
+#overview:focus,
+#labTitle:focus {
+  outline: none;
+}
+#cockpit,
+#flycam,
+#shade,
+#sweep,
+#lab,
+#loading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#flycam {
+  touch-action: none;
+  cursor: crosshair;
+}
+#shade {
+  pointer-events: none;
+  background: linear-gradient(
+    #07182885,
+    transparent 32%,
+    transparent 64%,
+    #061522b0
+  );
+}
+#console {
+  position: absolute;
+  top: clamp(84px, 13vh, 158px);
+  left: var(--edge);
+  padding: 15px 22px;
+  max-width: min(32%, 400px);
+  background: #061523df;
+  border: 1px solid #d7e4eb40;
+  box-shadow: 0 4px 24px #20181218;
+  border-radius: 18px;
+  pointer-events: none;
+}
+#console h2 {
+  font-size: clamp(23px, 2.1vw, 38px);
+  margin: 5px 0;
+}
+#console small {
+  font-size: 12px;
+}
+#hint {
+  font-size: clamp(14px, 1.08vw, 20px);
+  color: #edf1f3;
+}
+#beacon {
+  position: absolute;
+  translate: -50% -100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #132333;
+  font-weight: bold;
+}
+#targetDist {
+  font-size: 14px;
+  background: #ffcf82;
+  box-shadow: 0 1px 5px #0006;
+  border-radius: 15px;
+  padding: 3px 11px;
+}
+#locate {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #ffd282;
+  background: #142333bf;
+  box-shadow:
+    0 2px 15px #0007,
+    inset 0 0 0 2px #132333,
+    0 0 0 6px #ffa83842;
+  display: grid;
+  place-items: center;
+}
+#locate:before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  display: block;
+  background: var(--sun);
+  transform: rotate(45deg);
+}
+.off #locate:before {
+  clip-path: polygon(5% 0, 100% 50%, 5% 100%, 22% 50%);
+  transform: none;
+  width: 19px;
+  height: 19px;
+}
+#instruments {
+  position: absolute;
+  left: var(--edge);
+  bottom: 5vh;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+#stick {
+  position: relative;
+  border-radius: 50%;
+  width: clamp(100px, 15.5vh, 175px);
+  aspect-ratio: 1;
+  touch-action: none;
+  background:
+    radial-gradient(transparent 34%, #ffffff59 35%, transparent 36%), #0d1f2ec4;
+  box-shadow: 0 0 0 5px #fff2;
+  border-color: #e4e9eb94;
+}
+#stick:before,
+#stick:after {
+  content: "";
+  width: 81%;
+  height: 1px;
+  position: absolute;
+  background: #ffc885ad;
+}
+#stick:after {
+  transform: rotate(90deg);
+}
+#stick i {
+  width: 36%;
+  aspect-ratio: 1;
+  position: absolute;
+  z-index: 1;
+  border-radius: 100%;
+  background: radial-gradient(circle at 42% 14%, #495c68, #162736 70%);
+  box-shadow:
+    inset 0 0 0 3px #ffd897,
+    0 6px 8px #0004;
+}
+#lift {
+  display: grid;
+  place-items: center;
+  background: #061422c7;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+}
+#lift button {
+  min-height: 41px;
+  width: 46px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 23px;
+}
+#lift button:disabled {
+  opacity: 0.45;
+}
+#lift b {
+  font-size: 14px;
+  padding: 2px 7px;
+  color: var(--sun);
+}
+#commands {
+  position: absolute;
+  right: var(--edge);
+  bottom: 5vh;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#operate {
+  min-width: clamp(125px, 13vw, 260px);
+  font-size: clamp(16px, 1.34vw, 25px);
+  min-height: 55px;
+}
+#operate:before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--sun);
+  background: #071724;
+}
+#sweep {
+  pointer-events: none;
+  background: linear-gradient(
+    transparent 32%,
+    #8efee53b 49.3%,
+    #acfff3a3 49.5%,
+    transparent 50%
+  );
+  background-size: 100% 201%;
+  animation: pass 1.38s ease-in-out both;
+}
+@keyframes pass {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+#lab,
+#loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #04132192;
+  backdrop-filter: blur(9px);
+  padding: clamp(78px, 11vh, 136px) 4vw 4vh;
+  overflow: auto;
+}
+#loading {
+  background: var(--ink);
+}
+.dim #commands,
+.dim #console,
+.dim #instruments,
+.dim #beacon {
+  display: none;
+}
+#deck {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  width: min(1200px, 90vw);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(123deg, #193747, #081827);
+  box-shadow: 0 24px 68px #0005;
+  overflow: hidden;
+  margin: auto;
+}
+#feed {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(340px, 52svh, 610px);
+  background: #0d2133;
+  isolation: isolate;
+}
+#feed img {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  inset: 0;
+  z-index: -2;
+}
+#feed.brief img {
+  object-position: 89% 0;
+}
+#sheet {
+  padding: clamp(22px, 3.1vw, 58px);
+  align-self: center;
+}
+#labTitle {
+  font-size: clamp(30px, 3.2vw, 59px);
+  margin: 12px 0 16px;
+}
+#sheet p {
+  font-size: clamp(16px, 1.18vw, 24px);
+  text-wrap: pretty;
+}
+#sheet .pilotTip {
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  font-size: clamp(14px, 1.04vw, 19px);
+  color: #c6dbeb;
+}
+#answers {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+#answers button {
+  font-size: clamp(15px, 1.08vw, 21px);
+  padding: 12px 19px;
+}
+#answers button.gold {
+  flex-grow: 1;
+}
+#advice:not(:empty) {
+  font-weight: 700;
+  color: var(--sun);
+  margin-top: 18px;
+  font-size: 15px;
+}
+#feed.gauge {
+  display: grid;
+  place-items: center;
+}
+#feed.gauge img {
+  filter: brightness(0.51) blur(2px);
+}
+#gauge {
+  width: clamp(65px, 8vw, 117px);
+  height: 72%;
+  background: #07172794;
+  border: 3px solid #fff9;
+  border-top: 0;
+  border-radius: 8px;
+  position: relative;
+}
+#gauge:before {
+  content: "";
+  position: absolute;
+  width: 122%;
+  height: 10px;
+  background: #cedfe6;
+  border-radius: 6px;
+  top: 0;
+  left: -11%;
+}
+#gauge .glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  box-shadow:
+    inset 16px 0 9px -8px #fff4,
+    inset -6px 0 8px #fff6;
+}
+.glass > div {
+  background: linear-gradient(#75dfefdb, #207cbde0);
+  height: 60%;
+  position: absolute;
+  inset: auto 0 0;
+  border-top: 4px solid #b5fff7;
+  animation: fill 0.9s ease-out;
+}
+@keyframes fill {
+  0% {
+    height: 0;
+  }
+}
+#gauge b {
+  position: absolute;
+  left: calc(100% + 28px);
+  transform: translateY(50%);
+  text-shadow: 0 2px 6px #111;
+  font-size: clamp(16px, 1.4vw, 24px);
+}
+#gauge b:before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  width: 32px;
+  background: white;
+  height: 2px;
+}
+#gauge span {
+  position: absolute;
+  right: calc(100% + 15px);
+  top: 0;
+  font-weight: 700;
+}
+#feed.flow {
+  background: #081829;
+}
+#feed.flow img,
+#feed.flow svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: fill;
+  border-radius: 0;
+}
+#feed.flow img {
+  filter: brightness(0.75);
+}
+#feed.flow svg {
+  stroke-width: 11;
+  stroke: #92eafa;
+  filter: drop-shadow(0 1px 3px #075266);
+}
+#feed.flow path {
+  stroke-dasharray: 1;
+  animation: trace 1.05s ease-in-out both;
+}
+#feed.flow .river {
+  stroke: #fff4ca;
+  stroke-width: 18;
+  animation-delay: 0.75s;
+}
+@keyframes trace {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+#feed.flow button {
+  position: absolute;
+  translate: -50% -50%;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  background: #142333ec;
+  border: 2px solid var(--sun);
+  color: var(--sun);
+  padding: 0;
+}
+#feed.flow button:disabled {
+  background: var(--mint);
+  color: var(--ink);
+  border: none;
+}
+#runoff {
+  color: var(--mint);
+}
+#feed.camera {
+  cursor: crosshair;
+  background: #081827;
+}
+#feed.camera img {
+  object-fit: fill;
+  transition: transform 0.48s ease;
+  transform-origin: 67% 68%;
+  z-index: 0;
+}
+#feed.camera.zoomed img {
+  transform: scale(2);
+}
+#tents {
+  position: absolute;
+  left: 66%;
+  top: 68%;
+  translate: -50% -50%;
+  width: 22%;
+  height: 20%;
+  border: 0;
+  border-radius: 10%;
+  background: transparent;
+  padding: 0;
+}
+#tents:focus-visible,
+.captured #tents {
+  border: 3px solid var(--mint);
+  box-shadow: 0 0 0 2500px #06213340;
+}
+#feed.camera.zoomed #tents {
+  width: 32%;
+  height: 30%;
+}
+#deck:has(.camera) #feed {
+  min-height: 0;
+  aspect-ratio: 1672/941;
+  align-self: center;
+}
+@media (max-width: 940px), (max-height: 610px) {
+  #lab {
+    padding: 68px 2.5vw 14px;
+  }
+  #deck {
+    width: 100%;
+  }
+  #sheet {
+    padding: 19px;
+  }
+  #labTitle {
+    font-size: 25px;
+    margin: 5px 0 10px;
+  }
+  #answers {
+    margin-top: 14px;
+    gap: 7px;
+  }
+  #answers button {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+  #sheet p {
+    font-size: 15px;
+  }
+  #sheet .pilotTip {
+    font-size: 13px;
+    padding-top: 8px;
+    margin-top: 10px;
+  }
+  #console {
+    max-width: 34%;
+    padding: 9px 12px;
+    top: 67px;
+  }
+  #hint {
+    font-size: 13px;
+  }
+  #console h2 {
+    font-size: 20px;
+  }
+  #feed {
+    min-height: 260px;
+  }
+  #stick {
+    width: 92px;
+  }
+  #operate {
+    min-height: 48px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  #deck {
+    display: flex;
+    flex-direction: column;
+    max-width: 560px;
+  }
+  #feed {
+    height: clamp(172px, 32svh, 352px);
+    min-height: 0;
+    width: 100%;
+  }
+  #feed.brief img {
+    object-position: 66% 15%;
+  }
+  #deck:has(.camera) #feed {
+    height: auto;
+  }
+  #sheet {
+    padding: 20px;
+  }
+  #lab {
+    padding-inline: 12px;
+  }
+  #console {
+    top: auto;
+    bottom: 175px;
+    max-width: 100%;
+    right: 16px;
+    left: 16px;
+    text-align: center;
+    background: transparent;
+    padding: 0;
+    text-shadow: 0 2px 5px #000;
+  }
+  #console h2 {
+    font-size: 26px;
+  }
+  #shade {
+    background: linear-gradient(
+      #06142285,
+      transparent 25%,
+      transparent 45%,
+      #061422de 81%
+    );
+  }
+  #instruments,
+  #commands {
+    bottom: 24px;
+  }
+  #commands {
+    flex-direction: column-reverse;
+    align-items: end;
+  }
+  #instruments {
+    gap: 14px;
+  }
+  #instruments #stick {
+    width: clamp(77px, 22vw, 113px);
+  }
+  #extras {
+    gap: 10px;
+  }
+  #exit {
+    font-size: 12px;
+  }
+  #basebar small {
+    max-width: 27%;
+    font-size: 8px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #console {
+    top: 56px;
+    max-width: 33%;
+  }
+  #console h2 {
+    font-size: 17px;
+    margin: 0;
+  }
+  #hint {
+    font-size: 12px;
+  }
+  #instruments,
+  #commands {
+    bottom: 12px;
+  }
+  #deck {
+    grid-template-columns: 43% 57%;
+  }
+  #sheet {
+    padding: 13px;
+  }
+  #sheet p {
+    font-size: 14px;
+  }
+  #answers button {
+    padding: 7px 11px;
+    min-height: 40px;
+  }
+  #answers {
+    margin-top: 10px;
+  }
+  #feed {
+    min-height: 220px;
+  }
+}
+#feed.flow {
+  aspect-ratio: 3/2;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  align-self: center;
+}
+#topo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 66.667%;
+  height: 150%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+#topo button {
+  rotate: 90deg;
+}
+#feed.flow button {
+  width: clamp(38px, 4.25vw, 56px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#basebar {
+  pointer-events: none;
+}
+#extras > * {
+  pointer-events: auto;
+}
+@media (max-width: 410px) {
+  #basebar small {
+    display: none;
+  }
+  #extras {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sweep {
+    background: none;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #console {
+    max-width: 30%;
+    padding: 6px 10px;
+  }
+  #hint {
+    font-size: 12px;
+  }
+  #console small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  #commands {
+    gap: 7px;
+  }
+  #operate {
+    min-width: 116px;
+    font-size: 14px;
+    padding: 8px;
+  }
+  #instruments {
+    gap: 9px;
+  }
+  #console h2 {
+    font-size: 21px;
+  }
+  #console {
+    bottom: 150px;
+  }
+}

@@ -1,4 +1,11 @@
-"use strict";
+import {
+  flight3d,
+  overhead,
+  posts,
+  goals,
+  safeHeight,
+  clamp,
+} from "./valley.js";
 const $ = id => document.getElementById(id);
 const symbols = {
   logo: '<path d="M3 17 12 3l9 14M1 20h22M7 11l3 1.2 2-2.6 2 2 2.6-1.3M8 17l3-3 2 2 2-1 2 2"/>',
@@ -31,7 +38,6 @@ let ar = false,
   muted = false,
   tool = 0,
   stage = 0,
-  advice = "",
   warned = false;
 const tr = (e, a) => (ar ? a : e),
   txt = (id, en, arabic) => ($(id).textContent = tr(en, arabic));
@@ -55,10 +61,23 @@ function render() {
     muted ? tr("Enable sound", "تشغيل الصوت") : tr("Mute sound", "كتم الصوت")
   );
   film.muted = muted;
+  if (
+    location.protocol.startsWith("http") &&
+    location.pathname.startsWith("/games/")
+  ) {
+    const book = new URLSearchParams(location.search).get("from") === "book";
+    $("exit").hidden = false;
+    $("exit").href = book
+      ? "/eco-journey?chapter=ras-al-khaimah"
+      : "/games/uae-eco-missions/index.html";
+    $("exit").textContent = book
+      ? tr("Travel book", "كتاب الرحلة")
+      : tr("All missions", "كل المهام");
+  }
   txt("region", "Ras Al Khaimah", "رأس الخيمة");
   $("chapter").textContent = {
     menu: tr("06  /  Hajar Mountains", "٠٦  /  جبال الحجر"),
-    overview: tr("Drone camera", "كاميرا المسيّرة"),
+    overview: tr("Eyes in the Sky", "عيون في السماء"),
     case: tr("Rescue equipment", "معدات الإنقاذ"),
     cinema: tr("Wadi camera  /  Simulation", "كاميرا الوادي  /  محاكاة"),
     end: tr("Field report", "التقرير الميداني"),
@@ -76,11 +95,11 @@ function render() {
     );
     txt(
       "brief",
-      "You’re Noora, a mountain rescue officer. A storm is building above a dry valley. Can you warn the campers in time?",
-      "أنتِ نورة، مسؤولة الإنقاذ الجبلي. تتجمّع سحب العاصفة فوق وادٍ جاف. هل يمكنكِ تحذير المخيّمين في الوقت المناسب؟"
+      "You’re Noora, a mountain rescue officer. Fly the drone, scan three sites and decide when to warn the campers below.",
+      "أنتِ نورة، مسؤولة الإنقاذ الجبلي. حلّقي بالمسيّرة وافحصي ثلاثة مواقع وحدّدي متى تحذّرين المخيّمين في الوادي."
     );
     $("start").innerHTML =
-      tr("Inspect the valley", "استكشفي الوادي") + icon("arrow");
+      tr("Fly the drone", "حلّقي بالمسيّرة") + icon("arrow");
     $("quick").innerHTML = icon("play") + tr("Watch the flood", "شاهدي السيل");
     $("kit").innerHTML = icon("pack") + tr("Noora’s field kit", "معدات نورة");
     txt("fiction", "Fictional rescue simulation", "محاكاة لعملية إنقاذ خيالية");
@@ -117,12 +136,13 @@ function render() {
       icon(warned ? "restart" : "scan") +
       (warned
         ? tr("Try again", "أعيدي التجربة")
-        : tr("Inspect the valley", "استكشفي الوادي"));
+        : tr("Fly the drone", "حلّقي بالمسيّرة"));
     $("review").innerHTML = icon("play") + tr("Replay flood", "أعيدي المشاهدة");
   }
 }
 function show(next) {
   if (scene === "cinema") film.pause();
+  if (scene === "overview" && next !== "overview") stopFlight();
   scene = next;
   render();
   window.scrollTo(0, 0);
@@ -134,7 +154,7 @@ function show(next) {
   const target = {
     menu: "start",
     case: "itemName",
-    overview: "instruction",
+    overview: "overview",
     cinema: "play",
     end: "result",
   }[scene];
@@ -144,7 +164,7 @@ function show(next) {
 function start() {
   stage = 0;
   warned = false;
-  advice = "";
+  resetFlight();
   show("overview");
 }
 function tapTone(f) {
@@ -165,139 +185,6 @@ function tapTone(f) {
     o.stop(t + 0.24);
   } catch {}
 }
-const points = [
-  [37, 18],
-  [44.6, 46],
-  [68, 68],
-  [17, 25],
-];
-function survey() {
-  const names = [
-    tr("Rain over the peaks", "المطر فوق القمم"),
-    tr("Dry channel", "المجرى الجاف"),
-    tr("Tents on the valley floor", "الخيام في قاع الوادي"),
-    tr("Mountain road", "الطريق الجبلي"),
-  ];
-  const question = [
-    tr("Where is it raining?", "أين يهطل المطر؟"),
-    tr("Which path will the water follow?", "أيّ مسار ستسلكه المياه؟"),
-    tr("Who is in the flood’s path?", "من يواجه خطر السيل؟"),
-    tr(
-      "The camp is dry. When should you warn them?",
-      "المخيّم جافّ. متى تحذّرين المخيّمين؟"
-    ),
-  ];
-  const hint = [
-    tr(
-      "Tap the marker under the dark rain clouds.",
-      "اضغطي العلامة تحت السحب الممطرة الداكنة."
-    ),
-    tr(
-      "Rain is falling upstream. Tap the winding gravel channel below.",
-      "يهطل المطر في أعالي الجبال. اختاري مجرى الحصى المتعرّج أسفل الجبل."
-    ),
-    tr(
-      "Water gathers in the wadi. Find the campers near its edge.",
-      "تتجمّع المياه في الوادي. ابحثي عن المخيّمين بالقرب من حافّته."
-    ),
-    tr(
-      "The tents are on low ground beside the wadi.",
-      "تقع الخيام في أرض منخفضة بجانب الوادي."
-    ),
-  ];
-  const wrong = [
-    tr(
-      "Look for a grey curtain falling from the clouds in the distance.",
-      "ابحثي عن ستار رمادي يهبط من السحب البعيدة."
-    ),
-    tr(
-      "Look lower. Water collects in the pale, stony channel between the slopes.",
-      "انظري إلى الأسفل. تتجمّع المياه في المجرى الحجري الفاتح بين المنحدرات."
-    ),
-    tr(
-      "Look for orange tents on the valley floor.",
-      "ابحثي عن الخيام البرتقالية في قاع الوادي."
-    ),
-    tr(
-      "Waiting for local rain could be too late. Water is already coming downhill.",
-      "قد يكون انتظار المطر في المخيّم خطراً. المياه تتدفّق بالفعل من الجبال."
-    ),
-  ];
-  $("valley").alt = tr(
-    "A dry valley with distant rain, a hillside road and tents beside a gravel channel.",
-    "وادٍ جافّ، ومطر بعيد، وطريق جبلي، وخيام بجوار مجرى حصوي."
-  );
-  $("markers").replaceChildren();
-  if (stage < 3)
-    points.forEach(([x, y], i) => {
-      const b = document.createElement("button");
-      b.className = "spot";
-      b.id = "point" + i;
-      b.style.left = x + "%";
-      b.style.top = y + "%";
-      b.disabled = i < stage;
-      label(b, names[i]);
-      b.innerHTML = "<span>" + icon(b.disabled ? "check" : "scan") + "</span>";
-      b.onclick = () => select(i);
-      $("markers").append(b);
-    });
-  const msg = $("instruction");
-  msg.innerHTML =
-    '<div id="meter"><small>' +
-    tr("Clues", "الأدلّة") +
-    ' <bdi dir="ltr">' +
-    stage +
-    " / 3</bdi></small>" +
-    [0, 1, 2]
-      .map(i => '<i class="' + (i < stage ? "hit" : "") + '"></i>')
-      .join("") +
-    "</div><h2>" +
-    question[stage] +
-    '</h2><p class="' +
-    (advice ? "hint" : "") +
-    '">' +
-    (advice ? wrong[stage] : hint[stage]) +
-    "</p>";
-  if (stage === 3) {
-    msg.insertAdjacentHTML(
-      "beforeend",
-      '<div class="actions"><button id="alertCamp" class="gold">' +
-        icon("radio") +
-        tr("Warn them now", "حذّريهم الآن") +
-        '</button><button id="delay">' +
-        tr("Wait for rain at camp", "انتظري المطر في المخيّم") +
-        "</button></div>"
-    );
-    $("delay").onclick = () => select(-1);
-    $("alertCamp").onclick = () => {
-      warned = true;
-      tapTone(910);
-      watch();
-    };
-  }
-}
-function select(i) {
-  if (stage === i && stage < 3) {
-    tapTone(750);
-    advice = "";
-    stage++;
-  } else {
-    advice = "retry";
-    tapTone(270);
-  }
-  survey();
-  $("instruction").focus({ preventScroll: true });
-}
-$("view").onclick = e => {
-  if (e.target.closest("button") || stage >= 3) return;
-  const rect = $("view").getBoundingClientRect(),
-    x = (100 * (e.clientX - rect.x)) / rect.width,
-    y = (100 * (e.clientY - rect.y)) / rect.height;
-  if (stage === 0 && x > 23 && x < 52 && y < 27) select(0);
-  else if (stage === 1 && x > 24 && x < 51 && y > 30 && y < 74) select(1);
-  else if (stage === 2 && x > 59 && x < 78 && y > 56 && y < 78) select(2);
-  else select(-1);
-};
 function kit() {
   const cards = [
     [
@@ -450,9 +337,737 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) film.pause();
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") show("menu");
+  if (e.key === "Escape") {
+    if (scene === "overview" && mode !== "fly" && stage < 3) resumeFlight();
+    else show("menu");
+  }
   if (e.key.toLowerCase() === "m") $("sound").click();
-  if (scene === "overview" && stage < 3 && ["1", "2", "3", "4"].includes(e.key))
-    $("point" + (Number(e.key) - 1)).click();
 });
+// Standoff waypoints keep the flight path over the valley, clear of the rain cell.
+let mode = "brief",
+  vehicle,
+  view,
+  frame = 0,
+  last = 0,
+  clock = 0,
+  pilot = null,
+  stick = null,
+  controls = new Set(),
+  streams = new Set(),
+  lastSaved = -1,
+  photo = false,
+  feedback = "",
+  scanning = 0,
+  session = 0,
+  loaded = false;
+const siteNames = () => [
+  tr("Rain gauge", "مقياس المطر"),
+  tr("Wadi junction", "ملتقى الشعاب"),
+  tr("Campsite", "المخيّم"),
+];
+const keys = [
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowRight",
+  "ArrowLeft",
+  "w",
+  "s",
+  "d",
+  "a",
+  "q",
+  "e",
+  "+",
+  "-",
+];
+const atSite = () => distance() <= 7;
+const distance = () =>
+  Math.hypot(goals[stage][0] - vehicle.x, goals[stage][1] - vehicle.z);
+const flightAudio = {};
+function rotors() {
+  if (muted || !tapTone.ctx || flightAudio.gain) return;
+  const ctx = tapTone.ctx,
+    gain = ctx.createGain();
+  gain.gain.value = 0;
+  gain.connect(ctx.destination);
+  const wave = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  let v = wave.getChannelData(0);
+  for (let i = 0; i < v.length; i++) v[i] = Math.random() - 0.5;
+  const noise = ctx.createBufferSource(),
+    filter = ctx.createBiquadFilter();
+  noise.buffer = wave;
+  noise.loop = true;
+  filter.type = "lowpass";
+  filter.frequency.value = 870;
+  noise.connect(filter).connect(gain);
+  noise.start();
+  const motors = [94, 97, 182, 284].map(f => {
+    const o = ctx.createOscillator(),
+      a = ctx.createGain();
+    o.frequency.value = f;
+    a.gain.value = 0.075;
+    o.connect(a).connect(gain);
+    o.start();
+    return [o, f];
+  });
+  Object.assign(flightAudio, { ctx, gain, motors });
+}
+function volume(speed = 0) {
+  const a = flightAudio;
+  if (!a.gain) return;
+  const on =
+    scene === "overview" &&
+    !document.hidden &&
+    !muted &&
+    (mode === "fly" || mode === "scan");
+  a.gain.gain.setTargetAtTime(
+    on ? 0.13 + speed * 0.004 : 0,
+    a.ctx.currentTime,
+    0.09
+  );
+  if (on)
+    for (const [o, f] of a.motors)
+      o.frequency.setTargetAtTime(
+        f * (1 + speed * 0.018 + 0.025 * Math.sin(clock * 3)),
+        a.ctx.currentTime,
+        0.12
+      );
+}
+function clearInput() {
+  controls.clear();
+  stick = null;
+  $("stick").firstElementChild.style.transform = "";
+}
+function halt() {
+  clearInput();
+  pilot = null;
+  scanning = 0;
+  cancelAnimationFrame(frame);
+  frame = last = 0;
+  volume();
+}
+function stopFlight() {
+  session++;
+  mode = "off";
+  halt();
+  $("lab").replaceChildren();
+}
+function resetFlight() {
+  mode = "brief";
+  halt();
+  feedback = "";
+  photo = false;
+  zoomed = false;
+  streams.clear();
+  lastSaved = -1;
+  clock = 0;
+  vehicle = { x: -2, z: 141, vx: 0, vz: 0, h: 42.75, alt: 34, dt: 0 };
+  tapTone(580);
+  rotors();
+}
+async function initFlight() {
+  const token = ++session;
+  const l = $("loading");
+  l.hidden = false;
+  l.textContent = tr("Connecting camera…", "جارٍ توصيل الكاميرا…");
+  try {
+    await Promise.all([$("terrain").decode(), $("airframe").decode()]);
+    if (token !== session) return;
+    if (!view) {
+      const c = $("flycam");
+      try {
+        if (!c.getContext("webgl2", { antialias: true })) throw Error("canvas");
+        view = flight3d(c, $("terrain"));
+        c.dataset.mode = "3d";
+      } catch {
+        const replacement = c.cloneNode();
+        c.replaceWith(replacement);
+        view = overhead(replacement, $("terrain"));
+        replacement.dataset.mode = "map";
+      }
+    }
+    view.resize();
+    loaded = true;
+    l.hidden = true;
+    paint();
+    if (mode === "fly") wake();
+  } catch (e) {
+    l.textContent = tr("Camera unavailable. ", "تعذّر تشغيل الكاميرا. ");
+    const b = document.createElement("button");
+    b.textContent = tr("Retry", "إعادة المحاولة");
+    b.onclick = initFlight;
+    l.append(b);
+  }
+}
+function survey() {
+  const fly = mode === "fly" || mode === "scan";
+  $("console").dir = $("commands").dir = ar ? "rtl" : "ltr";
+  $("lab").hidden = fly;
+  $("cockpit").classList.toggle("dim", !fly);
+  $("cockpit").inert = !fly;
+  $("sweep").hidden = mode !== "scan";
+  if (!loaded) initFlight();
+  else if (fly) {
+    view.resize();
+    paint();
+  }
+  if (fly) {
+    $("lab").replaceChildren();
+    label($("stick"), tr("Drag to steer", "اسحبي للتوجيه"));
+    label($("up"), tr("Climb", "ارتفاع"));
+    label($("down"), tr("Descend", "انخفاض"));
+    label($("help"), tr("Pause and controls", "إيقاف وتعليمات"));
+    hud();
+    wake();
+  } else panel();
+  volume();
+}
+function enter(next) {
+  if (next === "evidence") lastSaved = stage;
+  mode = next;
+  halt();
+  feedback = "";
+  survey();
+  $("lab").scrollTop = 0;
+  const el = mode === "fly" ? $("operate") : $("labTitle");
+  el?.focus({ preventScroll: true });
+}
+function resumeFlight() {
+  if (stage < 3) enter("fly");
+}
+function wake() {
+  if (
+    loaded &&
+    !frame &&
+    scene === "overview" &&
+    !document.hidden &&
+    (mode === "fly" || mode === "scan")
+  )
+    frame = requestAnimationFrame(tick);
+}
+function paint() {
+  if (!loaded || stage >= 3) return;
+  const [u, v] = view.draw(vehicle, stage, clock, motion.matches);
+  const node = $("beacon"),
+    w = $("flycam").clientWidth,
+    h = $("flycam").clientHeight;
+  let px = clamp(u * w, 46, w - 46),
+    py = clamp(v * h, Math.min(134, h * 0.32), h * 0.64);
+  // Leave the drone, the controls and the current objective clear.
+  if (Math.abs(px - w * 0.5) < Math.min(w * 0.175, 190) && py < h * 0.54)
+    py = h * 0.57;
+  if (w >= 700 || w > h) {
+    const box = $("console").getBoundingClientRect();
+    if (px < box.right + 40 && py < box.bottom + 75) px = box.right + 44;
+  } else py = Math.min(py, h - 272);
+  node.style.left = px + "px";
+  node.style.top = py + "px";
+  const off = Math.abs(px - u * w) > 45 || Math.abs(py - v * h) > 60;
+  $("locate").style.transform = off
+    ? "rotate(" + Math.atan2(v * h - py, u * w - px) + "rad)"
+    : "";
+  node.classList.toggle("off", off);
+}
+function put(el, t) {
+  if ($(el).textContent !== t) $(el).textContent = t;
+}
+function hud() {
+  const d = Math.round(distance()),
+    near = atSite(),
+    scan = mode === "scan";
+  put("stageName", tr("Site ", "الموقع ") + (stage + 1) + " / 3");
+  put("task", siteNames()[stage]);
+  put("height", Math.round(vehicle.h - 0.062 * vehicle.z) + tr(" m", " م"));
+  put("targetDist", near ? "✓" : d + tr(" m", " م"));
+  $("beacon").hidden = near || scan;
+  $("beacon").classList.toggle("moving", !!pilot);
+  label($("beacon"), tr("Guide me to ", "وجّهيني إلى ") + siteNames()[stage]);
+  put(
+    "hint",
+    scan
+      ? tr("Reading sensor…", "جارٍ جمع البيانات…")
+      : near
+        ? tr("In range. Tap Scan.", "وصلتِ. اضغطي افحصي.")
+        : pilot
+          ? tr("Flying to the marker…", "في الطريق إلى العلامة…")
+          : tr(
+              "Drag the stick or tap the gold marker.",
+              "اسحبي عصا التوجيه أو اضغطي العلامة الذهبية."
+            )
+  );
+  put(
+    "operate",
+    scan
+      ? Math.min(100, Math.round(scanning * 100)) + "%"
+      : near
+        ? tr("Scan", "افحصي")
+        : pilot
+          ? tr("Hover", "توقّفي")
+          : tr("Fly to site", "توجّهي للموقع")
+  );
+  $("operate").disabled = scan;
+  $("up").disabled = vehicle.alt >= 48 || scan;
+  $("down").disabled = vehicle.alt <= 22 || scan;
+}
+function guide() {
+  if (mode !== "fly") return;
+  clearInput();
+  pilot = goals[stage];
+  if (motion.matches) {
+    const [x, z] = pilot;
+    Object.assign(vehicle, {
+      x,
+      z,
+      vx: 0,
+      vz: 0,
+      h: safeHeight(x, z, vehicle.alt),
+    });
+    pilot = null;
+    paint();
+  }
+  tapTone(620);
+  hud();
+}
+function operate() {
+  if (mode !== "fly") return;
+  if (!atSite()) {
+    if (pilot) {
+      pilot = null;
+      vehicle.vx = vehicle.vz = 0;
+      hud();
+    } else guide();
+    return;
+  }
+  pilot = null;
+  clearInput();
+  vehicle.vx = vehicle.vz = 0;
+  scanning = 0;
+  mode = "scan";
+  tapTone(790);
+  survey();
+}
+function tick(now) {
+  frame = 0;
+  if (scene !== "overview" || !["fly", "scan"].includes(mode)) return;
+  const dt = last ? Math.min(0.16, (now - last) / 1000) : 0.016;
+  last = now;
+  clock += dt;
+  const s = vehicle;
+  s.dt = dt;
+  const held = (...a) => +a.some(k => controls.has(k));
+  let x = held("d", "ArrowRight") - held("a", "ArrowLeft") + (stick?.x || 0),
+    z = held("s", "ArrowDown") - held("w", "ArrowUp") + (stick?.z || 0);
+  if (mode === "scan") {
+    scanning += dt / (motion.matches ? 0.22 : 1.38);
+    if (scanning >= 1) {
+      tapTone(1050);
+      enter(stage === lastSaved ? "evidence" : "study");
+      return;
+    }
+  } else {
+    const k = held("e", "+") - held("q", "-");
+    s.alt = clamp(s.alt + dt * k * 12, 22, 48);
+    if (pilot) {
+      x = pilot[0] - s.x;
+      z = pilot[1] - s.z;
+      const d = Math.hypot(x, z);
+      if (d < 0.28) {
+        x = z = 0;
+        pilot = null;
+      } else {
+        const f = Math.min(17 / d, 3.1);
+        x *= f;
+        z *= f;
+      }
+    } else {
+      const gain = 14 / Math.max(1, Math.hypot(x, z));
+      x *= gain;
+      z *= gain;
+    }
+    const a = 1 - Math.exp(-dt * 8.6);
+    s.vx += (x - s.vx) * a;
+    s.vz += (z - s.vz) * a;
+    s.x = clamp(s.x + s.vx * dt, -45, 50);
+    s.z = clamp(s.z + s.vz * dt, -68, 145);
+    s.h = Math.max(
+      safeHeight(s.x, s.z, 0),
+      s.h + (safeHeight(s.x, s.z, s.alt) - s.h) * (1 - Math.exp(-dt * 3))
+    );
+  }
+  volume(Math.hypot(s.vx, s.vz));
+  paint();
+  hud();
+  wake();
+}
+$("stick").onpointerdown = e => {
+  if (mode !== "fly") return;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  pilot = null;
+  stick = { id: e.pointerId, x: 0, z: 0 };
+  steer(e);
+};
+function steer(e) {
+  if (!stick || stick.id !== e.pointerId) return;
+  const r = $("stick").getBoundingClientRect(),
+    x = (e.clientX - r.left) / r.width - 0.5,
+    z = (e.clientY - r.top) / r.height - 0.5;
+  const m = Math.max(0.36, Math.hypot(x, z));
+  stick.x = x / m;
+  stick.z = z / m;
+  $("stick").firstElementChild.style.transform =
+    "translate(" +
+    stick.x * r.width * 0.31 +
+    "px," +
+    stick.z * r.width * 0.31 +
+    "px)";
+}
+$("stick").onpointermove = steer;
+$("stick").onlostpointercapture = () => clearInput();
+$("up").onclick = () => (vehicle.alt = clamp(vehicle.alt + 5, 22, 48));
+$("down").onclick = () => (vehicle.alt = clamp(vehicle.alt - 5, 22, 48));
+$("operate").onclick = operate;
+$("beacon").onclick = guide;
+$("help").onclick = () => enter("help");
+$("cockpit").onclick = e => {
+  if (e.target.id !== "flycam" || mode !== "fly") return;
+  const r = e.target.getBoundingClientRect();
+  const [x, z] = view.hit(
+    (e.clientX - r.x) / r.width,
+    (e.clientY - r.y) / r.height
+  );
+  pilot = [clamp(x, -45, 50), clamp(z, -68, 145)];
+};
+function key(e) {
+  return e.key.length === 1 ? e.key.toLowerCase() : e.key;
+}
+document.addEventListener("keydown", e => {
+  if (scene !== "overview" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (key(e) === "p" && !e.repeat) {
+    if (mode === "fly") enter("help");
+    else if (mode === "help") resumeFlight();
+    return;
+  }
+  if (mode !== "fly") return;
+  if (keys.includes(key(e))) {
+    e.preventDefault();
+    controls.add(key(e));
+    pilot = null;
+  }
+  if (e.code === "Space" && e.target.tagName !== "BUTTON") {
+    e.preventDefault();
+    if (!e.repeat) operate();
+  }
+});
+document.addEventListener("keyup", e => controls.delete(key(e)));
+window.addEventListener("blur", clearInput);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearInput();
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+    volume();
+  } else wake();
+});
+window.addEventListener("resize", () => {
+  if (scene === "overview" && view) {
+    view.resize();
+    paint();
+  }
+});
+
+let zoomed = false;
+function panel() {
+  const lab = $("lab");
+  lab.innerHTML =
+    '<article id="deck"><div id="feed" dir="ltr"></div><div id="sheet"><small id="source"></small><h2 id="labTitle" tabindex="-1"></h2><p id="prompt"></p><div id="answers"></div><p id="advice" role="status"></p></div></article>';
+  const feed = $("feed");
+  function shot(name) {
+    const im = document.createElement("img");
+    im.src = $(name).getAttribute("src");
+    im.alt = "";
+    feed.append(im);
+  }
+  function explain(title, body) {
+    $("labTitle").textContent = title;
+    $("prompt").textContent = body;
+  }
+  function button(id, name, fn, primary = false, box = "answers") {
+    const b = document.createElement("button");
+    b.id = id;
+    b.textContent = name;
+    b.onclick = fn;
+    if (primary) b.className = "gold";
+    $(box).append(b);
+    return b;
+  }
+  function retry(kind) {
+    tapTone(250);
+    feedback = kind;
+    note();
+  }
+  function note() {
+    $("advice").textContent =
+      {
+        low: tr(
+          "That is below the waterline. Read the number at the top of the blue water.",
+          "هذه القراءة أقل من مستوى الماء. اختاري الرقم عند سطح الماء الأزرق."
+        ),
+        high: tr(
+          "That mark is above the water. Try the mark just below it.",
+          "هذه العلامة فوق سطح الماء. جرّبي العلامة التي تحتها."
+        ),
+        camp: tr(
+          "Look near the white vehicle on the right. Tap the orange tents.",
+          "ابحثي عن الخيام البرتقالية بجوار السيارة البيضاء على اليمين واضغطي عليها."
+        ),
+        delay: tr(
+          "Rain upstream is enough to put the camp at risk. Send the warning before the water arrives.",
+          "قد تهدّد أمطار الجبال المخيّم. أرسلي التحذير قبل وصول السيل."
+        ),
+      }[feedback] || "";
+  }
+  const destination = () => {
+    stage++;
+    enter("fly");
+    guide();
+  };
+  const next = () =>
+    button(
+      "nextSite",
+      tr("Fly to ", "حلّقي إلى ") + siteNames()[stage + 1],
+      destination,
+      true
+    );
+  const read = mode === "evidence";
+  $("source").textContent =
+    tr("Scan ", "الفحص ") + (stage + 1) + " / 3 · " + siteNames()[stage];
+  if (mode === "brief" || mode === "help") {
+    shot("hero");
+    feed.className = "brief";
+    $("source").textContent = tr(
+      "Noora  /  Mountain rescue",
+      "نورة  /  الإنقاذ الجبلي"
+    );
+    explain(
+      mode === "help"
+        ? tr("Flight paused", "توقّف الطيران مؤقتاً")
+        : tr("Eyes in the Sky", "عيون في السماء"),
+      tr(
+        "Scan the rain gauge, follow the runoff and photograph the camp. Then decide when to warn the campers.",
+        "افحصي مقياس المطر وتتبّعي جريان المياه وصوّري المخيّم، ثم حدّدي متى يجب تحذير المخيّمين."
+      )
+    );
+    const p = document.createElement("p");
+    p.className = "pilotTip";
+    p.textContent = tr(
+      "Tap the gold marker for guided flight, or steer with the stick or arrow keys. Use + and − to change altitude. Tap Scan when in range.",
+      "اضغطي العلامة الذهبية للطيران الموجّه أو استخدمي عصا التحكّم أو الأسهم. غيّري الارتفاع باستخدام + و−. اضغطي «افحصي» عند الاقتراب."
+    );
+    $("prompt").after(p);
+    if (mode === "help")
+      button(
+        "resume",
+        tr("Resume flight", "واصلي التحليق"),
+        resumeFlight,
+        true
+      );
+    else {
+      button(
+        "guided",
+        tr("Fly to the gauge", "حلّقي إلى المقياس"),
+        () => {
+          resumeFlight();
+          guide();
+        },
+        true
+      );
+      button("manual", tr("I’ll steer", "سأقود بنفسي"), resumeFlight);
+    }
+    return;
+  }
+  if (stage === 0) {
+    shot("valley");
+    feed.className = "gauge";
+    const gauge = document.createElement("div");
+    gauge.id = "gauge";
+    gauge.innerHTML =
+      '<div class="glass"><div></div></div>' +
+      [0, 10, 20, 30, 40, 50]
+        .map(n => '<b style="bottom:' + n * 2 + '%">' + n + "</b>")
+        .join("") +
+      "<span>mm</span>";
+    feed.append(gauge);
+    if (read) {
+      $("source").textContent = tr("01 / Reading saved", "٠١ / حُفظت القراءة");
+      explain(
+        tr("30 mm in one hour", "٣٠ ملم في ساعة"),
+        tr(
+          "Rain has filled the gauge high in the mountains. Water that cannot soak into the rock flows downhill. Where will it collect?",
+          "سجّل المقياس هطول أمطار في أعالي الجبال. تتدفّق المياه التي لا تتسرّب إلى الصخر نحو الأسفل. أين ستتجمّع؟"
+        )
+      );
+      next();
+    } else {
+      explain(
+        tr("How much rain fell?", "كم هطل من المطر؟"),
+        tr(
+          "Read the blue waterline on the gauge. Select the rainfall for the last hour in this simulation.",
+          "انظري إلى سطح الماء الأزرق. اختاري كمية المطر المسجّلة في الساعة الماضية في هذه المحاكاة."
+        )
+      );
+      for (const n of [20, 30, 40])
+        button("mm" + n, n + tr(" mm", " ملم"), () => {
+          if (n === 30) {
+            tapTone(960);
+            enter("evidence");
+          } else retry(n < 30 ? "low" : "high");
+        });
+    }
+  } else if (stage === 1) {
+    shot("terrain");
+    feed.className = "flow";
+    const topo = document.createElement("div");
+    topo.id = "topo";
+    topo.append(feed.firstElementChild);
+    feed.append(topo);
+    const tracks = [
+      "M 150 165 Q 253 280 405 265 T 536 285",
+      "M 830 569 Q 710 623 654 695 Q 590 728 468 675",
+      "M 136 1038 Q 205 951 321 979 L 449 1036",
+    ];
+    const overlay = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg"
+    );
+    overlay.setAttribute("viewBox", "0 0 1024 1536");
+    overlay.setAttribute("preserveAspectRatio", "none");
+    overlay.innerHTML =
+      tracks
+        .map((d, i) =>
+          streams.has(i) ? '<path pathLength="1" d="' + d + '"/>' : ""
+        )
+        .join("") +
+      (read
+        ? '<path pathLength="1" class="river" d="M537 285 C465 360 117 462 468 675 C652 796 622 937 449 1036 C250 1150 368 1375 485 1536"/>'
+        : "");
+    topo.append(overlay);
+    [
+      [150, 165],
+      [830, 569],
+      [136, 1038],
+    ].forEach(([x, y], i) => {
+      const b = button(
+        "stream" + i,
+        streams.has(i) ? "✓" : String(i + 1),
+        () => {
+          streams.add(i);
+          tapTone(540 + 120 * streams.size);
+          if (streams.size === 3) enter("evidence");
+          else {
+            panel();
+            $("feed button:not(:disabled)")?.focus?.();
+          }
+        },
+        false,
+        "topo"
+      );
+      b.style.left = x / 10.24 + "%";
+      b.style.top = y / 15.36 + "%";
+      b.disabled = streams.has(i);
+      label(b, tr("Trace stream ", "تتبّعي المجرى ") + (i + 1));
+    });
+    if (read) {
+      explain(
+        tr("Three streams, one wadi", "ثلاثة شعاب، وادٍ واحد"),
+        tr(
+          "All three streams feed the same low channel. Even if it is dry at camp, a surge can reach it from upstream.",
+          "تتجمّع مياه الشعاب الثلاثة في مجرى منخفض واحد. قد تصل دفعة من المياه إلى المخيّم حتى إن كان الجو جافّاً هناك."
+        )
+      );
+      next();
+    } else {
+      explain(tr("Follow the water", "تتبّعي المياه"), "");
+      $("prompt").textContent = tr(
+        "Tap each numbered stream to see how runoff from the slopes reaches the wadi.",
+        "اضغطي على كل رقم لتشاهدي كيف تصل مياه الأمطار من المنحدرات إلى الوادي."
+      );
+      const count = document.createElement("b");
+      count.id = "runoff";
+      count.setAttribute("role", "status");
+      count.textContent =
+        tr("Streams traced  ", "المجاري المتتبعة  ") + streams.size + " / 3";
+      $("answers").append(count);
+    }
+  } else {
+    shot("valley");
+    feed.className =
+      "camera" + (zoomed ? " zoomed" : "") + (photo ? " captured" : "");
+    const target = button(
+      "tents",
+      "",
+      () => {
+        photo = true;
+        tapTone(1040);
+        enter("evidence");
+      },
+      false,
+      "feed"
+    );
+    label(target, tr("Photograph the tents", "صوّري الخيام"));
+    target.disabled = photo;
+    if (!read) {
+      feed.onclick = e => {
+        if (e.target === feed || e.target.tagName === "IMG") retry("camp");
+      };
+      explain(
+        tr("Find the campers", "ابحثي عن المخيّمين"),
+        tr(
+          "Tap the orange tents to take a photo. Check how close they are to the dry channel.",
+          "اضغطي على الخيام البرتقالية لالتقاط صورة. لاحظي مدى قربها من المجرى الجاف."
+        )
+      );
+      button(
+        "zoom",
+        zoomed
+          ? tr("Zoom out · 1×", "تصغير · ١×")
+          : tr("Zoom in · 2×", "تكبير · ٢×"),
+        () => {
+          zoomed = !zoomed;
+          feed.classList.toggle("zoomed", zoomed);
+          $("zoom").textContent = zoomed
+            ? tr("Zoom out · 1×", "تصغير · ١×")
+            : tr("Zoom in · 2×", "تكبير · ٢×");
+        },
+        true
+      );
+    } else {
+      $("source").textContent = tr(
+        "03 / Photo saved · 3 of 3",
+        "٠٣ / حُفظت الصورة · ٣ من ٣"
+      );
+      explain(
+        tr("Warn the camp now?", "هل تحذّرين المخيّم الآن؟"),
+        tr(
+          "The tents are on low ground beside the wadi. Three streams are carrying rainwater downhill, but the camp is still dry.",
+          "الخيام في أرض منخفضة بجانب الوادي. تحمل ثلاثة شعاب مياه الأمطار نحو الأسفل، لكن المخيّم ما زال جافاً."
+        )
+      );
+      button(
+        "alertCamp",
+        tr("Send warning now", "أرسلي التحذير الآن"),
+        () => {
+          warned = true;
+          tapTone(910);
+          watch();
+        },
+        true
+      );
+      button(
+        "delay",
+        tr("Wait for rain at camp", "انتظري المطر في المخيّم"),
+        () => retry("delay")
+      );
+    }
+  }
+  note();
+}
 render();
