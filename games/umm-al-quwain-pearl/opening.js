@@ -380,8 +380,10 @@ const opening = (() => {
     else if (step === 9) {
       button("replay", tr("Replay", "إعادة"), start, "again", false);
       button("act", tr("Dive into History", "الغوص في الماضي"), () => {
-        leave();
-        pearlDive.start(quiet, false, true);
+        pearlDive.passage(quiet, () => {
+          leave(true);
+          return pearlDive.start(quiet, false, true);
+        });
       });
     }
   }
@@ -1078,8 +1080,8 @@ const opening = (() => {
     last = 0;
     animate();
   }
-  function leave() {
-    tides.scene("cover");
+  function leave(continuing = false) {
+    if (continuing !== true) tides.scene("cover");
     ++token;
     playing = frozen = loading = busy = false;
     if (guide.open) guide.close();
@@ -1088,6 +1090,7 @@ const opening = (() => {
     cancelAnimationFrame(frame);
     frame = 0;
     $("story").hidden = true;
+    if (continuing === true) return;
     $("book").hidden = false;
     go(0);
     $("begin").focus({ preventScroll: true });

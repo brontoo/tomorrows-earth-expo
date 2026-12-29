@@ -21,12 +21,12 @@ export const stations = [
     unit: "°C",
     range: [31, 33],
     note: [
-      "Warmer water can hold less dissolved oxygen. One warm morning cannot tell us how the oysters changed over time.",
-      "تقلّ قدرة الماء على الاحتفاظ بالأكسجين الذائب كلما ارتفعت حرارته. ولا تكفي قراءة صباح واحد لمعرفة كيف تغيّر المحار عبر الزمن.",
+      "The ledge is warmer than usual. Too much heat can stress young oysters.",
+      "الماء عند الحافّة أدفأ من المعتاد. قد تؤذي الحرارة الزائدة صغار المحار.",
     ],
   },
   {
-    name: ["Salinity", "الملوحة"],
+    name: ["Salt", "الملوحة"],
     brief: ["Salinity in the channel", "الملوحة في الممرّ الرملي"],
     symbol: "salt",
     x: 1100,
@@ -37,8 +37,8 @@ export const stations = [
     unit: "g/kg",
     range: [39, 41],
     note: [
-      "The salt content falls inside the recent range for this channel. Today’s sample gives us no evidence of a salinity spike.",
-      "كمية الملح ضمن النطاق الأخير لهذا الممرّ. لا تدلّ عيّنة اليوم على ارتفاع مفاجئ في الملوحة.",
+      "The amount of salt is called salinity. This sample is in the usual range for the channel.",
+      "الملوحة هي كمية الملح في الماء. ملوحة العيّنة ضمن المعتاد في الممرّ.",
     ],
   },
   {
@@ -53,8 +53,8 @@ export const stations = [
     unit: "mg/L",
     range: [5.4, 6.2],
     note: [
-      "Oysters need oxygen to breathe. A low reading at dawn could mean stress. Check whether the dip repeats.",
-      "يحتاج المحار إلى الأكسجين للتنفّس. قد يتعرّض للإجهاد عند انخفاضه فجراً. تحقّقي من تكرار الانخفاض.",
+      "Oysters need oxygen to breathe. At sunrise, the hollow had less oxygen than usual.",
+      "يحتاج المحار إلى الأكسجين للتنفّس. عند الشروق كان الأكسجين في التجويف أقلّ من المعتاد.",
     ],
   },
 ];
@@ -72,10 +72,10 @@ const value = s => metric(s, s.result.toFixed(1));
 const range = s => metric(s, s.range.join(" – "));
 const status = s =>
   s.result > s.range[1]
-    ? tr("Above recent range", "أعلى من النطاق الأخير")
+    ? tr("Higher than usual", "أعلى من المعتاد")
     : s.result < s.range[0]
-      ? tr("Below recent range", "أقلّ من النطاق الأخير")
-      : tr("Within recent range", "ضمن النطاق الأخير");
+      ? tr("Lower than usual", "أقلّ من المعتاد")
+      : tr("As usual", "ضمن المعتاد");
 const nameOf = i =>
   i === 2 ? tr("Dissolved oxygen", "الأكسجين الذائب") : L(stations[i].name);
 const svg = (body, w = 600, h = 400) =>
@@ -86,13 +86,14 @@ const svg = (body, w = 600, h = 400) =>
   '" aria-hidden="true">' +
   body +
   "</svg>";
-const base = () => tr("Simulated survey", "مسح افتراضي");
+const base = () => tr("Mission 2 of 3", "المهمة ٢ من ٣");
 const known = () => tr("4 Sep · 06:00 · 3 m", "٤ سبتمبر · ٦ صباحاً · عمق ٣ م");
-const reference = () =>
-  tr(
-    "Compare with the previous seven mornings at each site, at the same depth and time.",
-    "قارني النتائج بقراءات الصباح في الأيام السبعة السابقة لكل موقع عند العمق والتوقيت نفسيهما."
-  );
+const unusual = s => s.result < s.range[0] || s.result > s.range[1];
+const sites = () => [
+  tr("Ledge", "الحافّة"),
+  tr("Channel", "الممرّ"),
+  tr("Hollow", "التجويف"),
+];
 function probe() {
   return svg(
     `<defs><linearGradient id="inox"><stop stop-color="#35515c"/><stop offset=".23" stop-color="#ffffec"/><stop offset=".48" stop-color="#aabbbe"/><stop offset=".82" stop-color="#41575b"/><stop offset="1" stop-color="#c0dbd5"/></linearGradient>
@@ -151,7 +152,7 @@ export function survey({
   complete,
   replay,
   navigate,
-  exit,
+  flags,
   restore,
   returning,
   language,
@@ -177,7 +178,7 @@ export function survey({
     fn();
   }
   function close() {
-    leave(page === "brief" || page === "compare" ? exit : resume);
+    leave();
   }
   function put(id, html) {
     $(id).innerHTML = html;
@@ -202,6 +203,15 @@ export function survey({
     stop();
     el.className = "lab " + kind + (quiet ? " calm" : "");
     el.innerHTML = `<div class="display" id="display" dir="ltr"><img id="labPhoto" alt="" /></div><section class="readout"><div class="tools"><small>${base()}</small><button id="labLang">${ar ? "EN" : "عربي"}</button><button id="labClose" class="circle" aria-label="${tr("Close", "إغلاق")}">${icon("close")}</button></div><h2 tabindex="-1" id="surveyTitle">${title}</h2><p id="task">${explain}</p><div id="instrument"></div><div id="options"></div><p id="advice" role="status"></p></section>`;
+    if (["depth", "gauge", "trace", "result"].includes(kind)) {
+      const tally = marks.filter(Boolean).length;
+      el.querySelector(".tools small").textContent =
+        tr("Water tests", "فحوص الماء") +
+        " · " +
+        tally +
+        "/3 " +
+        tr("saved", "محفوظة");
+    }
     if (pic) $("labPhoto").src = images[pic].src;
     else $("labPhoto").hidden = true;
     tides.mount("labLang");
@@ -213,6 +223,14 @@ export function survey({
     if (!el.open) el.showModal();
     el.scrollTop = 0;
     $("surveyTitle").focus({ preventScroll: true });
+    if (!quiet)
+      $("surveyTitle").animate(
+        [
+          { opacity: 0.4, transform: "translateY(5px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 245, easing: "ease-out" }
+      );
   }
   function go(next) {
     page = next;
@@ -220,10 +238,10 @@ export function survey({
   }
   function brief() {
     frame(
-      tr("The Silent Oyster Bed", "هير المحار الصامت"),
+      tr("Test the Water", "افحصي الماء"),
       tr(
-        "The journal led you back to the split rock. Now you’re Noora on a present-day dive. Fewer oysters are visible. Which water conditions deserve a closer look?",
-        "قادكِ الدفتر إلى الصخرة المشقوقة. أنتِ الآن نورة في غوصة في الحاضر. يبدو المحار أقلّ عدداً. أيّ خصائص الماء تستحقّ دراسة أدقّ؟"
+        "Where could 12 young oysters live? Help Noora test three places. Find two warning signs before you choose their new home.",
+        "أين يمكن أن تعيش ١٢ محارة صغيرة؟ ساعدي نورة في فحص ثلاثة مواقع. اكتشفي علامتَي خطر قبل اختيار موطن المحار."
       ),
       "storyLab",
       "field"
@@ -238,17 +256,17 @@ export function survey({
     );
     button(
       "compareReef",
-      tr("Compare the reef", "قارني المشهدين") + icon("next"),
+      tr("See what changed", "اكتشفي ما تغيّر") + icon("next"),
       () => go("compare"),
       true
     );
   }
   function compare() {
     frame(
-      tr("One rock, two eras", "صخرة واحدة وزمنان"),
+      tr("Where are the oysters?", "أين المحار؟"),
       tr(
-        "Slide across the notch to see the same place today. The pictures show a difference. Use the three sensors to investigate it.",
-        "حرّكي الفاصل عبر الشقّ لرؤية المكان نفسه اليوم. توضح الصورتان اختلافاً. استخدمي الأجهزة الثلاثة للتحقّق منه."
+        "Slide the line or tap Today. Look near the split rock. Fewer oysters are visible now. Let’s check the water.",
+        "حرّكي الخط أو اضغطي «اليوم». انظري قرب الصخرة المشقوقة. نرى محاراً أقلّ الآن. لنفحص الماء."
       ),
       "match",
       "survey"
@@ -261,7 +279,7 @@ export function survey({
     stage.append(past);
     stage.insertAdjacentHTML(
       "beforeend",
-      `<div class="divider"></div><input type="range" id="era" min="0" max="100" value="${state.split}" aria-label="${tr("Compare the journal with today", "مقارنة مشهد الدفتر بالحاضر")}"><div class="eras"><button id="then">${tr("Journal", "الدفتر")}</button><button id="now">${tr("Today", "اليوم")}</button></div>`
+      `<div class="divider"></div><input type="range" id="era" min="0" max="100" value="${state.split}" aria-label="${tr("Compare the journal with today", "مقارنة مشهد الدفتر بالحاضر")}"><div class="eras"><button id="then">${tr("Then", "الماضي")}</button><button id="now">${tr("Today", "اليوم")}</button></div>`
     );
     const slide = () => {
       state.split = +$("era").value;
@@ -283,14 +301,14 @@ export function survey({
     };
     button(
       "startSurvey",
-      tr("Start survey", "ابدئي المسح") + icon("next"),
+      tr("Swim to the thermometer", "اسْبحي إلى مقياس الحرارة") + icon("next"),
       () => {
         tides.fx("trail");
-        leave();
+        leave(() => navigate(0));
       },
       true
     );
-    button("toBrief", tr("Back", "رجوع"), () => go("brief"));
+    button("freeSwim", tr("Explore on my own", "أستكشف بنفسي"), () => leave());
   }
   function read(i, caption) {
     tides.ping(455, quiet ? 0.11 : 0.84, 0.058, 0, 795);
@@ -312,10 +330,10 @@ export function survey({
   }
   function temperature() {
     frame(
-      tr("Lower the probe", "أنزلي المسبار"),
+      tr("How warm is the water?", "كم تبلغ حرارة الماء؟"),
       tr(
-        "The reference sensor was at 3 metres. Tap a depth to move your probe to the same level, then take a reading.",
-        "كان المستشعر المرجعي على عمق ٣ أمتار. اختاري العمق نفسه لإنزال المسبار ثم خذي القراءة."
+        "Tap 3 m to lower the thermometer to the same depth as last week. Then record the temperature.",
+        "اضغطي على 3 m لإنزال مقياس الحرارة إلى عمق الأسبوع الماضي نفسه، ثم سجّلي الحرارة."
       ),
       "depth",
       "silent"
@@ -331,7 +349,15 @@ export function survey({
       $("tempDisplay").textContent = depths[k - 1].toFixed(1) + " °C";
       for (let i = 1; i <= 4; i++)
         $("depth" + i).setAttribute("aria-pressed", String(k === i));
-      put("advice", "");
+      put(
+        "advice",
+        k === 3
+          ? tr(
+              "✓ At 3 m. Ready to record.",
+              "✓ وصل المقياس إلى ٣ أمتار. سجّلي الحرارة."
+            )
+          : ""
+      );
     }
     for (let i = 1; i <= 4; i++)
       button("depth" + i, i + " m", () => setDepth(i), false, "depthStops");
@@ -362,15 +388,15 @@ export function survey({
     frame(
       ready
         ? tr("Test the channel water", "افحصي ماء الممرّ")
-        : tr("Calibrate the meter", "عايري جهاز الملوحة"),
+        : tr("Match the salt meter", "اضبطي مقياس الملوحة"),
       ready
         ? tr(
-            "The probe has been rinsed. Test the water sample collected at 3 m in the sandy channel.",
-            "تمّ شطف المسبار. افحصي عيّنة الماء المأخوذة من الممرّ الرملي على عمق ٣ أمتار."
+            "Ready! Now test how much salt is in the water from the channel.",
+            "الجهاز جاهز! افحصي الآن كمية الملح في ماء الممرّ."
           )
         : tr(
-            "The standard contains 35 g of salts per kilogram. Adjust the meter to 35.0 g/kg before testing the sample.",
-            "يحتوي المحلول المعياري على ٣٥ غراماً من الأملاح لكلّ كيلوغرام. اضبطي الجهاز على 35.0 g/kg قبل فحص العيّنة."
+            "This practice sample has 35 g of salt per kg. Tap + or − until the meter reads 35.0. Then lock it in.",
+            "تحتوي عيّنة التدريب على ٣٥ غراماً من الملح في كل كيلوغرام. استخدمي + أو − للوصول إلى 35.0 ثم ثبّتي الرقم."
           ),
       "gauge",
       "silent"
@@ -402,7 +428,15 @@ export function survey({
         $("less").disabled = state.offset === 30;
         $("more").disabled = state.offset === 40;
       }
-      put("advice", "");
+      put(
+        "advice",
+        !ready && state.offset === 35
+          ? tr(
+              "✓ The numbers match. Lock it in.",
+              "✓ تطابق الرقمان. ثبّتي القراءة."
+            )
+          : ""
+      );
     };
     if (!ready) {
       put(
@@ -428,18 +462,18 @@ export function survey({
       }
       button(
         "calibrate",
-        tr("Confirm calibration", "ثبّتي المعايرة"),
+        tr("Lock in 35.0", "ثبّتي الرقم 35.0"),
         () => {
           if (state.offset !== 35)
             return feedback(
               state.offset < 35
                 ? tr(
-                    "Raise the reading to match the standard.",
-                    "ارفعي القراءة لتطابق المحلول المعياري."
+                    "Tap + until you reach 35.0.",
+                    "اضغطي + حتى تصلي إلى 35.0."
                   )
                 : tr(
-                    "Lower the reading to match the standard.",
-                    "خفّضي القراءة لتطابق المحلول المعياري."
+                    "Tap − until you reach 35.0.",
+                    "اضغطي − حتى تصلي إلى 35.0."
                   )
             );
           tides.ping(945, 0.37, 0.077);
@@ -470,10 +504,10 @@ export function survey({
   }
   function air() {
     frame(
-      tr("Find the oxygen dip", "اكتشفي انخفاض الأكسجين"),
+      tr("When was oxygen lowest?", "متى قلّ الأكسجين أكثر؟"),
       tr(
-        "A logger recorded dissolved oxygen at 3 m from evening to morning. Select the time with the lowest reading.",
-        "سجّل الجهاز الأكسجين الذائب على عمق ٣ أمتار من المساء إلى الصباح. حدّدي وقت أدنى قراءة."
+        "Oysters breathe oxygen in the water. Tap the lowest dot on the line or its time below, then save it.",
+        "يتنفّس المحار الأكسجين الموجود في الماء. اضغطي على أدنى نقطة في الخط أو على وقتها بالأسفل، ثم سجّلي القراءة."
       ),
       "trace",
       "silent"
@@ -494,7 +528,13 @@ export function survey({
       }
       for (let i = 0; i < 5; i++)
         $("point" + i).setAttribute("aria-pressed", String(i === j));
-      put("advice", j < 0 ? "" : metric(stations[2], oxygen[j][1].toFixed(1)));
+      put(
+        "advice",
+        j < 0
+          ? ""
+          : (j === 3 ? tr("✓ Lowest reading · ", "✓ أدنى قراءة · ") : "") +
+              metric(stations[2], oxygen[j][1].toFixed(1))
+      );
     }
     put("instrument", '<div id="timeseries" dir="ltr"></div>');
     oxygen.forEach(([time, v], i) =>
@@ -539,7 +579,7 @@ export function survey({
   }
   function finding(i) {
     const s = stations[i];
-    frame(nameOf(i), L(s.note), "result", "silent");
+    frame(sites()[i] + " · " + nameOf(i), L(s.note), "result", "silent");
     $("display").insertAdjacentHTML(
       "beforeend",
       '<div class="reading">' +
@@ -555,17 +595,23 @@ export function survey({
       '<div class="reference"><small>' +
         known() +
         "</small><p>" +
-        tr("Previous 7 mornings", "الصباحات السبعة السابقة") +
+        tr("Usual range · last 7 mornings", "المعتاد في آخر ٧ صباحات") +
         " &nbsp; " +
         range(s) +
         "</p></div>"
     );
+    const next = marks.indexOf(false);
+    const actions = [
+      tr("Check temperature", "افحصي الحرارة"),
+      tr("Check salt", "افحصي الملوحة"),
+      tr("Check oxygen", "افحصي الأكسجين"),
+    ];
     button(
       "saveReading",
-      all()
-        ? tr("Analyse results", "حلّلي النتائج")
-        : tr("Continue survey", "واصلي المسح"),
-      () => (all() ? go("log") : leave()),
+      (all()
+        ? tr("Find the two warnings", "اكتشفي علامتَي الخطر")
+        : tr("Next · ", "التالي · ") + actions[next]) + icon("next"),
+      () => (all() ? go("log") : leave(() => navigate(next))),
       true
     );
     if (!all())
@@ -573,16 +619,13 @@ export function survey({
   }
   function data() {
     const ready = all();
+    if (ready) return investigate();
     frame(
-      ready
-        ? tr("Which conditions stand out?", "ما القراءات اللافتة؟")
-        : tr("Survey log", "سجلّ المسح"),
-      ready
-        ? reference()
-        : tr(
-            "Choose an untested sensor to swim to it.",
-            "اختاري جهازاً لم يُستخدم بعد للسباحة إليه."
-          ),
+      tr("Water tests", "فحوص الماء"),
+      tr(
+        "Choose the next test. Noora will swim there.",
+        "اختاري الفحص التالي لتسبح نورة إلى موقعه."
+      ),
       "report",
       "field"
     );
@@ -590,143 +633,137 @@ export function survey({
       "display",
       `<div class="sheet"><small>${known()}</small><table><thead><tr><th>${tr("Sensor", "الجهاز")}</th><th>${tr("Today", "اليوم")}</th><th>${tr("Past 7 days", "آخر ٧ أيام")}</th></tr></thead><tbody>${stations.map((s, i) => `<tr><th>${icon(s.symbol)}${L(s.name)}</th><td>${marks[i] ? value(s) : "—"}</td><td>${range(s)}</td></tr>`).join("")}</tbody></table></div>`
     );
-    if (!ready) {
+    stations.forEach((s, i) => {
+      if (!marks[i])
+        button("visit" + i, L(s.name), () => leave(() => navigate(i)), true);
+    });
+    button("backSwim", tr("Back to reef", "عودي إلى الهير"), () => leave());
+  }
+
+  function investigate() {
+    frame(
+      tr("Spot two warning signs", "اكتشفي علامتَي خطر"),
+      tr(
+        "Tap the two readings outside the green band. Green shows what was usual here over the last seven mornings.",
+        "اضغطي على القراءتين خارج الشريط الأخضر. يبيّن الأخضر القيم المعتادة هنا في آخر سبعة صباحات."
+      ),
+      "investigate"
+    );
+    const panel = document.createElement("div");
+    panel.id = "signals";
+    panel.dir = ar ? "rtl" : "ltr";
+    $("display").append(panel);
+    const flagged = () => stations.every((s, i) => !unusual(s) || flags.has(i));
+    function update() {
       stations.forEach((s, i) => {
-        if (!marks[i])
-          button("visit" + i, L(s.name), () => leave(() => navigate(i)), true);
+        const b = $("signal" + i),
+          found = flags.has(i);
+        b.setAttribute("aria-pressed", String(found));
+        b.querySelector(".signalMark").innerHTML = found
+          ? icon("tick")
+          : icon(s.symbol);
+        b.querySelector(".readingTrack").classList.toggle("marked", found);
       });
-      button("backSwim", tr("Back to reef", "عودي إلى الهير"), () => leave());
-      return;
+      if (flagged()) {
+        put("advice", "");
+        put("surveyTitle", tr("Two warnings found!", "اكتشفتِ علامتَي الخطر!"));
+        put(
+          "task",
+          tr(
+            "The ledge was hot and the hollow had little oxygen. One morning is only a clue.",
+            "كانت الحافّة حارّة والأكسجين قليلاً في التجويف. لا يكفي فحص صباح واحد للحكم."
+          )
+        );
+        put(
+          "instrument",
+          '<div id="stamped">' +
+            icon("tick") +
+            tr("2 of 2 found", "٢ من ٢") +
+            "</div><p>" +
+            tr(
+              "Noora’s team repeated all three tests at each site. Use their results to choose a home for the oysters.",
+              "كرّر فريق نورة الفحوص الثلاثة في كلّ موقع. استخدمي النتائج لاختيار موطن للمحار."
+            ) +
+            "</p>"
+        );
+        const next = button(
+          "toRestore",
+          (returning
+            ? tr("See my rewards", "اعرضي مكافآتي")
+            : tr("Next · Save the oysters", "التالي · أنقذي المحار")) +
+            icon("next"),
+          restore,
+          true
+        );
+        button("restartSurvey", tr("Retry tests", "أعيدي الفحوص"), () => {
+          flags.clear();
+          leave(replay);
+        });
+        next.focus({ preventScroll: true });
+      } else {
+        put(
+          "instrument",
+          '<div class="progressNote" role="status">' +
+            tr("Warnings found", "علامات الخطر المكتشفة") +
+            " <bdi>" +
+            flags.size +
+            " / 2</bdi></div>"
+        );
+      }
     }
-    el.classList.add("answers");
-    const results = [
-      [
-        tr(
-          "Only salinity is above its range.",
-          "الملوحة وحدها أعلى من نطاقها."
-        ),
-        tr(
-          "40.2 falls between 39 and 41. Check the other two rows.",
-          "تقع 40.2 بين 39 و41. راجعي الصفّين الآخرين."
-        ),
-      ],
-      [
-        tr(
-          "Water is warmer and oxygen is lower.",
-          "الماء أدفأ والأكسجين أقلّ."
-        ),
-      ],
-      [
-        tr(
-          "All three readings are within range.",
-          "جميع القراءات ضمن نطاقاتها."
-        ),
-        tr(
-          "Compare 3.1 mg/L with the lower end of the oxygen range.",
-          "قارني 3.1 mg/L بأدنى قيمة في نطاق الأكسجين."
-        ),
-      ],
-    ];
-    results.forEach(([txt, hint], i) =>
-      button("answer" + i, txt, () => (hint ? feedback(hint) : go("plan")))
-    );
-  }
-  function plan() {
-    frame(
-      tr("What should Noora do next?", "ماذا تفعل نورة الآن؟"),
-      tr(
-        "Warm water and low oxygen can stress oysters. Today’s readings cover one morning at three different spots.",
-        "قد يُجهد الماء الدافئ ونقص الأكسجين المحار. قراءات اليوم تخصّ صباحاً واحداً في ثلاثة مواقع مختلفة."
-      ),
-      "answers",
-      "survey"
-    );
-    button(
-      "plan0",
-      tr(
-        "Repeat all tests at each site and compare oyster counts.",
-        "تكرار الفحوص في كل موقع ومقارنة أعداد المحار."
-      ),
-      () => go("end")
-    );
-    button(
-      "plan1",
-      tr(
-        "Conclude that heat alone caused the loss.",
-        "الجزم بأنّ الحرارة وحدها سبّبت تراجع المحار."
-      ),
-      () =>
-        feedback(
-          tr(
-            "One morning cannot establish a cause. Look for a repeated pattern.",
-            "لا تكفي قراءات صباح واحد لتحديد السبب. ابحثي عن نمط متكرّر."
-          )
-        )
-    );
-    button(
-      "plan2",
-      tr(
-        "Begin moving oysters into the hollow now.",
-        "البدء بنقل المحار إلى التجويف فوراً."
-      ),
-      () =>
-        feedback(
-          tr(
-            "Oxygen was low there. Check whether that happens often before choosing a site.",
-            "كان الأكسجين منخفضاً هناك. تحقّقي من تكرار ذلك قبل اختيار الموقع."
-          )
-        )
-    );
-  }
-  function end() {
-    frame(
-      tr("Survey complete", "اكتمل المسح"),
-      tr(
-        "You found warmer water at the ledge and less oxygen at the hollow. Salinity stayed within its recent range in the channel.",
-        "وجدتِ ماءً أدفأ عند الحافّة وأكسجيناً أقلّ عند التجويف. وبقيت ملوحة الممرّ ضمن نطاقها الأخير."
-      ),
-      "finish",
-      "field"
-    );
-    put(
-      "instrument",
-      '<div class="reference"><small>' +
-        tr("Follow-up visits", "زيارات المتابعة") +
-        "</small><p>" +
-        tr(
-          "Noora’s team repeated the dawn tests and counted oysters at all three sites. Use their findings to plan a restoration trial.",
-          "كرّر فريق نورة القياسات عند الفجر وعدّ المحار في المواقع الثلاثة. استخدمي النتائج لتصميم تجربة لاستعادة الهير."
-        ) +
-        "</p></div>"
-    );
-    $("display").insertAdjacentHTML(
-      "beforeend",
-      '<div id="stamped">' +
-        icon("tick") +
-        tr("3 / 3 readings verified", "تمّ التحقّق من القراءات الثلاث") +
-        "</div>"
-    );
-    button(
-      "toRestore",
-      (returning
-        ? tr("See my rewards", "اعرضي مكافآتي")
-        : tr("Bring Life Back", "أعيدي الحياة")) + icon("next"),
-      () => leave(restore),
-      true
-    );
-    button("finishSurvey", tr("Return home", "العودة للرئيسية"), () =>
-      leave(exit)
-    );
-    button("restartSurvey", tr("Replay survey", "إعادة المسح"), () =>
-      leave(replay)
-    );
-    button("review", tr("Review data", "مراجعة البيانات"), () => go("log"));
+    stations.forEach((s, i) => {
+      const [lo, hi] = s.range;
+      const margin =
+        Math.max(hi - lo, Math.abs(s.result - lo), Math.abs(s.result - hi)) *
+        0.38;
+      const start = Math.min(lo, s.result) - margin,
+        stop = Math.max(hi, s.result) + margin;
+      const pos = x => (100 * (x - start)) / (stop - start) + "%";
+      const b = button(
+        "signal" + i,
+        '<span class="signalMark"></span><span class="signalName">' +
+          sites()[i] +
+          " · " +
+          L(s.name) +
+          "</span><strong>" +
+          value(s) +
+          '</strong><span class="readingTrack" dir="ltr" aria-hidden="true"><i style="left:' +
+          pos(lo) +
+          ";right:calc(100% - " +
+          pos(hi) +
+          ')"></i><em style="left:' +
+          pos(s.result) +
+          '"></em></span><span class="normal">' +
+          tr("Usual", "المعتاد") +
+          " " +
+          range(s) +
+          "</span>",
+        () => {
+          if (flags.has(i) || flagged()) return;
+          if (!unusual(s))
+            return feedback(
+              tr(
+                "40.2 is between 39 and 41. Salt looks normal. Try a dot outside the green band.",
+                "تقع 40.2 بين 39 و41. الملوحة معتادة. اختاري نقطة خارج الشريط الأخضر."
+              )
+            );
+          flags.add(i);
+          tides.ping(flagged() ? 980 : 730, 0.4, 0.072);
+          put("advice", L(s.note));
+          update();
+        },
+        false,
+        "signals"
+      );
+      b.className = "signal";
+    });
+    update();
   }
   function show() {
     if (typeof page === "number") {
       if (marks[page]) finding(page);
       else [temperature, salt, air][page]();
-    } else ({ brief, compare, log: data, plan, end })[page]();
+    } else ({ brief, compare, log: data })[page]();
   }
   el.oncancel = e => {
     e.preventDefault();

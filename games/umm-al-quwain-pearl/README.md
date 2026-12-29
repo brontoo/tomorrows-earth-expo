@@ -1,16 +1,16 @@
 # The Pearl Diver’s Secret
 ## سرّ غوّاص اللؤلؤ
 
-Umm Al Quwain · Chapter 05 · Phase 7 · First-person journal and diver portrait
+Umm Al Quwain · Chapter 05 · Guided water tests and oyster rescue
 
 ## Expo and rewards
 
-Open `Pearl-Diver-Noora.html` for the standalone game. The expo build adds a mission card at `/games/uae-eco-missions/index.html` and a launch button in the Umm Al Quwain chapter of both travel books. Return from the cover with **All missions** or **Travel book**. The standalone file omits these links.
+Open `Pearl-Diver-Guided.html` for the standalone game. The expo build adds a mission card at `/games/uae-eco-missions/index.html` and a launch button in the Umm Al Quwain chapter of both travel books. Return from the cover with **All missions** or **Travel book**. The standalone file omits these links.
 
-1. Follow the journal or start with **Dive into History**. Record all three clues and return to the present.
-2. Complete the three measurements, interpret them and choose the follow-up plan. Continue to the restoration trial.
+1. Choose **Start the adventure** to follow the journal, or **Find clues** to enter the historical dive. Record all three clues and choose **Next · Test the water** in the log.
+2. Use the gold button after each test to swim to the next one. Flag the two unusual readings and choose **Next · Save the oysters**. The rescue map shows what the repeat tests found.
 3. Keep at least 9 of 12 oysters alive and choose **Collect your pearl**. The pearl celebrates the successful trial. Finishing all three activities earns the Umm Al Quwain game stamp and three game stars. Starting with a later activity leaves the skipped activities open. Follow the prompts to finish those activities without rerunning a successful trial.
-4. **Save field card** downloads a PNG in the selected language. **My travel stamps** opens the expo collection. **Home** returns to the cover. Choose **Begin the story** for the next student or **My pearl** to revisit the best result.
+4. **Save field card** downloads a PNG in the selected language. **My travel stamps** opens the expo collection. **Home** returns to the cover. Choose **Start the adventure** for the next student or **My pearl** to revisit the best result.
 
 The browser stores the two activity flags and survivor count together under `sevenEmirates:pearlDiver:best:v1`. The best run has the most activities completed, then the most survivors. The game never combines separate runs. On a shared display, anyone using the same browser can see this souvenir. It carries no student identity and does not change the teacher-verified total. With storage blocked, save the card before leaving. Offline browsers differ in how they handle storage for local files.
 
@@ -22,34 +22,34 @@ On the venue display, use the event browser at its actual zoom and resolution. T
 
 ## Sound and movement
 
-Open `Pearl-Diver-Noora.html` and choose an activity, or tap the speaker to listen on the cover. Music starts after a gesture. Use the speaker to set music and effects separately, or press **M** to mute both. The game remembers the mix where browser storage is available. The dive pause menu silences the mix, and hiding the tab suspends audio. All clues can be solved with the sound off.
+Open `Pearl-Diver-Guided.html` and choose an activity, or tap the speaker to listen on the cover. Music starts after a gesture. Use the speaker to set music and effects separately, or press **M** to mute both. The game remembers the mix where browser storage is available. The dive pause menu silences the mix, and hiding the tab suspends audio. All clues can be solved with the sound off.
 
 | Scene | Music and environmental cues |
 | --- | --- |
 | Prologue | The oud and flute accompany the chest and journal. Shore sounds give way to the plunge as the waterline passes the camera. |
 | Dive into History | Harp and strings over a submerged ambience. Breathing drives the bubble stream, movement and sound together. The torch fades as the fish come out. |
-| The Silent Oyster Bed | A quieter pulse under the instruments. Probe travel, calibration, oxygen values and verified readings have distinct cues. |
-| Bring Life Back | Plucked strings and flute build as clusters settle and the next school of fish arrives. A brief harp flourish closes the field journal. |
+| Test the Water | A quieter pulse under the instruments. Probe travel, calibration, oxygen values and verified readings have distinct cues. |
+| Save the Oysters | Plucked strings and flute build as clusters settle and the next school of fish arrives. A brief harp flourish closes the field journal. |
 
 The original instrumental cues and field effects were created with Sound for this fictional experience. The game uses the eight MP3 files in `sound/`. Keep the effect offsets in `sound.js` aligned with the cue sheet there if you edit `touch.mp3`. Web builds fetch tracks as the player reaches each chapter. Standalone builds embed the tracks and require no internet access. The score softens while the student reads. No sound or microphone permission is needed apart from normal browser playback.
 
 
 
-## Bring Life Back
+## Save the Oysters
 
-Open **Bring Life Back** from the cover, finish the present-day survey or go directly to `/games/umm-al-quwain-pearl/index.html#restore`. The standalone file includes all three activities and works offline.
+Open **Save the Oysters** from the cover, finish the present-day survey or go directly to `/games/umm-al-quwain-pearl/index.html#restore`. The standalone file includes all three activities and works offline.
 
-1. Read Noora’s follow-up notes at the ledge, channel edge and hollow. Choose a site for the six-month simulation.
-2. Tap three of six positions to place four young oysters at each. Tap a cluster to remove it. Use Tab and Enter for keyboard play.
+1. Tap a site to see the team’s follow-up results. Look for steady temperatures and enough oxygen for six months. Confirm the site to start placing oysters.
+2. Find three rocks on the seabed. Tap **+** to place four young oysters at a time. Tap **−** to move a cluster. Sand can bury young oysters. Use Tab and Enter for keyboard play.
 3. Run the trial. Pause it, step through individual months or skip to the results. With reduced motion the trial starts paused.
-4. Compare survival with the target of nine out of twelve. **Revise plan** keeps the layout and last result. **Review months** steps through the same trial. A successful trial opens a field journal with a downloadable card in the selected language. **Retry trial** clears the trial and comparison while preserving completed investigations.
+4. Compare survival with the target of nine out of twelve. **Try another place** keeps the layout and last result so students can change one thing and compare. **Review months** steps through the same trial. A successful trial opens a field journal with a downloadable card in the selected language. **Retry trial** clears the trial and comparison while preserving completed investigations.
 
 The artwork shows a representative plot, with the same layout at each site to isolate the effect of changing water conditions. The classroom model in `restore.js` assigns losses from shifting sand in months one and two, then from sustained heat at the ledge or recurring low oxygen at the hollow in months three and five. The channel has stable follow-up readings in this fictional scenario. A single oyster can only be counted as lost once. The numbers illustrate the effect of two decisions. They have no predictive value for actual restoration work.
 
 
-## The Silent Oyster Bed
+## Test the Water
 
-Choose **Return to today** after finding all three historical clues, select **The Silent Oyster Bed** on the cover or open `/games/umm-al-quwain-pearl/index.html#survey`. Compare the split rock in the two illustrated scenes. Then swim to the sensors in any order using the existing dive controls.
+Choose **Next · Test the water** after finding all three historical clues, select **Test the Water** on the cover or open `/games/umm-al-quwain-pearl/index.html#survey`. Compare the split rock in the two illustrated scenes. Choose **Swim to the thermometer** to follow the guided route. **Explore on my own** allows free swimming in any order.
 
 | Site | Student action | Fictional reading | Previous seven mornings |
 | --- | --- | --- | --- |
@@ -57,13 +57,13 @@ Choose **Return to today** after finding all three historical clues, select **Th
 | Channel | Calibrate a meter against a 35.0 g/kg standard, then test a sample | 40.2 g/kg | 39–41 g/kg |
 | Hollow | Read the overnight oxygen record and identify its minimum | 3.1 mg/L | 5.4–6.2 mg/L |
 
-The readings in `survey.js` represent an invented 4 September survey at 06:00 and 3 m depth. The ranges describe the preceding seven mornings at each simulated station. They do not establish tolerance limits, real conditions at Al Sinniyah or the cause of a change in oyster abundance. The concluding investigation asks students to identify the two unusual readings and plan repeated sampling across sites, together with counts of live oysters.
+The readings in `survey.js` represent an invented 4 September survey at 06:00 and 3 m depth. The ranges describe the preceding seven mornings at each simulated station. They do not establish tolerance limits, real conditions at Al Sinniyah or the cause of a change in oyster abundance. Students tap the two dots outside the green bands. Temperature is above its usual range and oxygen is below it. The salt reading falls inside its band. Incorrect taps explain how to compare the numbers. Students can try again freely.
 
-Each instrument supports retries, language changes and reduced motion. Its reading enters the log only on completion. Restarting the survey clears all three. The field plan leads to the follow-up observations in Bring Life Back.
+Each instrument supports retries, language changes and reduced motion. Its reading enters the log only on completion. Restarting the survey clears all three. The team repeats all tests at all three places before the rescue. Students use that evidence to choose a home.
 
 ## Dive into History
 
-Open `Pearl-Diver-Noora.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
+Open `Pearl-Diver-Guided.html` in a browser. Choose **Find clues** to try the swim immediately. **Start the adventure** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
 
 Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The three site buttons also work as shortcuts, or press 1, 2 or 3. Press Enter to investigate a nearby site. P or Escape pauses the dive and L opens the log. Reduced motion uses instant travel for selected destinations. You can turn it on or off in the pause menu.
 
@@ -73,11 +73,11 @@ Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The 
 | Dive line | Trace the diver’s lifeline to his partner aboard the dhow. Distinguish it from the weighted line used on descent. |
 | Shelter | Dim the light, wait for three fish to emerge and take an in-game photo. |
 
-Discoveries work in any order. The photo stays in memory for the current dive and is cleared on replay. The final log invites the student to consider how to study the bank today. Choose Return to today to begin the survey.
+Discoveries work in any order. The photo stays in memory for the current dive and is cleared on replay. The final log invites the student to consider how to study the bank today. Choose **Next · Test the water** to begin the survey.
 
 ## Phase 2 opening
 
-Select **Begin the story**. The standalone file works offline. Choose عربي for Arabic or EN for English. Changing language keeps your place.
+Select **Start the adventure**. The standalone file works offline. Choose عربي for Arabic or EN for English. Changing language keeps your place.
 
 You play as Noora, a marine researcher looking for the oyster bed described in a fictional journal. Open the chest, match each clue to an object and study the three sketches. Which landmark would you expect to remain in place? Follow the dhow back in time and locate the same landmark on the seabed.
 
@@ -158,7 +158,7 @@ From the source package, keep the sibling font paths in place. Install Node, Ima
 
 ```sh
 npm install --no-save --package-lock=false --prefix . three@0.186.1 esbuild@0.25.10 playwright
-node package.cjs Pearl-Diver-Noora.html
+node package.cjs Pearl-Diver-Guided.html
 node package.cjs --web
 ```
 
@@ -166,8 +166,8 @@ The full repository already supplies Three.js and esbuild. The web route is `/ga
 
 ## Browser checks
 
-Run `node expo-check.cjs Pearl-Diver-Noora.html` for a complete offline journey. With `GAME_URL` set to the served game, run `node expo-check.cjs` to test the normal sequence, starting with restoration or survey, the partial award, stamp persistence, replay, blocked storage and the Arabic card. The test uses simulated touch at 1920 × 1080, 3840 × 2160 and 390 × 844.
+Run `node expo-check.cjs Pearl-Diver-Guided.html` for a complete offline journey. With `GAME_URL` set to the served game, run `node expo-check.cjs` to test the normal sequence, starting with restoration or survey, the partial award, stamp persistence, replay, blocked storage and the Arabic card. The test uses simulated touch at 1920 × 1080, 3840 × 2160 and 390 × 844.
 
-Run `node sound-check.cjs Pearl-Diver-Noora.html` to test the offline mix or set `GAME_URL` and omit the filename to test served audio. This checks real decoding, signal levels, mute, independent controls, pause, replay and saved settings.
+Run `node sound-check.cjs Pearl-Diver-Guided.html` to test the offline mix or set `GAME_URL` and omit the filename to test served audio. This checks real decoding, signal levels, mute, independent controls, pause, replay and saved settings.
 
-With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Noora.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Noora.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Noora.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Noora.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.
+With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Guided.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Guided.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Guided.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Guided.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.

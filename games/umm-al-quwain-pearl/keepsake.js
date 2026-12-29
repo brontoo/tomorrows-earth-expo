@@ -268,20 +268,20 @@ export function findings(record, site) {
     ],
     [
       record.survey,
-      tr("The Silent Oyster Bed", "هير المحار الصامت"),
+      tr("Test the Water", "افحصي الماء"),
       record.survey
         ? tr(
             `Warm ledge · ${readings[0]}   /   Usual salinity · ${readings[1]}   /   Low oxygen · ${readings[2]}`,
             `حرارة مرتفعة ${readings[0]}   /   ملوحة معتادة ${readings[1]}   /   أكسجين منخفض ${readings[2]}`
           )
         : tr(
-            "Check three readings and plan a follow-up.",
-            "تحقّقي من ثلاث قراءات وخطّطي للمتابعة."
+            "Test the water and spot two warning signs.",
+            "افحصي الماء واكتشفي علامتَي الخطر."
           ),
     ],
     [
       true,
-      tr("Bring Life Back", "أعيدي الحياة"),
+      tr("Save the Oysters", "أنقذي المحار"),
       site +
         " · " +
         tr(

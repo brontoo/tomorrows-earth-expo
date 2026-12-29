@@ -19,22 +19,19 @@ const history = [
 const survey = [
   "compareReef",
   "startSurvey",
-  "route0",
   "depth3",
   "sample",
   "saveReading",
-  "route1",
   "more",
   "more",
   "calibrate",
   "sample",
   "saveReading",
-  "route2",
   "point3",
   "sample",
   "saveReading",
-  "answer1",
-  "plan0",
+  "signal0",
+  "signal2",
   "toRestore",
 ];
 const trial = [
@@ -89,6 +86,33 @@ async function run(browser, width, height, mode) {
     );
   assert.equal(await visible("expoReturn"), !!url);
   assert(!(await visible("pearlCase")));
+  // Catch even a single synchronous flash of the cover between scenes.
+  const watchCover = () =>
+    p.evaluate(() => {
+      const cover = document.getElementById("book");
+      window.coverReturns = 0;
+      new MutationObserver(records => {
+        records.forEach((r, i) => {
+          const after = records[i + 1];
+          if (
+            r.oldValue !== null &&
+            (after ? after.oldValue === null : !cover.hidden)
+          )
+            window.coverReturns++;
+        });
+      }).observe(cover, {
+        attributes: true,
+        attributeFilter: ["hidden"],
+        attributeOldValue: true,
+      });
+    });
+  const checkCover = async () =>
+    assert.equal(
+      await p.evaluate(() => window.coverReturns),
+      0,
+      "Cover appeared between missions"
+    );
+  await watchCover();
   const early = mode === "shortcut";
   if (early) {
     await tap(
@@ -106,11 +130,33 @@ async function run(browser, width, height, mode) {
     assert(!(await visible("rPass")));
     assert.equal(await p.locator(".rFinding.complete").count(), 1);
     assert.deepEqual(await read(), { history: false, survey: false, score: 9 });
+    await checkCover();
     await p.reload();
+    await watchCover();
     await tap("pearlCase", "rContinue", ...history, ...survey);
   } else if (mode === "private") {
     await tap("today", ...survey, ...trial, "rContinue", ...history);
-  } else await tap("jump", ...history, ...survey, ...trial);
+  } else
+    await tap(
+      "begin",
+      "find-clasp",
+      "find-clip",
+      "act",
+      "find-bag",
+      "act",
+      "find-pearl",
+      "act",
+      "find-journal",
+      "act",
+      "find-rock",
+      "act",
+      "act",
+      "find-notch",
+      "act",
+      ...history,
+      ...survey,
+      ...trial
+    );
   const score = early ? 9 : 12;
   await p.waitForSelector("#rSave");
   assert.equal(await p.innerText("#rHeading"), "Reef guardian");
@@ -144,6 +190,7 @@ async function run(browser, width, height, mode) {
   await tap("rLang");
   if (disabled)
     assert.match(await p.innerText("#rFoot"), /Storage unavailable/);
+  await checkCover();
   await tap("rDone");
   assert.equal(await visible("pearlCase"), !disabled);
   if (!disabled) {

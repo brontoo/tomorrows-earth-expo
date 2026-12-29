@@ -735,3 +735,238 @@
     padding-block: 8px;
   }
 }
+
+#slate #toPresent {
+  margin-top: 9px;
+  width: 100%;
+  justify-content: space-between;
+  background: var(--sun);
+  color: var(--ink);
+  flex-direction: row-reverse;
+}
+#dive #sites .suggest,
+#dive #dLog.suggest {
+  background: var(--sun);
+  color: var(--ink);
+  border-color: var(--sun);
+}
+#dive #sites .suggest svg,
+#dive #dLog.suggest svg {
+  color: var(--ink);
+}
+#survey.investigate .display {
+  background:
+    radial-gradient(ellipse at 67% 12%, #1f646c80, transparent 66%),
+    radial-gradient(#d4f1e71f 0.8px, transparent 0.8px) 0 0/21px 21px,
+    #041d25;
+}
+#signals {
+  display: grid;
+  gap: clamp(8px, 1.4vh, 18px);
+  width: 91%;
+  padding: 20px 0;
+}
+#survey .signal {
+  width: 100%;
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  text-align: start;
+  gap: 9px 12px;
+  background: linear-gradient(110deg, #103e46, #062a33);
+  border: 1px solid #a1dacc55;
+  color: var(--sand);
+  padding: clamp(13px, 1.3vw, 23px);
+}
+#survey .signal:hover {
+  border-color: var(--sun);
+}
+#survey .signal[aria-pressed="true"] {
+  border-color: var(--sun);
+  background: #214338;
+  color: var(--sand);
+}
+#survey .signalMark {
+  grid-row: 1/-1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 2.3em;
+  height: 2.3em;
+  background: #00182275;
+  color: var(--mint);
+}
+#survey .signal[aria-pressed="true"] .signalMark {
+  color: #09252c;
+  background: var(--sun);
+}
+.signal strong {
+  font-size: 1.15em;
+  color: var(--sun);
+}
+.normal {
+  font-size: 0.89em;
+  color: #b8e5de;
+  grid-column: 2/-1;
+  font-weight: 400;
+}
+.readingTrack {
+  grid-column: 2/-1;
+  background: #456569;
+  display: block;
+  position: relative;
+  border-radius: 10px;
+  height: 9px;
+  margin-top: 4px;
+}
+.readingTrack i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #6ad9ac;
+  border-radius: 8px;
+}
+.readingTrack em {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #fffdfa;
+  border: 3px solid #082a32;
+  box-shadow: 0 1px 5px #0007;
+}
+.readingTrack.marked em {
+  background: #ffce75;
+  box-shadow: 0 0 0 4px #ffde8038;
+}
+#survey.investigate #stamped,
+.progressNote {
+  display: flex;
+  align-items: center;
+  position: static;
+  gap: 8px;
+  width: fit-content;
+  color: var(--mint);
+  margin-top: 16px;
+  font-weight: bold;
+}
+#survey.investigate #options:empty {
+  display: none;
+}
+#survey.investigate #toRestore {
+  flex-basis: 100%;
+}
+#survey.investigate #restartSurvey {
+  min-height: 40px;
+  padding: 5px 0;
+  color: #c8deda;
+  background: none;
+  border: none;
+  font-size: 14px;
+}
+#survey .tools small {
+  letter-spacing: 0.07em;
+}
+#survey .tools small:lang(ar) {
+  letter-spacing: 0;
+}
+#survey .gear span {
+  color: var(--mint);
+}
+#survey #adjusted {
+  font-variant-numeric: tabular-nums;
+}
+#survey #sample,
+#survey #saveReading {
+  flex-grow: 1;
+}
+@media (max-width: 950px), (max-height: 600px) {
+  #signals {
+    width: 94%;
+    padding: 9px 0;
+    gap: 6px;
+  }
+  #survey .signal {
+    border-radius: 12px;
+    font-size: 14px;
+    padding: 9px;
+    gap: 6px 8px;
+  }
+  #survey .signalMark {
+    width: 1.8em;
+    height: 1.8em;
+  }
+  #survey .signalMark svg {
+    width: 17px;
+  }
+  .readingTrack {
+    height: 7px;
+    margin-top: 2px;
+  }
+  .readingTrack em {
+    width: 15px;
+    height: 15px;
+    border-width: 2px;
+  }
+}
+@media (orientation: portrait), (max-width: 800px) and (min-height: 600px) {
+  #survey.investigate .display {
+    height: auto;
+  }
+  #survey.investigate .tools {
+    margin-bottom: 7px;
+  }
+  #survey .signal {
+    padding: 9px 10px;
+    gap: 5px 7px;
+    font-size: clamp(12px, 3.6vw, 17px);
+    line-height: 1.3;
+  }
+  #survey.investigate .readout {
+    padding: 13px 5vw 17px;
+  }
+  #survey.investigate #stamped,
+  .progressNote {
+    margin-top: 9px;
+    padding: 4px 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 359px) {
+  #survey .signalMark {
+    display: none;
+  }
+  #survey .signal {
+    grid-template-columns: 0 1fr auto;
+    column-gap: 0;
+  }
+  .signalName {
+    grid-column: 2;
+  }
+  #survey .signal[aria-pressed="true"] .signalName:before {
+    content: "✓ ";
+    color: var(--sun);
+  }
+}
+::view-transition-old(root) {
+  animation: reefOut 0.36s ease-out both;
+}
+::view-transition-new(root) {
+  animation: reefIn 0.52s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes reefOut {
+  to {
+    opacity: 0;
+    transform: scale(1.026);
+  }
+}
+@keyframes reefIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

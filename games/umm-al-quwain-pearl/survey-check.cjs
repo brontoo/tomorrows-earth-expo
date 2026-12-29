@@ -85,7 +85,7 @@ async function check(width, height, arabic, quiet, fallback, from) {
     await tap("now");
     assert.equal(await p.inputValue("#era"), "0");
     await p.locator("#era").fill("47");
-    await tap("startSurvey");
+    await tap("freeSwim");
     await tap("dPause");
     await tap("resumeDive");
     await tap("route0");
@@ -125,7 +125,7 @@ async function check(width, height, arabic, quiet, fallback, from) {
     await see("saveReading");
     assert((await p.innerText("#display")).includes("40.2"));
     await tap("saveReading");
-    await p.keyboard.press("3");
+
     await see("point3");
     await tap("point0");
     await tap("sample");
@@ -137,15 +137,18 @@ async function check(width, height, arabic, quiet, fallback, from) {
     assert((await p.innerText("#display")).includes("3.1"));
     await tap("saveReading");
     await fits();
-    assert.equal(await p.locator("#survey tbody tr").count(), 3);
-    await tap("answer0");
+    assert.equal(await p.locator("#signals button").count(), 3);
+    assert(!(await p.isVisible("#toRestore")));
+    await tap("signal1");
     assert(await p.innerText("#advice"));
-    await tap("answer2");
-    await tap("answer1");
-    await tap("plan1");
-    assert(await p.innerText("#advice"));
-    await tap("plan2");
-    await tap("plan0");
+    assert.equal(await p.getAttribute("#signal1", "aria-pressed"), "false");
+    await tap("signal0");
+    await tap("labLang");
+    assert.equal(await p.getAttribute("#signal0", "aria-pressed"), "true");
+    await tap("labLang");
+    await tap("signal0");
+    assert(!(await p.isVisible("#toRestore")));
+    await tap("signal2");
     await see("stamped");
     await fits();
     await tap("restartSurvey");

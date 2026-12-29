@@ -116,6 +116,8 @@ async function run(b, width, height, arabic) {
     "soundDone",
     "labLang",
     "labClose",
+    "dHome",
+    "exitDive",
     "bring",
     "rSite1",
     "rBuild",

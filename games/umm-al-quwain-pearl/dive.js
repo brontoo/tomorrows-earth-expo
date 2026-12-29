@@ -186,6 +186,11 @@ function preload(name) {
     throw e;
   });
 }
+// Fetch the next location while the student is still reading the last clue.
+const surveyImages = ["silent", "field", "old-bank", "survey"];
+function prepare(names) {
+  for (const name of names) preload(name).catch(() => {}); // The next scene retries with its normal error UI.
+}
 function size() {
   const w = sea.clientWidth,
     h = sea.clientHeight;
@@ -234,6 +239,35 @@ function startSwim() {
 }
 // A fresh launch never credits a previous student's discoveries.
 let journey = {};
+let transferring = false;
+// Snapshot the current scene, including its dialog, before changing owners.
+// Keep the cover and its soundtrack out of the handoff, even on slow devices.
+export async function passage(reduced, change) {
+  if (transferring) return;
+  transferring = true;
+  try {
+    if (!reduced && document.startViewTransition) {
+      const move = document.startViewTransition(change);
+      await move.finished;
+    } else {
+      await change();
+      if (!reduced) {
+        const view = document.querySelector(
+          "dialog[open],#restore:not([hidden]),#dive:not([hidden])"
+        );
+        view?.animate(
+          [
+            { opacity: 0, transform: "translateY(10px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 390, easing: "ease-out" }
+        );
+      }
+    }
+  } finally {
+    transferring = false;
+  }
+}
 export async function start(
   reduce = motion.matches,
   present = false,
@@ -270,16 +304,14 @@ export async function start(
   try {
     await Promise.all(
       [
-        ...(modern
-          ? ["silent", "field", "old-bank", "survey"]
-          : ["reef", "ledge", "diver", "hollow"]),
+        ...(modern ? surveyImages : ["reef", "ledge", "diver", "hollow"]),
         ...(flat ? ["swim"] : []),
       ].map(preload)
     );
   } catch {
     report("preparing", tr("The reef could not load.", "تعذّر تحميل المشهد."));
     add($("preparing"), "dRetry", tr("Try again", "حاولي مجدداً"), () => {
-      exit();
+      stopDive();
       start(quiet, modern, false, journey);
     });
     add($("preparing"), "dBack", tr("Return home", "الرئيسية"), exit);
@@ -296,8 +328,11 @@ export async function start(
 $("jump").onclick = () => start();
 $("today").onclick = () => start(motion.matches, true);
 function trial(quiet, notes = {}) {
-  restoration(quiet, notes, (reduced, next) =>
-    start(reduced, !!next.history, false, next)
+  return restoration(quiet, notes, (reduced, next, detach) =>
+    passage(reduced, () => {
+      detach();
+      return start(reduced, !!next.history, false, next);
+    })
   );
 }
 function updateCase() {
@@ -330,6 +365,7 @@ function showLab(page) {
     },
     complete: i => {
       marks[i] = true;
+      if (count() === 3) prepare(["nursery", "spat", "return"]);
       hud();
     },
     replay: () => {
@@ -342,10 +378,12 @@ function showLab(page) {
     },
     exit,
     returning: !!journey.score,
-    restore: () => {
-      exit();
-      trial(quiet, { ...journey, survey: true });
-    },
+    flags: (journey.flags ??= new Set()),
+    restore: () =>
+      passage(quiet, () => {
+        stopDive();
+        return trial(quiet, { ...journey, survey: true });
+      }),
     language: () => {
       ar = !ar;
       draw();
@@ -354,8 +392,7 @@ function showLab(page) {
     },
   });
 }
-function exit() {
-  tides.scene("cover");
+function stopDive() {
   active = loaded = false;
   run++;
   cancelAnimationFrame(frame);
@@ -366,6 +403,10 @@ function exit() {
   lab.close();
   lens.close();
   $("dive").hidden = true;
+}
+function exit() {
+  stopDive();
+  tides.scene("cover");
   $("book").hidden = false;
   go(0);
   $(modern ? "today" : "jump").focus({ preventScroll: true });
@@ -387,13 +428,13 @@ function hud() {
   report(
     "dSite",
     modern
-      ? tr("Al Sinniyah · Simulation", "السينية · محاكاة")
-      : tr("Al Sinniyah · The past", "السينية · الماضي")
+      ? tr("Mission 2 of 3 · Today", "المهمة ٢ من ٣ · اليوم")
+      : tr("Mission 1 of 3 · The past", "المهمة ١ من ٣ · الماضي")
   );
   report(
     "dTitle",
     modern
-      ? tr("The Silent Oyster Bed", "هير المحار الصامت")
+      ? tr("Test the Water", "افحصي الماء")
       : tr("Dive into History", "الغوص في الماضي")
   );
   $("dLog").innerHTML =
@@ -470,7 +511,7 @@ function updateHUD() {
       "Swimming closer… Tap the water to change course.",
       "تقتربين من الموقع… المسي الماء لتغيير الاتجاه."
     );
-  } else if (near >= 0) {
+  } else if (near >= 0 && count() !== 3) {
     title = L(sites[near].brief);
     desc =
       marks[near] && modern
@@ -488,6 +529,21 @@ function updateHUD() {
               "اختاري الموقع المضيء أو اضغطي على مفتاح الإدخال للاستكشاف."
             );
   }
+  const next = marks.indexOf(false);
+  if (modern && next >= 0 && going < 0 && (near < 0 || marks[near])) {
+    title = tr("Next · ", "التالي · ") + L(stations[next].name);
+    desc = tr(
+      "Tap the gold button to swim to your next test.",
+      "اضغطي الزر الذهبي للسباحة إلى الفحص التالي."
+    );
+  }
+  sites.forEach((_, i) =>
+    $("route" + i).classList.toggle(
+      "suggest",
+      modern && going < 0 && next === i && (near < 0 || marks[near])
+    )
+  );
+  $("dLog").classList.toggle("suggest", count() === 3);
   report("dGoal", title);
   report("dHelp", desc);
 }
@@ -902,6 +958,7 @@ function collect() {
   if (site === 2) tides.fx("shutter", 0, 1.19);
   else tides.ping(1000, 0.46, 0.068);
   marks[site] = true;
+  if (count() === 3 && !journey.survey) prepare(surveyImages);
   solved = true;
   showLens();
   hud();
@@ -924,7 +981,7 @@ function showLens() {
       buttons,
       "record",
       done
-        ? tr("Review dive log", "مراجعة السجلّ")
+        ? tr("Finish mission 1", "أنهي المهمة الأولى")
         : tr("Keep exploring", "واصلي الاستكشاف"),
       () => {
         closeSite();
@@ -1016,7 +1073,9 @@ function dialog(kind) {
   }
   content(
     "small",
-    tr("Al Sinniyah · A fictional dive", "السينية · غوص في عالم الخيال")
+    done
+      ? tr("Mission 1 complete", "اكتملت المهمة الأولى")
+      : tr("Al Sinniyah · A fictional dive", "السينية · غوص في عالم الخيال")
   );
   content(
     "h2",
@@ -1045,12 +1104,12 @@ function dialog(kind) {
         copy
       );
     });
-    if (done)
+    if (done && !journey.survey)
       content(
         "p",
         tr(
-          "The journal shows how people and fish used this bank. What would you measure here today to see what has changed?",
-          "يوضّح الدفتر كيف استفاد الناس والأسماك من الهير. ماذا ستقيسين هنا اليوم لتعرفي ما الذي تغيّر؟"
+          "The oysters gave fish a place to hide. Today there are fewer oysters. Can you find two warning signs in the water?",
+          "وفّر المحار مخبأً للأسماك، لكنّ عدده اليوم أقلّ. هل تستطيعين اكتشاف علامتَي خطر في الماء؟"
         )
       );
   } else if (kind === "exit")
@@ -1077,13 +1136,14 @@ function dialog(kind) {
       "toPresent",
       journey.survey
         ? tr("See my rewards", "اعرضي مكافآتي")
-        : tr("Return to today", "العودة إلى الحاضر"),
-      () => {
-        const updated = { ...journey, history: true };
-        exit();
-        if (updated.survey) trial(quiet, updated);
-        else start(quiet, true, false, updated);
-      },
+        : tr("Next · Test the water", "التالي · افحصي الماء"),
+      () =>
+        passage(quiet, () => {
+          const updated = { ...journey, history: true };
+          stopDive();
+          if (updated.survey) return trial(quiet, updated);
+          return start(quiet, true, false, updated);
+        }),
       "next",
       true
     );
@@ -1119,7 +1179,7 @@ function dialog(kind) {
       },
       "again"
     );
-  if (done || kind === "exit")
+  if (kind === "exit")
     add(
       controls,
       "exitDive",
@@ -1128,6 +1188,8 @@ function dialog(kind) {
       "home",
       false
     );
+  // Keep Next above the evidence on small screens.
+  if (done) slate.querySelector("h2").after($("toPresent"));
   slate.showModal();
   slate.scrollTop = 0;
 }
@@ -1175,6 +1237,7 @@ document.addEventListener("keydown", e => {
   if (
     !active ||
     !loaded ||
+    transferring ||
     e.altKey ||
     e.ctrlKey ||
     e.metaKey ||

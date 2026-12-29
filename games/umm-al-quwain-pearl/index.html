@@ -132,7 +132,7 @@ footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
 <div id="book">
 <header><button id="brand" class="row"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 32C13 30 1 21 2 14Q2 10 7 9Q8 5 13 5Q20 -1 27 5Q32 5 33 9Q38 10 38 14C39 21 27 30 23 32L25 36Q20 38 15 36Z M7 9Q8 16 15 25M13 5L17 23M20 4V22M27 5L23 23M33 9Q32 16 25 25"/><circle cx="20" cy="28" r="4" fill="currentColor"/></svg><div id="brandText"></div></button>
 <div class="row"><button id="lang"></button><button id="browse"></button></div></header>
-<main id="cover"><img id="hero" alt=""><section id="opening"><small id="origin"></small><h1 id="title"></h1><p id="intro"></p><div id="entries"><button id="begin" class="gold"></button><button id="jump"></button></div><div id="fieldLinks"><button id="today"></button><button id="bring"></button></div><div id="pearlDock"><button id="pearlCase" hidden></button><a hidden id="expoReturn"></a></div></section></main>
+<main id="cover"><img id="hero" alt=""><section id="opening"><small id="origin"></small><h1 id="title"></h1><p id="intro"></p><div id="entries"><button id="begin" class="gold"></button></div><div id="fieldLinks"><button id="jump"></button><button id="today"></button><button id="bring"></button></div><div id="pearlDock"><button id="pearlCase" hidden></button><a hidden id="expoReturn"></a></div></section></main>
 <main hidden id="gallery">
 <figure id="frame"><img id="plate" alt=""><img id="above" hidden alt="">
 <div id="times" hidden>
@@ -216,7 +216,7 @@ const pages=[
 ['dhow',['Dive into history','غوص في الماضي'],['A sail at daybreak','شراع عند الفجر'],['The ink drawing fills with colour. The sail pulls taut, and the crew sets out for a hayr, the Gulf name for a pearl oyster bank.','تدبّ الألوان في الرسم. يشدّ الهواء الشراع وينطلق البحّارة إلى الهير، وهو موضع تجمّع محار اللؤلؤ في الخليج.']],
 ['diver',['Dive into history','غوص في الماضي'],['A single breath','نَفَس واحد'],['In the world of the journal, a diver descends with a nose clip and a woven bag. Follow the line back to the boat. Who is watching over him?','في عالم الدفتر، يغوص الرجل مرتدياً الفطام وحاملاً الديين. تتبّعي الحبل إلى السفينة. مَن يراقبه من على سطحها؟']],
 ['old-bank',['Dive into history','غوص في الماضي'],['Beneath the dhow','تحت السفينة'],['Find the notch in the rock and the curve in the sand. These two landmarks will help Noora recognise the same place when she returns.','ابحثي عن الشقّ في الصخرة والمنحنى في الرمل. ستساعد هاتان العلامتان نورة على التعرّف إلى الموقع نفسه عند عودتها.']],
-['survey',['The silent oyster bed','الهير الصامت'],['One bank, two eras','هير واحد في زمنين'],['Drag the divider to compare the journal with Noora’s dive. What changed? These imagined views give us a question. We need measurements to explain why.','اسحبي الفاصل للمقارنة بين رواية الدفتر وغوصة نورة. ما الذي تغيّر؟ يثير المشهدان المتخيّلان سؤالاً نحتاج إلى قياسات للإجابة عنه.']],
+['survey',['Test the Water','افحصي الماء'],['One bank, two eras','هير واحد في زمنين'],['Drag the divider to compare the journal with Noora’s dive. What changed? These imagined views give us a question. We need measurements to explain why.','اسحبي الفاصل للمقارنة بين رواية الدفتر وغوصة نورة. ما الذي تغيّر؟ يثير المشهدان المتخيّلان سؤالاً نحتاج إلى قياسات للإجابة عنه.']],
 ['recovery',['Bring life back','عودة الحياة'],['A possible future','مستقبل محتمل'],['Small clusters of oysters occupy the ledges again. A ray glides by. In this imagined recovery, what would you keep counting over time?','تعود مجموعات صغيرة من المحار إلى الصخور وتمرّ سمكة الراي فوقها. هذا احتمال من نتائج محاكاة الاستعادة. ما الذي ستواصلين عدّه مع مرور الوقت؟']],
 ['noora',['Character design','تصميم الشخصية'],['Noora on land and at sea','نورة في البرّ والبحر'],['The gold rim of Noora’s mask picks up the colour of the journal’s shell emblem. Her teal head covering and blue field shirt carry through to the hood and panels of her dive suit.','ينعكس لون الصدفة الذهبية على الدفتر في حافة قناع نورة. وتتكرّر ألوان حجابها وقميصها في غطاء الرأس وبدلة الغوص.']],
 ['tools',['Equipment design','تصميم الأدوات'],['Tools across time','أدوات عبر الزمن'],['Select a number to inspect the diver’s belongings and Noora’s survey tools. Which could tell you how warm the water is today?','اختاري رقماً لاستكشاف مقتنيات الغوّاص وأدوات المسح التي تستخدمها نورة. أيّها يقيس درجة حرارة الماء اليوم؟']]
@@ -268,11 +268,10 @@ function draw(){
   $('pearlCase').innerHTML='<i aria-hidden="true"></i>'+L(['My pearl','لؤلؤتي']);
   $('origin').textContent=L(['Al Sinniyah Island','جزيرة السينية']);
   $('title').innerHTML=L(['The Pearl<span>Diver’s Secret</span>','سرّ غوّاص<span>اللؤلؤ</span>']);
-  $('intro').textContent=L(['Join Noora to follow a diver’s clues, test the water and restore the oyster bed. Complete all three to earn your stamp.','تتبّعي مع نورة أدلّة الغوّاص، وافحصي المياه وأعيدي الحياة إلى هير المحار. أكملي الأنشطة الثلاثة لتكسبي الختم.']);
-  $('begin').innerHTML=L(['Begin the story','ابدئي القصة'])+icon('next');
-  $('jump').innerHTML=L(['Dive into History','الغوص في الماضي']);
-  $('bring').innerHTML=L(["Bring Life Back","أعيدي الحياة"])+icon('next');
-  $('today').innerHTML=L(['The Silent Oyster Bed','هير المحار الصامت'])+icon('next');
+  $('intro').textContent=L(['You’re Noora. Find out what changed at the reef and give 12 young oysters a safe home. Finish all three missions to earn your stamp.','أنتِ نورة. اكتشفي ما تغيّر في الهير وابحثي عن موطن آمن لـ١٢ محارة صغيرة. أكملي المهمات الثلاث لتكسبي الختم.']);
+  $('begin').innerHTML=L(['Start the adventure','ابدئي المغامرة'])+icon('next');
+  const steps=[['jump','Find clues','اكتشفي الأدلّة'],['today','Test the water','افحصي الماء'],['bring','Save the oysters','أنقذي المحار']];
+  steps.forEach(([id,en,arabic],i)=>{$(id).innerHTML='<b>'+ (i+1).toLocaleString(ar?'ar-EG':'en')+'</b>'+L([en,arabic])});
   $('hero').alt=L(desc);return;
  }
  $('plate').src=source(img);$('plate').alt=L(title);

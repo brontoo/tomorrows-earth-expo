@@ -546,3 +546,109 @@
     top: 6px;
   }
 }
+
+#fieldLinks {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  width: fit-content;
+  max-width: 100%;
+  gap: clamp(9px, 1.2vw, 20px);
+  margin: 14px 0;
+}
+#fieldLinks button {
+  font-size: clamp(13px, 1.09vw, 18px);
+  min-height: 44px;
+  color: #fff4dd;
+  text-align: start;
+  line-height: 1.25;
+  gap: 7px;
+}
+#fieldLinks b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #f4d49d90;
+  background: #072b31b3;
+  flex: 0 0 1.9em;
+  height: 1.9em;
+  color: var(--sun);
+}
+#fieldLinks button:hover b {
+  background: var(--sun);
+  color: var(--ink);
+  text-shadow: none;
+}
+#rMarks .rPin span {
+  font-size: 0.84em;
+  color: var(--sun);
+}
+#rMarks .stable span {
+  color: var(--mint);
+}
+#rMarks .rPin[aria-pressed="true"] span {
+  color: var(--ink);
+}
+#rMarks .rPlace:not(.occupied) {
+  width: auto;
+  min-width: 46px;
+  padding: 6px 11px;
+  aspect-ratio: auto;
+  gap: 3px;
+}
+#rMarks .rPlace span {
+  font-size: clamp(12px, 1.2vw, 22px);
+}
+#rMarks .rPlace.rock {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+#rMarks .rPlace.sand.occupied svg {
+  border-color: var(--sun);
+  color: var(--sun);
+}
+.rNote.risk {
+  border-color: var(--sun);
+}
+.rMeter .warn {
+  background: var(--sun);
+}
+.rNote.risk b {
+  color: var(--sun);
+}
+#restore[data-scene="build"] .rMeter i:nth-child(4n):not(:last-child) {
+  margin-inline-end: 6px;
+}
+@media (max-width: 560px), (orientation: landscape) and (max-height: 570px) {
+  #fieldLinks {
+    margin: 4px 0;
+    gap: 8px;
+  }
+  #fieldLinks button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #rMarks .rPlace:not(.occupied) {
+    padding: 4px 6px;
+    min-height: 40px;
+  }
+  #rMarks .rPlace:not(.occupied) svg {
+    width: 16px;
+  }
+  #rMarks .rPin {
+    gap: 2px;
+    font-size: clamp(11px, 3.2vw, 14px);
+    line-height: 1.25;
+    padding: 7px 2px;
+    width: 30%;
+  }
+  #rMarks .rPin span {
+    font-size: 11px;
+  }
+  #rMarks .rPin:before {
+    bottom: -22px;
+  }
+  #rMarks .rPin:after {
+    height: 16px;
+    bottom: -16px;
+  }
+}

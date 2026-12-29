@@ -9,18 +9,23 @@ const names = [
   ["Channel edge", "طرف الممرّ"],
   ["Hollow", "التجويف"],
 ];
+const signs = [
+  ["Too warm", "حرارة مرتفعة"],
+  ["Steady water", "مياه مستقرّة"],
+  ["Low oxygen", "أكسجين قليل"],
+];
 const reports = [
   [
-    "The ledge stayed warmer than usual on repeat visits. Prolonged heat can stress young oysters.",
-    "بقيت الحافّة أدفأ من المعتاد في الزيارات المتكرّرة. قد تُجهد الحرارة المستمرّة صغار المحار.",
+    "The water stayed too warm here. Young oysters may struggle even on rock.",
+    "بقي الماء حارّاً هنا. قد تتضرّر صغار المحار حتى على الصخر.",
   ],
   [
-    "Salinity stayed in its usual range. Follow-up checks found steady temperatures and enough oxygen.",
-    "بقيت الملوحة ضمن نطاقها المعتاد. وأكّدت المتابعة استقرار الحرارة وتوافر ما يكفي من الأكسجين.",
+    "Noora checked again. The temperature and salt stayed steady, and the oysters had enough oxygen.",
+    "أعادت نورة الفحص. بقيت الحرارة والملوحة مستقرّتَين وكان الأكسجين كافياً للمحار.",
   ],
   [
-    "Oxygen fell again at dawn. Oysters need dissolved oxygen to breathe.",
-    "انخفض الأكسجين مجدّداً عند الفجر. يحتاج المحار إلى الأكسجين الذائب للتنفّس.",
+    "Oxygen kept dropping at dawn. Oysters need it to breathe.",
+    "تكرّر انخفاض الأكسجين عند الفجر. يحتاج إليه المحار للتنفّس.",
   ],
 ];
 const places = [
@@ -163,10 +168,10 @@ export function restoration(quiet, notes, resume) {
   const c = $("rWater").getContext("2d", { alpha: false });
   function nav() {
     $("rOrigin").textContent = tr(
-      "Umm Al Quwain  /  Restoration",
-      "أم القيوين  /  استعادة الهير"
+      "Mission 3 of 3 · Simulation",
+      "المهمة ٣ من ٣ · محاكاة"
     );
-    $("rTitle").textContent = tr("Bring Life Back", "أعيدي الحياة");
+    $("rTitle").textContent = tr("Save the Oysters", "أنقذي المحار");
     $("rLang").textContent = ar ? "EN" : "عربي";
     label("rLang", ar ? "English" : "العربية");
     label("rHome", tr("Home", "الرئيسية"));
@@ -183,11 +188,14 @@ export function restoration(quiet, notes, resume) {
     );
   }
   tides.mount("rMotion");
-  $("rHome").onclick = () => {
-    tides.scene("cover");
+  function detach() {
     cancelAnimationFrame(frame);
     root.hidden = true;
     root.replaceChildren();
+  }
+  $("rHome").onclick = () => {
+    detach();
+    tides.scene("cover");
     $("book").hidden = false;
     go(0);
     $("pearlCase").hidden = !readPearl();
@@ -238,8 +246,9 @@ export function restoration(quiet, notes, resume) {
     }
     render();
     window.scrollTo(0, 0);
+    $("rHeading").focus({ preventScroll: true });
   }
-  load();
+  return load();
 
   function paint() {
     const map = scene === "choose",
@@ -420,8 +429,8 @@ export function restoration(quiet, notes, resume) {
 
   function choose() {
     heading(
-      tr("01 / Site survey", "01 / مسح المواقع"),
-      tr("Choose a site", "اختاري موقعاً"),
+      tr("Step 1 of 3 · Choose", "الخطوة ١ من ٣ · اختاري"),
+      tr("Where can oysters live?", "أين يعيش المحار؟"),
       goal()
     );
     names.forEach((pair, i) => {
@@ -430,20 +439,20 @@ export function restoration(quiet, notes, resume) {
         id,
         [16.5, 50, 83.5][i],
         i === 1 ? 65 : 49,
-        icon(stations[i].symbol) + L(pair),
+        icon(stations[i].symbol) + L(pair) + "<span>" + L(signs[i]) + "</span>",
         () => {
           tides.ping(620 + i * 110, 0.34, 0.082, (i - 1) * 0.5);
           site = i;
           render();
         }
       );
-      b.className = "rPin";
+      b.className = "rPin" + (i === 1 ? " stable" : " risk");
       b.setAttribute("aria-pressed", site === i);
     });
     const data = stations[site];
     $("rDetails").innerHTML =
       site < 0
-        ? `<div class="rNote">${icon("journal")}${tr("Tap a site to read Noora’s follow-up notes. Compare the water conditions before you build.", "المسي موقعاً لقراءة ملاحظات نورة. قارني ظروف المياه قبل البدء.")}</div>`
+        ? `<div class="rNote">${icon("journal")}${tr("Tap a place on the map. Look for steady temperatures and enough oxygen.", "اختاري موقعاً على الخريطة. ابحثي عن حرارة مستقرّة وأكسجين كافٍ.")}</div>`
         : `<div class="rNote"><b>${icon(data.symbol)}${L(data.name)} <bdi dir="ltr">${data.result} ${data.unit}</bdi></b>${L(reports[site])}</div>`;
     if (previous())
       $("rDetails").insertAdjacentHTML(
@@ -452,18 +461,20 @@ export function restoration(quiet, notes, resume) {
       );
     button(
       "rBuild",
-      tr("Set up the plot", "جهّزي الموقع") + icon("next"),
+      (site === -1
+        ? tr("Choose a place first", "اختاري موقعاً أولاً")
+        : tr("Place oysters here", "ضعي المحار هنا")) + icon("next"),
       () => show("build"),
       true
     ).disabled = site < 0;
   }
   function build() {
     heading(
-      tr("02 / ", "02 / ") + siteLabel(),
-      tr("Place three clusters", "وزّعي ثلاث مجموعات"),
+      tr("Step 2 of 3 · ", "الخطوة ٢ من ٣ · ") + siteLabel(),
+      tr("Find three rocks", "ابحثي عن ثلاث صخور"),
       tr(
-        "Tap three spots. Each gets four young oysters. Tap again to remove a cluster.",
-        "المسي ثلاثة مواضع لوضع أربع محارات صغيرة في كلّ منها. المسِي المجموعة مجدّداً لإزالتها."
+        "Tap + to place four oysters. Tap − to move them. Rock holds them in place. Sand can bury them.",
+        "اضغطي + لوضع أربع محارات، و− لإزالتها. تلتصق المحارات بالصخر وقد يدفنها الرمل."
       )
     );
     places.forEach(([x, y], i) => {
@@ -483,7 +494,10 @@ export function restoration(quiet, notes, resume) {
         }
         render();
       });
-      b.className = "rPlace" + (used ? " occupied" : "");
+      b.className =
+        "rPlace" + (used ? " occupied" : "") + (sandy(i) ? " sand" : " rock");
+      if (!used)
+        b.insertAdjacentHTML("beforeend", "<span>" + base(i) + "</span>");
       b.setAttribute("aria-pressed", used);
       b.disabled = !used && spots.length === 3;
       label(
@@ -494,11 +508,26 @@ export function restoration(quiet, notes, resume) {
           (i + 1)
       );
     });
+    const risks = spots.filter(sandy).length;
+    const advice = risks
+      ? tr(
+          "Sand may bury these oysters. Tap the amber − and try rock.",
+          "قد يدفن الرمل المحار. اضغطي علامة − الذهبية واختاري صخرة."
+        )
+      : spots.length === 3
+        ? tr(
+            "All 12 are on rock! See how many survive six months.",
+            "ثبّتِّ ١٢ محارة على الصخر! راقبي كم منها سيبقى بعد ستة أشهر."
+          )
+        : tr(
+            "Each group needs a firm place to attach.",
+            "تحتاج كل مجموعة إلى سطح ثابت لتلتصق به."
+          );
     $("rDetails").innerHTML =
-      `<div class="rNote"><b>${icon("oyster")}${tr("Clusters placed", "المجموعات الموضوعة")} <bdi>${spots.length}/3</bdi></b>${spots.some(sandy) ? tr("Shifting sand can bury oysters. Try moving a cluster to exposed rock.", "قد يدفن الرمل المتحرّك المحار. جرّبي نقل مجموعة إلى صخر مكشوف.") : tr("Young oysters attach to firm surfaces. Look for exposed rock above the sand.", "تلتصق صغار المحار بأسطح صلبة. ابحثي عن الصخر البارز فوق الرمل.")}</div>`;
+      `<div class="rNote${risks ? " risk" : ""}"><b>${icon("oyster")}${tr("Oysters placed", "المحار في الموقع")} <bdi>${4 * spots.length}/12</bdi></b><div class="rMeter" dir="ltr">${Array.from({ length: 3 }, (_, j) => Array.from({ length: 4 }, () => '<i class="' + (j >= spots.length ? "" : sandy(spots[j]) ? "warn" : "live") + '"></i>').join("")).join("")}</div>${advice}</div>`;
     button(
       "rStart",
-      tr("Test six months", "اختبري ستة أشهر") + icon("next"),
+      tr("Simulate 6 months", "حاكي ٦ أشهر") + icon("next"),
       () => {
         month = 0;
         elapsed = last = 0;
@@ -544,11 +573,11 @@ export function restoration(quiet, notes, resume) {
                   "بقيت خصائص المياه ضمن نطاقها المعتاد وواصلت صغار المحار النموّ."
                 );
     heading(
-      tr("03 / ", "03 / ") + siteLabel(),
+      tr("Step 3 of 3 · ", "الخطوة ٣ من ٣ · ") + siteLabel(),
       review
         ? ok
           ? tr("Goal reached", "تحقّق الهدف")
-          : tr("Try a new plan", "جرّبي خطة أخرى")
+          : tr("Can you save more?", "هل تنقذين المزيد؟")
         : tr("Watch the reef", "راقبي الهير"),
       tip
     );
@@ -579,7 +608,9 @@ export function restoration(quiet, notes, resume) {
         );
       button(
         "rRevise",
-        tr("Revise plan", "عدّلي الخطة"),
+        ok
+          ? tr("Try another plan", "جرّبي خطة أخرى")
+          : tr("Try another place", "جرّبي موقعاً آخر"),
         () => {
           history.push({ site, score: total });
           month = 0;
@@ -648,11 +679,10 @@ export function restoration(quiet, notes, resume) {
         "rContinue",
         (!entry.history
           ? tr("Dive into History", "الغوص في الماضي")
-          : tr("Start survey", "ابدئي المسح")) + icon("next"),
+          : tr("Test the water", "افحصي الماء")) + icon("next"),
         () => {
           const carry = { ...entry };
-          $("rHome").click();
-          resume(quiet, carry);
+          resume(quiet, carry, detach);
         },
         true
       );
