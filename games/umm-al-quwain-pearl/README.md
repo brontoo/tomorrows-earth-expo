@@ -1,11 +1,25 @@
 # The Pearl Diver’s Secret
 ## سرّ غوّاص اللؤلؤ
 
-Umm Al Quwain · Chapter 05 · Phase 3
+Umm Al Quwain · Chapter 05 · Phase 4
+
+## The Silent Oyster Bed
+
+Choose **Return to today** after finding all three historical clues, select **The Silent Oyster Bed** on the cover or open `/games/umm-al-quwain-pearl/index.html#survey`. Compare the split rock in the two illustrated scenes. Then swim to the sensors in any order using the existing dive controls.
+
+| Site | Student action | Fictional reading | Previous seven mornings |
+| --- | --- | --- | --- |
+| Ledge | Match the probe depth to the reference | 35.2 °C | 31–33 °C |
+| Channel | Calibrate a meter against a 35.0 g/kg standard, then test a sample | 40.2 g/kg | 39–41 g/kg |
+| Hollow | Read the overnight oxygen record and identify its minimum | 3.1 mg/L | 5.4–6.2 mg/L |
+
+The readings in `survey.js` represent an invented 4 September survey at 06:00 and 3 m depth. The ranges describe the preceding seven mornings at each simulated station. They do not establish tolerance limits, real conditions at Al Sinniyah or the cause of a change in oyster abundance. The concluding investigation asks students to identify the two unusual readings and plan repeated sampling across sites, together with counts of live oysters.
+
+Each instrument supports retries, language changes and reduced motion. Its reading enters the log only on completion. Restarting the survey clears all three. The modern survey ends with a field plan. The restoration experiment and soundtrack remain future work.
 
 ## Dive into History
 
-Open `Pearl-Diver-Phase-3.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
+Open `Pearl-Diver-Phase-4.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
 
 Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The three site buttons also work as shortcuts, or press 1, 2 or 3. Press Enter to investigate a nearby site. P or Escape pauses the dive and L opens the log. Reduced motion uses instant travel for selected destinations. You can turn it on or off in the pause menu.
 
@@ -15,7 +29,7 @@ Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The 
 | Dive line | Trace the diver’s lifeline to his partner aboard the dhow. Distinguish it from the weighted line used on descent. |
 | Shelter | Dim the light, wait for three fish to emerge and take an in-game photo. |
 
-Discoveries work in any order. The photo stays in memory for the current dive and is cleared on replay. The final log invites the student to consider how to study the bank today. Modern measurements, restoration and audio remain future work.
+Discoveries work in any order. The photo stays in memory for the current dive and is cleared on replay. The final log invites the student to consider how to study the bank today. Choose Return to today to begin the survey.
 
 ## Phase 2 opening
 
@@ -43,6 +57,8 @@ The story draws inspiration from Umm Al Quwain’s pearling heritage. The journa
 
 | Artwork | Role in the story | Visual cue to preserve |
 | --- | --- | --- |
+| field.png | Field briefing | Noora investigates the empty shells with her sensor. |
+| silent.png | Return to the reef | Preserve the channel, ledge and hollow from the earlier panorama. |
 | reef.png | Swimming corridor | One panorama from the oyster ledge to the hollow. |
 | ledge.png | Oyster study | A cluster shares rock beside a detached shell and seagrass. |
 | hollow.png | Photography | A shaded recess opens into water where the fish emerge. |
@@ -85,13 +101,13 @@ The story draws inspiration from Umm Al Quwain’s pearling heritage. The journa
 
 The three-dimensional swimmer in `swimmer.js` uses articulated joints, independently bending blades and a hose with moving endpoints. She turns through the camera and coasts between kick bursts. The background is an illustrated side-view panorama. `sea.js` draws schools of fish, suspended particles, surface glints, shafts of light, bubbles and the torch beam. Three.js runs in a transparent canvas over these layers. Browsers without WebGL 2 use a sprite sheet rendered from the same model. They have fewer intermediate poses.
 
-The art folder includes sixteen PNG illustrations generated for the game with OpenAI image generation and the rendered pose sheet. The original nine plates remain in the gallery. The standalone page embeds the images, scripts and three typefaces. The web build shares fonts with Sharjah. Font and Three.js licence notices are included.
+The art folder includes eighteen PNG illustrations generated for the game with OpenAI image generation and the rendered pose sheet. The original nine plates remain in the gallery. The standalone page embeds the images, scripts and three typefaces. The web build shares fonts with Sharjah. Font and Three.js licence notices are included.
 
 From the source package, keep the sibling font paths in place. Install Node, ImageMagick with `convert` and WebP support, then in `games/umm-al-quwain-pearl` run the following commands.
 
 ```sh
 npm install --no-save --package-lock=false --prefix . three@0.186.1 esbuild@0.25.10 playwright
-node package.cjs Pearl-Diver-Phase-3.html
+node package.cjs Pearl-Diver-Phase-4.html
 node package.cjs --web
 ```
 
@@ -99,4 +115,4 @@ The full repository already supplies Three.js and esbuild. The web route is `/ga
 
 ## Browser checks
 
-With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-3.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-3.html` for the swim. Set `CHROMIUM` to an installed Chromium binary if needed. To run either test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.
+With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-4.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-4.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Phase-4.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.

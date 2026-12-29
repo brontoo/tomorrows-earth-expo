@@ -61,6 +61,10 @@ const html = fs
     '<link rel="stylesheet" href="dive.css">',
     () => "<style>" + fs.readFileSync("dive.css", "utf8") + "</style>"
   )
+  .replace(
+    '<link rel="stylesheet" href="survey.css">',
+    () => "<style>" + fs.readFileSync("survey.css", "utf8") + "</style>"
+  )
   .replace('<script src="dive.bundle.js"></script>', tag =>
     web ? tag : "<script>" + dive + "</script>"
   )

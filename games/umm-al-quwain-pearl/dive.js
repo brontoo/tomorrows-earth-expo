@@ -1,6 +1,7 @@
+import { survey, stations } from "./survey.js";
 import { swimmer } from "./swimmer.js";
 import anchors from "./anchors.json";
-import { halo, beam, water, bubbles, fish, line } from "./sea.js";
+import { halo, beam, water, bubbles, fish, line, logger } from "./sea.js";
 const { sin, cos, PI, hypot, abs, min, max } = Math;
 const clamp = (x, lo, hi) => min(hi, max(lo, x)),
   mix = (x, y, r) => x + (y - x) * r;
@@ -20,7 +21,7 @@ Object.assign(path, {
   fry: "M17 12Q10 2 2 12q8 10 15 0l5 5V7zM7 12h.5M11 7q3 5 0 10",
   camera: "M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
 });
-const sites = [
+const historySites = [
   {
     name: ["Oysters", "المحار"],
     brief: ["The oyster ledge", "حافّة المحار"],
@@ -131,6 +132,9 @@ const sites = [
     ],
   },
 ];
+let modern = false,
+  sites = historySites;
+const lab = $("survey");
 const images = {},
   keys = new Set(),
   motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -223,8 +227,11 @@ function startSwim() {
   hud();
   sea.focus({ preventScroll: true });
 }
-export async function start(reduce = motion.matches) {
+export async function start(reduce = motion.matches, present = false) {
   if (active) return;
+  modern = present;
+  sites = modern ? stations : historySites;
+  $("dive").classList.toggle("modern", modern);
   const id = ++run;
   active = true;
   loaded = false;
@@ -247,15 +254,18 @@ export async function start(reduce = motion.matches) {
   }
   try {
     await Promise.all(
-      ["reef", "ledge", "diver", "hollow", ...(flat ? ["swim"] : [])].map(
-        preload
-      )
+      [
+        ...(modern
+          ? ["silent", "field", "old-bank", "survey"]
+          : ["reef", "ledge", "diver", "hollow"]),
+        ...(flat ? ["swim"] : []),
+      ].map(preload)
     );
   } catch {
     report("preparing", tr("The reef could not load.", "تعذّر تحميل المشهد."));
     add($("preparing"), "dRetry", tr("Try again", "حاولي مجدداً"), () => {
       exit();
-      start(quiet);
+      start(quiet, modern);
     });
     add($("preparing"), "dBack", tr("Return home", "الرئيسية"), exit);
     return;
@@ -265,9 +275,47 @@ export async function start(reduce = motion.matches) {
   startSwim();
   render();
   $("preparing").hidden = true;
+  if (modern) showLab("brief");
   wake();
 }
 $("jump").onclick = () => start();
+$("today").onclick = () => start(motion.matches, true);
+if (location.hash === "#survey") start(motion.matches, true);
+function showLab(page) {
+  keys.clear();
+  pointer = null;
+  destination = null;
+  last = 0;
+  survey({
+    page,
+    images,
+    quiet,
+    marks,
+    resume: () => {
+      hud();
+      resume();
+    },
+    complete: i => {
+      marks[i] = true;
+      hud();
+    },
+    replay: () => {
+      startSwim();
+      resume();
+    },
+    navigate: i => {
+      resume();
+      navigate(i);
+    },
+    exit,
+    language: () => {
+      ar = !ar;
+      draw();
+      hud();
+      size();
+    },
+  });
+}
 function exit() {
   active = loaded = false;
   run++;
@@ -276,11 +324,12 @@ function exit() {
   keys.clear();
   photo = null;
   slate.close();
+  lab.close();
   lens.close();
   $("dive").hidden = true;
   $("book").hidden = false;
   go(0);
-  $("jump").focus();
+  $(modern ? "today" : "jump").focus({ preventScroll: true });
 }
 function count() {
   return marks.filter(Boolean).length;
@@ -296,8 +345,18 @@ function status(i) {
 }
 function hud() {
   $("dive").classList.toggle("quiet", quiet);
-  report("dSite", tr("Al Sinniyah · The past", "السينية · الماضي"));
-  report("dTitle", tr("Dive into History", "الغوص في الماضي"));
+  report(
+    "dSite",
+    modern
+      ? tr("Al Sinniyah · Simulation", "السينية · محاكاة")
+      : tr("Al Sinniyah · The past", "السينية · الماضي")
+  );
+  report(
+    "dTitle",
+    modern
+      ? tr("The Silent Oyster Bed", "هير المحار الصامت")
+      : tr("Dive into History", "الغوص في الماضي")
+  );
   $("dLog").innerHTML =
     icon("journal") +
     "<span>" +
@@ -345,11 +404,25 @@ function updateHUD() {
     "Tap the water to swim or choose a place to explore.",
     "المسي الماء للسباحة أو اختاري مكاناً لاستكشافه."
   );
+  if (modern) {
+    title = tr("Test the water", "افحصي مياه الهير");
+    desc = tr(
+      "Choose a sensor or swim to it. Record all three readings.",
+      "اختاري جهازاً أو اسبحي نحوه. سجّلي القراءات الثلاث."
+    );
+  }
   if (count() === 3) {
     title = tr("The dive log is complete", "اكتمل سجلّ الغوص");
     desc = tr(
       "Open your log to review the evidence.",
       "افتحي سجلّكِ لمراجعة الأدلّة."
+    );
+  }
+  if (modern && count() === 3) {
+    title = tr("All three readings are in", "اكتملت القراءات الثلاث");
+    desc = tr(
+      "Open the log to review your findings.",
+      "افتحي السجلّ لمراجعة نتائجكِ."
     );
   }
   if (going >= 0) {
@@ -360,15 +433,21 @@ function updateHUD() {
     );
   } else if (near >= 0) {
     title = L(sites[near].brief);
-    desc = marks[near]
-      ? tr(
-          "Clue recorded. Tap again to review it.",
-          "سجّلتِ الدليل. اضغطي مرّة أخرى لمراجعته."
-        )
-      : tr(
-          "Tap the highlighted site or press Enter to investigate.",
-          "اختاري الموقع المضيء أو اضغطي على مفتاح الإدخال للاستكشاف."
-        );
+    desc =
+      marks[near] && modern
+        ? tr(
+            "Reading saved. Select the sensor to review it.",
+            "حُفظت القراءة. اختاري الجهاز لمراجعتها."
+          )
+        : marks[near]
+          ? tr(
+              "Clue recorded. Tap again to review it.",
+              "سجّلتِ الدليل. اضغطي مرّة أخرى لمراجعته."
+            )
+          : tr(
+              "Tap the highlighted site or press Enter to investigate.",
+              "اختاري الموقع المضيء أو اضغطي على مفتاح الإدخال للاستكشاف."
+            );
   }
   report("dGoal", title);
   report("dHelp", desc);
@@ -503,20 +582,26 @@ function render() {
     (-left * reef.width) / W,
     (-top * reef.height) / H
   );
-  c.drawImage(images.reef, 0, 0, 2172, 724);
-  water(c, t, left, W, quiet);
-  line(c, t);
-  for (let i = 0; i < 4; i++) {
-    const a = t * 0.56 + i * 0.54;
-    fish(
-      c,
-      1720 + sin(a) * 74 + 22 * i,
-      502 - 25 * i + 13 * sin(1.33 * a),
-      44 - i * 3,
-      t * 6 + i * 2,
-      Math.tanh(9 * cos(a)),
-      true
+  c.drawImage(modern ? images.silent : images.reef, 0, 0, 2172, 724);
+  water(c, t, left, W, quiet, modern);
+  if (modern) {
+    sites.forEach((s, i) =>
+      logger(c, s.x, [550, 582, 573][i], t + i, marks[i])
     );
+  } else {
+    line(c, t);
+    for (let i = 0; i < 4; i++) {
+      const a = t * 0.56 + i * 0.54;
+      fish(
+        c,
+        1720 + sin(a) * 74 + 22 * i,
+        502 - 25 * i + 13 * sin(1.33 * a),
+        44 - i * 3,
+        t * 6 + i * 2,
+        Math.tanh(9 * cos(a)),
+        true
+      );
+    }
   }
   const x = d.x,
     y = d.y + sin(t * 1.55) * 6;
@@ -619,7 +704,7 @@ function render() {
 }
 function tick(now) {
   frame = 0;
-  if (!active || !loaded || slate.open || document.hidden) return;
+  if (!active || !loaded || slate.open || lab.open || document.hidden) return;
   if (last && now - last < 14) {
     wake();
     return;
@@ -647,12 +732,17 @@ function wake() {
     loaded &&
     !frame &&
     !slate.open &&
+    !lab.open &&
     !document.hidden &&
     (!lens.open || (site === 2 && light && !solved && !quiet))
   )
     frame = requestAnimationFrame(tick);
 }
 function openSite(i) {
+  if (modern) {
+    showLab(i);
+    return;
+  }
   keys.clear();
   destination = null;
   pointer = null;
@@ -812,6 +902,10 @@ function resume() {
   wake();
 }
 function dialog(kind) {
+  if (modern && kind === "log") {
+    showLab("log");
+    return;
+  }
   keys.clear();
   pointer = null;
   const log = kind === "log",
@@ -880,6 +974,18 @@ function dialog(kind) {
     );
   const controls = content("div", "");
   controls.className = "buttons";
+  if (done)
+    add(
+      controls,
+      "toPresent",
+      tr("Return to today", "العودة إلى الحاضر"),
+      () => {
+        exit();
+        start(quiet, true);
+      },
+      "next",
+      true
+    );
   add(
     controls,
     "resumeDive",
@@ -919,7 +1025,7 @@ function dialog(kind) {
       tr("Return home", "العودة للرئيسية"),
       exit,
       "home",
-      done
+      false
     );
   slate.showModal();
   slate.scrollTop = 0;
@@ -972,7 +1078,8 @@ document.addEventListener("keydown", e => {
     e.ctrlKey ||
     e.metaKey ||
     lens.open ||
-    slate.open
+    slate.open ||
+    lab.open
   )
     return;
   if (steer.includes(e.code)) {

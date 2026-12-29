@@ -95,7 +95,7 @@ export function fish(c, x, y, len, t, dir = 1, young = false) {
   }
   c.restore();
 }
-export function water(c, t, left, w, quiet) {
+export function water(c, t, left, w, quiet, modern = false) {
   c.save();
   c.globalCompositeOperation = "screen";
   // Multiple sun fans narrow, brighten, then fade with depth.
@@ -164,10 +164,10 @@ export function water(c, t, left, w, quiet) {
     c.fill();
   }
   if (!quiet)
-    for (let j = 0; j < 2; j++) {
+    for (let j = 0; j < (modern ? 1 : 2); j++) {
       const d = j === 1 ? -1 : 1;
       c.globalAlpha = j ? 0.31 : 0.54;
-      for (let i = 0; i < (j ? 19 : 11); i++) {
+      for (let i = 0; i < (modern ? 2 : j ? 19 : 11); i++) {
         const q =
           ((354 +
             i * (j ? 23 : 32) +
@@ -305,5 +305,43 @@ export function bubbles(c, cloud, t) {
     c.arc(x - b.r * 0.32, y - b.r * 0.48, 0.39 + b.r * 0.24, 0, 7);
     c.fill();
   }
+  c.restore();
+}
+
+// Low-profile moored loggers at the three sampling points. The beacon sits
+// just above the seabed and pulses until its reading has been saved.
+export function logger(c, x, y, t, recorded) {
+  c.save();
+  c.translate(x, y);
+  halo(c, 4, 1, 62, 10, "#041719c9");
+  c.fillStyle = "#112e31";
+  c.beginPath();
+  c.ellipse(0, -2, 26, 6, 0, 0, 2 * PI);
+  c.fill();
+  const steel = c.createLinearGradient(-13, 0, 13, 0);
+  ["#152832", "#a3bdb5", "#f6f6d9", "#6b8786", "#294347", "#092630"].forEach(
+    (color, i) => steel.addColorStop(i / 5, color)
+  );
+  c.fillStyle = steel;
+  c.fillRect(-12, -52, 24, 45);
+  c.fillRect(-17, -11, 34, 6);
+  c.fillStyle = "#13282a";
+  for (const h of [-14, -31, -50]) c.fillRect(-13, h, 26, 4);
+  for (let i = 0; i < 4; i++) c.fillRect(-9 + i * 5, -25, 2, 7);
+  c.fillStyle = "#a6762b";
+  c.fillRect(-13, -45, 26, 10);
+  c.fillStyle = "#ffe9ab";
+  c.fillRect(-9, -45, 9, 10);
+  c.fillStyle = steel;
+  c.beginPath();
+  c.ellipse(0, -52, 12, 3, 0, 0, 2 * PI);
+  c.fill();
+  c.fillStyle = recorded ? "#82f4bb" : "#afffee";
+  c.beginPath();
+  c.arc(0, -54, 4, 0, 2 * PI);
+  c.fill();
+  c.globalCompositeOperation = "screen";
+  const intensity = recorded ? 6 : 11 + 5 * sin(t * 3.2);
+  halo(c, 0, -54, intensity * 1.8, intensity, "#72ffdcaa");
   c.restore();
 }
