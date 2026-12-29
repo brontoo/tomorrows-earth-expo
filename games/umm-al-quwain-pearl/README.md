@@ -1,11 +1,28 @@
 # The Pearl Diver’s Secret
 ## سرّ غوّاص اللؤلؤ
 
-Umm Al Quwain · Chapter 05 · Phase 6
+Umm Al Quwain · Chapter 05 · Phase 7
+
+## Expo and rewards
+
+Open `Pearl-Diver-Phase-7.html` for the standalone game. The expo build adds a mission card at `/games/uae-eco-missions/index.html` and a launch button in the Umm Al Quwain chapter of both travel books. Return from the cover with **All missions** or **Travel book**. The standalone file omits these links.
+
+1. Follow the journal or start with **Dive into History**. Record all three clues and return to the present.
+2. Complete the three measurements, interpret them and choose the follow-up plan. Continue to the restoration trial.
+3. Keep at least 9 of 12 oysters alive and choose **Collect your pearl**. The pearl celebrates the successful trial. Finishing all three activities earns the Umm Al Quwain game stamp and three game stars. Starting with a later activity leaves the skipped activities open. Follow the prompts to finish those activities without rerunning a successful trial.
+4. **Save field card** downloads a PNG in the selected language. **My travel stamps** opens the expo collection. **Home** returns to the cover. Choose **Begin the story** for the next student or **My pearl** to revisit the best result.
+
+The browser stores the two activity flags and survivor count together under `sevenEmirates:pearlDiver:best:v1`. The best run has the most activities completed, then the most survivors. The game never combines separate runs. On a shared display, anyone using the same browser can see this souvenir. It carries no student identity and does not change the teacher-verified total. With storage blocked, save the card before leaving. Offline browsers differ in how they handle storage for local files.
+
+The source archive includes the standalone game and the changed expo files. Running the full selector and travel books requires the parent Tomorrow’s Earth Expo project. The shared `shared/pearlPassport.ts` file must stay in place when building the game.
+
+## Expo equipment check
+
+On the venue display, use the event browser at its actual zoom and resolution. Tap the mission card, play through the three activities, check touch alignment and read the journal from the student viewing position. Check music and effects on the venue speakers, verify mute, then try saving a card. Return to the travel book, check the stamp and start a fresh run for the next visitor.
 
 ## Sound and movement
 
-Open `Pearl-Diver-Phase-6.html` and choose an activity, or tap the speaker to listen on the cover. Music starts after a gesture. Use the speaker to set music and effects separately, or press **M** to mute both. The game remembers the mix where browser storage is available. The dive pause menu silences the mix, and hiding the tab suspends audio. All clues can be solved with the sound off.
+Open `Pearl-Diver-Phase-7.html` and choose an activity, or tap the speaker to listen on the cover. Music starts after a gesture. Use the speaker to set music and effects separately, or press **M** to mute both. The game remembers the mix where browser storage is available. The dive pause menu silences the mix, and hiding the tab suspends audio. All clues can be solved with the sound off.
 
 | Scene | Music and environmental cues |
 | --- | --- |
@@ -25,7 +42,7 @@ Open **Bring Life Back** from the cover, finish the present-day survey or go dir
 1. Read Noora’s follow-up notes at the ledge, channel edge and hollow. Choose a site for the six-month simulation.
 2. Tap three of six positions to place four young oysters at each. Tap a cluster to remove it. Use Tab and Enter for keyboard play.
 3. Run the trial. Pause it, step through individual months or skip to the results. With reduced motion the trial starts paused.
-4. Compare survival with the target of nine out of twelve. **Revise plan** keeps the layout and last result. **Review months** steps through the same trial. A successful trial opens a field journal with a downloadable card in the selected language. **Play again** clears the trial and comparison.
+4. Compare survival with the target of nine out of twelve. **Revise plan** keeps the layout and last result. **Review months** steps through the same trial. A successful trial opens a field journal with a downloadable card in the selected language. **Retry trial** clears the trial and comparison while preserving completed investigations.
 
 The artwork shows a representative plot, with the same layout at each site to isolate the effect of changing water conditions. The classroom model in `restore.js` assigns losses from shifting sand in months one and two, then from sustained heat at the ledge or recurring low oxygen at the hollow in months three and five. The channel has stable follow-up readings in this fictional scenario. A single oyster can only be counted as lost once. The numbers illustrate the effect of two decisions. They have no predictive value for actual restoration work.
 
@@ -46,7 +63,7 @@ Each instrument supports retries, language changes and reduced motion. Its readi
 
 ## Dive into History
 
-Open `Pearl-Diver-Phase-6.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
+Open `Pearl-Diver-Phase-7.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
 
 Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The three site buttons also work as shortcuts, or press 1, 2 or 3. Press Enter to investigate a nearby site. P or Escape pauses the dive and L opens the log. Reduced motion uses instant travel for selected destinations. You can turn it on or off in the pause menu.
 
@@ -137,7 +154,7 @@ From the source package, keep the sibling font paths in place. Install Node, Ima
 
 ```sh
 npm install --no-save --package-lock=false --prefix . three@0.186.1 esbuild@0.25.10 playwright
-node package.cjs Pearl-Diver-Phase-6.html
+node package.cjs Pearl-Diver-Phase-7.html
 node package.cjs --web
 ```
 
@@ -145,6 +162,8 @@ The full repository already supplies Three.js and esbuild. The web route is `/ga
 
 ## Browser checks
 
-Run `node sound-check.cjs Pearl-Diver-Phase-6.html` to test the offline mix or set `GAME_URL` and omit the filename to test served audio. This checks real decoding, signal levels, mute, independent controls, pause, replay and saved settings.
+Run `node expo-check.cjs Pearl-Diver-Phase-7.html` for a complete offline journey. With `GAME_URL` set to the served game, run `node expo-check.cjs` to test the normal sequence, starting with restoration or survey, the partial award, stamp persistence, replay, blocked storage and the Arabic card. The test uses simulated touch at 1920 × 1080, 3840 × 2160 and 390 × 844.
 
-With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-6.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-6.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Phase-6.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Phase-6.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.
+Run `node sound-check.cjs Pearl-Diver-Phase-7.html` to test the offline mix or set `GAME_URL` and omit the filename to test served audio. This checks real decoding, signal levels, mute, independent controls, pause, replay and saved settings.
+
+With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-7.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-7.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Phase-7.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Phase-7.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.

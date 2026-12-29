@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UAE Eco Missions — Abu Dhabi, Dubai, Sharjah &amp; Ajman</title>
+  <title>UAE Eco Missions — Abu Dhabi, Dubai, Sharjah, Ajman &amp; Umm Al Quwain</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -34,7 +34,7 @@
       padding: 32px 20px;
     }
     .hub {
-      width: min(1380px, 100%);
+      width: min(1580px, 100%);
     }
     .hub-header {
       text-align: center;
@@ -68,7 +68,7 @@
     }
     .mission-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 22px;
     }
     .mission-card {
@@ -166,7 +166,25 @@
     .launch-btn.gold:hover {
       background: linear-gradient(135deg, var(--gold-soft), var(--gold));
     }
-    @media (max-width: 1150px) {
+    .mission-thumb.uaq {
+      background-image: linear-gradient(180deg, transparent 53%, rgba(6, 28, 39, .78)), url('../umm-al-quwain-pearl/art/first-light.webp');
+      background-position: 70% center;
+    }
+    @media (min-width: 1201px) and (max-width: 1430px) {
+      .mission-grid { gap: 14px; }
+      .mission-body { padding: 16px; }
+      .emirate-tag { left: 10px; letter-spacing: .05em; }
+    }
+    @media (min-width: 901px) and (max-width: 1200px) {
+      .mission-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .mission-card { grid-column: span 2; }
+      .mission-card:nth-child(n+4) { grid-column: span 3; }
+    }
+    @media (min-width: 641px) and (max-width: 900px) {
+      .mission-card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 45% 1fr; }
+      .mission-card:last-child .mission-thumb { height: 100%; }
+    }
+    @media (max-width: 900px) {
       .mission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
@@ -226,6 +244,17 @@
           <h2>The Hidden World</h2>
           <p>Join Noora in the mountains of Masfout. Photograph three animals and discover how each uses its habitat.</p>
           <a class="launch-btn gold" href="../ajman-hidden-world/index.html">Play The Hidden World →</a>
+        </div>
+      </article>
+
+      <article class="mission-card">
+        <div class="mission-thumb uaq">
+          <span class="emirate-tag">Umm Al Quwain · Oyster reefs</span>
+        </div>
+        <div class="mission-body">
+          <h2>The Pearl Diver’s Secret</h2>
+          <p>Follow a pearl diver’s journal with Noora. Explore an oyster bed, test the water and bring a reef back to life.</p>
+          <a class="launch-btn" href="../umm-al-quwain-pearl/index.html?from=hub">Play The Pearl Diver’s Secret →</a>
         </div>
       </article>
     </section>

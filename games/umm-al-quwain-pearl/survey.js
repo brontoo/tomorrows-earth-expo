@@ -153,6 +153,7 @@ export function survey({
   navigate,
   exit,
   restore,
+  returning,
   language,
 }) {
   const el = $("survey");
@@ -707,7 +708,9 @@ export function survey({
     );
     button(
       "toRestore",
-      tr("Bring Life Back", "أعيدي الحياة") + icon("next"),
+      (returning
+        ? tr("See my rewards", "اعرضي مكافآتي")
+        : tr("Bring Life Back", "أعيدي الحياة")) + icon("next"),
       () => leave(restore),
       true
     );

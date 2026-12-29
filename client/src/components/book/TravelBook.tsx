@@ -9,7 +9,13 @@ import {
   VolumeX,
 } from "lucide-react";
 import gsap from "gsap";
-import { GameStamp, useDubaiGameStamp, useSharjahGameStamp } from "./GameStamp";
+import {
+  GameStamp,
+  useDubaiGameStamp,
+  useSharjahGameStamp,
+  usePearlGameStamp,
+  PearlMission,
+} from "./GameStamp";
 import { useBookProgress } from "./useBookProgress";
 import { resolveBookEngine } from "./frames/engineConfig";
 import { useFrameManifest } from "./frames/useFrameManifest";
@@ -65,6 +71,7 @@ function BookJourney({
   const progress = chapterProgress(missions, states);
   const gameStars = useDubaiGameStamp();
   const sharjahStars = useSharjahGameStamp();
+  const pearlStars = usePearlGameStamp();
   const saved = useRef(readBook(profile));
   const requested = chapters.findIndex(
     c => c.id === new URLSearchParams(window.location.search).get("chapter")
@@ -528,7 +535,9 @@ function BookJourney({
                       ? gameStars
                       : c.id === "sharjah"
                         ? sharjahStars
-                        : 0;
+                        : c.id === "umm-al-quwain"
+                          ? pearlStars
+                          : 0;
                   return (
                     <button
                       key={c.id}
@@ -559,7 +568,7 @@ function BookJourney({
               </div>
               <p className="book-small-print">
                 {countText} ·{" "}
-                {gameStars || sharjahStars
+                {gameStars || sharjahStars || pearlStars
                   ? "Game stars stay on this browser. Only completed or verified challenges count here."
                   : "Only verified or completed challenges earn stamps."}
               </p>
@@ -602,6 +611,9 @@ function BookJourney({
                 </p>
               </div>
               <div className="book-chapter-actions">
+                {chapter.id === "umm-al-quwain" && (
+                  <PearlMission stars={pearlStars} />
+                )}
                 {chapter.id === "ajman" && (
                   <a
                     className="book-forest-entry"

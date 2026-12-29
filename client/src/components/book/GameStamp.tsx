@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { hasPearlStamp } from "@shared/pearlPassport";
 import { dubaiBest } from "@shared/dubaiStamp";
 
 function subscribe(refresh: () => void) {
@@ -39,5 +40,23 @@ export function GameStamp({ stars, name }: { stars: number; name: string }) {
       </span>
       {name} game stamp · {stars}/3 on this browser
     </span>
+  );
+}
+
+export function usePearlGameStamp() {
+  return useSyncExternalStore(subscribe, hasPearlStamp, () => 0);
+}
+
+export function PearlMission({ stars }: { stars: number }) {
+  return (
+    <>
+      <GameStamp stars={stars} name="Umm Al Quwain" />
+      <a
+        className="book-forest-entry"
+        href="/games/umm-al-quwain-pearl/index.html?from=book"
+      >
+        Play The Pearl Diver’s Secret
+      </a>
+    </>
   );
 }

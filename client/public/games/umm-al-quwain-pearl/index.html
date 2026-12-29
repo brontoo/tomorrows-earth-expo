@@ -2418,6 +2418,114 @@ footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
     min-height: min(38vw, 730px);
   }
 }
+#pearlDock {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#pearlDock:not(:has(> :not([hidden]))) {
+  display: none;
+}
+#pearlDock a,
+#pearlDock button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  color: #f6efdc;
+  font-size: clamp(13px, 1.12vw, 17px);
+  text-underline-offset: 5px;
+}
+#pearlDock a:focus-visible {
+  outline: 2px solid var(--sun);
+}
+#pearlCase {
+  padding: 4px 14px;
+  border: 1px solid #f6da9466;
+}
+#pearlCase i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 27%,
+    white,
+    #fff9de 15%,
+    #c6ece6 37%,
+    #efd3db 57%,
+    #548589 71%,
+    #faf9ed 86%
+  );
+  box-shadow: 0 0 12px #fff1c766;
+}
+#restore[data-scene="finish"] #rPanel {
+  font-size: clamp(15px, 1.18vw, 24px);
+}
+#restore[data-scene="finish"] #rPanel h2 {
+  font-size: clamp(30px, 3.2vw, 66px);
+  margin: 0.17em 0 0.24em;
+}
+.rFinding {
+  padding: 0.62em 0;
+  border-block-start: 1px solid var(--rim);
+  font-size: 0.94em;
+  line-height: 1.42;
+  color: #d7e4df;
+}
+.rFinding b {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 0.2em;
+  color: var(--sun);
+  font-size: 1.03em;
+}
+.rFinding.complete b {
+  color: var(--mint);
+}
+.rFinding b svg {
+  width: 1.18em;
+  height: 1.18em;
+}
+#restore[data-scene="finish"] #rActions button {
+  padding: 8px 10px;
+}
+#restore[data-scene="finish"] #rDetails {
+  margin: 0.7em 0;
+}
+#restore[data-scene="finish"] .reefNav {
+  margin-bottom: 2vh;
+}
+#restore[data-scene="finish"] #rFoot {
+  margin-top: 2vh;
+}
+@media (min-width: 851px) and (min-aspect-ratio: 11/10) {
+  #restore[data-scene="finish"] #rPlay {
+    grid-template-columns: minmax(0, 1fr) 33%;
+    gap: 2.4vw;
+  }
+}
+@media (min-width: 851px) and (max-height: 710px) {
+  #restore[data-scene="finish"] #rPanel {
+    font-size: 14px;
+  }
+  #restore[data-scene="finish"] .rFinding {
+    padding: 0.28em 0;
+  }
+  #restore[data-scene="finish"] #rActions .gold {
+    flex-basis: auto;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  #restore[data-scene="finish"] #rPanel {
+    font-size: 13px;
+  }
+  #restore[data-scene="finish"] #rView {
+    align-self: start;
+    position: sticky;
+    top: 6px;
+  }
+}
 </style>
 <style>#soundPanel {
   width: min(420px, 92vw);
@@ -2581,7 +2689,7 @@ footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
 <div id="book">
 <header><button id="brand" class="row"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 32C13 30 1 21 2 14Q2 10 7 9Q8 5 13 5Q20 -1 27 5Q32 5 33 9Q38 10 38 14C39 21 27 30 23 32L25 36Q20 38 15 36Z M7 9Q8 16 15 25M13 5L17 23M20 4V22M27 5L23 23M33 9Q32 16 25 25"/><circle cx="20" cy="28" r="4" fill="currentColor"/></svg><div id="brandText"></div></button>
 <div class="row"><button id="lang"></button><button id="browse"></button></div></header>
-<main id="cover"><img id="hero" alt=""><section id="opening"><small id="origin"></small><h1 id="title"></h1><p id="intro"></p><div id="entries"><button id="begin" class="gold"></button><button id="jump"></button></div><div id="fieldLinks"><button id="today"></button><button id="bring"></button></div></section></main>
+<main id="cover"><img id="hero" alt=""><section id="opening"><small id="origin"></small><h1 id="title"></h1><p id="intro"></p><div id="entries"><button id="begin" class="gold"></button><button id="jump"></button></div><div id="fieldLinks"><button id="today"></button><button id="bring"></button></div><div id="pearlDock"><button id="pearlCase" hidden></button><a hidden id="expoReturn"></a></div></section></main>
 <main hidden id="gallery">
 <figure id="frame"><img id="plate" alt=""><img id="above" hidden alt="">
 <div id="times" hidden>
@@ -2651,6 +2759,13 @@ footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
 <script>
 const $=id=>document.getElementById(id);
 const art={"chest":"art/chest.webp","dhow":"art/dhow.webp","diver":"art/diver.webp","field":"art/field.webp","first-light":"art/first-light.webp","hollow":"art/hollow.webp","house":"art/house.webp","journal":"art/journal.webp","ledge":"art/ledge.webp","lid":"art/lid.webp","noora":"art/noora.webp","nursery":"art/nursery.webp","old-bank":"art/old-bank.webp","recovery":"art/recovery.webp","reef":"art/reef.webp","return":"art/return.webp","silent":"art/silent.webp","spat":"art/spat.webp","spread":"art/spread.webp","survey":"art/survey.webp","swim":"art/swim.webp","tools":"art/tools.webp"};
+const webExpo=art.return==='art/return.webp'&&/^https?:$/.test(location.protocol);
+const fromBook=new URLSearchParams(location.search).get('from')==='book';
+const expoTitle=()=>fromBook?L(['Travel book','كتاب الرحلات']):L(['All missions','كل المهمّات']);
+if(webExpo){
+ $('expoReturn').hidden=false;
+ $('expoReturn').href=fromBook?'/eco-journey?chapter=umm-al-quwain':'/games/uae-eco-missions/index.html';
+}
 const source=key=>art[key]||'art/'+key+'.png';
 const pages=[
 ['first-light',['Key art','اللوحة الرئيسية'],['The Pearl Diver’s Secret','سرّ غوّاص اللؤلؤ'],['Noora shines her torch on a pearl oyster shell.','تسلّط نورة مصباحها على صدفة محار اللؤلؤ.']],
@@ -2706,9 +2821,11 @@ function draw(){
  $('cover').hidden=index!==0;
  $('gallery').hidden=index===0;
  if(index===0){
+  $('expoReturn').textContent=expoTitle();
+  $('pearlCase').innerHTML='<i aria-hidden="true"></i>'+L(['My pearl','لؤلؤتي']);
   $('origin').textContent=L(['Al Sinniyah Island','جزيرة السينية']);
   $('title').innerHTML=L(['The Pearl<span>Diver’s Secret</span>','سرّ غوّاص<span>اللؤلؤ</span>']);
-  $('intro').textContent=L(['An old journal leads Noora to an oyster bed. Why does the seabed look so different today?','يقود دفتر قديم نورة إلى هير للمحار. لماذا يبدو قاع البحر مختلفاً اليوم؟']);
+  $('intro').textContent=L(['Join Noora to follow a diver’s clues, test the water and restore the oyster bed. Complete all three to earn your stamp.','تتبّعي مع نورة أدلّة الغوّاص، وافحصي المياه وأعيدي الحياة إلى هير المحار. أكملي الأنشطة الثلاثة لتكسبي الختم.']);
   $('begin').innerHTML=L(['Begin the story','ابدئي القصة'])+icon('next');
   $('jump').innerHTML=L(['Dive into History','الغوص في الماضي']);
   $('bring').innerHTML=L(["Bring Life Back","أعيدي الحياة"])+icon('next');

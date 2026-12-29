@@ -11,7 +11,13 @@ import {
 import { Link } from "wouter";
 import { BookOpen, Sprout } from "lucide-react";
 import { chapters, chapterProgress } from "./chapters";
-import { GameStamp, useDubaiGameStamp, useSharjahGameStamp } from "./GameStamp";
+import {
+  GameStamp,
+  useDubaiGameStamp,
+  useSharjahGameStamp,
+  usePearlGameStamp,
+  PearlMission,
+} from "./GameStamp";
 import { useBookProgress } from "./useBookProgress";
 import { readBook, saveBook } from "./persistence";
 import { useFrameManifest } from "./frames/useFrameManifest";
@@ -89,6 +95,7 @@ export default function FrameTravelBook() {
   const education = useBookProgress();
   const gameStars = useDubaiGameStamp();
   const sharjahStars = useSharjahGameStamp();
+  const pearlStars = usePearlGameStamp();
   useEffect(() => {
     startBookDiagnostics();
     return stopBookDiagnostics;
@@ -315,6 +322,9 @@ export default function FrameTravelBook() {
                 onClick={() => jump(i)}
               >
                 {c.name}
+                {c.id === "umm-al-quwain" && pearlStars > 0 && (
+                  <span aria-label="Umm Al Quwain game stamp earned"> ★</span>
+                )}
                 {c.id === "sharjah" && sharjahStars > 0 && (
                   <span aria-label="Sharjah game stamp earned"> ★</span>
                 )}
@@ -374,6 +384,9 @@ export default function FrameTravelBook() {
                       Play the timed mission
                     </Link>
                   </>
+                )}
+                {active.id === "umm-al-quwain" && (
+                  <PearlMission stars={pearlStars} />
                 )}
                 {active.id === "ajman" && (
                   <a

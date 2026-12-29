@@ -1,3 +1,4 @@
+import { readPearl } from "../../shared/pearlPassport";
 import { restoration } from "./restore.js";
 import { survey, stations } from "./survey.js";
 import { swimmer } from "./swimmer.js";
@@ -231,12 +232,16 @@ function startSwim() {
   hud();
   sea.focus({ preventScroll: true });
 }
+// A fresh launch never credits a previous student's discoveries.
+let journey = {};
 export async function start(
   reduce = motion.matches,
   present = false,
-  openingDive = false
+  openingDive = false,
+  progress = {}
 ) {
   if (active) return;
+  journey = progress;
   tides.scene(present ? "research" : "bank");
   if (!present && !openingDive) tides.fx("dive");
   modern = present;
@@ -275,7 +280,7 @@ export async function start(
     report("preparing", tr("The reef could not load.", "تعذّر تحميل المشهد."));
     add($("preparing"), "dRetry", tr("Try again", "حاولي مجدداً"), () => {
       exit();
-      start(quiet, modern);
+      start(quiet, modern, false, journey);
     });
     add($("preparing"), "dBack", tr("Return home", "الرئيسية"), exit);
     return;
@@ -290,8 +295,24 @@ export async function start(
 }
 $("jump").onclick = () => start();
 $("today").onclick = () => start(motion.matches, true);
-$("bring").onclick = () => restoration(motion.matches);
-if (location.hash === "#restore") restoration(motion.matches);
+function trial(quiet, notes = {}) {
+  restoration(quiet, notes, (reduced, next) =>
+    start(reduced, !!next.history, false, next)
+  );
+}
+function updateCase() {
+  $("pearlCase").hidden = !readPearl();
+}
+$("pearlCase").onclick = () => {
+  const saved = readPearl();
+  if (saved) trial(motion.matches, saved);
+  else updateCase();
+};
+updateCase();
+window.addEventListener("pageshow", updateCase);
+window.addEventListener("storage", updateCase);
+$("bring").onclick = () => trial(motion.matches);
+if (location.hash === "#restore") trial(motion.matches);
 if (location.hash === "#survey") start(motion.matches, true);
 function showLab(page) {
   keys.clear();
@@ -320,9 +341,10 @@ function showLab(page) {
       navigate(i);
     },
     exit,
+    returning: !!journey.score,
     restore: () => {
       exit();
-      restoration(quiet);
+      trial(quiet, { ...journey, survey: true });
     },
     language: () => {
       ar = !ar;
@@ -1051,10 +1073,14 @@ function dialog(kind) {
     add(
       controls,
       "toPresent",
-      tr("Return to today", "العودة إلى الحاضر"),
+      journey.survey
+        ? tr("See my rewards", "اعرضي مكافآتي")
+        : tr("Return to today", "العودة إلى الحاضر"),
       () => {
+        const updated = { ...journey, history: true };
         exit();
-        start(quiet, true);
+        if (updated.survey) trial(quiet, updated);
+        else start(quiet, true, false, updated);
       },
       "next",
       true

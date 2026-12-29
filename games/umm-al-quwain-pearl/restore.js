@@ -1,3 +1,5 @@
+import { finale, findings, saveCard } from "./keepsake.js";
+import { keepPearl, readPearl } from "../../shared/pearlPassport";
 import { fish, water, halo } from "./sea.js";
 import { stations } from "./survey.js";
 
@@ -109,7 +111,19 @@ function cluster(c, img, index, count, growth, drop) {
   c.restore();
 }
 
-export function restoration(quiet) {
+export function restoration(quiet, notes, resume) {
+  let entry = null,
+    saved = false,
+    revealedAt = 0;
+  const stamped = () => entry.history && entry.survey;
+  const reopening = !!notes.score;
+  const fresh = () => ({ history: !!notes.history, survey: !!notes.survey });
+  function reward(score) {
+    entry = { ...fresh(), score };
+    saved = keepPearl(entry);
+    revealedAt = clock;
+    tides.scene("pearl");
+  }
   const root = $("restore"),
     images = {};
   let scene = "choose",
@@ -135,7 +149,7 @@ export function restoration(quiet) {
   const heat = () =>
     site === 0 ? tr("Heat", "الحرارة") : tr("Low oxygen", "نقص الأكسجين");
   const previous = () => history[history.length - 1];
-  tides.scene("bloom");
+  if (!reopening) tides.scene("bloom");
   $("book").hidden = true;
   root.hidden = false;
   root.innerHTML = `<div class="reefWrap">
@@ -176,7 +190,10 @@ export function restoration(quiet) {
     root.replaceChildren();
     $("book").hidden = false;
     go(0);
-    $("bring").focus({ preventScroll: true });
+    $("pearlCase").hidden = !readPearl();
+    (entry && saved ? $("pearlCase") : $("bring")).focus({
+      preventScroll: true,
+    });
   };
   $("rLang").onclick = () => {
     ar = !ar;
@@ -214,7 +231,13 @@ export function restoration(quiet) {
     loaded = true;
     $("rLoad").hidden = true;
     $("rPlay").hidden = false;
+    if (reopening) {
+      site = 1;
+      reward(notes.score);
+      scene = "finish";
+    }
     render();
+    window.scrollTo(0, 0);
   }
   load();
 
@@ -230,7 +253,10 @@ export function restoration(quiet) {
     c.scale(width / 2172, 941 / 724);
     water(c, clock, 0, 2172, true, true);
     c.restore();
-    if (end) return;
+    if (end) {
+      finale(c, clock - revealedAt, stamped(), quiet);
+      return;
+    }
     if (!map) {
       c.fillStyle = ["#fa9c3020", "#007d8a0c", "#063e5860"][site];
       c.fillRect(0, 0, 1672, 941);
@@ -343,8 +369,14 @@ export function restoration(quiet) {
       const success = report().total >= target;
       tides.ping(success ? 820 : 385, 0.61, 0.081, 0, success ? 1010 : 310);
     }
-    if (next === "finish") tides.scene("pearl");
-    if (next === "choose") tides.scene("bloom");
+    if (next === "finish") {
+      reward(report().total);
+      window.scrollTo(0, 0);
+    }
+    if (next === "choose") {
+      nav();
+      tides.scene("bloom");
+    }
     if (
       !quiet &&
       next !== scene &&
@@ -541,7 +573,7 @@ export function restoration(quiet) {
       if (ok)
         button(
           "rFinish",
-          tr("Open field journal", "افتحي الدفتر") + icon("journal"),
+          tr("Collect your pearl", "احصلي على لؤلؤتكِ") + icon("journal"),
           () => show("finish"),
           true
         );
@@ -589,34 +621,77 @@ export function restoration(quiet) {
     }
   }
   function finish() {
-    const score = report().total;
+    const full = stamped();
     heading(
-      tr("Field journal / Umm Al Quwain", "دفتر الميدان / أم القيوين"),
-      tr("A living legacy", "إرث حيّ"),
-      tr(
-        "The diver’s journal showed Noora where oysters once grew. Your trial points to a place worth monitoring.",
-        "دلّ دفتر الغوّاص نورة على موطن المحار قديماً. وكشفت تجربتك عن موقع يستحقّ المتابعة."
-      )
+      tr("Umm Al Quwain  /  Field journal", "أم القيوين  /  دفتر الميدان"),
+      full
+        ? tr("Reef guardian", "حارسة الهير")
+        : tr("Pearl collected", "حصلتِ على لؤلؤة"),
+      full
+        ? tr(
+            "You earned the digital pearl and the Umm Al Quwain passport stamp.",
+            "حصلتِ على اللؤلؤة الرقمية وختم أم القيوين في جواز الرحلات."
+          )
+        : tr(
+            "You earned a digital pearl. Finish the remaining activities to unlock the passport stamp.",
+            "حصلتِ على لؤلؤة رقمية. أكملي الأنشطة المتبقية للحصول على ختم جواز الرحلات."
+          )
     );
-    $("rRead").innerHTML =
-      `<span>${icon("oyster")}${tr("Reef guardian", "حارسة الهير")}</span>`;
-    $("rDetails").innerHTML =
-      `<div class="rNote"><b>${siteLabel()} · <bdi>${score}/12</bdi> ${tr("alive", "حيّة")}</b>${tr("Six months are just a start. Count the oysters again in another season to check that they survive.", "ستة أشهر هي البداية فقط. أعيدي عدّ المحار في فصل آخر للتحقّق من بقائه.")}</div>`;
+    $("rDetails").innerHTML = findings(entry, siteLabel())
+      .map(
+        ([done, name, copy]) =>
+          `<div class="rFinding${done ? " complete" : ""}"><b>${icon(done ? "tick" : "next")}${name}</b>${copy}</div>`
+      )
+      .join("");
+    if (!full) {
+      button(
+        "rContinue",
+        (!entry.history
+          ? tr("Dive into History", "الغوص في الماضي")
+          : tr("Start survey", "ابدئي المسح")) + icon("next"),
+        () => {
+          const carry = { ...entry };
+          $("rHome").click();
+          resume(quiet, carry);
+        },
+        true
+      );
+    }
     button(
       "rSave",
       icon("camera") + tr("Save field card", "احفظي بطاقة الميدان"),
-      save,
-      true
+      () => saveCard(images.return, entry, siteLabel()),
+      full
     );
-    button("rAgain", tr("Play again", "إعادة اللعب"), () => {
+    if (full && webExpo && saved)
+      button("rPass", tr("My travel stamps", "أختام رحلاتي"), () =>
+        location.assign("/my-journey")
+      );
+    button("rAgain", tr("Retry trial", "أعيدي التجربة"), () => {
       site = -1;
-      placed.clear();
       spots = [];
+      placed.clear();
       history = [];
       month = 0;
+      entry = null;
       show("choose");
     });
     button("rDone", tr("Home", "الرئيسية"), () => $("rHome").click());
+    $("rFoot").textContent =
+      (saved
+        ? tr(
+            "Best game reward saved on this browser.",
+            "حُفظت أفضل مكافأة للعبة في هذا المتصفّح."
+          )
+        : tr(
+            "Storage unavailable. Save your card before leaving.",
+            "التخزين غير متاح. احفظي البطاقة قبل المغادرة."
+          )) +
+      " " +
+      tr(
+        "Simulated trial · Recheck survival next season.",
+        "تجربة افتراضية · تحقّقي من البقاء في الموسم المقبل."
+      );
   }
   function render() {
     const active = document.activeElement;
@@ -628,64 +703,5 @@ export function restoration(quiet) {
       $(active.id)?.focus({ preventScroll: true });
     paint();
     schedule();
-  }
-  function save() {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1440;
-    canvas.height = 1100;
-    const pen = canvas.getContext("2d");
-    pen.fillStyle = "#05242c";
-    pen.fillRect(0, 0, 1440, 1100);
-    pen.drawImage(images.return, 0, 0, 1440, 810);
-    const g = pen.createLinearGradient(0, 465, 0, 810);
-    g.addColorStop(0, "#05242c00");
-    g.addColorStop(1, "#05242c");
-    pen.fillStyle = g;
-    pen.fillRect(0, 465, 1440, 345);
-    pen.direction = ar ? "rtl" : "ltr";
-    pen.textAlign = "start";
-    const write = (text, y, size, font = "bold DM", color = "#fff4dc") => {
-      pen.fillStyle = color;
-      const [weight, family] = font.split(" ");
-      pen.font = `${weight} ${size}px ${family}, Ar, sans-serif`;
-      pen.fillText(text, ar ? 1360 : 80, y, 1280);
-    };
-    write(
-      tr("UMM AL QUWAIN   /   REEF GUARDIAN", "أم القيوين   /   حارسة الهير"),
-      712,
-      31,
-      "bold DM",
-      "#ffdb9c"
-    );
-    write(
-      tr("The Pearl Diver’s Secret", "سرّ غوّاص اللؤلؤ"),
-      812,
-      77,
-      ar ? "bold Ar" : "normal Fraunces"
-    );
-    write(
-      siteLabel() +
-        "   ·   " +
-        tr(
-          `${report().total} of 12 oysters alive after six months`,
-          `بقيت ${report().total} من أصل 12 محارة حيّة بعد ستة أشهر`
-        ),
-      905,
-      43
-    );
-    write(
-      tr(
-        "Simulated trial · Keep monitoring across seasons.",
-        "تجربة افتراضية · واصلي المتابعة على مدار الفصول."
-      ),
-      999,
-      36,
-      "normal DM",
-      "#b7e9df"
-    );
-    const link = document.createElement("a");
-    link.href = canvas.toDataURL();
-    link.download = "Umm-Al-Quwain-" + (ar ? "AR" : "EN") + ".png";
-    link.click();
   }
 }
