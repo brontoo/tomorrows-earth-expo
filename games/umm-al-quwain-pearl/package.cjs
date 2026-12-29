@@ -8,7 +8,11 @@ if (web) fs.mkdirSync(folder + "/art", { recursive: true });
 
 const assets = {};
 for (const name of fs.readdirSync("art").filter(f => f.endsWith(".png"))) {
-  const data = execFileSync("convert", ["art/" + name, "-quality", "94", "webp:-"], { maxBuffer: 8000000 });
+  const data = execFileSync(
+    "convert",
+    ["art/" + name, "-quality", "94", "webp:-"],
+    { maxBuffer: 8000000 }
+  );
   const key = name.slice(0, -4);
   if (web) {
     assets[key] = "art/" + key + ".webp";
@@ -18,11 +22,27 @@ for (const name of fs.readdirSync("art").filter(f => f.endsWith(".png"))) {
   }
 }
 const licenses = ["fraunces", "dmsans", "notosansarabic"]
-  .map(name => fs.readFileSync("../troubled-waters/assets/" + name + ".txt", "utf8"))
+  .map(name =>
+    fs.readFileSync("../troubled-waters/assets/" + name + ".txt", "utf8")
+  )
   .join("\n");
-const html = fs.readFileSync("index.html", "utf8")
+const html = fs
+  .readFileSync("index.html", "utf8")
+  .replace(
+    '<link rel="stylesheet" href="opening.css">',
+    () => "<style>" + fs.readFileSync("opening.css", "utf8") + "</style>"
+  )
+  .replace(
+    '<script src="opening.js"></script>',
+    () => "<script>" + fs.readFileSync("opening.js", "utf8") + "</script>"
+  )
   .replace(/url\(([^)]+\.ttf)\)/g, (_, file) => {
-    if (!web) return "url(data:font/ttf;base64," + fs.readFileSync(file).toString("base64") + ")";
+    if (!web)
+      return (
+        "url(data:font/ttf;base64," +
+        fs.readFileSync(file).toString("base64") +
+        ")"
+      );
     const name = file.split("/").pop();
     if (name === "5.ttf") {
       fs.copyFileSync(file, folder + "/fraunces.ttf");
@@ -33,4 +53,9 @@ const html = fs.readFileSync("index.html", "utf8")
   .replace("/* assets */{}", () => JSON.stringify(assets))
   .replace("</html>", () => "<!--\n" + licenses + "\n-->\n</html>");
 const output = web ? html.replace(/[ \t\r]+(?=\n)/g, "") : html;
-fs.writeFileSync(web ? folder + "/index.html" : process.argv[2] || "The-Pearl-Divers-Secret.html", output);
+fs.writeFileSync(
+  web
+    ? folder + "/index.html"
+    : process.argv[2] || "The-Pearl-Divers-Secret.html",
+  output
+);

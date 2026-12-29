@@ -122,6 +122,7 @@ footer{grid-template-columns:.85fr 1.65fr auto;padding:9px 0;gap:12px}
 footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
 }
 </style>
+<link rel="stylesheet" href="opening.css">
 <body>
 <div id="book">
 <header><button id="brand" class="row"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 32C13 30 1 21 2 14Q2 10 7 9Q8 5 13 5Q20 -1 27 5Q32 5 33 9Q38 10 38 14C39 21 27 30 23 32L25 36Q20 38 15 36Z M7 9Q8 16 15 25M13 5L17 23M20 4V22M27 5L23 23M33 9Q32 16 25 25"/><circle cx="20" cy="28" r="4" fill="currentColor"/></svg><div id="brandText"></div></button>
@@ -142,6 +143,35 @@ footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
 <div class="row"><button id="prev" class="circle"></button><span id="counter" dir="ltr"></span><button id="next" class="gold circle"></button></div>
 </footer></main>
 </div>
+<main id="story" hidden>
+<header>
+ <div class="capacity"><button id="storyExit" class="circle"></button><div><small id="location"></small><h3 id="chapter"></h3></div></div>
+ <div class="row"><button id="pause" class="circle"></button><button id="switchLang"></button><button id="holdHelp"></button></div>
+ <div id="track"></div>
+</header>
+<div id="surround">
+ <section id="stage" tabindex="-1">
+  <div id="world">
+   <img id="still" alt="">
+   <div id="bookShade" hidden></div>
+   <div id="leaf" hidden><div id="leather"></div><div id="paper"></div></div>
+   <div id="darken"></div>
+   <img id="shellLid" alt="" hidden>
+   <canvas id="surface" width="1440" height="810" hidden></canvas>
+   <canvas id="dust" width="1200" height="675"></canvas>
+  </div>
+  <div id="sceneHit"></div>
+  <div id="loading" hidden role="status"></div>
+ </section>
+</div>
+<section id="deck">
+ <div id="script" aria-live="polite" aria-atomic="true">
+  <small id="beat"></small><h2 id="question"></h2><p id="detail"></p>
+ </div>
+ <div id="actions"></div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle"><small id="guidePlace"></small><h2 id="guideTitle"></h2><p id="guideText"></p><div id="guideActions" class="row"></div></dialog>
 <dialog id="menu" aria-labelledby="menuTitle"><header><h2 id="menuTitle"></h2><button class="circle" id="closeMenu"></button></header><section id="grid"></section><p id="note"></p></dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -189,7 +219,7 @@ function draw(){
  const compare=img==='survey', kit=img==='tools';
  document.documentElement.lang=ar?'ar':'en'; document.documentElement.dir=ar?'rtl':'ltr';
  document.title=L(pages[0][2])+(index?' · '+L(title):'');
- $('brandText').innerHTML=L(['Umm Al Quwain<span>05 &nbsp; / &nbsp; Concept art</span>','أم القيوين<span>٠٥ &nbsp; / &nbsp; التصوّر الفني</span>']);
+ $('brandText').innerHTML=L(['Umm Al Quwain<span>05 &nbsp; / &nbsp; The pearl coast</span>','أم القيوين<span>٠٥ &nbsp; / &nbsp; ساحل اللؤلؤ</span>']);
  $('lang').textContent=ar?'EN':'عربي';
  label('lang',ar?'English':'العربية');
  label('brand',L(['Return to cover','العودة إلى الغلاف']));
@@ -204,7 +234,7 @@ function draw(){
   $('origin').textContent=L(['Al Sinniyah Island','جزيرة السينية']);
   $('title').innerHTML=L(['The Pearl<span>Diver’s Secret</span>','سرّ غوّاص<span>اللؤلؤ</span>']);
   $('intro').textContent=L(['An old journal leads Noora to an oyster bed. Why does the seabed look so different today?','يقود دفتر قديم نورة إلى هير للمحار. لماذا يبدو قاع البحر مختلفاً اليوم؟']);
-  $('begin').innerHTML=L(['Open the journal','افتحي الدفتر'])+icon('next');
+  $('begin').innerHTML=L(['Begin the story','ابدئي القصة'])+icon('next');
   $('hero').alt=L(desc);return;
  }
  $('plate').src=source(img);$('plate').alt=L(title);
@@ -246,7 +276,7 @@ $('slide').oninput=position;
 $('past').onclick=()=>{$('slide').value=+$('slide').value===100?48:100;position()};
 $('present').onclick=()=>{$('slide').value=+$('slide').value===0?48:0;position()};
 $('lang').onclick=()=>{ar=!ar;draw()};
-$('begin').onclick=()=>go(1);
+$('begin').onclick=()=>opening.start();
 $('brand').onclick=()=>go(0);
 $('prev').onclick=()=>go(index-1);
 $('next').onclick=()=>go(index+1);
@@ -264,12 +294,13 @@ $('browse').onclick=()=>{
 };
 $('closeMenu').onclick=()=>$('menu').close();
 document.addEventListener('keydown',e=>{
- if($('menu').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if($('book').hidden||$('menu').open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='Escape'&&focusMode)expand(false);
  if(e.target===$('slide'))return;
  if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(index+((e.key==='ArrowRight')!==ar?1:-1))}
 });
 draw();
 </script>
+<script src="opening.js"></script>
 </body>
 </html>

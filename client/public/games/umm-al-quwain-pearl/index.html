@@ -122,6 +122,599 @@ footer{grid-template-columns:.85fr 1.65fr auto;padding:9px 0;gap:12px}
 footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
 }
 </style>
+<style>#story {
+  --gold: #fcd599;
+  background: radial-gradient(ellipse at top, #16383a, #04191e 85%);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#story * {
+  box-sizing: border-box;
+}
+#story [hidden] {
+  display: none !important;
+}
+#story button {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#story header {
+  width: 100%;
+  height: clamp(60px, 9dvh, 85px);
+  padding: 0 clamp(14px, 3.5vw, 68px);
+  position: relative;
+}
+#story header:after {
+  position: absolute;
+  content: "";
+  bottom: 0;
+  height: 2px;
+  background: var(--rim);
+  width: 100%;
+  inset-inline-start: 0;
+}
+#track {
+  height: 2px;
+  background: var(--sun);
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  transition: width 0.45s;
+}
+#story h3 {
+  font-size: clamp(16px, 1.55vw, 26px);
+  margin: 0;
+  line-height: 1.22;
+  font-family: Fraunces, Ar, Georgia, serif;
+  font-weight: 400;
+}
+#story header small {
+  font-size: 10px;
+  display: block;
+  line-height: 1.6;
+}
+#story header small:lang(ar) {
+  font-size: 12px;
+}
+#story .row {
+  gap: 8px;
+}
+#story .capacity {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+#story #pause[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+#story #holdHelp {
+  font-size: 14px;
+}
+#surround {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  flex: auto;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  background: #081919;
+}
+#surround:before {
+  content: "";
+  position: absolute;
+  inset: -80px;
+  background: var(--back) center/cover;
+  filter: blur(42px) brightness(0.32);
+  opacity: 0.85;
+}
+#stage {
+  width: 100%;
+  aspect-ratio: 1672/941;
+  isolation: isolate;
+  direction: ltr;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 60px #0005;
+  container-type: inline-size;
+}
+#world,
+#dust,
+#darken,
+#sceneHit,
+#shellLid,
+#leaf,
+#still,
+#surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#world,
+#dust,
+#shellLid,
+#leaf,
+#still,
+#surface {
+  pointer-events: none;
+  user-select: none;
+}
+#world {
+  background: linear-gradient(135deg, #082731, #051b1b);
+}
+#world:after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 7cqw #0004;
+}
+#darken {
+  pointer-events: none;
+  background: linear-gradient(180deg, #01090d80, #000a);
+  opacity: 0;
+}
+#shellLid {
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+#leaf {
+  width: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+}
+#leather,
+#paper {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  box-shadow: 0 0 2cqw #1a05059e;
+}
+#leather {
+  background: var(--chest) 89.5% 42% / 406% 161% no-repeat;
+  border-radius: 2% 6% 6% 2%;
+  border: 2px solid #4e230b;
+}
+#paper {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(90deg, transparent 62%, #3d140039),
+    var(--spread) left center / 200% 100% no-repeat;
+}
+#bookShade {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background:
+    linear-gradient(90deg, #17060070, #3b1f0966, #140604a8),
+    var(--timber) 8% 47% / 390% 190%;
+  opacity: 0;
+}
+#sceneHit .item {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  min-width: 38px;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  border-radius: 25%;
+  padding: 0;
+  transform: translate(-50%, -50%);
+}
+#sceneHit .item:hover,
+#sceneHit .item:focus-visible,
+#sceneHit .item.hinted {
+  background: radial-gradient(ellipse, #ffedb026, transparent 70%);
+}
+#sceneHit .item:focus-visible {
+  outline: 2px solid #fff4c6;
+  outline-offset: -1px;
+}
+.item span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(21px, 2.25cqw, 36px);
+  height: clamp(21px, 2.25cqw, 36px);
+  border: 1px solid #ffe9b3;
+  background: #102b2ee3;
+  color: #ffe1a2;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #1809019c;
+  transition: background 0.25s;
+}
+.item span svg {
+  width: 65%;
+  height: 65%;
+  stroke-width: 2.2;
+}
+.item span:before {
+  content: "";
+  width: 28%;
+  height: 28%;
+  background: #ffe1a2;
+  border-radius: 50%;
+}
+.item span:after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px solid #ffe1a2;
+  border-radius: 50%;
+  animation: beacon 2.7s infinite;
+}
+.item.hinted span,
+.item:hover span,
+.item:focus-visible span {
+  background: #ffdf9f;
+  color: #061e25;
+}
+.item.hinted span:before,
+.item:hover span:before,
+.item:focus-visible span:before {
+  background: var(--ink);
+}
+.item.hinted span:after {
+  border-width: 2px;
+  animation-duration: 1.2s;
+}
+.item.found span {
+  background: #103e35ed;
+  color: #bafbe8;
+  border-color: #bafbe8;
+}
+.item.found span:before,
+.item.found span:after {
+  display: none;
+}
+@keyframes beacon {
+  0%,
+  12% {
+    transform: scale(0.86);
+    opacity: 0.92;
+  }
+  85%,
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+#deck {
+  width: min(100%, 1720px);
+  min-height: clamp(158px, 21dvh, 224px);
+  padding: clamp(12px, 2.4vh, 40px) clamp(20px, 4vw, 75px);
+  display: flex;
+  gap: 4vw;
+  align-items: center;
+  justify-content: space-between;
+}
+#script {
+  flex: 1;
+}
+#beat {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+#beat:lang(ar) {
+  font-size: 14px;
+}
+#script h2 {
+  font-size: clamp(26px, 2.6vw, 52px);
+  line-height: 1.15;
+  margin: 0.19em 0 0.21em;
+}
+#script h2:lang(ar) {
+  line-height: 1.45;
+}
+#script p {
+  color: #d1e4df;
+  max-width: 77ch;
+  font-size: clamp(15px, 1.25vw, 23px);
+  line-height: 1.5;
+}
+#script p:lang(ar) {
+  line-height: 1.72;
+}
+#act {
+  padding: 15px 22px;
+  gap: 15px;
+  min-width: 150px;
+}
+#replay {
+  padding: 15px 22px;
+}
+#actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: end;
+  max-width: 37vw;
+}
+#actions:empty {
+  display: none;
+}
+#guide {
+  width: min(450px, 92vw);
+  padding: clamp(20px, 3vw, 34px);
+}
+#guide h2 {
+  margin: 8px 0 14px;
+}
+#guide p {
+  color: #d4e7e2;
+  margin: 0 0 22px;
+}
+#guide .row {
+  flex-wrap: wrap;
+}
+#guide .row button {
+  flex: auto;
+}
+#story.quiet *:after,
+#story.quiet * {
+  animation: none !important;
+  transition: none;
+}
+#loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #061e25ef;
+  gap: 15px;
+  align-content: center;
+}
+#stage[data-busy="true"] #sceneHit {
+  visibility: hidden;
+}
+@media (orientation: portrait) {
+  #story {
+    justify-content: flex-start;
+  }
+  #surround {
+    flex: none;
+    min-height: 35dvh;
+    margin-top: auto;
+  }
+  #stage {
+    width: 100%;
+  }
+  #deck {
+    display: block;
+    min-height: 36dvh;
+    margin-bottom: auto;
+    padding: 25px 6vw;
+  }
+  #script h2 {
+    font-size: clamp(26px, 6.3vw, 43px);
+    margin: 0.34em 0;
+  }
+  #script p {
+    font-size: clamp(16px, 3.4vw, 22px);
+  }
+  #actions {
+    max-width: none;
+    justify-content: flex-start;
+    margin-top: 20px;
+    gap: 8px;
+  }
+  #actions button {
+    flex: auto;
+    padding: 12px;
+    gap: 7px;
+    min-width: 0;
+  }
+  #story header {
+    height: 74px;
+  }
+}
+@media (max-width: 740px), (max-height: 560px) {
+  #story header {
+    padding: 0 12px;
+  }
+  #story header .row,
+  #story .capacity {
+    gap: 6px;
+  }
+  #story .circle,
+  #story #holdHelp {
+    min-height: 38px;
+    height: 38px;
+    width: 38px;
+    padding: 0;
+  }
+  #story header svg {
+    width: 18px;
+    height: 18px;
+  }
+  #story #holdHelp span {
+    display: none;
+  }
+  #story header #switchLang {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  #beat {
+    font-size: 10px;
+  }
+}
+@media (max-width: 420px) {
+  #story header {
+    height: 62px;
+  }
+  #story header small {
+    display: none;
+  }
+  #story h3 {
+    font:
+      700 13px/1.4 DM,
+      Ar,
+      sans-serif;
+  }
+  #story header .row {
+    gap: 4px;
+  }
+  #story .circle,
+  #story #holdHelp {
+    width: 35px;
+    height: 36px;
+    min-height: 36px;
+  }
+  #surround {
+    min-height: auto;
+  }
+  #deck {
+    min-height: 44dvh;
+  }
+}
+@media (orientation: landscape) and (max-height: 670px) {
+  #story header {
+    height: 48px;
+  }
+  #story header small {
+    display: none;
+  }
+
+  #deck {
+    min-height: 110px;
+    padding: 8px 3vw;
+    gap: 14px;
+  }
+  #script h2 {
+    font-size: clamp(18px, 2.6vw, 24px);
+    margin: 2px 0;
+  }
+  #beat,
+  #beat:lang(ar) {
+    font-size: 10px;
+  }
+  #script p,
+  #script p:lang(ar) {
+    font-size: clamp(13px, 1.6vw, 16px);
+    line-height: 1.35;
+  }
+  #actions {
+    gap: 6px;
+  }
+  #actions button {
+    min-width: 0;
+    min-height: 38px;
+    padding: 9px 12px;
+    font-size: 14px;
+    gap: 7px;
+  }
+}
+.discovery {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, #fed77d38, transparent 69%);
+  pointer-events: none;
+}
+.discovery:after {
+  content: "✓";
+  position: absolute;
+  right: 2%;
+  bottom: 11%;
+  width: clamp(28px, 3.8cqw, 55px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #f9e5bf;
+  font: bold clamp(17px, 2cqw, 32px) DM;
+  background: #164539;
+  border: 2px solid #f8cf8b;
+  border-radius: 50%;
+  box-shadow: 0 3px 15px #0006;
+}
+#stage:focus {
+  outline: 0;
+}
+
+#sceneHit .item:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#stage[data-busy="true"] #world:after {
+  box-shadow: inset 0 0 5cqw #0004;
+}
+#deck #beat {
+  letter-spacing: 0.12em;
+}
+#deck #beat:lang(ar) {
+  letter-spacing: 0;
+}
+#story header #pause {
+  background: transparent;
+}
+#story #holdHelp[aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--ink);
+}
+#story .item.hinted span {
+  box-shadow:
+    0 0 0 6px #332412aa,
+    0 0 30px 9px #ffdb8c;
+}
+#story.quiet .item.hinted span:after {
+  inset: -9px;
+}
+#stage[data-busy="true"] #sceneHit {
+  pointer-events: none;
+}
+@media (orientation: portrait) {
+  #surround {
+    margin-top: 0;
+    min-height: 0;
+    flex: auto;
+  }
+  #deck {
+    padding-top: 22px;
+    min-height: 38dvh;
+    margin-bottom: 0;
+  }
+  #script h2 {
+    margin-bottom: 10px;
+  }
+}
+@media (orientation: landscape) and (min-height: 671px) {
+  #deck {
+    min-height: clamp(135px, 18dvh, 200px);
+    padding-block: 16px;
+  }
+}
+@media (orientation: landscape) {
+  #story {
+    height: 100dvh;
+  }
+  #story header,
+  #deck {
+    flex: none;
+  }
+  #surround {
+    container-type: size;
+    flex: 1;
+    min-height: 156px;
+  }
+  #stage {
+    width: min(100%, calc(100cqh * 1672 / 941));
+  }
+}
+</style>
 <body>
 <div id="book">
 <header><button id="brand" class="row"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 32C13 30 1 21 2 14Q2 10 7 9Q8 5 13 5Q20 -1 27 5Q32 5 33 9Q38 10 38 14C39 21 27 30 23 32L25 36Q20 38 15 36Z M7 9Q8 16 15 25M13 5L17 23M20 4V22M27 5L23 23M33 9Q32 16 25 25"/><circle cx="20" cy="28" r="4" fill="currentColor"/></svg><div id="brandText"></div></button>
@@ -142,10 +735,39 @@ footer h2{font-size:20px}footer p{font-size:13px}small,.tag{font-size:10px}
 <div class="row"><button id="prev" class="circle"></button><span id="counter" dir="ltr"></span><button id="next" class="gold circle"></button></div>
 </footer></main>
 </div>
+<main id="story" hidden>
+<header>
+ <div class="capacity"><button id="storyExit" class="circle"></button><div><small id="location"></small><h3 id="chapter"></h3></div></div>
+ <div class="row"><button id="pause" class="circle"></button><button id="switchLang"></button><button id="holdHelp"></button></div>
+ <div id="track"></div>
+</header>
+<div id="surround">
+ <section id="stage" tabindex="-1">
+  <div id="world">
+   <img id="still" alt="">
+   <div id="bookShade" hidden></div>
+   <div id="leaf" hidden><div id="leather"></div><div id="paper"></div></div>
+   <div id="darken"></div>
+   <img id="shellLid" alt="" hidden>
+   <canvas id="surface" width="1440" height="810" hidden></canvas>
+   <canvas id="dust" width="1200" height="675"></canvas>
+  </div>
+  <div id="sceneHit"></div>
+  <div id="loading" hidden role="status"></div>
+ </section>
+</div>
+<section id="deck">
+ <div id="script" aria-live="polite" aria-atomic="true">
+  <small id="beat"></small><h2 id="question"></h2><p id="detail"></p>
+ </div>
+ <div id="actions"></div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle"><small id="guidePlace"></small><h2 id="guideTitle"></h2><p id="guideText"></p><div id="guideActions" class="row"></div></dialog>
 <dialog id="menu" aria-labelledby="menuTitle"><header><h2 id="menuTitle"></h2><button class="circle" id="closeMenu"></button></header><section id="grid"></section><p id="note"></p></dialog>
 <script>
 const $=id=>document.getElementById(id);
-const art={"dhow":"art/dhow.webp","diver":"art/diver.webp","first-light":"art/first-light.webp","journal":"art/journal.webp","noora":"art/noora.webp","old-bank":"art/old-bank.webp","recovery":"art/recovery.webp","survey":"art/survey.webp","tools":"art/tools.webp"};
+const art={"chest":"art/chest.webp","dhow":"art/dhow.webp","diver":"art/diver.webp","first-light":"art/first-light.webp","house":"art/house.webp","journal":"art/journal.webp","lid":"art/lid.webp","noora":"art/noora.webp","old-bank":"art/old-bank.webp","recovery":"art/recovery.webp","spread":"art/spread.webp","survey":"art/survey.webp","tools":"art/tools.webp"};
 const source=key=>art[key]||'art/'+key+'.png';
 const pages=[
 ['first-light',['Key art','اللوحة الرئيسية'],['The Pearl Diver’s Secret','سرّ غوّاص اللؤلؤ'],['Noora shines her torch on a pearl oyster shell.','تسلّط نورة مصباحها على صدفة محار اللؤلؤ.']],
@@ -189,7 +811,7 @@ function draw(){
  const compare=img==='survey', kit=img==='tools';
  document.documentElement.lang=ar?'ar':'en'; document.documentElement.dir=ar?'rtl':'ltr';
  document.title=L(pages[0][2])+(index?' · '+L(title):'');
- $('brandText').innerHTML=L(['Umm Al Quwain<span>05 &nbsp; / &nbsp; Concept art</span>','أم القيوين<span>٠٥ &nbsp; / &nbsp; التصوّر الفني</span>']);
+ $('brandText').innerHTML=L(['Umm Al Quwain<span>05 &nbsp; / &nbsp; The pearl coast</span>','أم القيوين<span>٠٥ &nbsp; / &nbsp; ساحل اللؤلؤ</span>']);
  $('lang').textContent=ar?'EN':'عربي';
  label('lang',ar?'English':'العربية');
  label('brand',L(['Return to cover','العودة إلى الغلاف']));
@@ -204,7 +826,7 @@ function draw(){
   $('origin').textContent=L(['Al Sinniyah Island','جزيرة السينية']);
   $('title').innerHTML=L(['The Pearl<span>Diver’s Secret</span>','سرّ غوّاص<span>اللؤلؤ</span>']);
   $('intro').textContent=L(['An old journal leads Noora to an oyster bed. Why does the seabed look so different today?','يقود دفتر قديم نورة إلى هير للمحار. لماذا يبدو قاع البحر مختلفاً اليوم؟']);
-  $('begin').innerHTML=L(['Open the journal','افتحي الدفتر'])+icon('next');
+  $('begin').innerHTML=L(['Begin the story','ابدئي القصة'])+icon('next');
   $('hero').alt=L(desc);return;
  }
  $('plate').src=source(img);$('plate').alt=L(title);
@@ -246,7 +868,7 @@ $('slide').oninput=position;
 $('past').onclick=()=>{$('slide').value=+$('slide').value===100?48:100;position()};
 $('present').onclick=()=>{$('slide').value=+$('slide').value===0?48:0;position()};
 $('lang').onclick=()=>{ar=!ar;draw()};
-$('begin').onclick=()=>go(1);
+$('begin').onclick=()=>opening.start();
 $('brand').onclick=()=>go(0);
 $('prev').onclick=()=>go(index-1);
 $('next').onclick=()=>go(index+1);
@@ -264,12 +886,1023 @@ $('browse').onclick=()=>{
 };
 $('closeMenu').onclick=()=>$('menu').close();
 document.addEventListener('keydown',e=>{
- if($('menu').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if($('book').hidden||$('menu').open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='Escape'&&focusMode)expand(false);
  if(e.target===$('slide'))return;
  if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(index+((e.key==='ArrowRight')!==ar?1:-1))}
 });
 draw();
+</script>
+<script>// The Pearl Diver's Secret • Interactive prologue. The gallery has its own state.
+const opening = (() => {
+  const tr = (en, arabic) => (ar ? arabic : en),
+    paint = (id, txt) => ($(id).textContent = txt);
+  const stage = $("stage"),
+    hit = $("sceneHit"),
+    guide = $("guide");
+  const film = $("surface"),
+    screen = film.getContext("2d"),
+    dust = $("dust").getContext("2d");
+  const w = film.width,
+    h = film.height;
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = t => Math.max(0, Math.min(1, t)),
+    smooth = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
+  const salt = i => {
+    const v = Math.sin(343.78 * i + 2.9) * 9756.62;
+    return v - Math.floor(v);
+  };
+  const sheets = new Map();
+  const assets = [
+    "house",
+    "lid",
+    "chest",
+    "journal",
+    "spread",
+    "dhow",
+    "old-bank",
+  ];
+  const backgrounds = [
+    "house",
+    "chest",
+    "chest",
+    "chest",
+    "chest",
+    "journal",
+    "spread",
+    "dhow",
+    "old-bank",
+    "old-bank",
+  ];
+  const marks = {
+    clasp: [33, 65, 19, 28, 86, 45, "Brass clasp", "المشبك النحاسي"],
+    bag: [21, 48, 31, 68, 88, 56, "Woven bag", "الكيس الشبكي"],
+    clip: [52, 29, 24, 38, 84, 73, "Curved clip", "المشبك المقوّس"],
+    pearl: [50, 68, 23, 33, 84, 66, "Pearl in a shell", "لؤلؤة في صدفة"],
+    journal: [79, 46, 24, 62, 86, 83, "Leather journal", "الدفتر الجلدي"],
+    sail: [25, 48, 44, 70, 74, 24, "The dhow", "السفينة"],
+    rock: [74, 27, 42, 40, 84, 72, "The split rock", "الصخرة المشقوقة"],
+    shells: [74, 70, 41, 35, 85, 59, "Oyster shells", "أصداف المحار"],
+    notch: [23, 31, 32, 20, 88, 53, "Notch in the rock", "الشق في الصخرة"],
+    fish: [86, 27, 25, 21, 58, 100, "School of fish", "سرب الأسماك"],
+    sand: [58, 67, 26, 41, 49, 76, "Sand channel", "الممر الرملي"],
+  };
+  const items = ["bag", "clip", "pearl", "journal"],
+    keys = [
+      "clasp",
+      "clip",
+      "bag",
+      "pearl",
+      "journal",
+      null,
+      "rock",
+      null,
+      "notch",
+      null,
+    ];
+  const insights = {
+    clip: [
+      "The nose clip · Fitaam",
+      "الفطام",
+      "The clip pinched the diver’s nostrils closed. He made each dive on a single breath.",
+      "يُثبّت الغوّاص الفطام على أنفه ليمنع دخول الماء. وكان يغوص في كل مرّة بنَفَس واحد.",
+    ],
+    bag: [
+      "The oyster bag · Dayyeen",
+      "الديّين",
+      "The woven bag hung from the diver’s neck. Water drained through the mesh while the oysters stayed inside.",
+      "كان الغوّاص يعلّق الديّين في عنقه. يمرّ الماء من فتحاته ويبقى المحار داخله.",
+    ],
+    pearl: [
+      "A rare find",
+      "كنز نادر",
+      "Most oysters held no pearl. Their shells still mattered. Small fish could shelter in the spaces between them.",
+      "لم تكن معظم المحارات تحتوي على لؤلؤة. ومع ذلك كانت الفراغات بين أصدافها مأوى للأسماك الصغيرة.",
+    ],
+    rock: [
+      "The split rock",
+      "الصخرة المشقوقة",
+      "Remember the deep notch between the two peaks. The diver drew it beside the oyster bank, called a hayr in the Gulf.",
+      "تذكّري الشقّ العميق بين القمّتين. رسم الغوّاص الصخرة بجوار تجمّع المحار الذي يسمّى في الخليج هيراً.",
+    ],
+  };
+  const hints = [
+    ["Look below the gold shell.", "انظري أسفل الصدفة الذهبية."],
+    [
+      "Look for a small curved piece on a cord.",
+      "ابحثي عن قطعة صغيرة مقوّسة معلّقة بخيط.",
+    ],
+    ["Water flows through its woven sides.", "يمرّ الماء عبر جوانبه المنسوجة."],
+    [
+      "Look for a small, round glimmer inside a shell.",
+      "ابحثي عن حبّة لامعة مستديرة داخل صدفة.",
+    ],
+    [
+      "Find a gold shell stamped on brown leather.",
+      "ابحثي عن صدفة ذهبيّة على جلد بني.",
+    ],
+    null,
+    [
+      "Look for a solid landmark that stays on the seabed.",
+      "ابحثي عن علامة صلبة ثابتة في قاع البحر.",
+    ],
+    null,
+    [
+      "Look on the left, beneath the sunlight.",
+      "انظري إلى اليسار تحت أشعّة الشمس.",
+    ],
+  ];
+  Object.assign(path, {
+    tick: "M4 12l5 5L20 6",
+    spark: "M12 2a7 7 0 0 0-5 12l1 3h8l1-3a7 7 0 0 0-5-12zM9 21h6",
+    pause: "M8 5v14m8-14v14",
+    resume: "M6 4l13 8-13 8z",
+    again: "M4 10a8 8 0 1 1 .5 6M4 4v6h6",
+    skip: "M5 6l8 6-8 6zM18 5v14",
+  });
+  let step = 0,
+    solved = false,
+    wrong = "",
+    hint = false,
+    quiet = media.matches,
+    playing = false,
+    busy = false,
+    loading = false,
+    token = 0,
+    shown = "",
+    time = 0,
+    frame = 0,
+    last = 0,
+    transition = null,
+    frozen = false;
+  const n = i => i.toLocaleString(ar ? "ar-EG" : "en");
+  function preload(key) {
+    if (!sheets.has(key)) {
+      const img = new Image();
+      const ready = new Promise((resolve, reject) => {
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          sheets.delete(key);
+          reject(Error(key));
+        };
+      });
+      img.src = source(key);
+      sheets.set(key, { img, ready });
+    }
+    return sheets.get(key).ready;
+  }
+  function pic(key) {
+    return sheets.get(key).img;
+  }
+  function say() {
+    if (solved) {
+      const i = insights[keys[step]];
+      return [tr(i[0], i[1]), tr(i[2], i[3])];
+    }
+    switch (step) {
+      case 0:
+        return [
+          tr("The forgotten chest", "الصندوق المنسيّ"),
+          tr(
+            "You’re Noora, a marine researcher. Find the oyster bed in a diver’s journal. Tap the brass clasp to open his chest.",
+            "أنتِ نورة، باحثة بحرية. مهمتكِ العثور على هير المحار المرسوم في دفتر الغوّاص. اضغطي على المشبك النحاسي لفتح صندوقه."
+          ),
+        ];
+      case 1:
+        return [
+          tr(
+            "What kept water out of his nose?",
+            "ما الذي منع الماء من دخول أنفه؟"
+          ),
+          tr(
+            "The diver had no mask. Tap the object he wore on his nose.",
+            "كان الغوّاص يغوص من دون قناع. اضغطي على الأداة التي وضعها على أنفه."
+          ),
+        ];
+      case 2:
+        return [
+          tr("How did he carry the oysters?", "كيف حمل الغوّاص المحار؟"),
+          tr(
+            "Choose something that could hold shells while leaving both hands free.",
+            "اختاري ما يحفظ الأصداف ويترك يديه حرّتين."
+          ),
+        ];
+      case 3:
+        return [
+          tr(
+            "What was the diver hoping to find?",
+            "ما الذي كان الغوّاص يأمل أن يجده؟"
+          ),
+          tr(
+            "Tap the little treasure that can form inside an oyster.",
+            "اضغطي على الكنز الصغير الذي قد يتكوّن داخل المحارة."
+          ),
+        ];
+      case 4:
+        return [
+          tr("One object tells his story", "شيء واحد يروي قصّته"),
+          tr(
+            "Find the journal. Its cover bears the same mark as the chest.",
+            "اعثري على الدفتر. يحمل غلافه العلامة نفسها التي على الصندوق."
+          ),
+        ];
+      case 5:
+        return [
+          tr("In the diver’s own words", "من كلمات الغوّاص"),
+          tr(
+            "“Beneath these waters lies a garden of pearls. I wonder what my grandchildren will find here.”",
+            "«تحت هذه المياه بستان من اللؤلؤ. تُرى ماذا سيجد أحفادي هنا؟»"
+          ),
+        ];
+      case 6:
+        return [
+          tr(
+            "Which sketch could guide us back?",
+            "أيّ رسم يدلّنا على طريق العودة؟"
+          ),
+          tr(
+            "Tap the landmark that could still be in the same place many years later.",
+            "اضغطي على المعلم الذي قد يبقى في مكانه بعد سنوات طويلة."
+          ),
+        ];
+      case 7:
+        return [
+          tr("Aboard the pearling dhow", "على متن سفينة الغوص"),
+          tr(
+            "The journal takes you back to the diver’s voyage. Look beneath the waves for the landmark he drew.",
+            "يأخذكِ الدفتر إلى زمن رحلة الغوّاص. ابحثي تحت الأمواج عن المعلم الذي رسمه."
+          ),
+        ];
+      case 8:
+        return [
+          tr(
+            "Can you find the diver’s landmark?",
+            "أين المعلم الذي رسمه الغوّاص؟"
+          ),
+          tr(
+            "Tap the split rock to confirm that you have found the oyster bed.",
+            "اضغطي على الصخرة المشقوقة لتتأكّدي من أنّكِ عثرتِ على الهير."
+          ),
+        ];
+      case 9:
+        return [
+          tr("You found the oyster bed", "عثرتِ على الهير"),
+          tr(
+            "The notch matches the sketch. The journal tells us where to look. How could we find out whether the oysters are still thriving today?",
+            "يتطابق الشقّ مع الرسم. دلّنا الدفتر على المكان. كيف نعرف إن كان المحار لا يزال مزدهراً اليوم؟"
+          ),
+        ];
+    }
+  }
+  function feedback(id) {
+    if (id === "sail")
+      return tr(
+        "A dhow moves with its crew. Find something fixed to the seabed.",
+        "تتنقّل السفينة مع طاقمها. ابحثي عن شيء ثابت في القاع."
+      );
+    if (id === "shells")
+      return tr(
+        "Loose shells can drift with the current. Find something larger and more permanent.",
+        "قد يجرف التيّار الأصداف المفكّكة. ابحثي عن شيء أكبر وأكثر ثباتاً."
+      );
+    if (id === "sand")
+      return tr(
+        "Currents can shift sand. Look for the notch in the stone.",
+        "قد تغيّر التيارات شكل الرمال. ابحثي عن الشقّ في الصخر."
+      );
+    if (id === "fish")
+      return tr(
+        "Fish swim away. Look for two rocky peaks with a gap between them.",
+        "تسبح الأسماك بعيداً. ابحثي عن قمّتين صخريّتين بينهما شقّ."
+      );
+    return (
+      {
+        bag: tr("The bag held oysters.", "كان الكيس يحمل المحار."),
+        clip: tr(
+          "The clip closed the diver’s nostrils.",
+          "كان الفطام يغلق فتحتي أنف الغوّاص."
+        ),
+        pearl: tr("The pearl was a rare find.", "كانت اللؤلؤة كنزاً نادراً."),
+        journal: tr(
+          "The journal stayed dry on the boat.",
+          "بقي الدفتر جافّاً على السفينة."
+        ),
+      }[id] +
+      " " +
+      L(hints[step])
+    );
+  }
+  function controls() {
+    const title =
+      step < 5
+        ? tr("The sea chest", "صندوق البحّار")
+        : step < 7
+          ? tr("The forgotten journal", "الدفتر المنسيّ")
+          : tr("Into the past", "رحلة إلى الماضي");
+    paint("chapter", title);
+    paint("location", tr("Umm Al Quwain", "أم القيوين"));
+    paint("switchLang", tr("عربي", "EN"));
+    label("switchLang", tr("العربية", "English"));
+    $("storyExit").innerHTML = icon("home");
+    label("storyExit", tr("Return to cover", "العودة إلى الغلاف"));
+    $("pause").innerHTML = icon(quiet ? "resume" : "pause");
+    $("pause").setAttribute("aria-pressed", String(quiet));
+    label(
+      "pause",
+      quiet
+        ? tr("Enable motion", "تشغيل الحركة")
+        : tr("Reduce motion", "تقليل الحركة")
+    );
+    $("holdHelp").innerHTML =
+      icon("spark") + "<span>" + tr("Hint", "تلميح") + "</span>";
+    label(
+      "holdHelp",
+      hint ? tr("Hide hint", "إخفاء التلميح") : tr("Show a hint", "عرض تلميح")
+    );
+    $("holdHelp").hidden = busy || solved || !keys[step];
+    $("track").style.width = (step + 1) * 10 + "%";
+    $("story").classList.toggle("quiet", quiet);
+    $("holdHelp").setAttribute("aria-pressed", String(hint));
+  }
+  function button(
+    id,
+    name,
+    action,
+    glyph = "next",
+    gold = true,
+    target = $("actions")
+  ) {
+    const b = document.createElement("button");
+    b.id = id;
+    b.className = gold ? "gold" : "";
+    b.innerHTML = name + (glyph ? icon(glyph) : "");
+    b.onclick = action;
+    target.appendChild(b);
+  }
+  function copy() {
+    const [title, txt] = say();
+    let tag =
+      step === 0
+        ? tr(
+            "Al Sinniyah Island · A fictional story",
+            "جزيرة السينية · قصة خيالية"
+          )
+        : step < 5
+          ? tr("Objects examined", "مقتنيات فُحصت") +
+            "  ·  " +
+            n(Math.min(3, step - 1 + Number(solved))) +
+            " / " +
+            n(3)
+          : step === 5
+            ? tr("Journal entry", "من الدفتر")
+            : step === 6
+              ? tr("Find the clue", "اكتشفي الدليل")
+              : step === 7
+                ? tr("At first light", "مع الفجر")
+                : step === 8
+                  ? tr("Below the surface", "تحت السطح")
+                  : tr("Prologue complete", "اكتملت المقدّمة");
+    paint("beat", tag);
+    paint("question", title);
+    paint("detail", wrong ? feedback(wrong) : hint ? L(hints[step]) : txt);
+    $("actions").replaceChildren();
+    if (solved)
+      button(
+        "act",
+        step === 6
+          ? tr("Enter the past", "انتقلي إلى الماضي")
+          : tr("Continue", "تابعي"),
+        () => enter(step + 1)
+      );
+    else if (step === 0)
+      button("act", tr("Open chest", "افتحي الصندوق"), () => pick("clasp"));
+    else if (step === 5)
+      button("act", tr("Study the sketches", "تأمّلي الرسوم"), () => enter(6));
+    else if (step === 7)
+      button("act", tr("Look underwater", "انظري تحت الماء"), () => enter(8));
+    else if (step === 9) {
+      button("replay", tr("Replay", "إعادة"), start, "again", false);
+      button("act", tr("Return home", "العودة للرئيسية"), leave, "home");
+    }
+  }
+  function paintTargets() {
+    hit.replaceChildren();
+    if (busy) return;
+    if (solved) {
+      const [x, y, width, height] = marks[keys[step]];
+      const found = document.createElement("div");
+      found.className = "discovery";
+      found.style.cssText =
+        "left:" +
+        x +
+        "%;top:" +
+        y +
+        "%;width:" +
+        width +
+        "%;height:" +
+        height +
+        "%";
+      hit.appendChild(found);
+      return;
+    }
+    const list =
+      step === 0
+        ? ["clasp"]
+        : step <= 4
+          ? items
+          : step === 6
+            ? ["sail", "rock", "shells"]
+            : step === 8
+              ? ["notch", "fish", "sand"]
+              : [];
+    for (const id of list) {
+      const [x, y, width, height, mx, my, en, arabic] = marks[id],
+        b = document.createElement("button");
+      const found = step > keys.indexOf(id) && items.includes(id);
+      b.id = "find-" + id;
+      b.className =
+        "item" +
+        (hint && keys[step] === id ? " hinted" : found ? " found" : "");
+      b.style.cssText =
+        "left:" +
+        x +
+        "%;top:" +
+        y +
+        "%;width:" +
+        width +
+        "%;height:" +
+        height +
+        "%;--x:" +
+        mx +
+        "%;--y:" +
+        my +
+        "%";
+      b.innerHTML = "<span>" + (found ? icon("tick") : "") + "</span>";
+      b.setAttribute("aria-label", tr(en, arabic));
+      b.onclick = () => pick(id);
+      hit.appendChild(b);
+    }
+  }
+  function render() {
+    controls();
+    paintTargets();
+    stage.dataset.busy = busy;
+    stage.dataset.step = step;
+    if (!busy) copy();
+    else {
+      paint("beat", tr("The Pearl Diver’s Secret", "سرّ غوّاص اللؤلؤ"));
+      const title =
+        step === 1
+          ? tr("Inside the chest", "داخل الصندوق")
+          : step === 5
+            ? tr("The forgotten journal", "الدفتر المنسيّ")
+            : step === 6
+              ? tr("Three sketches", "ثلاثة رسوم")
+              : step === 7
+                ? tr("The ink comes to life", "تدبّ الحياة في الرسم")
+                : step === 8
+                  ? tr("Beneath the waves", "تحت الأمواج")
+                  : tr("Al Sinniyah Island", "جزيرة السينية");
+      paint("question", title);
+      paint("detail", "");
+      $("actions").replaceChildren();
+      if (!loading) button("act", tr("Skip", "تخطّي"), finish, "skip", false);
+    }
+  }
+  function pick(id) {
+    if (!playing || busy || solved || guide.open) return;
+    hint = false;
+    if (id !== keys[step]) {
+      wrong = id;
+      controls();
+      copy();
+      paintTargets();
+      $("find-" + id).focus({ preventScroll: true });
+      return;
+    }
+    wrong = "";
+    if ([0, 4, 8].includes(step)) {
+      enter(step + 1);
+      return;
+    }
+    solved = true;
+    render();
+    $("act").focus({ preventScroll: true });
+  }
+  function onReady() {
+    if (step === 5 && shown === "spread") still("journal");
+    transition = null;
+    busy = false;
+    loading = false;
+    film.hidden =
+      $("darken").hidden =
+      $("leaf").hidden =
+      $("bookShade").hidden =
+      $("shellLid").hidden =
+        true;
+    $("loading").hidden = true;
+    $("still").style.opacity = 1;
+    render();
+    stage.focus({ preventScroll: true });
+    animate();
+  }
+  function still(key) {
+    shown = key;
+    if ($("still").src !== pic(key).src) $("still").src = pic(key).src;
+    $("still").alt = L(
+      {
+        house: ["Noora beside a closed sea chest.", "نورة بجوار صندوق مغلق."],
+        chest: [
+          "A woven bag, a curved clip, a pearl and a leather journal.",
+          "كيس ومشبك ولؤلؤة ودفتر.",
+        ],
+        spread: [
+          "A boat on the left, a rock and shells on the right.",
+          "سفينة على اليسار وصخرة وأصداف على اليمين.",
+        ],
+      }[key] ||
+        pages.find(p => p[0] === key)?.[2] || ["", ""]
+    );
+    $("surround").style.setProperty("--back", 'url("' + pic(key).src + '")');
+  }
+  async function enter(i) {
+    const serial = ++token;
+    step = i;
+    wrong = "";
+    hint = false;
+    solved = false;
+    transition = null;
+    const key = backgrounds[i];
+    if (shown === key) {
+      onReady();
+      return;
+    }
+    busy = loading = true;
+    render();
+    $("loading").hidden = true;
+    let delay = setTimeout(() => {
+      if (serial === token && loading) {
+        $("loading").hidden = false;
+        paint("loading", tr("Opening the story…", "جارٍ فتح القصة…"));
+      }
+    }, 350);
+    const previous = shown;
+    try {
+      await Promise.all(
+        (i === 1 ? [key, "lid"] : i === 5 ? [key, "spread"] : [key]).map(
+          preload
+        )
+      );
+    } catch (e) {
+      if (serial !== token) return;
+      clearTimeout(delay);
+      $("loading").hidden = false;
+      paint("loading", tr("The image could not load.", "تعذّر تحميل الصورة."));
+      button(
+        "retry",
+        tr("Try again", "حاولي مجدّداً"),
+        () => enter(i),
+        "again",
+        true,
+        $("loading")
+      );
+      return;
+    }
+    clearTimeout(delay);
+    if (serial !== token) return;
+    loading = false;
+    $("loading").hidden = true;
+    const future = assets.indexOf(key);
+    assets
+      .slice(future + 1, future + 3)
+      .forEach(k => preload(k).catch(() => {}));
+    still(i === 5 && !quiet ? "spread" : key);
+    if (quiet || !previous) {
+      onReady();
+      return;
+    }
+    dust.clearRect(0, 0, 1200, 675);
+    transition = {
+      from: previous,
+      t: 0,
+      duration: { 1: 1.85, 5: 3.1, 6: 0.84, 7: 3.65, 8: 2.9 }[i] || 0.65,
+    };
+    last = 0;
+    render();
+    drawTransition(0);
+    animate();
+  }
+  function finish() {
+    if (transition) onReady();
+  }
+  // The camera follows the sail across the gutter. A rough, expanding wash
+  // reveals the matching full-colour view without deforming either illustration.
+  function wash(t) {
+    const f = smooth(t / 0.58);
+    const width = w * (1 - 0.53 * f),
+      height = h * (1 - 0.41 * f);
+    const x = w * 0.012 * f,
+      y = h * 0.147 * f;
+    const page = pic("spread");
+    screen.drawImage(
+      page,
+      (x / w) * page.width,
+      (y / h) * page.height,
+      (width / w) * page.width,
+      (height / h) * page.height,
+      0,
+      0,
+      w,
+      h
+    );
+    if (t < 0.45) return;
+    const reveal = smooth((t - 0.44) / 0.43);
+    screen.save();
+    for (let layer = 0; layer < 4; layer++) {
+      const rad = (reveal * 1.16 - 0.027 * layer) * w;
+      if (rad <= 0) continue;
+      screen.save();
+      screen.beginPath();
+      for (let j = 0; j <= 220; j++) {
+        const a = (2 * Math.PI * j) / 220,
+          r =
+            rad *
+            (1 +
+              0.05 * Math.sin(a * 7) +
+              0.034 * Math.cos(a * 17) +
+              0.018 * salt(j % 220));
+        screen.lineTo(
+          w * 0.31 + Math.cos(a) * r,
+          h * 0.57 + Math.sin(a) * r * 0.76
+        );
+      }
+      screen.closePath();
+      screen.clip();
+      if (layer < 3) {
+        screen.globalAlpha = 0.47;
+        screen.fillStyle = layer === 2 ? "#fff4d7" : "#ffd083";
+        screen.fillRect(0, 0, w, h);
+      } else {
+        screen.drawImage(pic("dhow"), 0, 0, w, h);
+      }
+      screen.restore();
+    }
+    screen.restore();
+    const flare = Math.exp(-Math.pow((t - 0.635) / 0.087, 2));
+    const glow = screen.createRadialGradient(
+      w * 0.32,
+      h * 0.55,
+      0,
+      w * 0.32,
+      h * 0.55,
+      w * 0.88
+    );
+    glow.addColorStop(0, "rgba(255,255,244," + flare + ")");
+    glow.addColorStop(0.65, "rgba(255,230,185," + 0.82 * flare + ")");
+    glow.addColorStop(1, "rgba(255,218,146,0)");
+    screen.fillStyle = glow;
+    screen.fillRect(0, 0, w, h);
+  }
+  // Surface crossing, with an independent meniscus and rising bubbles.
+  function descend(t) {
+    const k = smooth((t - 0.07) / 0.76);
+    screen.drawImage(pic("dhow"), 0, -h * 0.36 * k, w, h);
+    const edge = x =>
+      h * (1.11 - k * 1.25) +
+      Math.sin(0.014 * x + 8 * t) * 19 +
+      Math.sin(0.035 * x - 11 * t) * 5;
+    screen.save();
+    screen.beginPath();
+    screen.moveTo(0, h);
+    for (let x = 0; x <= w; x += 3) screen.lineTo(x, edge(x));
+    screen.lineTo(w, h);
+    screen.closePath();
+    screen.clip();
+    screen.drawImage(pic("old-bank"), 0, h * (1 - k) * 0.76, w, h);
+    screen.fillStyle =
+      "rgba(2,57,68," + 0.72 * (1 - smooth((t - 0.55) / 0.45)) + ")";
+    screen.fillRect(0, 0, w, h);
+    for (let j = 0; j < 65; j++) {
+      const x = salt(200 + j) * w + 12 * Math.sin(j + t * 13),
+        r = 3 + salt(32 + j) * 15,
+        y = h * (0.85 + salt(3 + j) * 0.62 - t * (1.1 + r / 17));
+      const g = screen.createRadialGradient(x, y, r * 0.42, x, y, r);
+      g.addColorStop(0, "#10505d26");
+      g.addColorStop(0.76, "#092e3f45");
+      g.addColorStop(1, "#affaffbb");
+      screen.fillStyle = g;
+      screen.beginPath();
+      screen.ellipse(x, y, r, r * 0.87, 0, 0, 7);
+      screen.fill();
+      screen.fillStyle = "#efffffcc";
+      screen.beginPath();
+      screen.ellipse(
+        x - r * 0.38,
+        y - r * 0.48,
+        r * 0.24,
+        r * 0.11,
+        -0.5,
+        0,
+        7
+      );
+      screen.fill();
+    }
+    screen.restore();
+    for (let j = 0; j < 5; j++) {
+      screen.strokeStyle = "rgba(225,255,249," + (0.62 - j * 0.11) + ")";
+      screen.lineWidth = 4 + j * 2;
+      screen.beginPath();
+      for (let x = 0; x <= w; x += 3)
+        screen.lineTo(x, edge(x) + j * 5 + Math.sin(x * 0.08 + t * 15) * j);
+      screen.stroke();
+    }
+  }
+  function drawTransition(t) {
+    const f = transition;
+    if (!f) return;
+    const lid = $("shellLid"),
+      leaf = $("leaf"),
+      shade = $("bookShade");
+    const hinge = step === 1 || step === 5;
+    const intro = step === 1 ? 0.28 : step === 5 ? 0.2 : 0;
+    if (hinge) {
+      let u = smooth((t - intro) / ((step === 5 ? 0.7 : 1) - intro));
+      if (step === 1) {
+        lid.hidden = false;
+        if (lid.src !== pic("lid").src) lid.src = pic("lid").src;
+        lid.style.transform = "perspective(210cqw) rotateX(" + u * 96 + "deg)";
+        lid.style.filter = "brightness(" + (1 - 0.42 * u) + ")";
+        $("darken").hidden = false;
+        $("darken").style.opacity = 1 - smooth(u);
+      } else {
+        leaf.hidden = shade.hidden = false;
+        if (t === 0) {
+          shade.style.setProperty("--timber", 'url("' + pic("lid").src + '")');
+          leaf.style.setProperty("--chest", 'url("' + pic("chest").src + '")');
+          leaf.style.setProperty(
+            "--spread",
+            'url("' + pic("spread").src + '")'
+          );
+        }
+        leaf.style.transform =
+          "perspective(185cqw) rotateY(" + -180 * u + "deg)";
+        // A filter on the hinge would flatten the two faces into one.
+        $("leather").style.filter = $("paper").style.filter =
+          "brightness(" + (1 - 0.4 * Math.sin(u * Math.PI)) + ")";
+        shade.style.opacity = 1 - smooth((u - 0.5) / 0.5);
+        if (t >= 0.73) {
+          film.hidden = false;
+          screen.clearRect(0, 0, w, h);
+          screen.globalAlpha = smooth((t - 0.73) / 0.27);
+          screen.drawImage(pic("journal"), 0, 0, w, h);
+          screen.globalAlpha = 1;
+          return;
+        }
+      }
+    }
+    film.hidden = hinge && t >= intro;
+    if (film.hidden) return;
+    if (step === 7) {
+      wash(t);
+      return;
+    }
+    if (step === 8) {
+      descend(t);
+      return;
+    }
+    const fader = smooth(t / (intro || 1));
+    screen.clearRect(0, 0, w, h);
+    screen.globalAlpha = 1 - fader;
+    screen.drawImage(pic(f.from), 0, 0, w, h);
+    screen.globalAlpha = 1;
+  }
+  function gulls(c) {
+    // Three distant birds glide in from offshore, with independent wingbeats.
+    c.save();
+    for (let j = 0; j < 3; j++) {
+      let x = ((time * 46 + j * 48) % 1460) - 120,
+        y = 106 + 35 * Math.sin(0.31 * time + j * 0.67) + j * 12;
+      const phase = time * 7 + j * 1.72;
+      const flap = Math.sin(phase) * (0.46 + 0.54 * Math.sin(time * 1.4 + j));
+      c.save();
+      c.translate(x, y);
+      c.rotate(0.16 * Math.sin(time + j));
+      c.scale(0.74 + 0.12 * j, 0.74 + 0.12 * j);
+      c.strokeStyle = "#745339";
+      c.lineWidth = 1.6;
+      for (const side of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(0, 1);
+        c.quadraticCurveTo(5 * side, -4 + flap * 4, 12 * side, -2 + flap * 8);
+        c.stroke();
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+  function atmosphere() {
+    const c = dust,
+      sea = step >= 8,
+      air = step === 0 || step === 5;
+    c.clearRect(0, 0, 1200, 675);
+    if (quiet || busy || (!sea && !air && step !== 7)) return;
+    if (step === 7) gulls(c);
+    c.save();
+    c.globalCompositeOperation = "screen";
+    if (sea || air) {
+      for (let j = 1; j <= (sea ? 96 : 48); j++) {
+        const depth = salt(j * 7);
+        const x = sea
+          ? (1200 * salt(j + 89) + time * (5 + depth * 7)) % 1200
+          : 125 + salt(j + 80) * 560 + Math.cos(time * 0.55 + j) * 18;
+        const y = sea
+          ? 40 + salt(j + 11) * 535 + 18 * Math.sin(time * 0.65 + j)
+          : 430 - ((salt(j + 4) * 420 + time * (2 + depth * 4)) % 420);
+        const opacity =
+          (0.18 + 0.35 * depth) * (0.61 + 0.36 * Math.sin(time * 1.4 + j));
+        c.fillStyle = "rgba(255,233,176," + opacity + ")";
+        c.beginPath();
+        c.arc(x, y, depth * 1.48 + 0.32, 0, 7);
+        c.fill();
+      }
+    }
+    if (sea) {
+      for (let j = 1; j <= 9; j++) {
+        const a = 0.036 * Math.sin(time * 0.45 + j);
+        const x = 160 + 47 * j;
+        const beam = c.createLinearGradient(x, 0, x + 50, 515);
+        beam.addColorStop(0, "rgba(177,255,243," + (0.054 + a) + ")");
+        beam.addColorStop(1, "rgba(255,255,211,0)");
+        c.fillStyle = beam;
+        c.beginPath();
+        c.moveTo(x, 0);
+        c.lineTo(x + j * 3, 0);
+        c.lineTo(x + j * 45 + 800 * a, 555);
+        c.lineTo(x + j * 32 + 700 * a, 550);
+        c.fill();
+      }
+    }
+    if (step === 7 || air) {
+      const left = step === 7 ? 0 : step === 0 ? 201 : 243;
+      const top = step === 7 ? 385 : step === 0 ? 246 : 228;
+      const range = step === 7 ? 268 : step === 0 ? 34 : 41;
+      for (let j = 1; j < 125; j++) {
+        const d = salt(33 + j),
+          k = Math.max(0, Math.sin(j * 13 + time * (3 + d)));
+        const x =
+          left +
+          (step === 7 ? 225 : 79) * salt(43 + j) +
+          Math.cos(j + time) * 4;
+        const y = top + range * d + Math.sin(j + time * 2) * 2;
+        c.fillStyle = "rgba(255,220,157," + k * 0.54 + ")";
+        c.beginPath();
+        c.ellipse(x, y, (2 + 6 * d) * k, 0.35 + d * k, -0.05, 0, 7);
+        c.fill();
+      }
+    }
+    c.restore();
+  }
+  function tick(now) {
+    frame = 0;
+    if (!playing || document.hidden || frozen || quiet) return;
+    if (last && now - last < 32) {
+      animate();
+      return;
+    }
+    const dt = last ? Math.min(0.1, (now - last) * 0.001) : 0;
+    last = now;
+    time += dt;
+    if (transition) {
+      transition.t += dt;
+      const u = clamp(transition.t / transition.duration);
+      if (u >= 1) finish();
+      else drawTransition(u);
+    }
+    atmosphere();
+    animate();
+  }
+  function animate() {
+    if (
+      playing &&
+      !frame &&
+      !document.hidden &&
+      !frozen &&
+      !quiet &&
+      (transition || [0, 5, 7, 8, 9].includes(step))
+    )
+      frame = requestAnimationFrame(tick);
+  }
+  function motion(value) {
+    quiet = value;
+    if (!playing) return;
+    if (quiet) finish();
+    controls();
+    atmosphere();
+    last = 0;
+    animate();
+  }
+  function leave() {
+    ++token;
+    playing = frozen = loading = busy = false;
+    if (guide.open) guide.close();
+    transition = null;
+    shown = "";
+    cancelAnimationFrame(frame);
+    frame = 0;
+    $("story").hidden = true;
+    $("book").hidden = false;
+    go(0);
+    $("begin").focus({ preventScroll: true });
+  }
+  function start() {
+    playing = true;
+    shown = "";
+    time = last = 0;
+    frozen = false;
+    $("book").hidden = true;
+    $("story").hidden = false;
+    $("still").removeAttribute("src");
+    $("still").alt = "";
+    $("surround").style.removeProperty("--back");
+    dust.clearRect(0, 0, 1200, 675);
+    film.hidden =
+      $("darken").hidden =
+      $("leaf").hidden =
+      $("bookShade").hidden =
+      $("shellLid").hidden =
+        true;
+    window.scrollTo(0, 0);
+    enter(0);
+  }
+  function exitPrompt() {
+    if (guide.open) return;
+    frozen = true;
+    paint("guidePlace", tr("Umm Al Quwain", "أم القيوين"));
+    paint("guideTitle", tr("Leave the story?", "هل تريدين مغادرة القصة؟"));
+    paint(
+      "guideText",
+      tr(
+        "Returning to the cover clears your discoveries.",
+        "عند العودة إلى الغلاف ستُمحى اكتشافاتكِ."
+      )
+    );
+    $("guideActions").replaceChildren();
+    button(
+      "stay",
+      tr("Keep exploring", "واصلي الاستكشاف"),
+      () => guide.close(),
+      "",
+      true,
+      $("guideActions")
+    );
+    button("quit", tr("Leave", "مغادرة"), leave, "", false, $("guideActions"));
+    guide.showModal();
+  }
+  guide.onclose = () => {
+    frozen = false;
+    last = 0;
+    animate();
+  };
+  $("storyExit").onclick = exitPrompt;
+  $("switchLang").onclick = () => {
+    ar = !ar;
+    document.documentElement.dir = ar ? "rtl" : "ltr";
+    document.documentElement.lang = ar ? "ar" : "en";
+    document.title = L(pages[0][2]);
+    if (shown) still(shown);
+    render();
+  };
+  $("holdHelp").onclick = () => {
+    wrong = "";
+    hint = !hint;
+    render();
+  };
+  $("pause").onclick = () => motion(!quiet);
+  media.addEventListener("change", e => motion(e.matches));
+  document.addEventListener("visibilitychange", () => {
+    last = 0;
+    animate();
+  });
+  document.addEventListener("keydown", e => {
+    if (
+      !playing ||
+      guide.open ||
+      e.repeat ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey
+    )
+      return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      exitPrompt();
+    }
+    if (e.key.toLowerCase() === "h" && !$("holdHelp").hidden)
+      $("holdHelp").click();
+    if (e.key.toLowerCase() === "p") motion(!quiet);
+  });
+  return { start };
+})();
 </script>
 </body>
 <!--
