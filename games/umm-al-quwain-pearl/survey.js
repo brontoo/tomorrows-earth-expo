@@ -120,7 +120,7 @@ function dial(v, standard) {
  <circle cx="300" cy="218" r="199" stroke="#00151c" stroke-width="12" fill="url(#edge)"/>
  <circle cx="300" cy="218" r="187" stroke="#00151c" stroke-width="6" fill="url(#face)"/>
  ${strokes}
- <g transform="rotate(${angle} 300 218)"><path d="M289 60h22l-11 17z" fill="#ffe2a0"/></g>
+ <g class="needle" transform="rotate(${angle} 300 218)"><path d="M289 60h22l-11 17z" fill="#ffe2a0"/></g>
  <g text-anchor="middle"><text x="300" y="148" font-size="23" fill="#a5d6ca">${standard ? tr("Standard", "المحلول المعياري") : tr("Water sample", "عيّنة الماء")}</text>
  <text x="300" y="248" font-size="96" font-weight="bold" fill="#fff7e5">${v.toFixed(1)}</text><text x="300" y="295" font-size="30" fill="#add8d1">g/kg</text>
  <circle cx="300" cy="337" r="8" fill="${standard && v !== 35 ? "#f9c06a" : "#80f3cb"}"/></g>`,
@@ -192,6 +192,7 @@ export function survey({
     return b;
   }
   function feedback(text) {
+    tides.ping(280, 0.19, 0.055, 0, 220);
     const node = $("advice");
     node.textContent = text;
     node.scrollIntoView({ block: "nearest" });
@@ -202,6 +203,7 @@ export function survey({
     el.innerHTML = `<div class="display" id="display" dir="ltr"><img id="labPhoto" alt="" /></div><section class="readout"><div class="tools"><small>${base()}</small><button id="labLang">${ar ? "EN" : "عربي"}</button><button id="labClose" class="circle" aria-label="${tr("Close", "إغلاق")}">${icon("close")}</button></div><h2 tabindex="-1" id="surveyTitle">${title}</h2><p id="task">${explain}</p><div id="instrument"></div><div id="options"></div><p id="advice" role="status"></p></section>`;
     if (pic) $("labPhoto").src = images[pic].src;
     else $("labPhoto").hidden = true;
+    tides.mount("labLang");
     $("labLang").onclick = () => {
       language();
       show();
@@ -281,12 +283,16 @@ export function survey({
     button(
       "startSurvey",
       tr("Start survey", "ابدئي المسح") + icon("next"),
-      () => leave(),
+      () => {
+        tides.fx("trail");
+        leave();
+      },
       true
     );
     button("toBrief", tr("Back", "رجوع"), () => go("brief"));
   }
   function read(i, caption) {
+    tides.ping(455, quiet ? 0.11 : 0.84, 0.058, 0, 795);
     const b = $("sample");
     b.disabled = true;
     b.textContent = caption;
@@ -296,6 +302,7 @@ export function survey({
     );
     el.classList.add("sampling");
     const done = () => {
+      tides.ping(1080, 0.51, 0.079);
       complete(i);
       go(i);
     };
@@ -317,6 +324,7 @@ export function survey({
       `<div id="lead">${probe()}</div><div class="depthLine"></div><div id="depthStops"></div><output id="tempDisplay" dir="ltr" aria-live="polite"></output>`
     );
     function setDepth(k) {
+      if (state.depth !== k) tides.fx("ripple", 0, 1.45 - 0.13 * k);
       state.depth = k;
       $("display").style.setProperty("--depth", 12 + (k - 1) * 22 + "%");
       $("tempDisplay").textContent = depths[k - 1].toFixed(1) + " °C";
@@ -370,8 +378,24 @@ export function survey({
       "beforeend",
       '<div id="dial" dir="ltr"></div>'
     );
-    const refresh = () => {
-      put("dial", dial(state.offset, !ready));
+    function setDial(value, standard, from, ms) {
+      put("dial", dial(value, standard));
+      const needle = $("dial").querySelector(".needle");
+      if (!quiet && from !== value) {
+        const deg = v => -132 + (v - 30) * 17.6;
+        needle.style.transformOrigin = "300px 218px";
+        needle.style.transform = "rotate(" + deg(value) + "deg)";
+        needle.animate(
+          [
+            { transform: "rotate(" + deg(from) + "deg)" },
+            { transform: needle.style.transform },
+          ],
+          { duration: ms, easing: "cubic-bezier(.2,.8,.23,1)" }
+        );
+      }
+    }
+    const refresh = (from = state.offset) => {
+      setDial(state.offset, !ready, from, 275);
       if (!ready) {
         $("adjusted").textContent = state.offset.toFixed(1);
         $("less").disabled = state.offset === 30;
@@ -392,8 +416,9 @@ export function survey({
           id,
           icon(sym),
           () => {
+            tides.ping(450 + 12 * state.offset, 0.087, 0.052);
             state.offset += delta;
-            refresh();
+            refresh(state.offset - delta);
           },
           false,
           "adjust"
@@ -416,6 +441,7 @@ export function survey({
                     "خفّضي القراءة لتطابق المحلول المعياري."
                   )
             );
+          tides.ping(945, 0.37, 0.077);
           state.calibrated = true;
           salt();
         },
@@ -426,7 +452,7 @@ export function survey({
         "sample",
         tr("Test sample", "افحصي العيّنة"),
         () => {
-          put("dial", dial(stations[1].result, false));
+          setDial(stations[1].result, false, 35, 820);
           read(1, tr("Measuring…", "جارٍ القياس…"));
         },
         true
@@ -453,8 +479,18 @@ export function survey({
     );
     $("display").insertAdjacentHTML("beforeend", '<div id="graph"></div>');
     function select(j) {
+      const changed = j !== state.selected;
+      if (j >= 0 && changed)
+        tides.ping(370 + 68 * oxygen[j][1], 0.24, 0.076, (j - 2) * 0.25);
       state.selected = j;
       put("graph", trace(j));
+      if (changed && j >= 0 && !quiet) {
+        const dot = $("graph").querySelectorAll("circle")[j];
+        dot.animate([{ r: "8px" }, { r: "15px" }, { r: "12px" }], {
+          duration: 345,
+          easing: "ease-out",
+        });
+      }
       for (let i = 0; i < 5; i++)
         $("point" + i).setAttribute("aria-pressed", String(i === j));
       put("advice", j < 0 ? "" : metric(stations[2], oxygen[j][1].toFixed(1)));

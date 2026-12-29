@@ -389,7 +389,7 @@ const opening = (() => {
       button("replay", tr("Replay", "إعادة"), start, "again", false);
       button("act", tr("Dive into History", "الغوص في الماضي"), () => {
         leave();
-        pearlDive.start(quiet);
+        pearlDive.start(quiet, false, true);
       });
     }
   }
@@ -481,6 +481,7 @@ const opening = (() => {
     if (!playing || busy || solved || guide.open) return;
     hint = false;
     if (id !== keys[step]) {
+      tides.ping(310, 0.17, 0.054, 0, 250);
       wrong = id;
       controls();
       copy();
@@ -493,6 +494,7 @@ const opening = (() => {
       enter(step + 1);
       return;
     }
+    tides.ping(850, 0.47, 0.072);
     solved = true;
     render();
     $("act").focus({ preventScroll: true });
@@ -584,6 +586,13 @@ const opening = (() => {
     assets
       .slice(future + 1, future + 3)
       .forEach(k => preload(k).catch(() => {}));
+    if (i === 1) tides.fx("latch");
+    if (i === 5 || i === 6) tides.fx("paper", 0.12, i === 5 ? 1 : 1.19);
+    if (i === 7) tides.fx("wake");
+    if (i === 8 && quiet) {
+      tides.scene("bank");
+      tides.fx("dive");
+    }
     still(i === 5 && !quiet ? "spread" : key);
     if (quiet || !previous) {
       onReady();
@@ -600,7 +609,15 @@ const opening = (() => {
     drawTransition(0);
     animate();
   }
+  function underwater() {
+    if (step === 8 && !transition.submerged) {
+      transition.submerged = true;
+      tides.scene("bank");
+      tides.fx("dive");
+    }
+  }
   function finish() {
+    if (transition) underwater();
     if (transition) onReady();
   }
   // The camera follows the sail across the gutter. A rough, expanding wash
@@ -873,7 +890,12 @@ const opening = (() => {
   function tick(now) {
     frame = 0;
     if (!playing || document.hidden || frozen || quiet) return;
-    if (last && now - last < 32) {
+    if ($("soundPanel").open) {
+      last = 0;
+      animate();
+      return;
+    }
+    if (last && now - last < 15) {
       animate();
       return;
     }
@@ -883,6 +905,7 @@ const opening = (() => {
     if (transition) {
       transition.t += dt;
       const u = clamp(transition.t / transition.duration);
+      if (u >= 0.32) underwater();
       if (u >= 1) finish();
       else drawTransition(u);
     }
@@ -910,6 +933,7 @@ const opening = (() => {
     animate();
   }
   function leave() {
+    tides.scene("cover");
     ++token;
     playing = frozen = loading = busy = false;
     if (guide.open) guide.close();
@@ -923,6 +947,7 @@ const opening = (() => {
     $("begin").focus({ preventScroll: true });
   }
   function start() {
+    tides.scene("journal");
     playing = true;
     shown = "";
     time = last = 0;

@@ -52,13 +52,19 @@ function census(site, spots, month) {
   });
   return { live, buried, stressed, total: live.reduce((a, b) => a + b, 0) };
 }
-function cluster(c, img, index, count, growth) {
+function cluster(c, img, index, count, growth, drop) {
   const [x, y] = places[index];
   c.save();
   c.translate(x * 16.72, y * 9.41 + 14);
   const depth = index > 2 ? 1.18 : 1;
   c.scale(depth, depth);
-  if (count >= 3) halo(c, 0, 6, 145, 35, "#120d04ec");
+  if (drop < 0.8) {
+    c.save();
+    c.globalAlpha = (1 - drop) * 0.67;
+    halo(c, 0, 0, 125, 29, "#32250fbe");
+    c.restore();
+  }
+  if (count >= 3 && drop < 0.08) halo(c, 0, 6, 145, 35, "#120d04ec");
   const arrangement = [
     [-22, -9, -0.22, 1],
     [43, -2, 0.31, 0.93],
@@ -72,9 +78,21 @@ function cluster(c, img, index, count, growth) {
     c.save();
     c.translate(dx + 7 * Math.sin(index * 8 + j * 3), dy);
     const width = (120 + growth * 34) * s;
+    const fall = drop * drop * (100 + 12 * j);
+    c.translate(fall * 0.12, -fall);
+    if (drop > 0) c.globalAlpha *= Math.min(1, (1 - drop) * 4);
+    if (count - j < 1) c.globalAlpha *= count - j;
+    c.save();
+    c.translate(0, fall);
+    c.globalAlpha *= Math.max(0, 1 - drop * 2);
     halo(c, 0, 0, 85, 18, "#170d04ef");
     halo(c, 0, -3, 39, 10, "#0b0702");
-    c.rotate(angle + 0.16 * Math.cos(index * 4 + j * 7));
+    c.restore();
+    c.rotate(
+      0.17 * Math.sin(drop * 4 + j) * drop +
+        angle +
+        0.16 * Math.cos(index * 4 + j * 7)
+    );
     c.drawImage(
       img,
       (k % 2) * size,
@@ -105,6 +123,8 @@ export function restoration(quiet) {
     last = 0,
     frame = 0,
     loaded = false;
+  const placed = new Map();
+  let arrived = 0;
   const report = () => census(site, spots, month);
   const siteLabel = () => L(names[site]);
   const goal = () =>
@@ -115,6 +135,7 @@ export function restoration(quiet) {
   const heat = () =>
     site === 0 ? tr("Heat", "الحرارة") : tr("Low oxygen", "نقص الأكسجين");
   const previous = () => history[history.length - 1];
+  tides.scene("bloom");
   $("book").hidden = true;
   root.hidden = false;
   root.innerHTML = `<div class="reefWrap">
@@ -147,7 +168,9 @@ export function restoration(quiet) {
       "محاكاة تعليمية بنتائج افتراضية. تتطلّب الاستعادة الفعلية تصاريح ومتابعة من المختصّين."
     );
   }
+  tides.mount("rMotion");
   $("rHome").onclick = () => {
+    tides.scene("cover");
     cancelAnimationFrame(frame);
     root.hidden = true;
     root.replaceChildren();
@@ -215,10 +238,33 @@ export function restoration(quiet) {
         (month + (scene === "trial" && !quiet ? elapsed / 1.55 : 0)) / months;
       const { live } = report();
       spots.forEach((id, j) => {
-        cluster(c, images.spat, id, live[j], growth);
-        if (month && sandy(id)) {
+        const age = clock - (placed.get(id) ?? -10);
+        const drop =
+          quiet || scene !== "build" ? 0 : Math.max(0, 1 - age / 0.49);
+        let visible = live[j];
+        if (scene === "trial" && !quiet && month < months) {
+          const next = census(site, spots, month + 1).live[j];
+          const transition = Math.max(0, (elapsed - 1.07) / 0.48);
+          visible += (next - visible) * transition * transition;
+        }
+        cluster(c, images.spat, id, visible, growth, drop);
+        if (!quiet && age < 1.28 && age > 0.28) {
+          const [x, y] = places[id];
           c.save();
-          c.globalAlpha = month === 1 ? 0.85 : 0.47;
+          for (let n = 0; n < 17; n++) {
+            const t = age - 0.28 - (n % 5) * 0.045;
+            if (t <= 0) continue;
+            c.globalAlpha = 0.78 * (1 - t);
+            const px = x * 16.72 + Math.sin(n * 37.41) * (22 + 90 * t),
+              py = y * 9.41 - (((n * 31) % 100) + 42) * t * t;
+            halo(c, px, py, 4, 4, "#e2fff9");
+          }
+          c.restore();
+        }
+        if ((month || (scene === "trial" && elapsed > 0.6)) && sandy(id)) {
+          c.save();
+          c.globalAlpha =
+            month === 0 ? 0.85 * (elapsed - 0.6) : month === 1 ? 0.85 : 0.47;
           const [x, y] = places[id];
           for (let i = 0; i < 9; i++)
             halo(
@@ -235,12 +281,28 @@ export function restoration(quiet) {
     }
     const school = map ? 4 : month >= 5 && report().total >= target ? 7 : 2;
     for (let i = 0; i < school; i++) {
-      const x = ((clock * 68 + 1580 - i * 101) % 2140) - 175;
+      const speed = map ? 68 : 76;
+      const x = ((clock * speed + 1580 - i * 101) % 2140) - 175;
       const y =
         (map ? 290 : 127) +
         Math.sin(clock * 0.9 + i * 3.3) * 15 +
         36 * Math.cos(i * 4.65);
-      fish(c, x, y, 80 + 13 * Math.cos(i), clock * 5 + i, 1, true);
+      c.save();
+      if (i >= 2 && !map && !quiet)
+        c.globalAlpha = Math.min(
+          1,
+          Math.max(0, (clock - arrived - (i - 2) * 0.15) * 1.3)
+        );
+      fish(
+        c,
+        x,
+        y + 9 * Math.sin(x * 0.012 + i),
+        80 + 13 * Math.cos(i),
+        clock * (4.6 + 0.26 * Math.sin(i)) + i,
+        1,
+        true
+      );
+      c.restore();
     }
   }
   function loop(now) {
@@ -250,6 +312,11 @@ export function restoration(quiet) {
         ? Math.max(0, Math.min(0.1, (now - last) / 1000))
         : 0;
     last = now;
+    if ($("soundPanel").open) {
+      last = 0;
+      schedule();
+      return;
+    }
     if (!quiet) clock += dt;
     if (scene === "trial" && !paused) {
       elapsed += dt;
@@ -267,11 +334,34 @@ export function restoration(quiet) {
       frame = requestAnimationFrame(loop);
   }
   function show(next) {
+    if (next === "trial") {
+      placed.clear();
+      tides.fx("ripple", 0, 0.76);
+    }
+    if (next === "review") {
+      if (months === month && elapsed === 0) arrived = clock;
+      const success = report().total >= target;
+      tides.ping(success ? 820 : 385, 0.61, 0.081, 0, success ? 1010 : 310);
+    }
+    if (next === "finish") tides.scene("pearl");
+    if (next === "choose") tides.scene("bloom");
+    if (
+      !quiet &&
+      next !== scene &&
+      ["build", "finish", "choose"].includes(next)
+    ) {
+      $("rView").animate([{ opacity: 0.36 }, { opacity: 1 }], {
+        duration: 530,
+        easing: "ease-out",
+      });
+    }
     scene = next;
     render();
     $("rHeading").focus({ preventScroll: true });
   }
   function advance() {
+    if (month === 4) arrived = clock;
+    if (month === 0 && spots.some(sandy)) tides.fx("ripple", 0, 0.7);
     if (++month === months) show("review");
     else render();
   }
@@ -310,6 +400,7 @@ export function restoration(quiet) {
         i === 1 ? 65 : 49,
         icon(stations[i].symbol) + L(pair),
         () => {
+          tides.ping(620 + i * 110, 0.34, 0.082, (i - 1) * 0.5);
           site = i;
           render();
         }
@@ -347,8 +438,17 @@ export function restoration(quiet) {
       const used = spots.includes(i),
         id = "rSpot" + i;
       const b = mark(id, x, y, used ? icon("minus") : icon("plus"), () => {
-        if (used) spots = spots.filter(n => n !== i);
-        else if (spots.length < 3) spots.push(i);
+        const pan = (x - 50) / 74;
+        if (used) {
+          spots = spots.filter(n => n !== i);
+          placed.delete(i);
+          tides.fx("ripple", pan, 1.28);
+        } else if (spots.length < 3) {
+          spots.push(i);
+          placed.set(i, clock);
+          tides.fx("shells", pan, 0.76 + i * 0.043);
+          tides.fx("trail", pan, 1.4, 0.48);
+        }
         render();
       });
       b.className = "rPlace" + (used ? " occupied" : "");
@@ -510,6 +610,7 @@ export function restoration(quiet) {
     );
     button("rAgain", tr("Play again", "إعادة اللعب"), () => {
       site = -1;
+      placed.clear();
       spots = [];
       history = [];
       month = 0;

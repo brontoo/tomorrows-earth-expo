@@ -463,16 +463,31 @@ export function swimmer(canvas) {
     const p = o.getWorldPosition(V());
     return [p.x, -p.y];
   }
-  function draw(t, phase, power, heading, pitch, turn = 0) {
+  function draw(
+    t,
+    phase,
+    power,
+    heading,
+    pitch,
+    turn = 0,
+    breathing = t * 1.47
+  ) {
     yaw.rotation.y = heading;
     body.rotation.z =
-      pitch + 0.016 * sin(phase * 2 - 0.7) * power + 0.018 * sin(t * 1.55);
+      pitch +
+      0.016 * sin(phase * 2 - 0.7) * power +
+      0.019 * cos(breathing - 0.25);
     body.rotation.x =
       0.075 * power * sin(phase - 0.4) + 0.25 * turn + 0.032 * sin(t * 1.48);
     chest.rotation.z =
-      0.012 * cos(phase * 2) * power + 0.021 * sin(t * 1.57 - 0.8);
+      0.012 * cos(phase * 2) * power + 0.023 * cos(breathing - 0.42);
+    chest.scale.y = 1 + 0.011 * cos(breathing);
     head.rotation.z =
-      -0.37 - 0.045 * sin(t * 1.47) - 0.12 * (1 - power) - pitch * 0.46;
+      -0.37 -
+      0.032 * cos(breathing - 0.57) +
+      0.018 * sin(t * 0.93) -
+      0.12 * (1 - power) -
+      pitch * 0.46;
     head.rotation.y = -0.22 * cos(heading) + 0.3 * turn;
     for (const {
       side,
@@ -493,14 +508,17 @@ export function swimmer(canvas) {
         0.115 + 0.085 * (1 - power) + (0.276 * k + 0.043) * sin(a);
       thigh.rotation.y =
         side * (0.058 + 0.032 * cos(a - 1.4) + 0.094 * Math.abs(turn));
-      shin.rotation.z = -(0.46 - 0.25 * power) + 0.19 * k * sin(a - 1.37);
-      ankle.rotation.z = 0.16 + 0.16 * k * sin(a - 2.14);
+      shin.rotation.z =
+        -(0.46 - 0.25 * power) +
+        0.19 * k * sin(a - 1.37) -
+        0.042 * k * cos(2 * a - 0.45);
+      ankle.rotation.z = 0.16 + 0.18 * k * sin(a - 2.14) - 0.04 * side * turn;
       ankle.rotation.x = side * (0.34 + 0.08 * cos(a)) - 0.055 * sin(phase);
       let x = -0.105,
         y = -0.023;
       for (let j = 0; j <= 16; j++) {
         const q = j / 16,
-          flex = 0.43 * q * k * sin(a - 2.25 - q * 1.44);
+          flex = (0.36 * q + 0.17 * q * q) * k * sin(a - 2.25 - q * 1.54);
         if (j) {
           x -= 0.024 * cos(flex);
           y -= 0.024 * sin(flex);
@@ -520,7 +538,8 @@ export function swimmer(canvas) {
       upper.rotation.z =
         (side === 1 ? -1.17 : -1.82) +
         0.12 * sin(a - 0.9) * power +
-        0.099 * sin(t * 1.58 + side) -
+        0.079 * sin(breathing + side) +
+        0.037 * sin(t * 2.26 + side * 0.7) -
         0.32 * side * turn;
       upper.rotation.y =
         -side * (0.24 + 0.12 * sin(a) * power + 0.4 * Math.abs(turn));

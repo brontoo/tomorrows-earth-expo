@@ -284,9 +284,15 @@ export function bubbles(c, cloud, t) {
   for (const b of cloud) {
     const dt = t - b.start,
       y = b.y - (65 + b.r * 14) * dt - 12 * dt * dt,
-      x = b.x + 7 * sin(dt * 5 + b.r) * dt + dt * 3;
+      x =
+        b.x +
+        (b.drift || 0) * 0.31 * (1 - Math.exp(-dt / 0.31)) +
+        5 * sin(dt * 5 + b.r) * dt +
+        dt * 4;
     if (y < 0) continue;
-    c.globalAlpha = 0.65 * Math.min(1, y / 72);
+    c.globalAlpha =
+      0.74 * Math.min(1, y / 72, dt * 13, Math.max(0, (4 - dt) * 2));
+    halo(c, x, y, b.r * 1.25, b.r * 1.18, "#0a4f6e91");
     c.strokeStyle = "#b8edff";
     c.lineWidth = 0.65;
     c.beginPath();

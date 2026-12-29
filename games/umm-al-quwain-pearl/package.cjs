@@ -39,6 +39,18 @@ for (const name of fs.readdirSync("art").filter(f => f.endsWith(".png"))) {
     assets[key] = "data:image/webp;base64," + data.toString("base64");
   }
 }
+const sounds = {};
+if (web) fs.mkdirSync(folder + "/sound", { recursive: true });
+for (const file of fs
+  .readdirSync("sound")
+  .filter(name => name.endsWith(".mp3"))
+  .sort()) {
+  const path = "sound/" + file;
+  if (web) fs.copyFileSync(path, folder + "/" + path);
+  sounds[file.slice(0, -4)] = web
+    ? path
+    : "data:audio/mpeg;base64," + fs.readFileSync(path).toString("base64");
+}
 const licenses =
   fs.readFileSync("three-LICENSE.txt", "utf8") +
   "\n" +
@@ -52,6 +64,19 @@ const html = fs
   .replace(
     '<link rel="stylesheet" href="opening.css">',
     () => "<style>" + fs.readFileSync("opening.css", "utf8") + "</style>"
+  )
+  .replace(
+    '<link rel="stylesheet" href="sound.css">',
+    () => "<style>" + fs.readFileSync("sound.css", "utf8") + "</style>"
+  )
+  .replace(
+    '<script src="sound.js"></script>',
+    () =>
+      "<script>" +
+      fs
+        .readFileSync("sound.js", "utf8")
+        .replace(/\/\* soundtrack \*\/\s*\{\}/, () => JSON.stringify(sounds)) +
+      "</script>"
   )
   .replace(
     '<script src="opening.js"></script>',

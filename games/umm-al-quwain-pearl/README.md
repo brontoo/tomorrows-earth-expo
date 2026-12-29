@@ -1,11 +1,26 @@
 # The Pearl Diver’s Secret
 ## سرّ غوّاص اللؤلؤ
 
-Umm Al Quwain · Chapter 05 · Phase 5
+Umm Al Quwain · Chapter 05 · Phase 6
+
+## Sound and movement
+
+Open `Pearl-Diver-Phase-6.html` and choose an activity, or tap the speaker to listen on the cover. Music starts after a gesture. Use the speaker to set music and effects separately, or press **M** to mute both. The game remembers the mix where browser storage is available. The dive pause menu silences the mix, and hiding the tab suspends audio. All clues can be solved with the sound off.
+
+| Scene | Music and environmental cues |
+| --- | --- |
+| Prologue | The oud and flute accompany the chest and journal. Shore sounds give way to the plunge as the waterline passes the camera. |
+| Dive into History | Harp and strings over a submerged ambience. Breathing drives the bubble stream, movement and sound together. The torch fades as the fish come out. |
+| The Silent Oyster Bed | A quieter pulse under the instruments. Probe travel, calibration, oxygen values and verified readings have distinct cues. |
+| Bring Life Back | Plucked strings and flute build as clusters settle and the next school of fish arrives. A brief harp flourish closes the field journal. |
+
+The original instrumental cues and field effects were created with Sound for this fictional experience. The game uses the eight MP3 files in `sound/`. Keep the effect offsets in `sound.js` aligned with the cue sheet there if you edit `touch.mp3`. Web builds fetch tracks as the player reaches each chapter. Standalone builds embed the tracks and require no internet access. The score softens while the student reads. No sound or microphone permission is needed apart from normal browser playback.
+
+
 
 ## Bring Life Back
 
-Open **Bring Life Back** from the cover, finish the present-day survey or go directly to `/games/umm-al-quwain-pearl/index.html#restore`. The standalone file includes all three activities and works offline. This build is silent.
+Open **Bring Life Back** from the cover, finish the present-day survey or go directly to `/games/umm-al-quwain-pearl/index.html#restore`. The standalone file includes all three activities and works offline.
 
 1. Read Noora’s follow-up notes at the ledge, channel edge and hollow. Choose a site for the six-month simulation.
 2. Tap three of six positions to place four young oysters at each. Tap a cluster to remove it. Use Tab and Enter for keyboard play.
@@ -31,7 +46,7 @@ Each instrument supports retries, language changes and reduced motion. Its readi
 
 ## Dive into History
 
-Open `Pearl-Diver-Phase-5.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
+Open `Pearl-Diver-Phase-6.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
 
 Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The three site buttons also work as shortcuts, or press 1, 2 or 3. Press Enter to investigate a nearby site. P or Escape pauses the dive and L opens the log. Reduced motion uses instant travel for selected destinations. You can turn it on or off in the pause menu.
 
@@ -122,7 +137,7 @@ From the source package, keep the sibling font paths in place. Install Node, Ima
 
 ```sh
 npm install --no-save --package-lock=false --prefix . three@0.186.1 esbuild@0.25.10 playwright
-node package.cjs Pearl-Diver-Phase-5.html
+node package.cjs Pearl-Diver-Phase-6.html
 node package.cjs --web
 ```
 
@@ -130,4 +145,6 @@ The full repository already supplies Three.js and esbuild. The web route is `/ga
 
 ## Browser checks
 
-With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-5.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-5.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Phase-5.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Phase-5.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.
+Run `node sound-check.cjs Pearl-Diver-Phase-6.html` to test the offline mix or set `GAME_URL` and omit the filename to test served audio. This checks real decoding, signal levels, mute, independent controls, pause, replay and saved settings.
+
+With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-6.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-6.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Phase-6.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Phase-6.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.

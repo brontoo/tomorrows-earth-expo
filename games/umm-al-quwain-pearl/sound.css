@@ -1,0 +1,157 @@
+#soundPanel {
+  width: min(420px, 92vw);
+  padding: clamp(18px, 4vw, 30px);
+  background: linear-gradient(152deg, #144b51, #06242c);
+  border-radius: 22px;
+  box-shadow: 0 23px 78px #0017177a;
+}
+#soundPanel::backdrop {
+  background: #031a208a;
+  backdrop-filter: blur(5px);
+}
+#soundPanel h2 {
+  color: var(--sun);
+  margin-bottom: 22px;
+}
+#soundPanel label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  gap: 12px;
+}
+#soundPanel output {
+  color: #a2e4d6;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+#soundPanel input {
+  width: 100%;
+  height: 32px;
+  accent-color: var(--sun);
+  margin: 2px 0 16px;
+}
+#soundPanel .row {
+  margin-top: 8px;
+}
+#soundPanel button {
+  flex: auto;
+}
+#soundNotice {
+  font-size: 14px;
+}
+#lens .lensTools {
+  gap: 6px;
+}
+#lens .lensTools small {
+  flex: 1;
+}
+#lens .lensTools button {
+  position: static;
+  min-height: 38px;
+  height: 38px;
+  width: 38px;
+  flex-shrink: 0;
+}
+#lens #lensBody {
+  padding-top: 12px;
+}
+#restore .mixKey,
+#story .mixKey,
+#book .mixKey,
+#survey .mixKey {
+  padding: 0;
+  flex-shrink: 0;
+}
+@media (max-width: 560px) {
+  #book .mixKey,
+  #restore .mixKey {
+    width: 37px;
+    min-height: 37px;
+    height: 37px;
+  }
+  #book header > .row,
+  #restore .reefNav {
+    gap: 5px;
+  }
+  #dive header h2,
+  #story header h3 {
+    font-size: 14px;
+  }
+  #rOrigin {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  #rTitle {
+    font-size: 19px;
+  }
+  #survey .tools {
+    gap: 5px;
+  }
+  #survey .tools small {
+    font-size: 10px;
+  }
+  #survey .tools #labLang {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 390px) {
+  #brandText,
+  #story .capacity > div,
+  #rOrigin {
+    display: none;
+  }
+  #dive header .row:first-child {
+    gap: 5px;
+  }
+  #dive header h2 {
+    font-size: 12px;
+  }
+  #restore .reefNav button {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+  #restore .reefNav h2 {
+    font-size: 17px;
+  }
+}
+@media (max-height: 450px) {
+  #soundPanel {
+    padding: 14px 20px;
+  }
+  #soundPanel input {
+    margin-bottom: 4px;
+  }
+  #soundPanel h2 {
+    font-size: 24px;
+    margin-bottom: 9px;
+  }
+}
+#survey.calm #lead,
+#survey.calm .depthLine {
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #lens:not(.quiet) #macro {
+    animation: focusIn 0.35s ease-out;
+  }
+
+  @keyframes focusIn {
+    from {
+      opacity: 0.32;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  #restore[data-scene="finish"] #rRead {
+    direction: ltr;
+    justify-content: flex-end;
+  }
+  #restore[data-scene="finish"] #rRead:lang(ar) span {
+    direction: rtl;
+  }
+}

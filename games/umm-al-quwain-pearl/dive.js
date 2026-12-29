@@ -214,6 +214,9 @@ function startSwim() {
     pitch: 0,
     turn: 0,
     phase: 1.4,
+    breath: 0.53,
+    pulse: 0,
+    drive: 0,
     power: 0.15,
   };
   photo = null;
@@ -228,8 +231,14 @@ function startSwim() {
   hud();
   sea.focus({ preventScroll: true });
 }
-export async function start(reduce = motion.matches, present = false) {
+export async function start(
+  reduce = motion.matches,
+  present = false,
+  openingDive = false
+) {
   if (active) return;
+  tides.scene(present ? "research" : "bank");
+  if (!present && !openingDive) tides.fx("dive");
   modern = present;
   sites = modern ? stations : historySites;
   $("dive").classList.toggle("modern", modern);
@@ -324,6 +333,7 @@ function showLab(page) {
   });
 }
 function exit() {
+  tides.scene("cover");
   active = loaded = false;
   run++;
   cancelAnimationFrame(frame);
@@ -527,14 +537,38 @@ function swim(dt) {
     (0.4 + 0.6 * aim) *
     (manual ? max(abs(dx) * travelX, abs(dy) * travelY) : 1);
   // Glide after a short burst of kicks, avoiding a mechanically constant beat.
-  const cycle = clock % 4.8;
+  // Count active strokes, so a new swim always starts with a kick.
+  d.drive = effort > 0.08 ? d.drive + dt : Math.max(0, d.drive - 3 * dt);
+  if (d.power < 0.05) d.drive = 0;
+  const cycle = d.drive % 4.8;
   const glide = clamp(min((cycle - 3.12) * 3, (4.74 - cycle) * 3), 0, 1);
   d.power = mix(
     d.power,
     effort * (1 - 0.68 * glide),
     easing(effort > d.power ? 4.1 : 2.5)
   );
-  d.phase += dt * (1.43 + 4.14 * d.power);
+  const before = d.phase;
+  d.phase += dt * (1.36 + 4.14 * d.power) * (1 + 0.052 * sin(d.phase - 0.42));
+  const pan = clamp(((d.x - left) / W) * 2 - 1, -0.65, 0.65);
+  if (
+    !quiet &&
+    d.power > 0.54 &&
+    Math.floor((before - 1.4) / PI) !== Math.floor((d.phase - 1.4) / PI)
+  )
+    tides.fx("fin", pan, 1.1 + 0.21 * d.power, d.power);
+  // Use one respiratory cycle for the rig, buoyancy, exhale audio and mask bubbles.
+  d.breath += dt / (4.68 - 0.81 * d.power + 0.17 * sin(clock * 0.71));
+  if (d.breath >= 1) {
+    d.breath -= 1;
+    d.pulse++;
+    if (!quiet)
+      tides.fx(
+        d.pulse % 2 ? "breath" : "trail",
+        pan,
+        0.95 + 0.12 * d.power,
+        0.84 + 0.14 * sin(clock)
+      );
+  }
   const impulse = 1 + 0.058 * sin(2 * d.phase - 0.74);
   const desired =
     (thrust * 242 * impulse * (1 - 0.14 * glide)) / max(0.001, dist);
@@ -611,7 +645,12 @@ function render() {
     }
   }
   const x = d.x,
-    y = d.y + sin(t * 1.55) * 6;
+    y =
+      d.y -
+      (quiet
+        ? 0
+        : cos(2 * PI * d.breath - 0.44) * (6 - 2 * d.power) +
+          1.4 * sin(t * 0.79));
   halo(
     c,
     x,
@@ -635,7 +674,8 @@ function render() {
       quiet ? 0.15 : d.power,
       d.heading,
       angle,
-      quiet ? 0 : d.turn
+      quiet ? 0 : d.turn,
+      quiet ? 0 : 2 * PI * d.breath
     );
   } else {
     const turn = (-d.heading - 0.42) / (PI - 0.84);
@@ -670,9 +710,10 @@ function render() {
   beam(c, ...torch, ...end);
   if (!quiet) {
     if (t >= exhale) {
-      const breath = t % 3.84;
+      const breath = d.breath * 4.15;
       if (breath < 1.04) {
         cloud.push({
+          drift: d.vx * 0.19,
           x: mouth[0],
           y: mouth[1],
           r: 1.3 + 3.5 * Math.random(),
@@ -680,6 +721,7 @@ function render() {
         });
         if (breath < 0.59)
           cloud.push({
+            drift: d.vx * 0.12,
             x: mouth[0] + Math.random() * 9,
             y: mouth[1],
             r: 0.7 + 1.7 * Math.random(),
@@ -712,6 +754,11 @@ function render() {
 function tick(now) {
   frame = 0;
   if (!active || !loaded || slate.open || lab.open || document.hidden) return;
+  if ($("soundPanel").open) {
+    last = 0;
+    wake();
+    return;
+  }
   if (last && now - last < 14) {
     wake();
     return;
@@ -746,6 +793,7 @@ function wake() {
     frame = requestAnimationFrame(tick);
 }
 function openSite(i) {
+  tides.ping(modern ? 714 : 565, 0.48, 0.063, 0, modern ? 690 : 562);
   if (modern) {
     showLab(i);
     return;
@@ -786,6 +834,13 @@ function paintLens() {
   const im = images[sites[site].pic];
   macro.drawImage(im, 0, 0, 1440, 810);
   if (site !== 2) return;
+  if (!quiet) {
+    macro.save();
+    macro.scale(1440 / 2172, 810 / 724);
+    macro.globalAlpha = 0.55;
+    water(macro, elapsed, 0, 2172, true, true);
+    macro.restore();
+  }
   const t = solved || quiet ? 4.5 : elapsed;
   if (!light && !solved) {
     macro.save();
@@ -793,6 +848,13 @@ function paintLens() {
     halo(macro, 1130, 398, 405, 310, "#ffeaa8bf");
     macro.restore();
     return;
+  }
+  if (t < 0.6) {
+    macro.save();
+    macro.globalCompositeOperation = "screen";
+    macro.globalAlpha = (1 - t / 0.6) ** 2;
+    halo(macro, 1130, 398, 405, 310, "#ffeaa8bf");
+    macro.restore();
   }
   for (let i = 0; i < 3; i++) {
     const q = clamp((t - i * 0.64) / 1.8, 0, 1);
@@ -813,6 +875,8 @@ function paintLens() {
 }
 function collect() {
   if (solved) return;
+  if (site === 2) tides.fx("shutter", 0, 1.19);
+  else tides.ping(1000, 0.46, 0.068);
   marks[site] = true;
   solved = true;
   showLens();
@@ -852,6 +916,7 @@ function showLens() {
         "dim",
         tr("Dim torch", "خفّفي الإضاءة"),
         () => {
+          tides.fx("shells", 0, 0.72, 0.47);
           light = true;
           last = 0;
           showLens();
@@ -917,6 +982,7 @@ function dialog(kind) {
   pointer = null;
   const log = kind === "log",
     done = log && count() === 3;
+  slate.dataset.paused = String(!log);
   slate.replaceChildren();
   function content(tag, text, parent = slate) {
     const el = document.createElement(tag);
