@@ -1,3 +1,4 @@
+import { createPlanner } from "./planning.js";
 import { createRescue } from "./rescue.js";
 import {
   flight3d,
@@ -43,15 +44,44 @@ let ar = false,
 const tr = (e, a) => (ar ? a : e),
   txt = (id, en, arabic) => ($(id).textContent = tr(en, arabic));
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let report = null;
+const planner = createPlanner({
+  $,
+  tr,
+  icon,
+  motion,
+  tapTone,
+  muted: () => muted,
+  finish: summary => {
+    report = summary;
+    show("end");
+  },
+});
+function beginPlanning(afterRescue = false) {
+  warned = afterRescue;
+  report = null;
+  tapTone(820);
+  planner.start(afterRescue);
+  show("planning");
+}
+$("planNow").onclick = $("retryPlan").onclick = () => beginPlanning(false);
 const rescue = createRescue({
   $,
   tr,
   icon,
   motion,
   tapTone,
-  finish: () => show("end"),
+  finish: () => beginPlanning(true),
 });
-const scenes = ["rescue", "menu", "overview", "cinema", "case", "end"];
+const scenes = [
+  "planning",
+  "rescue",
+  "menu",
+  "overview",
+  "cinema",
+  "case",
+  "end",
+];
 function render() {
   document.documentElement.lang = ar ? "ar" : "en";
   document.documentElement.dir = ar ? "rtl" : "ltr";
@@ -87,6 +117,7 @@ function render() {
   txt("region", "Ras Al Khaimah", "رأس الخيمة");
   $("chapter").textContent = {
     menu: tr("06  /  Hajar Mountains", "٠٦  /  جبال الحجر"),
+    planning: tr("The next storm", "العاصفة القادمة"),
     rescue: tr("Rescue before the flood", "الإنقاذ قبل السيل"),
     overview: tr("Eyes in the Sky", "عيون في السماء"),
     case: tr("Rescue equipment", "معدات الإنقاذ"),
@@ -106,11 +137,12 @@ function render() {
     );
     txt(
       "brief",
-      "You’re Noora, a mountain rescue officer. Scan three sites with your drone. Warn the camp and guide four people to higher ground.",
-      "أنتِ نورة، مسؤولة الإنقاذ الجبلي. افحصي ثلاثة مواقع بالمسيّرة، ثم حذّري المخيّمين وأرشدي الأربعة إلى مكان مرتفع."
+      "You’re Noora, a mountain rescue officer. Fly the drone, guide four campers to safety and help the village prepare for the next storm.",
+      "أنتِ نورة، مسؤولة الإنقاذ الجبلي. حلّقي بالمسيّرة، وأرشدي أربعة مخيّمين إلى الأمان، وساعدي القرية على الاستعداد للعاصفة القادمة."
     );
     $("start").innerHTML =
       tr("Fly the drone", "حلّقي بالمسيّرة") + icon("arrow");
+    $("planNow").innerHTML = icon("logo") + tr("Flood lab", "مختبر السيول");
     $("quick").innerHTML = icon("play") + tr("Flood video", "فيديو السيل");
     $("rescueNow").innerHTML =
       icon("radio") + tr("Start rescue", "ابدئي الإنقاذ");
@@ -119,6 +151,7 @@ function render() {
   } else if (scene === "overview") survey();
   else if (scene === "case") kit();
   else if (scene === "rescue") rescue.render();
+  else if (scene === "planning") planner.render();
   else if (scene === "cinema") {
     txt("skip", "Field report", "التقرير");
     label($("seek"), tr("Flood timeline", "زمن المحاكاة"));
@@ -161,6 +194,31 @@ function render() {
         "حذّرتِ المخيّمين قبل وصول المياه وأبعدتِ الجميع عن المعبر. ابقوا معاً في مكان مرتفع حتى تعلن السلطات زوال الخطر. لا تعبروا مياه السيل سيراً أو بالسيارة."
       );
     }
+    $("retryPlan").hidden = !report;
+    if (report) {
+      if (!warned)
+        $("status").innerHTML =
+          icon("check") + tr("Storm test passed", "نجح اختبار العاصفة");
+      txt(
+        "result",
+        "The camp and village stayed dry.",
+        "بقي المخيّم والقرية جافّين."
+      );
+      txt(
+        "lesson",
+        "The new camp sits above the floodplain. The basin held " +
+          report.stored +
+          " water units and cut the peak flow at the village from 10 to " +
+          report.peak +
+          ". This was a simulation. In a flood, follow official warnings and never cross floodwater.",
+        "أصبح المخيّم فوق السهل الفيضي. احتفظ الحوض بـ " +
+          report.stored +
+          " وحدة ماء فانخفضت ذروة التدفّق عند القرية من 10 إلى " +
+          report.peak +
+          ". هذه محاكاة. عند حدوث سيل اتّبعوا التحذيرات الرسمية ولا تعبروا مياهه."
+      );
+      $("retryPlan").textContent = tr("New plan", "خطّة جديدة");
+    }
     $("repeatRescue").innerHTML =
       icon("radio") +
       tr(
@@ -176,6 +234,7 @@ function render() {
   }
 }
 function show(next) {
+  if (scene === "planning") planner.stop();
   if (scene === "rescue") rescue.stop();
   if (scene === "cinema") film.pause();
   if (scene === "overview" && next !== "overview") stopFlight();
@@ -188,6 +247,7 @@ function show(next) {
       easing: "ease-out",
     });
   const target = {
+    planning: "planTitle",
     rescue: "radioTitle",
     menu: "start",
     case: "itemName",
@@ -199,6 +259,7 @@ function show(next) {
   $(target).focus({ preventScroll: true });
 }
 function start() {
+  report = null;
   stage = 0;
   warned = false;
   resetFlight();
@@ -344,11 +405,13 @@ function toggle() {
 $("home").onclick = () => show("menu");
 $("start").onclick = $("again").onclick = start;
 $("quick").onclick = () => {
+  report = null;
   warned = false;
   watch();
 };
 $("review").onclick = watch;
 function beginRescue() {
+  report = null;
   warned = true;
   tapTone(910);
   rescue.start();
@@ -382,6 +445,7 @@ document.addEventListener("visibilitychange", () => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
+    if (scene === "planning" && planner.pause()) return;
     if (scene === "rescue" && rescue.pause()) return;
     if (scene === "overview" && mode !== "fly" && stage < 3) resumeFlight();
     else show("menu");

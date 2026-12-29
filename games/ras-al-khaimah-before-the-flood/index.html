@@ -933,8 +933,8 @@
         </div>
         <div id="basebar">
           <div id="extras">
-            <button id="kit"></button><button id="quick"></button
-            ><a id="exit" hidden></a>
+            <button id="kit"></button><button id="planNow"></button
+            ><button id="quick"></button><a id="exit" hidden></a>
           </div>
           <small id="fiction"></small>
         </div>
@@ -1029,6 +1029,28 @@
           <div class="actions" id="tabs"></div>
         </section>
       </section>
+      <section id="planning" hidden aria-labelledby="planTitle">
+        <div id="table" dir="ltr">
+          <img id="basinPlate" src="art/basin.png" alt="" />
+          <div id="atlas">
+            <canvas
+              width="1672"
+              height="940"
+              id="watershed"
+              aria-hidden="true"
+            ></canvas>
+            <div id="markers"></div>
+          </div>
+          <div id="mapMode"></div>
+        </div>
+        <div id="board">
+          <small id="planStep"></small>
+          <h2 tabindex="-1" id="planTitle"></h2>
+          <p id="planInfo"></p>
+          <div id="desk"></div>
+          <div id="planActions"></div>
+        </div>
+      </section>
       <section id="end" hidden>
         <img class="back" id="valley" src="art/survey.png" alt="" />
         <div class="panel">
@@ -1037,7 +1059,8 @@
           <p id="lesson"></p>
           <div class="actions">
             <button class="gold" id="again"></button
-            ><button id="review"></button><button id="repeatRescue"></button>
+            ><button id="review"></button><button id="repeatRescue"></button
+            ><button id="retryPlan" hidden></button>
           </div>
         </div>
       </section>

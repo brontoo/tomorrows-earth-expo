@@ -214,7 +214,35 @@ const url = process.env.GAME_URL,
       await tap("person3");
       await check("transmit");
       await tap("transmit");
+      await check("planning");
+      await snap("original");
+      await tap("placeCamp", "plot2", "toGate", "tryStorm");
+      await check("editGate");
+      assert.equal(await p.locator("#desk .lost").count(), 3);
+      assert(!(await p.isVisible("#sendPlan")));
+      await tap("editPlan", "spot1", "toGate");
+      await p.locator("#trigger").fill("9");
+      await tap("tryStorm");
+      assert.equal(await p.locator("#desk .lost").count(), 2);
+      await tap("editGate", "lang");
+      assert.equal(await p.inputValue("#trigger"), "9");
+      const graph = await p.locator(".stormGraph").boundingBox();
+      await p.touchscreen.tap(
+        graph.x + graph.width * 0.5,
+        graph.y + graph.height * 0.4
+      );
+      assert.equal(await p.inputValue("#trigger"), "6");
+      await tap("lang");
+      assert.equal(await p.inputValue("#trigger"), "6");
+      await snap("basin");
+      await tap("tryStorm", "beforeTest");
+      assert.equal(await p.locator("#desk .lost").count(), 3);
+      await tap("afterTest");
+      assert.equal(await p.locator("#desk .kept").count(), 3);
+      await snap("plan");
+      await tap("sendPlan");
       await check("end");
+      assert.match(await p.innerText("#lesson"), /10.+6/);
       assert.match(await p.innerText("#status"), /أُرسل|warning sent/i);
       console.log("PASS", width, height, await p.getAttribute("html", "lang"));
     }
@@ -231,7 +259,16 @@ const url = process.env.GAME_URL,
     assert(!(await p.isDisabled("#person0")));
     await tap("home", "rescueNow");
     await check("order1");
-    await tap("home", "quick");
+    await tap("home", "planNow", "placeCamp");
+    assert.equal(await p.getAttribute("#spot0", "aria-pressed"), "true");
+    await tap("toGate");
+    assert.equal(await p.inputValue("#trigger"), "3");
+    await p.locator("#trigger").fill("5");
+    await tap("tryStorm");
+    assert.equal(await p.locator("#desk .lost").count(), 1);
+    await tap("editPlan", "plot1", "toGate", "tryStorm", "sendPlan");
+    assert.doesNotMatch(await p.innerText("#status"), /أُرسل|warning sent/i);
+    await tap("retryPlan", "home", "quick");
     await ready();
     await p.keyboard.press("Escape");
     await check("menu");
@@ -248,7 +285,7 @@ const url = process.env.GAME_URL,
       []
     );
     console.log(
-      "PASS flight, equipment, warning, route choices, roll call, replay, language, video and sound controls"
+      "PASS flight, equipment, warning, route choices, roll call, flood planning, retry, replay, language, video and sound controls"
     );
   } finally {
     await b.close();

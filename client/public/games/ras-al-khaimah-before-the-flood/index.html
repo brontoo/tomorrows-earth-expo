@@ -2042,6 +2042,653 @@
     font-size: 11px;
   }
 }
+
+/* Noora's flood lab */
+#extras #planNow {
+  font-size: clamp(14px, 1.05vw, 22px);
+  gap: 7px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+#extras #planNow:hover {
+  color: var(--sun);
+}
+#extras #planNow svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.9;
+}
+#planning {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(370px, 34vw, 740px);
+  height: 100svh;
+  min-height: 440px;
+  background: #091927;
+}
+#table {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+}
+#basinPlate {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.47);
+  z-index: -1;
+}
+#atlas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  width: max(100cqw, min(140cqw, 177.87cqh));
+  aspect-ratio: 1672/940;
+}
+#watershed,
+#markers,
+#atlas::after {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+#atlas::after {
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse, transparent 49%, #05122250 99%),
+    linear-gradient(#06122060, transparent 22%, transparent 90%, #07162256);
+}
+#markers {
+  pointer-events: none;
+  z-index: 1;
+}
+#markers > * {
+  position: absolute;
+  translate: -50% -50%;
+  box-shadow: 0 4px 14px #0810156b;
+}
+.terrainTag,
+#mapMode {
+  color: var(--paper);
+  background: #091c29ef;
+  font-size: clamp(12px, 1vw, 20px);
+  line-height: 1.4;
+  border: 1px solid #e6f6fc70;
+  padding: 0.32em 0.87em;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-weight: bold;
+}
+.terrainTag::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top-color: #091c29;
+}
+.terrainTag.focus {
+  border-color: var(--sun);
+  color: #ffcf8a;
+}
+.terrainTag.kept {
+  border-color: #a1eed6;
+  color: var(--mint);
+}
+.terrainTag.lost {
+  background: #581f15ea;
+  border-color: #ffb284;
+  color: #ffe3bc;
+}
+.terrainTag.lost::after {
+  border-top-color: #581f15;
+}
+#mapMode {
+  position: absolute;
+  bottom: 3%;
+  left: 4%;
+  font-size: clamp(10px, 0.86vw, 17px);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  pointer-events: none;
+}
+#mapMode:lang(ar) {
+  letter-spacing: 0;
+}
+.plot {
+  pointer-events: auto;
+  background: #0f2838;
+  border: 2px solid #ffd289;
+  color: #ffda9e;
+  padding: 0;
+  min-height: 0;
+  width: clamp(44px, 4vw, 78px);
+  aspect-ratio: 1;
+  font-size: clamp(16px, 1.6vw, 30px);
+}
+.plot::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  border: 7px solid transparent;
+  border-top-color: #ffc671;
+}
+.plot[aria-pressed="true"] {
+  background: #ffca76;
+  color: #0e2231;
+  box-shadow:
+    0 0 0 6px #10213170,
+    0 4px 14px #08101570 !important;
+}
+#board {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: clamp(84px, 11svh, 130px) clamp(24px, 2.4vw, 60px)
+    clamp(20px, 4vh, 64px);
+  background: linear-gradient(155deg, #172e41 0%, #0b202f 55%, #071823);
+  border-inline-start: 1px solid #ffffff29;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#planTitle {
+  font-size: clamp(33px, min(3.58vw, 6svh), 74px);
+  line-height: 1.04;
+  margin: 0.32em 0;
+  outline: none;
+}
+#planTitle:lang(ar) {
+  font-size: clamp(28px, min(2.9vw, 5svh), 63px);
+  line-height: 1.34;
+}
+#planInfo {
+  font-size: clamp(15px, 1.21vw, 26px);
+  line-height: 1.5;
+  color: #deecf4;
+  text-wrap: pretty;
+}
+#planInfo:lang(ar) {
+  line-height: 1.72;
+}
+#desk {
+  margin: clamp(16px, 3.25vh, 52px) 0;
+  display: grid;
+}
+#board button {
+  font-size: clamp(14px, 1.03vw, 24px);
+  gap: 8px;
+  padding: 11px clamp(12px, 1.2vw, 30px);
+}
+#planActions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+#planActions button {
+  flex: auto;
+}
+#planActions button.gold {
+  padding-block: 14px;
+}
+#desk .siteRow {
+  text-align: start;
+  border-radius: 12px;
+  justify-content: flex-start;
+  gap: 13px;
+}
+#desk .siteRow + .siteRow {
+  margin-top: 9px;
+}
+.siteRow b {
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border: 1px solid #f8ca88c7;
+  border-radius: 50%;
+  color: #ffda9e;
+}
+.siteRow[aria-pressed="true"] {
+  background: #4f402d;
+  border-color: #f9be6a;
+}
+.siteRow[aria-pressed="true"] b {
+  color: #101e2a;
+  background: #ffce83;
+}
+.siteRow[aria-pressed="true"]::after {
+  content: "✓";
+  margin-inline-start: auto;
+  color: #ffda9e;
+}
+.resultLine,
+.levelHeading,
+.rangeKey,
+.storage strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.resultLine {
+  border-top: 1px solid #dce9f333;
+  padding: 0.71em 0;
+  font-size: clamp(14px, 1.12vw, 26px);
+}
+.resultLine:last-child {
+  border-bottom: 1px solid #dce9f333;
+}
+.resultLine .kept {
+  color: var(--mint);
+}
+.resultLine .lost {
+  color: #ffad88;
+}
+.planSwap {
+  display: flex;
+  background: #061422;
+  padding: 4px;
+  border-radius: 32px;
+  margin-top: 10px;
+}
+.planSwap button {
+  border: none;
+  flex: 1;
+  background: none;
+}
+.planSwap button[aria-pressed="true"] {
+  background: #2a4a5e;
+  color: white;
+}
+#markValue {
+  background: #ffce83;
+  color: var(--ink);
+  line-height: 1.5;
+  min-width: 2em;
+  text-align: center;
+  font-weight: bold;
+  border-radius: 6px;
+  font-size: clamp(17px, 1.5vw, 34px);
+}
+.levelHeading label {
+  font-size: clamp(12px, 0.97vw, 22px);
+  letter-spacing: 0.07em;
+}
+.levelHeading label:lang(ar) {
+  letter-spacing: 0;
+}
+.stormGraph {
+  position: relative;
+  display: flex;
+  gap: 1.7%;
+  padding: 0 3px;
+  align-items: flex-end;
+  isolation: isolate;
+  margin-top: 17px;
+  height: clamp(70px, 12svh, 188px);
+  border-bottom: 1px solid #c7ddf361;
+}
+.stormGraph i {
+  flex: 1;
+  background: linear-gradient(
+    to bottom,
+    #a0eed0 var(--stored),
+    #568fb6 var(--stored),
+    #336282
+  );
+  border-radius: 4px 4px 0 0;
+}
+.stormGraph b {
+  position: absolute;
+  inset: auto 0 var(--threshold);
+  height: 3px;
+  background: #ffbf6d;
+  box-shadow: 0 0 8px #ffa6349e;
+}
+.stormGraph em {
+  position: absolute;
+  inset: auto 0 60%;
+  border-top: 2px dashed #ffeada;
+}
+#trigger {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: #ffc878;
+  touch-action: pan-y;
+}
+.rangeKey {
+  font-size: clamp(12px, 0.95vw, 22px);
+  color: #d1e3ed;
+}
+.storage {
+  font-size: clamp(15px, 1.16vw, 25px);
+}
+.storage + .storage {
+  margin-top: 18px;
+}
+.storage progress {
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border: none;
+  border-radius: 12px;
+  background: #051321;
+  accent-color: var(--mint);
+}
+.storage progress::-webkit-progress-bar {
+  background: #051321;
+}
+.storage progress::-webkit-progress-value {
+  background: var(--mint);
+}
+.storage progress.over::-webkit-progress-value {
+  background: #ff9e72;
+}
+@media (min-width: 961px) and (max-height: 670px) {
+  #board {
+    padding: 72px 20px 15px;
+  }
+  #planTitle,
+  #planTitle:lang(ar) {
+    font-size: 28px;
+  }
+  #planInfo,
+  #planInfo:lang(ar) {
+    font-size: 14px;
+  }
+  #desk {
+    margin: 12px 0;
+  }
+  .resultLine {
+    padding: 0.5em 0;
+  }
+  #board button,
+  #planActions button.gold {
+    min-height: 42px;
+    padding: 7px 13px;
+    font-size: 14px;
+  }
+}
+@media (max-aspect-ratio: 1.2/1), (max-width: 960px) and (min-height: 541px) {
+  #planning {
+    grid-template-columns: 1fr;
+    grid-template-rows: min(78vw, 45svh) 1fr;
+    height: auto;
+    min-height: 100svh;
+    padding-top: 72px;
+  }
+  #table {
+    min-height: 0;
+  }
+  #board {
+    overflow: visible;
+    padding: clamp(15px, 2.4svh, 26px) 6vw 20px;
+    border-top: 1px solid #ffffff35;
+    border-inline-start: 0;
+  }
+  #planTitle,
+  #planTitle:lang(ar) {
+    font-size: clamp(25px, 5.6vw, 42px);
+    margin: 0.2em 0;
+  }
+  #planInfo,
+  #planInfo:lang(ar) {
+    font-size: clamp(14px, 3.6vw, 19px);
+  }
+  #desk {
+    margin: 14px 0;
+  }
+  .resultLine {
+    padding: 0.51em 0;
+  }
+  #board button,
+  #planActions button.gold {
+    padding: 9px 12px;
+    min-height: 43px;
+  }
+  .stormGraph {
+    height: clamp(64px, 9svh, 115px);
+  }
+}
+@media (max-width: 640px) {
+  #extras {
+    gap: 6px;
+  }
+  #extras :is(#kit, #planNow, #quick, #exit) {
+    gap: 4px;
+    font-size: clamp(11px, 3.05vw, 15px);
+    white-space: nowrap;
+  }
+  #extras #planNow svg {
+    width: 17px;
+    height: 17px;
+  }
+  #markers .plot {
+    width: 40px;
+    min-height: 40px;
+  }
+  .terrainTag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  #mapMode {
+    padding: 5px 8px;
+  }
+  #planning {
+    padding-top: 64px;
+    grid-template-rows: min(78vw, 41svh) 1fr;
+  }
+  #desk .siteRow + .siteRow {
+    margin-top: 6px;
+  }
+  #desk .siteRow {
+    padding-block: 6px;
+  }
+  #planActions button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 390px) {
+  #extras :is(#quick, #kit, #planNow) svg {
+    display: none;
+  }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 1.21) {
+  #planning {
+    grid-template-columns: minmax(0, 1fr) clamp(272px, 39vw, 354px);
+    height: 100svh;
+    min-height: 314px;
+    padding-top: 0;
+  }
+  #board {
+    padding: 52px 14px 10px;
+    justify-content: flex-start;
+  }
+  #planStep {
+    font-size: 10px;
+  }
+  #planTitle,
+  #planTitle:lang(ar) {
+    font-size: 21px;
+    line-height: 1.14;
+    margin-block: 5px;
+  }
+  #planInfo,
+  #planInfo:lang(ar) {
+    font-size: 13px;
+    line-height: 1.36;
+  }
+  #board button,
+  #planActions button.gold {
+    padding: 6px 9px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  #desk {
+    margin: 9px 0;
+  }
+  #desk .siteRow + .siteRow {
+    margin-top: 5px;
+  }
+  .resultLine {
+    padding: 5px 0;
+    font-size: 13px;
+  }
+  .stormGraph {
+    height: 48px;
+    margin-top: 10px;
+  }
+  #trigger {
+    height: 32px;
+  }
+  .terrainTag {
+    font-size: 11px;
+  }
+  #markers .plot {
+    width: 36px;
+    min-height: 36px;
+  }
+  .planSwap {
+    margin-top: 4px;
+  }
+  #extras #planNow {
+    font-size: 12px;
+  }
+  #extras #planNow svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.stormGraph {
+  touch-action: none;
+  cursor: ns-resize;
+}
+#forecast.lost {
+  color: #ffb58d;
+}
+#forecast.kept {
+  color: var(--mint);
+}
+#desk .stormGraph b::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  background: #ffc271;
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+  box-shadow: 0 1px 4px #080f17;
+}
+@media (max-width: 640px) and (max-aspect-ratio: 1.2/1) and (max-height: 745px) {
+  #planning {
+    grid-template-rows: clamp(155px, 33svh, 240px) 1fr;
+  }
+  #board {
+    padding: 10px 5vw;
+  }
+  #planTitle,
+  #planTitle:lang(ar) {
+    font-size: 23px;
+  }
+  #desk {
+    margin: 9px 0;
+  }
+  #planInfo,
+  #planInfo:lang(ar) {
+    font-size: 13px;
+    line-height: 1.38;
+  }
+  .resultLine {
+    padding: 5px 0;
+    font-size: 13px;
+  }
+  #board button,
+  #planActions button.gold {
+    min-height: 38px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  #desk .siteRow {
+    padding-block: 4px;
+  }
+  .planSwap {
+    margin-top: 4px;
+  }
+  .stormGraph {
+    margin-top: 10px;
+    height: 52px;
+  }
+  #trigger {
+    height: 33px;
+  }
+  #mapMode {
+    bottom: 4px;
+    font-size: 9px;
+  }
+  #markers .plot {
+    width: 35px;
+    min-height: 35px;
+  }
+}
+@media (min-width: 641px) and (max-aspect-ratio: 1.2/1) and (max-height: 800px) {
+  #planning {
+    grid-template-rows: 39svh 1fr;
+  }
+  #board {
+    padding-block: 12px;
+  }
+  #desk {
+    margin: 9px 0;
+  }
+  #planTitle,
+  #planTitle:lang(ar) {
+    font-size: 26px;
+  }
+  #planInfo,
+  #planInfo:lang(ar) {
+    font-size: 14px;
+  }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 1.21/1) and (max-width: 735px) {
+  #planning {
+    grid-template-columns: minmax(0, 1fr) 43vw;
+  }
+  #board {
+    padding: 53px 12px 10px;
+  }
+  #board button,
+  #planActions button.gold {
+    font-size: 11px;
+    min-height: 33px;
+  }
+  #planInfo,
+  #planInfo:lang(ar) {
+    font-size: 12px;
+  }
+  #desk {
+    margin: 7px 0;
+  }
+  .resultLine {
+    padding: 2px 0;
+  }
+  .stormGraph {
+    height: 41px;
+  }
+}
 </style>
   </head>
   <body>
@@ -2068,8 +2715,8 @@
         </div>
         <div id="basebar">
           <div id="extras">
-            <button id="kit"></button><button id="quick"></button
-            ><a id="exit" hidden></a>
+            <button id="kit"></button><button id="planNow"></button
+            ><button id="quick"></button><a id="exit" hidden></a>
           </div>
           <small id="fiction"></small>
         </div>
@@ -2164,6 +2811,28 @@
           <div class="actions" id="tabs"></div>
         </section>
       </section>
+      <section id="planning" hidden aria-labelledby="planTitle">
+        <div id="table" dir="ltr">
+          <img id="basinPlate" src="art/basin.webp" alt="" />
+          <div id="atlas">
+            <canvas
+              width="1672"
+              height="940"
+              id="watershed"
+              aria-hidden="true"
+            ></canvas>
+            <div id="markers"></div>
+          </div>
+          <div id="mapMode"></div>
+        </div>
+        <div id="board">
+          <small id="planStep"></small>
+          <h2 tabindex="-1" id="planTitle"></h2>
+          <p id="planInfo"></p>
+          <div id="desk"></div>
+          <div id="planActions"></div>
+        </div>
+      </section>
       <section id="end" hidden>
         <img class="back" id="valley" src="art/survey.webp" alt="" />
         <div class="panel">
@@ -2172,7 +2841,8 @@
           <p id="lesson"></p>
           <div class="actions">
             <button class="gold" id="again"></button
-            ><button id="review"></button><button id="repeatRescue"></button>
+            ><button id="review"></button><button id="repeatRescue"></button
+            ><button id="retryPlan" hidden></button>
           </div>
         </div>
       </section>
