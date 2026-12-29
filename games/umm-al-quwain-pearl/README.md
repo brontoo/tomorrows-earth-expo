@@ -1,17 +1,31 @@
 # The Pearl Diver’s Secret
 ## سرّ غوّاص اللؤلؤ
 
-Umm Al Quwain · Chapter 05 · Phase 2
+Umm Al Quwain · Chapter 05 · Phase 3
 
-## Play the opening
+## Dive into History
 
-Open `Pearl-Diver-Opening.html` in a browser and select **Begin the story**. The standalone file works offline. Choose عربي for Arabic or EN for English. Changing language keeps your place.
+Open `Pearl-Diver-Phase-3.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
+
+Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The three site buttons also work as shortcuts, or press 1, 2 or 3. Press Enter to investigate a nearby site. P or Escape pauses the dive and L opens the log. Reduced motion uses instant travel for selected destinations. You can turn it on or off in the pause menu.
+
+| Site | Investigation |
+| --- | --- |
+| Oyster ledge | Tell attached oysters apart from an empty shell or seagrass. |
+| Dive line | Trace the diver’s lifeline to his partner aboard the dhow. Distinguish it from the weighted line used on descent. |
+| Shelter | Dim the light, wait for three fish to emerge and take an in-game photo. |
+
+Discoveries work in any order. The photo stays in memory for the current dive and is cleared on replay. The final log invites the student to consider how to study the bank today. Modern measurements, restoration and audio remain future work.
+
+## Phase 2 opening
+
+Select **Begin the story**. The standalone file works offline. Choose عربي for Arabic or EN for English. Changing language keeps your place.
 
 You play as Noora, a marine researcher looking for the oyster bed described in a fictional journal. Open the chest, match each clue to an object and study the three sketches. Which landmark would you expect to remain in place? Follow the dhow back in time and locate the same landmark on the seabed.
 
 Tap an object or use Tab and Enter. Incorrect choices give feedback and you can try again without a timer. Use the light bulb or H for a hint. The motion control or P toggles animation and the story honours the device’s reduced motion setting. Skip advances a single transition. Escape opens a leave prompt. Replay starts a new investigation.
 
-The prologue ends at the historical oyster bank. The scene transitions and environmental effects are animated over illustrations. Swimming controls, rigged characters, the modern survey, restoration and sound are future work.
+The prologue ends at the historical oyster bank. Select Dive into History to swim beyond the landmark.
 
 ## Phase 1 gallery
 
@@ -29,6 +43,10 @@ The story draws inspiration from Umm Al Quwain’s pearling heritage. The journa
 
 | Artwork | Role in the story | Visual cue to preserve |
 | --- | --- | --- |
+| reef.png | Swimming corridor | One panorama from the oyster ledge to the hollow. |
+| ledge.png | Oyster study | A cluster shares rock beside a detached shell and seagrass. |
+| hollow.png | Photography | A shaded recess opens into water where the fish emerge. |
+| swim.png | WebGL fallback | 48 transparent poses rendered from the 3D swimmer. |
 | house.png | Noora’s discovery | The brass clasp is the first interaction. |
 | lid.png | Hinged lid | The top edge stays fixed as the inside of the chest comes into view. |
 | chest.png | Inside the chest | The Fitaam, Dayyeen and pearl are clues to the diver’s work. |
@@ -49,7 +67,7 @@ The story draws inspiration from Umm Al Quwain’s pearling heritage. The journa
 - Below the surface, the same waves that bend the sunlight should move the bright patterns across sand, shells, fabric and skin. Darken those patterns under ledges and the hull. Reduce red light, contrast and detail with distance. Keep the background soft and the nearest shell edges crisp.
 - The torch restores a little warmth at close range. Keep the beam faint in clear water. It should end on the first surface it meets. Light suspended grains sparingly within the beam.
 - Hold a steady camera when comparing the bank. Vary fish spacing and depth. Let small fish use gaps between rocks. Do not slide the entire seabed or stretch painted figures to simulate swimming.
-- In a later 3D pass, give Noora near-horizontal trim with small breathing adjustments. Drive her kick from the hip, allow knee and ankle follow-through, and delay fin flex. Her bubbles rise in uneven groups with each exhalation. The historical diver moves without a constant bubble stream. Keep his line, bag and fabric responsive to drag.
+- For the swimmer, give Noora near-horizontal trim with small breathing adjustments. Drive her kick from the hip, allow knee and ankle follow-through, and delay fin flex. Her bubbles rise in uneven groups with each exhalation. The historical diver moves without a constant bubble stream. Keep his line, bag and fabric responsive to drag.
 - Before final modelling, review period clothing, diving implements, dhow construction and vocabulary with an Emirati maritime heritage specialist. Check the modern regulator, mask seal, hose connections, fish and pearl oyster anatomy against specialist references. The illustrations guide art direction, not equipment use.
 
 ## Palette
@@ -63,14 +81,22 @@ The story draws inspiration from Umm Al Quwain’s pearling heritage. The journa
 | Low sun · #FFDB9C | Light accents and controls |
 | Nacre · #FFF6E2 | Shell glints and titles |
 
-## Files
+## Animation and build
 
-The art folder contains thirteen original PNG illustrations generated with OpenAI image generation for this project. The viewer uses compressed WebP copies and the project’s DM Sans, Fraunces and Noto Sans Arabic fonts. Font licences are included. The gallery retains the nine original plates. Four new images support the opening.
+The three-dimensional swimmer in `swimmer.js` uses articulated joints, independently bending blades and a hose with moving endpoints. She turns through the camera and coasts between kick bursts. The background is an illustrated side-view panorama. `sea.js` draws schools of fish, suspended particles, surface glints, shafts of light, bubbles and the torch beam. Three.js runs in a transparent canvas over these layers. Browsers without WebGL 2 use a sprite sheet rendered from the same model. They have fewer intermediate poses.
 
-To rebuild the viewer from the source package, run `node package.cjs Pearl-Diver-Opening.html` in games/umm-al-quwain-pearl with Node and ImageMagick installed. Keep the included sibling font directory in place.
+The art folder includes sixteen PNG illustrations generated for the game with OpenAI image generation and the rendered pose sheet. The original nine plates remain in the gallery. The standalone page embeds the images, scripts and three typefaces. The web build shares fonts with Sharjah. Font and Three.js licence notices are included.
 
-Run `node package.cjs --web` after story or gallery changes to refresh the web version at `/games/umm-al-quwain-pearl/index.html`. The web build loads the artwork on demand and shares the DM Sans and Noto Sans Arabic fonts with Sharjah.
+From the source package, keep the sibling font paths in place. Install Node, ImageMagick with `convert` and WebP support, then in `games/umm-al-quwain-pearl` run the following commands.
+
+```sh
+npm install --no-save --package-lock=false --prefix . three@0.186.1 esbuild@0.25.10 playwright
+node package.cjs Pearl-Diver-Phase-3.html
+node package.cjs --web
+```
+
+The full repository already supplies Three.js and esbuild. The web route is `/games/umm-al-quwain-pearl/index.html`. If you modify the rig, run `node render-swim.cjs` before rebuilding to refresh the fallback sheet and the matching mask and torch coordinates.
 
 ## Browser checks
 
-With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Opening.html` from the source directory after rebuilding. To test a served version, set `GAME_URL` to the game URL and run `node controls.cjs`. The checks cover English and Arabic, desktop and mobile viewports, reduced motion, incorrect choices, hints, language switching, replay, exiting and the comparison gallery.
+With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-3.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-3.html` for the swim. Set `CHROMIUM` to an installed Chromium binary if needed. To run either test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.

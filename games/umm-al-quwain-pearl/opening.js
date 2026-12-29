@@ -253,8 +253,8 @@ const opening = (() => {
         return [
           tr("You found the oyster bed", "عثرتِ على الهير"),
           tr(
-            "The notch matches the sketch. The journal tells us where to look. How could we find out whether the oysters are still thriving today?",
-            "يتطابق الشقّ مع الرسم. دلّنا الدفتر على المكان. كيف نعرف إن كان المحار لا يزال مزدهراً اليوم؟"
+            "The notch matches the sketch. Swim through the diver’s story and record three clues about this reef.",
+            "يتطابق الشقّ مع الرسم. اسبحي في عالم الغوّاص وسجّلي ثلاثة أدلّة عن الهير."
           ),
         ];
     }
@@ -387,7 +387,10 @@ const opening = (() => {
       button("act", tr("Look underwater", "انظري تحت الماء"), () => enter(8));
     else if (step === 9) {
       button("replay", tr("Replay", "إعادة"), start, "again", false);
-      button("act", tr("Return home", "العودة للرئيسية"), leave, "home");
+      button("act", tr("Dive into History", "الغوص في الماضي"), () => {
+        leave();
+        pearlDive.start(quiet);
+      });
     }
   }
   function paintTargets() {

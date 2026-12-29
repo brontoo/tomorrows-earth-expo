@@ -6,13 +6,31 @@ const web = process.argv[2] === "--web";
 const folder = "../../client/public/games/umm-al-quwain-pearl";
 if (web) fs.mkdirSync(folder + "/art", { recursive: true });
 
+const dive = require("esbuild")
+  .buildSync({
+    entryPoints: ["dive.js"],
+    bundle: true,
+    write: false,
+    format: "iife",
+    globalName: "pearlDive",
+    minify: true,
+    target: "es2020",
+    legalComments: "inline",
+  })
+  .outputFiles[0].text.replace(/[ \t]+$/gm, "")
+  .replace(/^ +(?=\t)/gm, "");
+if (web) fs.writeFileSync(folder + "/dive.bundle.js", dive);
 const assets = {};
 for (const name of fs.readdirSync("art").filter(f => f.endsWith(".png"))) {
-  const data = execFileSync(
-    "convert",
-    ["art/" + name, "-quality", "94", "webp:-"],
-    { maxBuffer: 8000000 }
-  );
+  const cached = folder + "/art/" + name.slice(0, -4) + ".webp";
+  const data =
+    process.env.PEARL_CACHE &&
+    fs.existsSync(cached) &&
+    fs.statSync(cached).mtimeMs >= fs.statSync("art/" + name).mtimeMs
+      ? fs.readFileSync(cached)
+      : execFileSync("convert", ["art/" + name, "-quality", "94", "webp:-"], {
+          maxBuffer: 8000000,
+        });
   const key = name.slice(0, -4);
   if (web) {
     assets[key] = "art/" + key + ".webp";
@@ -21,11 +39,14 @@ for (const name of fs.readdirSync("art").filter(f => f.endsWith(".png"))) {
     assets[key] = "data:image/webp;base64," + data.toString("base64");
   }
 }
-const licenses = ["fraunces", "dmsans", "notosansarabic"]
-  .map(name =>
-    fs.readFileSync("../troubled-waters/assets/" + name + ".txt", "utf8")
-  )
-  .join("\n");
+const licenses =
+  fs.readFileSync("three-LICENSE.txt", "utf8") +
+  "\n" +
+  ["fraunces", "dmsans", "notosansarabic"]
+    .map(name =>
+      fs.readFileSync("../troubled-waters/assets/" + name + ".txt", "utf8")
+    )
+    .join("\n");
 const html = fs
   .readFileSync("index.html", "utf8")
   .replace(
@@ -35,6 +56,13 @@ const html = fs
   .replace(
     '<script src="opening.js"></script>',
     () => "<script>" + fs.readFileSync("opening.js", "utf8") + "</script>"
+  )
+  .replace(
+    '<link rel="stylesheet" href="dive.css">',
+    () => "<style>" + fs.readFileSync("dive.css", "utf8") + "</style>"
+  )
+  .replace('<script src="dive.bundle.js"></script>', tag =>
+    web ? tag : "<script>" + dive + "</script>"
   )
   .replace(/url\(([^)]+\.ttf)\)/g, (_, file) => {
     if (!web)

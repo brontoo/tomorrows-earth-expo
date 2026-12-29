@@ -1,0 +1,523 @@
+#entries {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: clamp(18px, 3.6vh, 40px);
+}
+#entries button {
+  margin: 0;
+  padding: 13px 20px;
+  gap: 12px;
+}
+#jump {
+  border-color: #ffdb9c99;
+  background: #062629be;
+  color: #ffe2ad;
+}
+#jump:hover {
+  background: #143a39;
+}
+#dive {
+  height: 100dvh;
+  min-height: 300px;
+  position: relative;
+  isolation: isolate;
+  background: #031b21;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#dive header,
+#dBar {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  padding: clamp(14px, 2.4vh, 32px) 3vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: auto;
+  text-shadow: 0 2px 7px #041e23;
+}
+#dive header {
+  background: linear-gradient(#021820d9, #0218207d 60%, transparent);
+  padding-bottom: 5vh;
+}
+#dBar {
+  background: linear-gradient(transparent, #021920e6 46%, #031a21);
+  padding-top: 7vh;
+}
+#dive button {
+  pointer-events: auto;
+  background: #03252ccf;
+  backdrop-filter: blur(10px);
+  border-color: #e2f3eb66;
+  user-select: none;
+}
+#dive button:hover,
+#dive button:focus-visible {
+  background: #165156;
+}
+#dive h2,
+#lens h2,
+#slate h2 {
+  font-size: clamp(23px, 2.1vw, 38px);
+}
+#dive header h2 {
+  font-size: clamp(21px, 1.85vw, 34px);
+  margin-top: 2px;
+}
+#dive header .row:first-child {
+  gap: 18px;
+}
+#dLog {
+  gap: 8px;
+}
+#dLog svg {
+  color: var(--sun);
+}
+#dive p,
+#lens p,
+#slate p {
+  color: #e3f2ec;
+  font-size: clamp(15px, 1.16vw, 22px);
+  line-height: 1.48;
+  margin-top: 7px;
+}
+#dHelp {
+  max-width: 52ch;
+}
+#sites {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+#sites button {
+  flex-direction: column;
+  gap: 4px;
+  min-width: clamp(90px, 7.6vw, 142px);
+  font-size: clamp(14px, 1vw, 18px);
+  border-radius: 15px;
+  padding: 9px 12px;
+  color: var(--sand);
+}
+#sites button svg {
+  color: var(--sun);
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.4;
+}
+#sites button[data-state="here"],
+#sites button[data-state="going"] {
+  background: #ffe1a7;
+  color: #07262a;
+  border-color: #fff2cd;
+  box-shadow: 0 0 16px #ffd99461;
+}
+#sites button:is([data-state="here"], [data-state="going"]) svg {
+  color: inherit;
+}
+#sites button[data-state="done"] {
+  color: #bcf5d2;
+  border-color: #92e1be;
+}
+#ocean {
+  position: absolute;
+  inset: 0;
+  direction: ltr;
+  touch-action: none;
+  cursor: crosshair;
+  outline-offset: -4px;
+  overflow: hidden;
+}
+#reef,
+#noora,
+#spots,
+#select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#noora {
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  will-change: transform;
+}
+#spots {
+  z-index: 1;
+}
+#spots button,
+#select button {
+  pointer-events: auto;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: #ffe2a4;
+  border: 1.5px solid currentColor;
+  box-shadow:
+    0 2px 8px #06272b80,
+    inset 0 0 0 4px #10353ca6;
+  outline-offset: 4px;
+}
+#spots button:after,
+#select button:after {
+  position: absolute;
+  inset: -5px;
+  content: "";
+  border: 1px solid #fff2c6;
+  border-radius: 50%;
+  animation: signal 2.8s ease-out infinite;
+}
+#spots button[data-state="done"]:after {
+  display: none;
+}
+#spots button[data-state="done"] {
+  opacity: 0.74;
+  scale: 0.86;
+  color: #c4ffe4;
+}
+#spots button[data-state="here"] {
+  background: #ffe1a7;
+  color: #06222c;
+}
+@keyframes signal {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.88);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(1.46);
+  }
+}
+#dive.quiet *:after,
+#lens.quiet *:after {
+  animation: none;
+}
+#preparing {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #05262c;
+  display: grid;
+  place-content: center;
+  gap: 15px;
+  text-align: center;
+  padding: 6vw;
+}
+#lens,
+#slate {
+  padding: 0;
+  border-radius: 22px;
+  border: 1px solid #ffe2a669;
+  background: linear-gradient(130deg, #113e42, #041d24 80%);
+  color: var(--sand);
+  max-height: 96dvh;
+  width: min(94vw, 1080px, 120dvh);
+  scrollbar-width: thin;
+  overflow: auto;
+}
+#lens::backdrop,
+#slate::backdrop {
+  background: #00161ace;
+  backdrop-filter: blur(9px);
+}
+#lensBody,
+#slate {
+  padding: clamp(17px, 2.4vw, 38px);
+}
+#slate {
+  width: min(92vw, 600px);
+}
+#lens h2,
+#slate h2 {
+  margin: 7px 0;
+}
+#loupe {
+  position: relative;
+}
+#macro {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+#select button {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+#select button:after {
+  inset: auto;
+  width: 36px;
+  height: 36px;
+}
+#select button:before {
+  content: "";
+  position: absolute;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffdf9d 4px, #04242bc4 5px);
+  border: 2px solid #ffe4ae;
+}
+#select button:hover:before {
+  background: #fdcc79a8;
+}
+#lensBtns,
+#slate .buttons {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#dClose {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  background: #02191bba;
+}
+#slate .entry {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--rim);
+}
+.entry img {
+  width: 28%;
+  border-radius: 9px;
+  aspect-ratio: 1.4;
+  object-fit: cover;
+}
+#slate .entry p {
+  font-size: 15px;
+  margin-top: 3px;
+}
+#slate .entry strong {
+  color: #ffdb9c;
+}
+@media (orientation: portrait) {
+  #dive {
+    display: grid;
+    grid-template-rows: auto minmax(190px, 1fr) auto;
+    height: 100svh;
+    min-height: min-content;
+  }
+  #dive #ocean {
+    position: relative;
+    inset: auto;
+  }
+  #dive header,
+  #dBar {
+    padding: 18px 4vw;
+    background: linear-gradient(#082d32, #041b22);
+  }
+  #dBar {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  #sites {
+    justify-content: stretch;
+  }
+  #sites button {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 4px;
+  }
+  #dive header .row:first-child {
+    gap: 9px;
+  }
+  #dive #dHelp {
+    max-width: unset;
+  }
+  #dive header h2 {
+    font-size: clamp(16px, 4vw, 24px);
+  }
+  #dive header small {
+    font-size: 10px;
+  }
+  #dive .row {
+    gap: 6px;
+  }
+  #dive header button {
+    padding: 6px 10px;
+  }
+  #dLog span,
+  #dLog svg {
+    display: none;
+  }
+  #dive header .circle {
+    padding: 0;
+    width: 39px;
+    height: 39px;
+    min-height: 39px;
+  }
+}
+@media (max-width: 660px), (max-height: 520px) {
+  #entries {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  #entries button {
+    font-size: 14px;
+    min-height: 42px;
+    padding: 9px 13px;
+    gap: 7px;
+  }
+  #dive header button,
+  #dive header #dLang {
+    padding: 6px 9px;
+    min-height: 38px;
+    font-size: 14px;
+  }
+  #dive header .circle {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+  }
+  #dive header small,
+  #dLog span {
+    display: none;
+  }
+  #dive header .row {
+    gap: 6px;
+  }
+  #spots button {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+  #dive #dHelp {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  #dClose {
+    top: 6px;
+    inset-inline-end: 6px;
+    min-height: 37px;
+    width: 37px;
+    height: 37px;
+  }
+  #lensBtns button,
+  #slate button {
+    padding: 9px 13px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  #dive header {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  #dive header h2 {
+    font-size: 14px;
+  }
+  #dive header .row:first-child {
+    gap: 6px;
+  }
+  #dive #dGoal {
+    font-size: 20px;
+  }
+  #dive #dLang,
+  #dive header button {
+    padding-inline: 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #dive header {
+    padding: 8px 2vw 6vh;
+  }
+  #dBar {
+    padding: 9vh 2vw 8px;
+  }
+  #dive h2,
+  #dive header h2 {
+    font-size: 19px;
+  }
+  #dive #dHelp {
+    font-size: 13px;
+    margin-top: 3px;
+  }
+  #sites {
+    gap: 5px;
+  }
+  #sites button {
+    min-width: 68px;
+    font-size: 13px;
+    padding: 5px 7px;
+    gap: 1px;
+  }
+  #sites button svg {
+    width: 19px;
+    height: 19px;
+  }
+  #lens[open] {
+    display: grid;
+    grid-template-columns: 54% 46%;
+    width: 96vw;
+    align-items: center;
+  }
+  #lensBody {
+    padding: 15px;
+  }
+  #lens h2 {
+    font-size: 21px;
+  }
+  #lens p {
+    font-size: 14px;
+  }
+  #dClose {
+    inset-inline-start: 5px;
+  }
+  #lensBtns {
+    margin-top: 12px;
+  }
+}
+@media (orientation: portrait) and (max-height: 730px) {
+  #opening {
+    padding: 0 5vw 4vh;
+    margin-top: 32vh;
+  }
+  #opening h1 {
+    font-size: clamp(35px, 6.8vh, 44px);
+    margin: 8px 0;
+  }
+  #opening #intro {
+    font-size: 15px;
+  }
+  #entries {
+    gap: 6px;
+  }
+  #entries button {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  #entries button svg {
+    width: 17px;
+  }
+}
+@media (max-width: 365px) {
+  #entries button {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  #entries button svg {
+    width: 16px;
+  }
+}
