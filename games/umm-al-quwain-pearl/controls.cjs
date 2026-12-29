@@ -78,8 +78,34 @@ async function check(b, width, height, arabic, reduce) {
   await step(4);
   await tap("find-journal");
   await step(5);
+  const reading = await p.evaluate(() => document.getElementById("still").src);
+  assert.equal(await p.evaluate(() => $("still").style.transform), "");
+  if (!reduce) {
+    await p.waitForFunction(() => !$("surface").hidden);
+    await tap("pause");
+    assert(await p.isHidden("#surface"));
+    await tap("pause");
+    await p.waitForFunction(() => !$("surface").hidden);
+  } else assert(await p.isHidden("#surface"));
   await tap("act");
   await step(6);
+  assert(
+    await p.evaluate(src => $("still").src === src, reading),
+    "changed journal during close-up"
+  );
+  assert(
+    await p.evaluate(() => !!$("still").style.transform && $("surface").hidden)
+  );
+  // Check the upper-right landmark using its position on the page, including RTL.
+  assert.equal(
+    await p.evaluate(() => {
+      const r = $("stage").getBoundingClientRect();
+      return document
+        .elementFromPoint(r.left + 0.735 * r.width, r.top + 0.27 * r.height)
+        ?.closest("button")?.id;
+    }),
+    "find-rock"
+  );
   await tap("find-shells");
   assert(await p.locator("#find-rock").isVisible());
   await tap("find-rock");

@@ -1,11 +1,11 @@
 # The Pearl Diver’s Secret
 ## سرّ غوّاص اللؤلؤ
 
-Umm Al Quwain · Chapter 05 · Phase 7
+Umm Al Quwain · Chapter 05 · Phase 7 · First-person journal
 
 ## Expo and rewards
 
-Open `Pearl-Diver-Phase-7.html` for the standalone game. The expo build adds a mission card at `/games/uae-eco-missions/index.html` and a launch button in the Umm Al Quwain chapter of both travel books. Return from the cover with **All missions** or **Travel book**. The standalone file omits these links.
+Open `Pearl-Diver-Journal.html` for the standalone game. The expo build adds a mission card at `/games/uae-eco-missions/index.html` and a launch button in the Umm Al Quwain chapter of both travel books. Return from the cover with **All missions** or **Travel book**. The standalone file omits these links.
 
 1. Follow the journal or start with **Dive into History**. Record all three clues and return to the present.
 2. Complete the three measurements, interpret them and choose the follow-up plan. Continue to the restoration trial.
@@ -22,7 +22,7 @@ On the venue display, use the event browser at its actual zoom and resolution. T
 
 ## Sound and movement
 
-Open `Pearl-Diver-Phase-7.html` and choose an activity, or tap the speaker to listen on the cover. Music starts after a gesture. Use the speaker to set music and effects separately, or press **M** to mute both. The game remembers the mix where browser storage is available. The dive pause menu silences the mix, and hiding the tab suspends audio. All clues can be solved with the sound off.
+Open `Pearl-Diver-Journal.html` and choose an activity, or tap the speaker to listen on the cover. Music starts after a gesture. Use the speaker to set music and effects separately, or press **M** to mute both. The game remembers the mix where browser storage is available. The dive pause menu silences the mix, and hiding the tab suspends audio. All clues can be solved with the sound off.
 
 | Scene | Music and environmental cues |
 | --- | --- |
@@ -63,7 +63,7 @@ Each instrument supports retries, language changes and reduced motion. Its readi
 
 ## Dive into History
 
-Open `Pearl-Diver-Phase-7.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
+Open `Pearl-Diver-Journal.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
 
 Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The three site buttons also work as shortcuts, or press 1, 2 or 3. Press Enter to investigate a nearby site. P or Escape pauses the dive and L opens the log. Reduced motion uses instant travel for selected destinations. You can turn it on or off in the pause menu.
 
@@ -82,6 +82,8 @@ Select **Begin the story**. The standalone file works offline. Choose عربي f
 You play as Noora, a marine researcher looking for the oyster bed described in a fictional journal. Open the chest, match each clue to an object and study the three sketches. Which landmark would you expect to remain in place? Follow the dhow back in time and locate the same landmark on the seabed.
 
 Tap an object or use Tab and Enter. Incorrect choices give feedback and you can try again without a timer. Use the light bulb or H for a hint. The motion control or P toggles animation and the story honours the device’s reduced motion setting. Skip advances a single transition. Escape opens a leave prompt. Replay starts a new investigation.
+
+When the book opens, the camera pulls back to Noora’s eye line. The reading and inspection shots share `art/journal.png`. The left wristwatch, leather edges, page fold and drawings stay in place as the view moves closer. Thumb motion and contact shadows stop in reduced motion. The positions of the knuckles and camera windows in `opening.js` refer to the 1672 × 941 artwork. Keep the scene left-to-right when translating the interface so the hands stay anatomically correct.
 
 The prologue ends at the historical oyster bank. Select Dive into History to swim beyond the landmark.
 
@@ -113,9 +115,9 @@ The story draws inspiration from Umm Al Quwain’s pearling heritage. The journa
 | house.png | Noora’s discovery | The brass clasp is the first interaction. |
 | lid.png | Hinged lid | The top edge stays fixed as the inside of the chest comes into view. |
 | chest.png | Inside the chest | The Fitaam, Dayyeen and pearl are clues to the diver’s work. |
-| spread.png | The diver’s sketches | The notch on the right page leads to the historical bank. |
+| spread.png | Concept reference | The painted studies informed the new journal. |
 | first-light.png | Key art | Noora’s gaze, torch and shell form a triangle. Keep text clear of all three. |
-| journal.png | The discovery | An ink sail echoes the dhow outside. The next shot can match the angle of its yard. |
+| journal.png | Reading through Noora’s eyes | The dhow is on the left. The split rock and shells share the right page. |
 | dhow.png | Crossing into memory | Light passes through the sailcloth. The warm reflection on the sea motivates the cut below the surface. |
 | diver.png | A remembered dive | The line to the crew and woven bag distinguish the historical diver. |
 | old-bank.png | The diver’s account | The notch, winding channel and ledges orient the viewer. |
@@ -154,7 +156,7 @@ From the source package, keep the sibling font paths in place. Install Node, Ima
 
 ```sh
 npm install --no-save --package-lock=false --prefix . three@0.186.1 esbuild@0.25.10 playwright
-node package.cjs Pearl-Diver-Phase-7.html
+node package.cjs Pearl-Diver-Journal.html
 node package.cjs --web
 ```
 
@@ -162,8 +164,8 @@ The full repository already supplies Three.js and esbuild. The web route is `/ga
 
 ## Browser checks
 
-Run `node expo-check.cjs Pearl-Diver-Phase-7.html` for a complete offline journey. With `GAME_URL` set to the served game, run `node expo-check.cjs` to test the normal sequence, starting with restoration or survey, the partial award, stamp persistence, replay, blocked storage and the Arabic card. The test uses simulated touch at 1920 × 1080, 3840 × 2160 and 390 × 844.
+Run `node expo-check.cjs Pearl-Diver-Journal.html` for a complete offline journey. With `GAME_URL` set to the served game, run `node expo-check.cjs` to test the normal sequence, starting with restoration or survey, the partial award, stamp persistence, replay, blocked storage and the Arabic card. The test uses simulated touch at 1920 × 1080, 3840 × 2160 and 390 × 844.
 
-Run `node sound-check.cjs Pearl-Diver-Phase-7.html` to test the offline mix or set `GAME_URL` and omit the filename to test served audio. This checks real decoding, signal levels, mute, independent controls, pause, replay and saved settings.
+Run `node sound-check.cjs Pearl-Diver-Journal.html` to test the offline mix or set `GAME_URL` and omit the filename to test served audio. This checks real decoding, signal levels, mute, independent controls, pause, replay and saved settings.
 
-With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-7.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-7.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Phase-7.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Phase-7.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.
+With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Journal.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Journal.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Journal.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Journal.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.

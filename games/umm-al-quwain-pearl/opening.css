@@ -120,6 +120,9 @@
   pointer-events: none;
   user-select: none;
 }
+#still {
+  transform-origin: 0 0;
+}
 #world {
   background: linear-gradient(135deg, #082731, #051b1b);
 }
@@ -161,7 +164,7 @@
   transform: rotateY(180deg);
   background:
     linear-gradient(90deg, transparent 62%, #3d140039),
-    var(--spread) left center / 200% 100% no-repeat;
+    var(--page) no-repeat;
 }
 #bookShade {
   position: absolute;
@@ -170,6 +173,12 @@
     linear-gradient(90deg, #17060070, #3b1f0966, #140604a8),
     var(--timber) 8% 47% / 390% 190%;
   opacity: 0;
+}
+#bookShade:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #220c05aa);
 }
 #sceneHit .item {
   position: absolute;

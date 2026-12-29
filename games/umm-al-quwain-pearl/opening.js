@@ -18,15 +18,7 @@ const opening = (() => {
     return v - Math.floor(v);
   };
   const sheets = new Map();
-  const assets = [
-    "house",
-    "lid",
-    "chest",
-    "journal",
-    "spread",
-    "dhow",
-    "old-bank",
-  ];
+  const assets = ["house", "lid", "chest", "journal", "dhow", "old-bank"];
   const backgrounds = [
     "house",
     "chest",
@@ -34,7 +26,7 @@ const opening = (() => {
     "chest",
     "chest",
     "journal",
-    "spread",
+    "journal",
     "dhow",
     "old-bank",
     "old-bank",
@@ -45,9 +37,9 @@ const opening = (() => {
     clip: [52, 29, 24, 38, 84, 73, "Curved clip", "المشبك المقوّس"],
     pearl: [50, 68, 23, 33, 84, 66, "Pearl in a shell", "لؤلؤة في صدفة"],
     journal: [79, 46, 24, 62, 86, 83, "Leather journal", "الدفتر الجلدي"],
-    sail: [25, 48, 44, 70, 74, 24, "The dhow", "السفينة"],
-    rock: [74, 27, 42, 40, 84, 72, "The split rock", "الصخرة المشقوقة"],
-    shells: [74, 70, 41, 35, 85, 59, "Oyster shells", "أصداف المحار"],
+    sail: [25, 49, 45, 79, 74, 24, "The dhow", "السفينة"],
+    rock: [74, 26, 44, 45, 84, 72, "The split rock", "الصخرة المشقوقة"],
+    shells: [74, 70, 42, 37, 85, 59, "Oyster shells", "أصداف المحار"],
     notch: [23, 31, 32, 20, 88, 53, "Notch in the rock", "الشق في الصخرة"],
     fish: [86, 27, 25, 21, 58, 100, "School of fish", "سرب الأسماك"],
     sand: [58, 67, 26, 41, 49, 76, "Sand channel", "الممر الرملي"],
@@ -500,7 +492,9 @@ const opening = (() => {
     $("act").focus({ preventScroll: true });
   }
   function onReady() {
-    if (step === 5 && shown === "spread") still("journal");
+    if (step === 5) readingStart = time;
+    framePage(step === 6 ? study : null);
+    film.style.transform = "";
     transition = null;
     busy = false;
     loading = false;
@@ -526,9 +520,9 @@ const opening = (() => {
           "A woven bag, a curved clip, a pearl and a leather journal.",
           "كيس ومشبك ولؤلؤة ودفتر.",
         ],
-        spread: [
-          "A boat on the left, a rock and shells on the right.",
-          "سفينة على اليسار وصخرة وأصداف على اليمين.",
+        journal: [
+          "Through Noora’s eyes, her hands hold the journal open. A dhow is on the left, a split rock and two shells on the right.",
+          "تمسك نورة الدفتر المفتوح بين يديها. ترين سفينة على اليسار وصخرة مشقوقة وصدفتين على اليمين.",
         ],
       }[key] ||
         pages.find(p => p[0] === key)?.[2] || ["", ""]
@@ -543,7 +537,7 @@ const opening = (() => {
     solved = false;
     transition = null;
     const key = backgrounds[i];
-    if (shown === key) {
+    if (shown === key && i !== 6) {
       onReady();
       return;
     }
@@ -558,11 +552,7 @@ const opening = (() => {
     }, 350);
     const previous = shown;
     try {
-      await Promise.all(
-        (i === 1 ? [key, "lid"] : i === 5 ? [key, "spread"] : [key]).map(
-          preload
-        )
-      );
+      await Promise.all((i === 1 ? [key, "lid"] : [key]).map(preload));
     } catch (e) {
       if (serial !== token) return;
       clearTimeout(delay);
@@ -587,13 +577,13 @@ const opening = (() => {
       .slice(future + 1, future + 3)
       .forEach(k => preload(k).catch(() => {}));
     if (i === 1) tides.fx("latch");
-    if (i === 5 || i === 6) tides.fx("paper", 0.12, i === 5 ? 1 : 1.19);
+    if (i === 5 && quiet) tides.fx("paper", 0.12);
     if (i === 7) tides.fx("wake");
     if (i === 8 && quiet) {
       tides.scene("bank");
       tides.fx("dive");
     }
-    still(i === 5 && !quiet ? "spread" : key);
+    still(key);
     if (quiet || !previous) {
       onReady();
       return;
@@ -602,7 +592,7 @@ const opening = (() => {
     transition = {
       from: previous,
       t: 0,
-      duration: { 1: 1.85, 5: 3.1, 6: 0.84, 7: 3.65, 8: 2.9 }[i] || 0.65,
+      duration: { 1: 1.85, 5: 3.28, 6: 1.12, 7: 3.65, 8: 2.9 }[i] || 0.65,
     };
     last = 0;
     render();
@@ -624,17 +614,14 @@ const opening = (() => {
   // reveals the matching full-colour view without deforming either illustration.
   function wash(t) {
     const f = smooth(t / 0.58);
-    const width = w * (1 - 0.53 * f),
-      height = h * (1 - 0.41 * f);
-    const x = w * 0.012 * f,
-      y = h * 0.147 * f;
-    const page = pic("spread");
+    const [x, y, width] = study;
+    const span = width + (514 - width) * f;
     screen.drawImage(
-      page,
-      (x / w) * page.width,
-      (y / h) * page.height,
-      (width / w) * page.width,
-      (height / h) * page.height,
+      pic("journal"),
+      x + (297 - x) * f,
+      y + (291 - y) * f,
+      span,
+      (span * h) / w,
       0,
       0,
       w,
@@ -742,48 +729,200 @@ const opening = (() => {
       screen.stroke();
     }
   }
+  // Camera windows in the original journal plate. Both moves stay on the
+  // same illustration, including the fold and the three interactive clues.
+  const spine = 832,
+    fullWidth = 1672,
+    fullHeight = 941;
+  const near = [302, 164, 1060],
+    study = [258, 140, 1148];
+  let readingStart = 0;
+  function framePage(view, amount = 1) {
+    if (!view || !amount) {
+      $("still").style.transform = "";
+      return;
+    }
+    const [x, y, span] = view;
+    const s = fullWidth / (fullWidth + (span - fullWidth) * amount);
+    $("still").style.transform =
+      "scale(" +
+      s +
+      ") translate(" +
+      (-100 * x * amount) / fullWidth +
+      "%," +
+      (-100 * y * amount) / fullHeight +
+      "%)";
+  }
+  function openJournal(t, f) {
+    const leaf = $("leaf"),
+      shade = $("bookShade");
+    if (t === 0) {
+      const [x, y, span] = near,
+        half = spine - x,
+        high = (span * fullHeight) / fullWidth;
+      shade.style.setProperty("--timber", 'url("' + pic("lid").src + '")');
+      leaf.style.setProperty("--chest", 'url("' + pic("chest").src + '")');
+      // Align the back of the turning leaf exactly with the stationary page.
+      leaf.style.setProperty(
+        "--page",
+        'url("' +
+          pic("journal").src +
+          '") ' +
+          (100 * x) / (fullWidth - half) +
+          "% " +
+          (100 * y) / (fullHeight - high) +
+          "% / " +
+          (100 * fullWidth) / half +
+          "% " +
+          (100 * fullHeight) / high +
+          "%"
+      );
+    }
+    const turn = smooth((t - 0.21) / 0.395);
+    if (t >= 0.205 && !f.rustled) {
+      f.rustled = true;
+      tides.fx("paper", 0.12);
+    }
+    leaf.hidden = shade.hidden = t >= 0.61;
+    if (!leaf.hidden) {
+      leaf.style.transform =
+        "perspective(185cqw) rotateY(" + -180 * turn + "deg)";
+      const shadeAngle = Math.sin(turn * Math.PI);
+      $("leather").style.filter = $("paper").style.filter =
+        "brightness(" + (1 - 0.38 * shadeAngle) + ")";
+      $("paper").style.opacity = 1 - smooth((turn - 0.91) / 0.09);
+      $("paper").style.boxShadow =
+        "0 0 2cqw rgba(26,5,5," + 0.64 * shadeAngle + ")";
+      shade.style.opacity = 1 - smooth((turn - 0.55) / 0.45);
+    }
+    framePage(near, 1 - smooth((t - 0.61) / 0.39));
+    // Track the journal on the chest's right until the same brass emblem
+    // on the leather cover fills its new position beside the binding.
+    film.hidden = t >= 0.215;
+    if (!film.hidden) {
+      const ease = smooth(t / 0.215),
+        span = fullWidth - 804 * ease;
+      screen.clearRect(0, 0, w, h);
+      screen.globalAlpha = 1 - smooth((t - 0.064) / 0.151);
+      screen.drawImage(
+        pic(f.from),
+        675 * ease,
+        203 * ease,
+        span,
+        (span * fullHeight) / fullWidth,
+        0,
+        0,
+        w,
+        h
+      );
+      screen.globalAlpha = 1;
+    }
+  }
+  // Rigid thumb pads pivot at the last knuckle. Their proximal support
+  // stays planted on the binding. The watch, page and sleeve never move.
+  const pads = [
+    {
+      x: 254,
+      y: 554,
+      dir: 1,
+      edge: new Path2D(
+        "M204 594 C223 580 224 558 239 540 Q255 519 267 510 C281 498 297 510 296 531 C295 553 280 575 271 587 Q255 603 245 633 Z"
+      ),
+    },
+    {
+      x: 1399,
+      y: 554,
+      dir: -1,
+      edge: new Path2D(
+        "M1450 598 C1435 583 1434 563 1417 542 Q1398 517 1384 509 C1366 499 1355 517 1357 535 C1359 560 1375 582 1385 593 Q1399 610 1409 633 Z"
+      ),
+    },
+  ];
+  function hands(t, grip = 1) {
+    film.hidden = false;
+    screen.clearRect(0, 0, w, h);
+    screen.save();
+    screen.scale(w / fullWidth, h / fullHeight);
+    for (const { x, y, dir, edge } of pads) {
+      // Settle the grip, then make occasional independent adjustments.
+      const phase = (t + (dir === 1 ? 0 : 5.8)) % 10.7;
+      const flex =
+        smooth((phase - 0.18) / 0.74) * (1 - smooth((phase - 1.28) / 1.26));
+      const weight =
+        grip *
+        smooth(t / 0.8) *
+        (0.12 + 0.09 * Math.sin(t * 1.76 + dir) + 0.79 * flex);
+      screen.save();
+      screen.translate(x + dir * 4.9 * weight, y - 4.3 * weight);
+      screen.rotate(dir * 0.035 * weight);
+      screen.translate(-x, -y);
+      screen.save();
+      screen.shadowBlur = ((3.6 + 2.2 * weight) * w) / fullWidth;
+      screen.shadowOffsetX = -1.2;
+      screen.shadowOffsetY = 3.9;
+      screen.shadowColor = "rgba(68,23,4," + (0.14 + 0.22 * weight) + ")";
+      screen.fillStyle = "#873e16";
+      screen.fill(edge);
+      screen.restore();
+      screen.save();
+      screen.clip(edge);
+      screen.drawImage(
+        pic("journal"),
+        x - 74,
+        y - 68,
+        148,
+        158,
+        x - 74,
+        y - 68,
+        148,
+        158
+      );
+      screen.restore();
+      // Blend the pad into the stationary palm and end the shadow on the
+      // paper. No shadow should run across the base of a thumb.
+      const fade = screen.createLinearGradient(
+        x + dir * 3,
+        y - 4,
+        x - dir * 26,
+        y + 34
+      );
+      fade.addColorStop(0, "transparent");
+      fade.addColorStop(1, "black");
+      screen.globalCompositeOperation = "destination-out";
+      screen.fillStyle = fade;
+      screen.fillRect(x - 96, y - 85, 192, 200);
+      screen.restore();
+    }
+    screen.restore();
+  }
+
   function drawTransition(t) {
     const f = transition;
     if (!f) return;
-    const lid = $("shellLid"),
-      leaf = $("leaf"),
-      shade = $("bookShade");
-    const hinge = step === 1 || step === 5;
-    const intro = step === 1 ? 0.28 : step === 5 ? 0.2 : 0;
-    if (hinge) {
-      let u = smooth((t - intro) / ((step === 5 ? 0.7 : 1) - intro));
-      if (step === 1) {
-        lid.hidden = false;
-        if (lid.src !== pic("lid").src) lid.src = pic("lid").src;
-        lid.style.transform = "perspective(210cqw) rotateX(" + u * 96 + "deg)";
-        lid.style.filter = "brightness(" + (1 - 0.42 * u) + ")";
-        $("darken").hidden = false;
-        $("darken").style.opacity = 1 - smooth(u);
-      } else {
-        leaf.hidden = shade.hidden = false;
-        if (t === 0) {
-          shade.style.setProperty("--timber", 'url("' + pic("lid").src + '")');
-          leaf.style.setProperty("--chest", 'url("' + pic("chest").src + '")');
-          leaf.style.setProperty(
-            "--spread",
-            'url("' + pic("spread").src + '")'
-          );
-        }
-        leaf.style.transform =
-          "perspective(185cqw) rotateY(" + -180 * u + "deg)";
-        // A filter on the hinge would flatten the two faces into one.
-        $("leather").style.filter = $("paper").style.filter =
-          "brightness(" + (1 - 0.4 * Math.sin(u * Math.PI)) + ")";
-        shade.style.opacity = 1 - smooth((u - 0.5) / 0.5);
-        if (t >= 0.73) {
-          film.hidden = false;
-          screen.clearRect(0, 0, w, h);
-          screen.globalAlpha = smooth((t - 0.73) / 0.27);
-          screen.drawImage(pic("journal"), 0, 0, w, h);
-          screen.globalAlpha = 1;
-          return;
-        }
+    if (step === 5) return openJournal(t, f);
+    if (step === 6) {
+      // Keep the grip in register as Noora leans in, releasing the
+      // pressure on both margins before the clues become interactive.
+      framePage(study, smooth(t));
+      film.hidden = t >= 0.36;
+      if (!film.hidden) {
+        film.style.transformOrigin = "0 0";
+        film.style.transform = $("still").style.transform;
+        hands(time - readingStart, 1 - smooth(t / 0.36));
       }
+      return;
+    }
+    const hinge = step === 1,
+      intro = hinge ? 0.28 : 0;
+    if (hinge) {
+      const lid = $("shellLid"),
+        u = smooth((t - intro) / (1 - intro));
+      lid.hidden = false;
+      if (lid.src !== pic("lid").src) lid.src = pic("lid").src;
+      lid.style.transform = "perspective(210cqw) rotateX(" + u * 96 + "deg)";
+      lid.style.filter = "brightness(" + (1 - 0.42 * u) + ")";
+      $("darken").hidden = false;
+      $("darken").style.opacity = 1 - smooth(u);
     }
     film.hidden = hinge && t >= intro;
     if (film.hidden) return;
@@ -831,6 +970,10 @@ const opening = (() => {
       air = step === 0 || step === 5;
     c.clearRect(0, 0, 1200, 675);
     if (quiet || busy || (!sea && !air && step !== 7)) return;
+    if (step === 5) {
+      hands(time - readingStart);
+      return;
+    }
     if (step === 7) gulls(c);
     c.save();
     c.globalCompositeOperation = "screen";
@@ -868,9 +1011,9 @@ const opening = (() => {
       }
     }
     if (step === 7 || air) {
-      const left = step === 7 ? 0 : step === 0 ? 201 : 243;
-      const top = step === 7 ? 385 : step === 0 ? 246 : 228;
-      const range = step === 7 ? 268 : step === 0 ? 34 : 41;
+      const left = step === 7 ? 0 : 201;
+      const top = step === 7 ? 385 : 246;
+      const range = step === 7 ? 268 : 34;
       for (let j = 1; j < 125; j++) {
         const d = salt(33 + j),
           k = Math.max(0, Math.sin(j * 13 + time * (3 + d)));
@@ -926,7 +1069,10 @@ const opening = (() => {
   function motion(value) {
     quiet = value;
     if (!playing) return;
-    if (quiet) finish();
+    if (quiet) {
+      finish();
+      if (step === 5) film.hidden = true;
+    }
     controls();
     atmosphere();
     last = 0;
