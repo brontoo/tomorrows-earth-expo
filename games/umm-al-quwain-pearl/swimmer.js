@@ -1,6 +1,7 @@
 // Local metres. +X points from the hips towards the head, +Y towards
 // the cylinder. The diver turns through the lens, never by mirroring a pose.
 import * as T from "three";
+import { portrait } from "./portrait.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 const { sin, cos, PI } = Math,
   V = (...p) => new T.Vector3(...p);
@@ -50,14 +51,16 @@ export function swimmer(canvas) {
     teal = material(0x267676, 20),
     gold = material(0xd79a40, 28, 0xe0a977),
     alloy = material(0x75838c, 25, 0x9cacbc),
-    skin = material(0xbf7042, 20, 0x381a0d),
     ivory = material(0xffefda),
-    brown = material(0x2d170e),
-    ink = material(0x080606),
-    glass = material(0x7cbeca, 35, 0xeeeeee);
-  glass.transparent = true;
-  glass.opacity = 0.15;
-  glass.depthWrite = false;
+    glass = new T.MeshPhongMaterial({
+      color: 0x75c5c7,
+      transparent: true,
+      opacity: 0.108,
+      shininess: 36,
+      depthWrite: false,
+      side: T.DoubleSide,
+    });
+  glass.forceSinglePass = true;
   const glow = new T.MeshBasicMaterial({ color: 0xfff1c2 });
   function group(parent, x = 0, y = 0, z = 0) {
     const g = new T.Group();
@@ -208,66 +211,96 @@ export function swimmer(canvas) {
   cyl(chest, rubber, 0.574, 0.231, 0, 0.03, 0.026);
   cyl(chest, gold, 0.4, -0.158, 0.082, 0.021, 0.032).rotation.z = 0;
   cyl(chest, ivory, 0.4, -0.171, 0.082, 0.005, 0.026).rotation.z = 0;
-  // Face, neoprene hood, wraparound mask with separate clear lenses and seal.
+  // Face, neoprene hood, wraparound mask with one clear lens and a recessed seal.
   oval(chest, hood, 0.565, 0, 0, 0.091, 0.083, 0.087);
   oval(head, hood, -0.028, 0.012, 0, 0.124, 0.143, 0.117);
-  oval(head, skin, 0.03, -0.008, 0, 0.104, 0.115, 0.09);
-  oval(head, skin, 0.06, -0.065, 0, 0.062, 0.061, 0.065);
-  oval(head, skin, 0.132, -0.022, 0, 0.022, 0.029, 0.019);
+  const face = portrait(head);
+  const seal = [
+    [0.081, 0.097, 0],
+    [0.067, 0.076, 0.067],
+    [0.047, 0.03, 0.095],
+    [0.044, -0.042, 0.094],
+    [0.045, -0.091, 0.066],
+    [0.046, -0.12, 0],
+  ];
+  tube(
+    head,
+    hood,
+    0.011,
+    [
+      ...seal,
+      ...seal
+        .slice(1, -1)
+        .reverse()
+        .map(([x, y, z]) => [x, y, -z]),
+    ],
+    true
+  );
   for (const s of [-1, 1]) {
-    tube(head, hood, 0.012, [
-      [0.083, 0.097, 0],
-      [0.071, 0.076, 0.068 * s],
-      [0.049, 0.03, 0.09 * s],
-      [0.043, -0.042, 0.09 * s],
-      [0.031, -0.091, 0.066 * s],
-      [0.013, -0.117, 0],
-    ]);
-    tube(head, strap, 0.014, [
-      [0.096, 0.015, 0.085 * s],
+    tube(head, strap, 0.01, [
+      [0.08, 0.015, 0.106 * s],
       [0.019, 0.014, 0.114 * s],
       [-0.07, 0.021, 0.111 * s],
       [-0.142, 0.024, 0.039 * s],
     ]);
-    box(head, rubber, 0.054, 0.016, 0.106 * s, 0.033, 0.039, 0.012);
-    oval(head, ivory, 0.126, 0.011, 0.044 * s, 0.013, 0.014, 0.022);
-    oval(head, brown, 0.137, 0.01, 0.045 * s, 0.007, 0.013, 0.012);
-    oval(head, ink, 0.142, 0.01, 0.045 * s, 0.004, 0.009, 0.007);
-    oval(head, glow, 0.146, 0.014, 0.048 * s, 0.002, 0.003, 0.003);
-    tube(head, brown, 0.005, [
-      [0.132, 0.038, 0.019 * s],
-      [0.123, 0.044, 0.047 * s],
-      [0.105, 0.035, 0.073 * s],
-    ]);
-    tube(head, ink, 0.0026, [
-      [0.139, 0.016, 0.027 * s],
-      [0.134, 0.025, 0.046 * s],
-      [0.12, 0.021, 0.067 * s],
-    ]);
+    box(head, rubber, 0.065, 0.016, 0.106 * s, 0.041, 0.039, 0.012);
   }
   const rim = [
-    [0.156, -0.014, 0],
-    [0.151, -0.042, 0.034],
-    [0.137, -0.041, 0.078],
-    [0.117, -0.02, 0.097],
-    [0.111, 0.046, 0.096],
-    [0.129, 0.065, 0.075],
-    [0.15, 0.067, 0],
-    [0.129, 0.065, -0.075],
-    [0.111, 0.046, -0.096],
-    [0.117, -0.02, -0.097],
-    [0.137, -0.041, -0.078],
-    [0.151, -0.042, -0.034],
+    [0.164, -0.014, 0],
+    [0.154, -0.042, 0.034],
+    [0.125, -0.041, 0.078],
+    [0.099, -0.02, 0.097],
+    [0.096, 0.046, 0.096],
+    [0.121, 0.069, 0.075],
+    [0.15, 0.072, 0],
+    [0.121, 0.069, -0.075],
+    [0.096, 0.046, -0.096],
+    [0.099, -0.02, -0.097],
+    [0.125, -0.041, -0.078],
+    [0.154, -0.042, -0.034],
   ];
   tube(
     head,
     rubber,
-    0.009,
-    rim.map(([x, y, z]) => [x - 0.015, y, z]),
+    0.0075,
+    rim.map(([x, y, z]) => [x - 0.011, y, z]),
     true
   );
   tube(head, gold, 0.006, rim, true);
-  oval(head, glass, 0.118, 0.014, 0, 0.04, 0.055, 0.101);
+  // Silicone mask skirt tapers from the curved perimeter to the cheeks.
+  const skirt = new T.BufferGeometry(),
+    band = [],
+    edges = [];
+  const gasket = new T.CatmullRomCurve3(
+    rim.map(p => V(...p)),
+    true
+  );
+  for (let i = 0; i <= 48; i++) {
+    const { x, y, z } = gasket.getPoint(i / 48);
+    const inset = 0.027 + 0.019 * Math.abs(z / 0.1);
+    band.push(x - 0.008, y, z, x - inset, y * 0.98, z * 0.86);
+    if (i) {
+      const k = 2 * i;
+      edges.push(k - 2, k - 1, k, k - 1, k + 1, k);
+    }
+  }
+  skirt.setAttribute("position", new T.Float32BufferAttribute(band, 3));
+  skirt.setIndex(edges);
+  skirt.computeVertexNormals();
+  mesh(head, skirt, hood);
+  // A single clear, curved visor follows the inside of the gold rim.
+  const pane = new T.BufferGeometry(),
+    pts = [0.164, 0.014, 0],
+    tri = [];
+
+  for (let j = 0; j < 48; j++) {
+    pts.push(...gasket.getPoint(j / 48).toArray());
+    tri.push(0, j + 1, ((j + 1) % 48) + 1);
+  }
+  pane.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
+  pane.setIndex(tri);
+  pane.computeVertexNormals();
+  mesh(head, pane, glass);
   for (const [x, r, m] of [
     [0.136, 0.039, rubber],
     [0.162, 0.042, strap],
@@ -555,6 +588,7 @@ export function swimmer(canvas) {
     }
     yaw.updateMatrixWorld();
     connect();
+    face.update(t);
     clock.value = t;
     gl.render(scene, camera);
     return [point(mask), point(lamp), point(endRay)];
@@ -571,6 +605,7 @@ export function swimmer(canvas) {
           o.material.dispose();
         }
       });
+      face.dispose();
       gl.dispose();
     },
   };

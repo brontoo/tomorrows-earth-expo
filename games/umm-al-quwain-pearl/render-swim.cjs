@@ -21,7 +21,8 @@ const script = require("esbuild").buildSync({
       const c = document.createElement("canvas"),
         s = rig.swimmer(c),
         sheet = document.createElement("canvas");
-      s.resize(400);
+      // Eight columns stay within 4096 px while preserving small face details.
+      s.resize(512);
       const W = c.width,
         H = c.height;
       sheet.width = W * 8;

@@ -711,12 +711,14 @@ function render() {
     c.translate(x, y);
     c.scale(facing, 1);
     c.rotate(-angle);
+    const frameWidth = images.swim.naturalWidth / 8;
+    const frameHeight = images.swim.naturalHeight / 6;
     c.drawImage(
       images.swim,
-      (idx % 8) * 400,
-      Math.floor(idx / 8) * 255,
-      400,
-      255,
+      (idx % 8) * frameWidth,
+      Math.floor(idx / 8) * frameHeight,
+      frameWidth,
+      frameHeight,
       -1.45 * U,
       -0.925 * U,
       2.9 * U,
