@@ -698,3 +698,438 @@
     bottom: 150px;
   }
 }
+
+/* Camp camera and rescue radio */
+#extras #quick {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: clamp(14px, 1.05vw, 22px);
+}
+#extras #quick svg {
+  color: var(--sun);
+  width: 17px;
+}
+#extras #quick:hover {
+  color: var(--sun);
+}
+#rescue {
+  display: grid;
+  height: 100svh;
+  min-height: 480px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: radial-gradient(ellipse at bottom, #16354a, #071625 68%);
+  outline: none;
+}
+#viewfinder {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: #152432;
+}
+#camp,
+#landmarks,
+#viewfinder::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#viewfinder::before {
+  content: "";
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(#030d1b91, transparent 24%, transparent 84%, #09101a73),
+    radial-gradient(ellipse at center, transparent 64%, #08152240);
+}
+#landmarks {
+  z-index: 2;
+  pointer-events: none;
+}
+#landmarks button {
+  pointer-events: auto;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 2px solid #ffdb94;
+  color: #ffe3b2;
+  background: #0c2537;
+  font-size: clamp(18px, 1.55vw, 27px);
+  width: clamp(44px, 3.52vw, 70px);
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 1px 4px #000a,
+    0 0 0 5px #10182738,
+    0 3px 24px #0008;
+}
+#landmarks button:not(.person)::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top: 7px solid #ffdb94;
+  border-bottom: none;
+}
+#landmarks button.on,
+#orders .on {
+  border-color: #ffd897;
+  background: #3c3529;
+}
+#landmarks button.wrong,
+#orders .wrong {
+  background: #58261c;
+  color: #ffd9bb;
+  border-color: #ff986a;
+}
+#landmarks .person {
+  aspect-ratio: auto;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 16%;
+  min-width: 44px;
+  min-height: 48px;
+}
+#landmarks .person span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #132335e8;
+  border: 1.6px solid var(--sun);
+  box-shadow: 0 1px 13px #0008;
+}
+#landmarks .person span i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+#landmarks .person:disabled span {
+  color: #071724;
+  background: var(--mint);
+  border-color: #c9ffee;
+}
+#landmarks .person:enabled:hover span {
+  background: #85501d;
+}
+#liveTag {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: absolute;
+  inset: auto auto 15px 3vw;
+  border-radius: 6px;
+  padding: 6px 11px;
+  z-index: 1;
+  background: #061522cd;
+  border: 1px solid #e4f2ff30;
+  text-transform: uppercase;
+  font-size: clamp(10px, 0.83vw, 17px);
+  letter-spacing: 0.099em;
+  font-weight: 700;
+}
+#liveTag:lang(ar) {
+  letter-spacing: normal;
+}
+#liveTag::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--sun);
+  border-radius: 100%;
+}
+#liveTag.running::before {
+  background: var(--mint);
+}
+#dispatch {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+  padding: clamp(16px, 2.6vh, 38px) var(--edge);
+  border-top: 1px solid #bbd3e03d;
+  min-height: clamp(155px, 21svh, 242px);
+}
+#radioTitle {
+  outline: none;
+  font-size: clamp(28px, 2.52vw, 60px);
+  margin: 0.19em 0 0.23em;
+  line-height: 1.14;
+}
+#radioTitle:lang(ar) {
+  line-height: 1.42;
+  font-size: clamp(24px, 2.12vw, 48px);
+  margin: 0.1em 0;
+}
+#guidance {
+  font-size: clamp(15px, 1.18vw, 27px);
+  line-height: 1.43;
+  color: #e0eaf3;
+  max-width: 41em;
+}
+#guidance:lang(ar) {
+  line-height: 1.66;
+}
+#guidance.correction {
+  color: #ffd095;
+}
+#radioText {
+  flex: 1;
+}
+#orders {
+  display: flex;
+  gap: clamp(6px, 0.76vw, 16px);
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 58%;
+}
+#orders button {
+  font-size: clamp(14px, 1.08vw, 24px);
+  padding: 12px clamp(12px, 1.1vw, 28px);
+  line-height: 1.35;
+  min-height: 54px;
+}
+#orders b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: #ffdd9b;
+  border: 1px solid #ffcc7e9e;
+  border-radius: 50%;
+  width: 1.92em;
+  height: 1.92em;
+}
+#orders strong {
+  color: var(--mint);
+  font-size: clamp(18px, 1.7vw, 40px);
+  margin-inline-end: 8px;
+}
+#orders .gold {
+  white-space: nowrap;
+}
+@media (max-width: 1090px) and (min-height: 541px), (max-aspect-ratio: 1.25/1) {
+  #dispatch {
+    display: grid;
+    gap: 14px;
+    justify-content: stretch;
+  }
+  #orders {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  #orders button {
+    padding-block: 10px;
+  }
+  #rescue {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 640px) {
+  #extras {
+    gap: 14px;
+    justify-content: space-between;
+    width: 100%;
+  }
+  #extras :is(#kit, #quick, #exit) {
+    font-size: 12px;
+    gap: 5px;
+  }
+  #extras svg {
+    width: 16px;
+  }
+  #fiction {
+    display: none;
+  }
+  #menu .actions {
+    gap: 9px;
+  }
+  #menu .actions :is(#start, #rescueNow) {
+    font-size: clamp(12px, 3.6vw, 16px);
+    padding: 10px clamp(9px, 3vw, 16px);
+    gap: 6px;
+  }
+  #menu .actions :is(#start, #rescueNow) svg {
+    width: 15px;
+  }
+  #dispatch {
+    padding: 16px 5vw 20px;
+    gap: 12px;
+  }
+  #orders {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  #orders button {
+    min-height: 44px;
+    padding: 6px 14px;
+    justify-content: flex-start;
+    text-align: start;
+  }
+  #orders :is(#advance, #hold, #transmit) {
+    justify-content: center;
+  }
+  #orders strong {
+    text-align: center;
+  }
+  #radioTitle {
+    font-size: 27px;
+  }
+  #guidance {
+    font-size: 14px;
+  }
+  #liveTag {
+    bottom: 8px;
+    padding: 4px 8px;
+  }
+  #rescue {
+    min-height: 590px;
+    grid-template-rows: minmax(275px, 1fr) auto;
+  }
+  #viewfinder {
+    max-height: 112vw;
+    align-self: end;
+    height: 100%;
+  }
+  #landmarks .person span {
+    width: 22px;
+    height: 22px;
+  }
+  #landmarks .person span svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 1.26/1) {
+  #rescue {
+    grid-template-columns: minmax(0, 1fr) clamp(235px, 34vw, 340px);
+    grid-template-rows: 1fr;
+    min-height: 308px;
+  }
+  #dispatch {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    padding: 52px 13px 8px;
+    border-top: none;
+    overflow-y: auto;
+  }
+  #radioText {
+    flex: none;
+  }
+  #stepLabel {
+    font-size: 10px;
+  }
+  #radioTitle,
+  #radioTitle:lang(ar) {
+    font-size: clamp(18px, 4.85vh, 25px);
+    line-height: 1.22;
+  }
+  #guidance,
+  #guidance:lang(ar) {
+    font-size: clamp(12px, 3.38vh, 15px);
+    line-height: 1.34;
+  }
+  #orders {
+    display: grid;
+    justify-content: stretch;
+    max-width: none;
+    gap: 5px;
+  }
+  #orders button {
+    padding: 5px 9px;
+    justify-content: flex-start;
+    min-height: 38px;
+    font-size: 13px;
+  }
+  #orders b {
+    width: 1.6em;
+    height: 1.6em;
+  }
+  #liveTag {
+    bottom: 6px;
+    padding: 4px 8px;
+  }
+  #landmarks .person span {
+    width: 22px;
+    height: 22px;
+  }
+  #extras #quick,
+  #extras #kit,
+  #extras #exit {
+    font-size: 12px;
+  }
+}
+@media (max-height: 365px) and (min-aspect-ratio: 1.26/1) {
+  #dispatch {
+    justify-content: flex-start;
+  }
+  #rescue small {
+    font-size: 9px;
+  }
+  #orders button {
+    min-height: 34px;
+  }
+}
+#liveTag {
+  left: auto;
+  right: 3vw;
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  #viewfinder.roll {
+    max-height: 148vw;
+  }
+  #viewfinder:not(.roll) {
+    max-height: 120vw;
+  }
+  #rescue {
+    min-height: 100svh;
+    grid-template-rows: minmax(244px, 1fr) auto;
+  }
+}
+@media (max-height: 620px) and (max-width: 400px) {
+  #dispatch {
+    padding-block: 10px;
+  }
+  #orders button {
+    min-height: 42px;
+  }
+  #radioTitle:lang(ar) {
+    font-size: 21px;
+  }
+  #end .panel {
+    padding: 16px;
+  }
+  #end p {
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  #end .actions {
+    gap: 7px;
+  }
+  #end .actions button {
+    padding: 9px;
+    font-size: 13px;
+    min-height: 42px;
+  }
+  #extras {
+    gap: 8px;
+  }
+  #extras :is(#kit, #quick, #exit) {
+    font-size: 11px;
+  }
+}

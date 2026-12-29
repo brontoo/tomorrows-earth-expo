@@ -1,0 +1,484 @@
+import { drawParty, fork } from "./hikers.js";
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+function smooth(x) {
+  x = clamp(x);
+  return x * x * (3 - 2 * x);
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const roof = 18;
+export function createRescue({ $, tr, icon, motion, tapTone, finish }) {
+  const river = $("current"),
+    canvas = $("camp"),
+    ctx = canvas.getContext("2d", { alpha: false });
+  const view = $("viewfinder"),
+    panel = $("orders"),
+    landmarks = $("landmarks"),
+    checked = new Map();
+  let active = false,
+    step = 0,
+    moving = false,
+    bad = -1,
+    paused = false,
+    time = 0,
+    last = 0,
+    clock = 0,
+    raf = 0,
+    generation = 0,
+    fallback = false,
+    zoomStart = -1,
+    pending = false;
+  const locations = [
+    [
+      [125, 813],
+      [643, 565],
+      [412, 540],
+    ],
+    [
+      [1360, 310],
+      [765, 391],
+      [655, 605],
+    ],
+  ];
+  function start() {
+    generation++;
+    active = true;
+    step = time = clock = last = 0;
+    zoomStart = bad = -1;
+    moving = paused = fallback = pending = false;
+    checked.clear();
+    river.pause();
+    river.volume = 0.55;
+    if (river.error) river.load();
+    if (river.readyState) river.currentTime = 0;
+    if (river.networkState === 0 || river.networkState === 3) river.load();
+  }
+  function stop() {
+    active = false;
+    generation++;
+    river.pause();
+    cancelAnimationFrame(raf);
+    raf = 0;
+    landmarks.replaceChildren();
+    panel.replaceChildren();
+    landmarks.style.visibility = "visible";
+  }
+  function button(id, html, click, parent = panel, cls = "") {
+    const b = document.createElement("button");
+    b.id = id;
+    b.className = cls;
+    b.type = "button";
+    b.innerHTML = html;
+    b.onclick = click;
+    parent.append(b);
+    return b;
+  }
+  const letter = i => tr("ABC"[i], ["أ", "ب", "ج"][i]);
+  function prompts() {
+    return step === 0
+      ? [
+          [
+            tr("Cross the dry wadi", "اعبروا الوادي الجاف"),
+            tr(
+              "A flood can arrive before they get across. Find a route that stays on this side.",
+              "قد يصل السيل قبل أن يعبروا. اختاري طريقاً في الجهة نفسها."
+            ),
+          ],
+          [tr("Take the uphill trail", "اسلكوا الدرب الصاعد")],
+          [
+            tr("Wait in the SUV", "انتظروا في السيارة"),
+            tr(
+              "A parked vehicle on low ground can be swept away. Move away from the channel.",
+              "قد يجرف السيل سيارة متوقفة في أرض منخفضة. ابتعدوا عن المجرى."
+            ),
+          ],
+        ]
+      : [
+          [tr("Climb to the terrace", "اصعدوا إلى المسطّح المرتفع")],
+          [
+            tr("Stop at the cliff edge", "توقّفوا عند الحافة"),
+            tr(
+              "There’s no room for four by the drop. Find a wide meeting point away from the edge.",
+              "الحافة ضيّقة وخطرة. اختاري نقطة تجمّع واسعة بعيداً عن الحافة."
+            ),
+          ],
+          [
+            tr("Go back for the car", "عودوا إلى السيارة"),
+            tr(
+              "The water is rising at camp. Leave the car and keep moving uphill.",
+              "يرتفع الماء عند المخيّم. اتركوا السيارة وتابعوا الصعود."
+            ),
+          ],
+        ];
+  }
+  function play() {
+    const id = ++generation;
+    paused = false;
+    pending = !fallback;
+    render();
+    if (!fallback)
+      river
+        .play()
+        .then(() => {
+          if (id === generation) pending = false;
+        })
+        .catch(() => {
+          if (id !== generation || !moving || paused) return;
+          pending = false;
+          if (river.error || !river.canPlayType("video/mp4")) {
+            fallback = true;
+            render();
+          } else pause();
+        });
+  }
+  function pause() {
+    if (!active || !moving || paused) return false;
+    generation++;
+    paused = true;
+    pending = false;
+    river.pause();
+    render();
+    return true;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+  river.addEventListener("error", () => {
+    if (active) {
+      fallback = true;
+      pending = false;
+      render();
+    }
+  });
+  function choose(i) {
+    if (moving || step > 1) return;
+    if (i !== (step === 0 ? 1 : 0)) {
+      bad = i;
+      tapTone(230);
+      render();
+      $("order" + i)?.focus({ preventScroll: true });
+      return;
+    }
+    tapTone(820);
+    bad = -1;
+    moving = true;
+    play();
+    $("hold")?.focus({ preventScroll: true });
+  }
+  function arrive(skip = false) {
+    if (!moving) return;
+    generation++;
+    time = step === 0 ? fork : roof;
+    moving = paused = pending = false;
+    river.pause();
+    if (!fallback && (skip || Math.abs(river.currentTime - time) > 0.12))
+      river.currentTime = Math.min(time, 17.96);
+    step++;
+    if (step === 2) zoomStart = clock;
+    tapTone(700);
+    render();
+    $("radioTitle").focus({ preventScroll: true });
+  }
+  function register(i) {
+    if (checked.has(i)) return;
+    checked.set(i, clock);
+    tapTone(600 + 90 * checked.size);
+    render();
+    const el =
+      $("transmit") || landmarks.querySelector("button:not(:disabled)");
+    el?.focus({ preventScroll: true });
+  }
+  function render() {
+    if (!active) return;
+    const stage = step === 0,
+      done = checked.size === 4;
+    const title = $("radioTitle"),
+      hint = $("guidance");
+    view.classList.toggle("roll", step === 2);
+    const selected = document.activeElement?.id;
+    landmarks.replaceChildren();
+    panel.replaceChildren();
+    landmarks.style.visibility = "visible";
+    $("liveTag").textContent =
+      moving && !paused
+        ? tr("Wadi camera", "كاميرا الوادي")
+        : step === 2
+          ? tr("High ground", "مكان مرتفع")
+          : tr("Time paused", "الوقت متوقّف");
+    $("liveTag").classList.toggle("running", moving && !paused);
+    $("stepLabel").textContent = [
+      tr("01 / Camp warned", "٠١ / تم تحذير المخيّم"),
+      tr("02 / Trail junction", "٠٢ / مفترق الدرب"),
+      tr("03 / Roll call", "٠٣ / تفقّد المجموعة"),
+    ][step];
+    hint.classList.toggle("correction", bad >= 0);
+    if (moving) {
+      title.textContent = paused
+        ? tr("Rescue paused", "توقّف الإنقاذ مؤقتاً")
+        : stage
+          ? tr("Leaving camp", "مغادرة المخيّم")
+          : tr("Climbing to safety", "الصعود إلى الأمان");
+      hint.textContent = fallback
+        ? tr(
+            "Camera feed unavailable. Following the group on the trail.",
+            "تعذّر عرض السيل. نتابع المجموعة على الدرب."
+          )
+        : stage
+          ? tr(
+              "Watch the dry crossing as the group climbs.",
+              "راقبي المعبر الجاف أثناء صعود المجموعة."
+            )
+          : tr(
+              "The water has reached the camp. Keep everyone together.",
+              "وصلت المياه إلى المخيّم. أبقي المجموعة معاً."
+            );
+      button(
+        "hold",
+        icon(paused ? "play" : "pause") +
+          (paused ? tr("Resume", "متابعة") : tr("Pause", "إيقاف مؤقّت")),
+        () => {
+          if (paused) play();
+          else pause();
+          $("hold")?.focus({ preventScroll: true });
+        }
+      );
+      button("advance", tr("Skip animation", "تخطّي الحركة"), () =>
+        arrive(true)
+      );
+    } else if (step < 2) {
+      title.textContent = stage
+        ? tr("Which way out?", "أيّ طريق نسلك؟")
+        : tr("Where should they meet?", "أين يجتمعون؟");
+      const opts = prompts();
+      hint.textContent =
+        bad >= 0
+          ? opts[bad][1]
+          : stage
+            ? tr(
+                "Four campers need your help. Tap a letter to guide them away from the wadi.",
+                "يحتاج أربعة مخيّمين إلى مساعدتك. اختاري حرفاً لإبعادهم عن الوادي."
+              )
+            : tr(
+                "The flood is rising. Choose a wide, high spot away from the cliff edge.",
+                "يرتفع السيل. اختاري مكاناً مرتفعاً وواسعاً بعيداً عن الحافة."
+              );
+      opts.forEach(([name], i) => {
+        const cls = bad === i ? "wrong" : "";
+        const b = button(
+          "order" + i,
+          "<b>" + letter(i) + "</b>" + name,
+          () => choose(i),
+          panel,
+          cls
+        );
+        const pin = button(
+          "pin" + i,
+          letter(i),
+          () => choose(i),
+          landmarks,
+          cls
+        );
+        pin.tabIndex = -1;
+        pin.setAttribute("aria-label", name);
+        for (const n of [b, pin]) {
+          n.onpointerenter = () => {
+            pin.classList.add("on");
+            b.classList.add("on");
+          };
+          n.onpointerleave = () => {
+            pin.classList.remove("on");
+            b.classList.remove("on");
+          };
+          n.onfocus = n.onpointerenter;
+          n.onblur = n.onpointerleave;
+        }
+      });
+    } else {
+      title.textContent = done
+        ? tr("Everyone is here.", "الجميع هنا.")
+        : tr("Check each camper", "تفقّدي كل شخص");
+      hint.textContent = done
+        ? tr(
+            "Radio the rescue team. Stay here until officials give the all-clear.",
+            "أبلغي فريق الإنقاذ. ابقوا هنا حتى تعلن السلطات زوال الخطر."
+          )
+        : tr(
+            "Tap each person on the trail to confirm they made it.",
+            "اضغطي على كل شخص في الدرب للتأكّد من وصوله."
+          );
+      for (let i = 3; i >= 0; i--) {
+        const safe = checked.has(i);
+        const pin = button(
+          "person" + i,
+          "<span>" + (safe ? icon("check") : "<i></i>") + "</span>",
+          () => register(i),
+          landmarks,
+          "person"
+        );
+        pin.disabled = safe;
+        pin.setAttribute(
+          "aria-label",
+          tr(
+            ["Red", "Green", "Yellow", "Blue"][i] +
+              " jacket" +
+              (safe ? ", safe" : ""),
+            [
+              "السترة الحمراء",
+              "السترة الخضراء",
+              "السترة الصفراء",
+              "السترة الزرقاء",
+            ][i] + (safe ? "، بأمان" : "")
+          )
+        );
+      }
+      const count = document.createElement("strong");
+      count.textContent = tr(
+        checked.size + " / 4 safe",
+        "بأمان " + checked.size + " من 4"
+      );
+      count.setAttribute("role", "status");
+      panel.append(count);
+      if (done)
+        button(
+          "transmit",
+          icon("radio") + tr("Radio all safe", "أبلغي عن سلامة الجميع"),
+          () => {
+            tapTone(1020);
+            finish();
+          },
+          panel,
+          "gold"
+        );
+    }
+    if (selected && $(selected) && panel.contains($(selected)))
+      $(selected).focus({ preventScroll: true });
+    paint();
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    raf = 0;
+    if (!active) return;
+    const dt = last ? clamp((now - last) / 1000, 0, 0.08) : 0;
+    last = now;
+    if (!paused && !document.hidden) clock += dt;
+    if (moving && !paused && !pending) {
+      if (fallback) time += dt;
+      else if (!river.seeking) time = Math.max(time, river.currentTime);
+      if (time >= (step === 0 ? fork : roof - 0.015) || river.ended) {
+        arrive();
+        return;
+      }
+      if (!fallback && river.paused && !river.seeking) {
+        pause();
+        return;
+      }
+    }
+    if (
+      !paused &&
+      (!motion.matches || moving || river.seeking || now % 250 < 35)
+    )
+      paint();
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function paint() {
+    const w = view.clientWidth,
+      h = view.clientHeight;
+    if (!w || !h) return;
+    const ratio = w / h,
+      px = Math.min(2, window.devicePixelRatio || 1, 2304 / w);
+    if (
+      canvas.width !== Math.round(w * px) ||
+      canvas.height !== Math.round(h * px)
+    ) {
+      canvas.width = Math.round(w * px);
+      canvas.height = Math.round(h * px);
+    }
+    const first = smooth(time / fork),
+      second = smooth((time - fork) / (roof - fork));
+    const closer =
+      step < 2 ? 0 : motion.matches ? 1 : smooth((clock - zoomStart) / 1.13);
+    // Camera follows the party, leaving the banks visible during both climbs.
+    let cx = 385 + first * 630 + second * 160,
+      cy = 566 - first * 44 - second * 22;
+    let span =
+      800 +
+      first * 170 +
+      second * 100 +
+      200 * sinPi(first) +
+      210 * sinPi(second);
+    let height = 670 + first * 36 + second * 97;
+    if (motion.matches && moving) {
+      cx = step === 0 ? 586 : 1065;
+      cy = 555;
+      height = 753;
+      span = step === 0 ? 1050 : 970;
+    }
+    let sw = Math.min(1672, ratio * 940, Math.max(span, height * ratio));
+    sw = lerp(sw, Math.max(356, Math.min(600, ratio * 235)), closer);
+    let sh = sw / ratio;
+    cx = lerp(cx, 1351, closer);
+    cy = lerp(cy, 316, closer);
+    const ox = clamp(cx - sw * 0.5, 0, 1672 - sw),
+      oy = clamp(cy - sh * 0.5, 0, 940 - sh);
+    const z = canvas.width / sw;
+    ctx.setTransform(z, 0, 0, z, -ox * z, -oy * z);
+    const bg = $("hills");
+    if (!bg.naturalWidth) return;
+    ctx.drawImage(bg, 0, 0);
+    if (time > 0 && river.readyState >= 2 && !fallback) {
+      ctx.drawImage(
+        river,
+        0,
+        0,
+        river.videoWidth,
+        river.videoHeight,
+        0,
+        588,
+        1672,
+        352
+      );
+    }
+    const storm = smooth((time - 1) / 15);
+    ctx.fillStyle = "rgba(9,32,57," + 0.24 * storm + ")";
+    ctx.fillRect(0, 0, 1672, 941);
+    const people = drawParty(ctx, time, clock, checked, motion.matches);
+    if (storm > 0.1 && !motion.matches) {
+      ctx.beginPath();
+      for (let i = 1; i <= 575; i++) {
+        const y = (i * 233.614 + time * (365 + (i % 8) * 58)) % 943;
+        const x = (i * 918.215 + time * (67 + (i % 8) * 9)) % 1672;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 1 + (i % 3) * 0.36, y + 5 + (i % 3) * 2);
+      }
+      ctx.lineWidth = 0.84;
+      ctx.strokeStyle = "rgba(205,227,254," + storm * 0.175 + ")";
+      ctx.stroke();
+    }
+    if (moving) return;
+    const place = (node, x, y) => {
+      node.style.left = clamp(((x - ox) * w) / sw, 23, w - 23) + "px";
+      node.style.top = clamp(((y - oy) * h) / sh, 24, h - 24) + "px";
+    };
+    if (step < 2) {
+      locations[step].forEach(([x, y], i) => place($("pin" + i), x, y));
+    } else {
+      landmarks.style.visibility = closer < 0.99 ? "hidden" : "visible";
+      people.forEach(({ x, y, head }, i) => {
+        const b = $("person" + i);
+        place(b, x, (head + y) * 0.5);
+        b.style.height = Math.max(52, ((y - head) * h) / sh + 12) + "px";
+        b.style.width = Math.max(44, Math.min(110, (48 * w) / sw)) + "px";
+      });
+    }
+  }
+  const sinPi = x => Math.sin(x * Math.PI);
+  new ResizeObserver(() => {
+    if (active) paint();
+  }).observe(view);
+  river.addEventListener("seeked", () => {
+    if (active) paint();
+  });
+  $("hills").onload = () => {
+    if (active) paint();
+  };
+  return { start, render, stop, pause };
+}

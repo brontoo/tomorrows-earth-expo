@@ -37,12 +37,14 @@ tail = texture(33, 94) * (
 body = texture(65, 290) * (0.45 * thunder(4.18) + 0.16 * thunder(5.02))
 punch = texture(115, 900) * 0.37 * thunder(4.16) ** 6
 rumble = 1.48 * tail + 0.92 * body + punch
-flow = smooth(6, 14.4) ** 2
+crossing = "--crossing" in sys.argv
+flow = (0.37 * smooth(2.0, 6.1) + 0.63 * smooth(4.5, 15.1)
+        if crossing else smooth(6, 14.4) ** 2)
 wind = 0.24 + 0.35 * smooth(0, 5) + 0.16 * gust(1.45)
 swash = texture(49, 165) * flow * 0.66
 
 
-def channel():
+def channel(left):
     howl = (
         wind
         * (texture(100, 345) * 0.52 + texture(450, 1330) * 0.13)
@@ -73,6 +75,13 @@ def channel():
         )
         * (0.78 + 0.42 * gust(4.2))
     )
+    if crossing:
+        # The head of the surge travels from the left speaker to the right.
+        front = (0.52 if left else 0.24) * smooth(1.9, 4) * smooth(9, 4)
+        front += (0.41 if left else 0.75) * smooth(5.2, 8.5) * smooth(13, 9.4)
+        rapids += front * (texture(98, 820)*.47 + texture(1150, 4050)*.13)
+        # Smooth the stop at the route decision.
+        rapids *= 1 - .8 * smooth(9.05, 9.46) * smooth(9.9, 9.48)
     return (
         (howl + rumble + echo + swash + rapids + rain)
         * smooth(0, 0.5)
@@ -80,5 +89,5 @@ def channel():
     )
 
 
-mix = np.stack([channel(), channel()], axis=-1)
+mix = np.stack([channel(True), channel(False)], axis=-1)
 write(sys.argv[1], rate, (np.tanh(mix * 0.277) * 30200).astype("int16"))

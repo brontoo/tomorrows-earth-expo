@@ -24,7 +24,7 @@ const url = process.env.GAME_URL,
       // Chromium cancels earlier range reads when seeking, pausing preloading or leaving the page.
       if (
         r.resourceType() === "media" &&
-        r.url().endsWith("/wadi.mp4") &&
+        /\/(wadi|surge)\.mp4$/.test(r.url()) &&
         reason === "net::ERR_ABORTED" &&
         r.headers().range
       )
@@ -186,17 +186,52 @@ const url = process.env.GAME_URL,
       }
       await check("alertCamp");
       await tap("alertCamp");
-      await ready();
-      await check("cinema");
-      await p.evaluate(() => {
-        film.currentTime = 17.8;
-      });
-      await p.waitForSelector("#review", { timeout: 5200 });
+      await check("rescue");
+      await snap("camp");
+      await tap("pin0", "order2");
+      assert(await p.isVisible("#guidance.correction"));
+      await tap("pin1");
+      await p.waitForFunction(
+        () => window.current.currentTime > 0.15 && !window.current.paused
+      );
+      await tap("hold", "lang");
+      assert(await p.evaluate(() => window.current.paused));
+      await tap("sound");
+      assert(await p.evaluate(() => window.current.muted));
+      await tap("sound", "hold", "advance");
+      await check("order0");
+      await tap("pin1", "order2");
+      assert(await p.isVisible("#guidance.correction"));
+      await snap("junction");
+      await tap("order0", "advance");
+      await check("person2");
+      assert(!(await p.isVisible("#transmit")));
+      await snap("terrace");
+      await tap("person0", "person2", "lang");
+      assert(await p.isDisabled("#person0"));
+      await tap("person1");
+      assert(!(await p.isVisible("#transmit")));
+      await tap("person3");
+      await check("transmit");
+      await tap("transmit");
       await check("end");
       assert.match(await p.innerText("#status"), /أُرسل|warning sent/i);
       console.log("PASS", width, height, await p.getAttribute("html", "lang"));
     }
     await tap("review");
+    await ready();
+    await p.evaluate(() => {
+      film.currentTime = 17.8;
+    });
+    await p.waitForSelector("#review", { timeout: 5200 });
+    await tap("repeatRescue");
+    await check("pin0");
+    assert(!(await p.isVisible("#transmit")));
+    await tap("order1", "advance", "order0", "advance");
+    assert(!(await p.isDisabled("#person0")));
+    await tap("home", "rescueNow");
+    await check("order1");
+    await tap("home", "quick");
     await ready();
     await p.keyboard.press("Escape");
     await check("menu");
@@ -209,16 +244,16 @@ const url = process.env.GAME_URL,
       await p.waitForURL("**/games/uae-eco-missions/index.html");
     }
     assert.deepEqual(
-      errors.filter(x => !x.startsWith("https://fonts.")),
+      errors.filter(x => !x.includes("https://fonts.")),
       []
     );
     console.log(
-      "PASS flight, equipment, warning, replay, language, video and sound controls"
+      "PASS flight, equipment, warning, route choices, roll call, replay, language, video and sound controls"
     );
   } finally {
     await b.close();
   }
 })().catch(e => {
-  console.error(e.message.slice(0, 700));
+  console.error(e.stack.slice(0, 700));
   process.exitCode = 1;
 });

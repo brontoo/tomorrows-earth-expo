@@ -1,3 +1,4 @@
+import { createRescue } from "./rescue.js";
 import {
   flight3d,
   overhead,
@@ -42,7 +43,15 @@ let ar = false,
 const tr = (e, a) => (ar ? a : e),
   txt = (id, en, arabic) => ($(id).textContent = tr(en, arabic));
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const scenes = ["menu", "overview", "cinema", "case", "end"];
+const rescue = createRescue({
+  $,
+  tr,
+  icon,
+  motion,
+  tapTone,
+  finish: () => show("end"),
+});
+const scenes = ["rescue", "menu", "overview", "cinema", "case", "end"];
 function render() {
   document.documentElement.lang = ar ? "ar" : "en";
   document.documentElement.dir = ar ? "rtl" : "ltr";
@@ -61,6 +70,7 @@ function render() {
     muted ? tr("Enable sound", "تشغيل الصوت") : tr("Mute sound", "كتم الصوت")
   );
   film.muted = muted;
+  $("current").muted = muted;
   if (
     location.protocol.startsWith("http") &&
     location.pathname.startsWith("/games/")
@@ -77,6 +87,7 @@ function render() {
   txt("region", "Ras Al Khaimah", "رأس الخيمة");
   $("chapter").textContent = {
     menu: tr("06  /  Hajar Mountains", "٠٦  /  جبال الحجر"),
+    rescue: tr("Rescue before the flood", "الإنقاذ قبل السيل"),
     overview: tr("Eyes in the Sky", "عيون في السماء"),
     case: tr("Rescue equipment", "معدات الإنقاذ"),
     cinema: tr("Wadi camera  /  Simulation", "كاميرا الوادي  /  محاكاة"),
@@ -95,16 +106,19 @@ function render() {
     );
     txt(
       "brief",
-      "You’re Noora, a mountain rescue officer. Fly the drone, scan three sites and decide when to warn the campers below.",
-      "أنتِ نورة، مسؤولة الإنقاذ الجبلي. حلّقي بالمسيّرة وافحصي ثلاثة مواقع وحدّدي متى تحذّرين المخيّمين في الوادي."
+      "You’re Noora, a mountain rescue officer. Scan three sites with your drone. Warn the camp and guide four people to higher ground.",
+      "أنتِ نورة، مسؤولة الإنقاذ الجبلي. افحصي ثلاثة مواقع بالمسيّرة، ثم حذّري المخيّمين وأرشدي الأربعة إلى مكان مرتفع."
     );
     $("start").innerHTML =
       tr("Fly the drone", "حلّقي بالمسيّرة") + icon("arrow");
-    $("quick").innerHTML = icon("play") + tr("Watch the flood", "شاهدي السيل");
+    $("quick").innerHTML = icon("play") + tr("Flood video", "فيديو السيل");
+    $("rescueNow").innerHTML =
+      icon("radio") + tr("Start rescue", "ابدئي الإنقاذ");
     $("kit").innerHTML = icon("pack") + tr("Noora’s field kit", "معدات نورة");
     txt("fiction", "Fictional rescue simulation", "محاكاة لعملية إنقاذ خيالية");
   } else if (scene === "overview") survey();
   else if (scene === "case") kit();
+  else if (scene === "rescue") rescue.render();
   else if (scene === "cinema") {
     txt("skip", "Field report", "التقرير");
     label($("seek"), tr("Flood timeline", "زمن المحاكاة"));
@@ -132,15 +146,37 @@ function render() {
       "The rain fell in the mountains. Water ran downhill through the wadi toward the tents. If a flood threatens, move to higher ground away from the channel. Never walk or drive through floodwater.",
       "هطل المطر على الجبال، فاندفعت المياه عبر الوادي نحو الخيام. عند خطر السيول، انتقلي إلى مكان مرتفع بعيداً عن المجرى. لا تعبرِي مياه السيل مشياً أو بالسيارة."
     );
+    if (warned) {
+      $("status").innerHTML =
+        icon("radio") +
+        tr("Warning sent · 4/4 safe", "أُرسل التحذير · الأربعة بأمان");
+      txt(
+        "result",
+        "All four reached high ground.",
+        "وصل الأربعة إلى مكان مرتفع."
+      );
+      txt(
+        "lesson",
+        "You warned the camp before the water arrived and kept everyone away from the crossing. Stay together on high ground until authorities give the all-clear. Never walk or drive through floodwater.",
+        "حذّرتِ المخيّمين قبل وصول المياه وأبعدتِ الجميع عن المعبر. ابقوا معاً في مكان مرتفع حتى تعلن السلطات زوال الخطر. لا تعبروا مياه السيل سيراً أو بالسيارة."
+      );
+    }
+    $("repeatRescue").innerHTML =
+      icon("radio") +
+      tr(
+        warned ? "Redo rescue" : "Start rescue",
+        warned ? "أعيدي الإنقاذ" : "ابدئي الإنقاذ"
+      );
     $("again").innerHTML =
       icon(warned ? "restart" : "scan") +
       (warned
-        ? tr("Try again", "أعيدي التجربة")
+        ? tr("Fly again", "حلّقي مجدداً")
         : tr("Fly the drone", "حلّقي بالمسيّرة"));
-    $("review").innerHTML = icon("play") + tr("Replay flood", "أعيدي المشاهدة");
+    $("review").innerHTML = icon("play") + tr("Flood camera", "كاميرا السيل");
   }
 }
 function show(next) {
+  if (scene === "rescue") rescue.stop();
   if (scene === "cinema") film.pause();
   if (scene === "overview" && next !== "overview") stopFlight();
   scene = next;
@@ -152,6 +188,7 @@ function show(next) {
       easing: "ease-out",
     });
   const target = {
+    rescue: "radioTitle",
     menu: "start",
     case: "itemName",
     overview: "overview",
@@ -275,8 +312,8 @@ function status() {
     t < 3.8
       ? warned
         ? tr(
-            "Warning sent. The team is directing campers to high ground.",
-            "أُرسل التحذير. يُرشد الفريق المخيّمين إلى مكان مرتفع."
+            "Upstream camera · Watch how the flood began.",
+            "كاميرا أعلى الوادي · شاهدي كيف بدأ السيل."
           )
         : tr(
             "Watch the dry channel below the storm.",
@@ -311,6 +348,13 @@ $("quick").onclick = () => {
   watch();
 };
 $("review").onclick = watch;
+function beginRescue() {
+  warned = true;
+  tapTone(910);
+  rescue.start();
+  show("rescue");
+}
+$("rescueNow").onclick = $("repeatRescue").onclick = beginRescue;
 $("kit").onclick = () => {
   tool = 0;
   show("case");
@@ -338,6 +382,7 @@ document.addEventListener("visibilitychange", () => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
+    if (scene === "rescue" && rescue.pause()) return;
     if (scene === "overview" && mode !== "fly" && stage < 3) resumeFlight();
     else show("menu");
   }
@@ -1054,11 +1099,7 @@ function panel() {
       button(
         "alertCamp",
         tr("Send warning now", "أرسلي التحذير الآن"),
-        () => {
-          warned = true;
-          tapTone(910);
-          watch();
-        },
+        beginRescue,
         true
       );
       button(

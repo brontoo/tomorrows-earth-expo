@@ -135,6 +135,7 @@ void line(float x, float y, float dx, float dy, Col c, float a) {
     frame[j + 1][i + 1] = mix(frame[j + 1][i + 1], c, a * u * v);
   }
 }
+#ifndef CROSSING_CAMERA
 void lightning(float x, float y, float slope, int length, float power,
                int seed) {
   mt19937 rng(seed);
@@ -489,3 +490,4 @@ int main(int argc, char **argv) {
   for (int i = from; i < to; i++)
     expose(i / 24.f);
 }
+#endif
