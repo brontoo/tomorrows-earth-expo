@@ -1,7 +1,19 @@
 # The Pearl Diver’s Secret
 ## سرّ غوّاص اللؤلؤ
 
-Umm Al Quwain · Chapter 05 · Phase 4
+Umm Al Quwain · Chapter 05 · Phase 5
+
+## Bring Life Back
+
+Open **Bring Life Back** from the cover, finish the present-day survey or go directly to `/games/umm-al-quwain-pearl/index.html#restore`. The standalone file includes all three activities and works offline. This build is silent.
+
+1. Read Noora’s follow-up notes at the ledge, channel edge and hollow. Choose a site for the six-month simulation.
+2. Tap three of six positions to place four young oysters at each. Tap a cluster to remove it. Use Tab and Enter for keyboard play.
+3. Run the trial. Pause it, step through individual months or skip to the results. With reduced motion the trial starts paused.
+4. Compare survival with the target of nine out of twelve. **Revise plan** keeps the layout and last result. **Review months** steps through the same trial. A successful trial opens a field journal with a downloadable card in the selected language. **Play again** clears the trial and comparison.
+
+The artwork shows a representative plot, with the same layout at each site to isolate the effect of changing water conditions. The classroom model in `restore.js` assigns losses from shifting sand in months one and two, then from sustained heat at the ledge or recurring low oxygen at the hollow in months three and five. The channel has stable follow-up readings in this fictional scenario. A single oyster can only be counted as lost once. The numbers illustrate the effect of two decisions. They have no predictive value for actual restoration work.
+
 
 ## The Silent Oyster Bed
 
@@ -15,11 +27,11 @@ Choose **Return to today** after finding all three historical clues, select **Th
 
 The readings in `survey.js` represent an invented 4 September survey at 06:00 and 3 m depth. The ranges describe the preceding seven mornings at each simulated station. They do not establish tolerance limits, real conditions at Al Sinniyah or the cause of a change in oyster abundance. The concluding investigation asks students to identify the two unusual readings and plan repeated sampling across sites, together with counts of live oysters.
 
-Each instrument supports retries, language changes and reduced motion. Its reading enters the log only on completion. Restarting the survey clears all three. The modern survey ends with a field plan. The restoration experiment and soundtrack remain future work.
+Each instrument supports retries, language changes and reduced motion. Its reading enters the log only on completion. Restarting the survey clears all three. The field plan leads to the follow-up observations in Bring Life Back.
 
 ## Dive into History
 
-Open `Pearl-Diver-Phase-4.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
+Open `Pearl-Diver-Phase-5.html` in a browser. Choose **Dive into History** to try the swim immediately. **Begin the story** starts at Noora’s sea chest and leads to the same dive. This is an untimed fictional reconstruction of an oyster bank.
 
 Tap open water or drag to guide Noora. Use the arrow keys or WASD to steer. The three site buttons also work as shortcuts, or press 1, 2 or 3. Press Enter to investigate a nearby site. P or Escape pauses the dive and L opens the log. Reduced motion uses instant travel for selected destinations. You can turn it on or off in the pause menu.
 
@@ -57,6 +69,9 @@ The story draws inspiration from Umm Al Quwain’s pearling heritage. The journa
 
 | Artwork | Role in the story | Visual cue to preserve |
 | --- | --- | --- |
+| nursery.png | Restoration plot | Keep the four rock surfaces aligned with the placement controls. |
+| spat.png | Oyster clusters | Four transparent quadrants supply the individual shells. |
+| return.png | Field card | Noora revisits the trial. |
 | field.png | Field briefing | Noora investigates the empty shells with her sensor. |
 | silent.png | Return to the reef | Preserve the channel, ledge and hollow from the earlier panorama. |
 | reef.png | Swimming corridor | One panorama from the oyster ledge to the hollow. |
@@ -107,7 +122,7 @@ From the source package, keep the sibling font paths in place. Install Node, Ima
 
 ```sh
 npm install --no-save --package-lock=false --prefix . three@0.186.1 esbuild@0.25.10 playwright
-node package.cjs Pearl-Diver-Phase-4.html
+node package.cjs Pearl-Diver-Phase-5.html
 node package.cjs --web
 ```
 
@@ -115,4 +130,4 @@ The full repository already supplies Three.js and esbuild. The web route is `/ga
 
 ## Browser checks
 
-With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-4.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-4.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Phase-4.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.
+With Playwright and Chromium installed, run `node controls.cjs Pearl-Diver-Phase-5.html` for the prologue and gallery and `node dive-check.cjs Pearl-Diver-Phase-5.html` for the swim. Run `node survey-check.cjs Pearl-Diver-Phase-5.html` to cover the survey, handoff, wrong answers, cancelled measurements and replay. Run `node restore-check.cjs Pearl-Diver-Phase-5.html` to check all three sites, the 9/12 boundary, monthly review, comparison, replay and both card downloads. Set `CHROMIUM` to an installed Chromium binary if needed. To run any test against a server, set `GAME_URL` to the full game URL. Tests simulate touch and keyboard controls, both languages, WebGL and fallback rendering, incorrect guesses, the photo challenge, replay and reduced motion.

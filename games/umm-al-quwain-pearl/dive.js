@@ -1,3 +1,4 @@
+import { restoration } from "./restore.js";
 import { survey, stations } from "./survey.js";
 import { swimmer } from "./swimmer.js";
 import anchors from "./anchors.json";
@@ -280,6 +281,8 @@ export async function start(reduce = motion.matches, present = false) {
 }
 $("jump").onclick = () => start();
 $("today").onclick = () => start(motion.matches, true);
+$("bring").onclick = () => restoration(motion.matches);
+if (location.hash === "#restore") restoration(motion.matches);
 if (location.hash === "#survey") start(motion.matches, true);
 function showLab(page) {
   keys.clear();
@@ -308,6 +311,10 @@ function showLab(page) {
       navigate(i);
     },
     exit,
+    restore: () => {
+      exit();
+      restoration(quiet);
+    },
     language: () => {
       ar = !ar;
       draw();

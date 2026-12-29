@@ -152,6 +152,7 @@ export function survey({
   replay,
   navigate,
   exit,
+  restore,
   language,
 }) {
   const el = $("survey");
@@ -653,11 +654,11 @@ export function survey({
     put(
       "instrument",
       '<div class="reference"><small>' +
-        tr("Next field visit", "الزيارة الميدانية القادمة") +
+        tr("Follow-up visits", "زيارات المتابعة") +
         "</small><p>" +
         tr(
-          "Repeat the tests at all three sites at dawn. Count live oysters in the same marked areas before planning restoration.",
-          "كرّري الفحوص في المواقع الثلاثة عند الفجر. عُدّي المحار الحيّ في المساحات المحدّدة نفسها قبل التخطيط للاستعادة."
+          "Noora’s team repeated the dawn tests and counted oysters at all three sites. Use their findings to plan a restoration trial.",
+          "كرّر فريق نورة القياسات عند الفجر وعدّ المحار في المواقع الثلاثة. استخدمي النتائج لتصميم تجربة لاستعادة الهير."
         ) +
         "</p></div>"
     );
@@ -669,10 +670,13 @@ export function survey({
         "</div>"
     );
     button(
-      "finishSurvey",
-      tr("Return home", "العودة للرئيسية"),
-      () => leave(exit),
+      "toRestore",
+      tr("Bring Life Back", "أعيدي الحياة") + icon("next"),
+      () => leave(restore),
       true
+    );
+    button("finishSurvey", tr("Return home", "العودة للرئيسية"), () =>
+      leave(exit)
     );
     button("restartSurvey", tr("Replay survey", "إعادة المسح"), () =>
       leave(replay)
