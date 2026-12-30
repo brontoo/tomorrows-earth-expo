@@ -644,6 +644,7 @@ async function initFlight() {
 function survey() {
   mix.scene(mode === "brief" ? "summit" : "flight");
   mix.pause(mode === "help");
+  mix.soften(["scan", "study", "evidence"].includes(mode));
   const fly = mode === "fly" || mode === "scan";
   $("console").dir = $("commands").dir = ar ? "rtl" : "ltr";
   $("lab").hidden = fly;

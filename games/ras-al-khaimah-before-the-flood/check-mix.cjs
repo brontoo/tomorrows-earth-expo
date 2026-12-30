@@ -20,11 +20,12 @@ const { chromium } = require("playwright"),
     p.setDefaultTimeout(16000);
     function meterAudio() {
       window.clips = [];
+      window.musicBus = null;
       window.running = new Set();
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
         const d = this.buffer.duration;
-        window.clips.push({ d, loop: this.loop });
+        window.clips.push({ d, loop: this.loop, offset: this.loopStart });
         if (this.loop && d > 3) {
           window.running.add(this);
           this.addEventListener("ended", () => window.running.delete(this));
@@ -33,6 +34,8 @@ const { chromium } = require("playwright"),
       };
       const connect = AudioNode.prototype.connect;
       AudioNode.prototype.connect = function (dst, ...args) {
+        if (dst === window.bus && this instanceof GainNode && !window.musicBus)
+          window.musicBus = this;
         if (dst === this.context.destination && this instanceof GainNode) {
           window.bus = this;
           window.meter = this.context.createAnalyser();
@@ -75,13 +78,14 @@ const { chromium } = require("playwright"),
     }
     assert.equal(await p.evaluate(() => clips.length), 0);
     await click("start");
-    await track(30);
+    await track(26.5);
+    assert(await p.evaluate(() => clips.some(c => c.loop && c.offset === 2.5)));
     await track(19);
     await audible();
     await click("sound");
     await silent();
     await click("sound", "guided");
-    await track(40);
+    await track(45.714);
     await audible();
     await click("help");
     await silent();
@@ -96,6 +100,8 @@ const { chromium } = require("playwright"),
     await p.emulateMedia({ reducedMotion: "reduce" });
     await click("beacon");
     await scan();
+    await p.waitForSelector("#mm30");
+    await p.waitForFunction(() => musicBus.gain.value < 0.57);
     await click("mm30", "nextSite");
     await scan();
     await click("stream0", "stream1", "stream2", "nextSite");
@@ -103,10 +109,11 @@ const { chromium } = require("playwright"),
     await click("zoom", "tents");
     await p.emulateMedia({ reducedMotion: "no-preference" });
     await click("alertCamp");
-    await track(44);
+    await track(24);
     await track(0.944, false);
     await click("order1");
     await p.waitForFunction(() => current.currentTime > 2.47);
+    await p.waitForFunction(() => musicBus.gain.value > 0.96);
     await shot("cloud");
     await click("hold");
     await silent();
@@ -118,8 +125,11 @@ const { chromium } = require("playwright"),
     await click("order0");
     await track(6, false);
     await shot("rain");
+    await p.waitForSelector("#person0");
+    await p.waitForFunction(() => musicBus.gain.value < 0.57);
     await click("person0", "person1", "person2", "person3", "transmit");
     await track(45);
+    await p.waitForFunction(() => musicBus.gain.value > 0.96);
     await click("placeCamp", "plot1", "toGate");
     await p.locator("#trigger").fill("6");
     await click("tryStorm", "holdStorm");

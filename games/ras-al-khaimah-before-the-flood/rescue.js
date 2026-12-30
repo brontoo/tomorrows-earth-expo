@@ -209,6 +209,7 @@ export function createRescue({
   function render() {
     if (!active) return;
     mix.pause(paused);
+    mix.soften(!moving);
     const stage = step === 0,
       done = checked.size === 4;
     const title = $("radioTitle"),

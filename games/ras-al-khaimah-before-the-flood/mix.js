@@ -3,6 +3,8 @@
 export function createMix() {
   let ctx,
     master,
+    score,
+    reading = false,
     muted = false,
     paused = false,
     music,
@@ -18,6 +20,7 @@ export function createMix() {
     basin: 0.46,
     safe: 0.68,
     weather: 0.275,
+    ridgeWeather: 0.095,
     radio: 0.64,
     seal: 0.84,
     thunder: 0.62,
@@ -59,7 +62,9 @@ export function createMix() {
       gain = ctx.createGain();
     src.buffer = buffer;
     src.loop = repeats.includes(name);
-    src.connect(gain).connect(master);
+    if (name === "summit") src.loopStart = 2.5; // Play the atmospheric pickup once.
+    const isMusic = (src.loop && name !== "weather") || name === "safe";
+    src.connect(gain).connect(isMusic ? score : master);
     gain.gain.value = 0;
     src.onended = () => {
       src.disconnect();
@@ -73,6 +78,10 @@ export function createMix() {
   function silent() {
     return muted || paused || document.hidden;
   }
+  // The opening already contains ridge wind. Bring the rain forward
+  // when the drone takes off without restarting the weather loop.
+  const weatherLevel = () =>
+    zone === "summit" ? levels.ridgeWeather : levels.weather;
   function update() {
     if (!ctx) return;
     master.gain.setTargetAtTime(silent() ? 0 : 1, ctx.currentTime, 0.012);
@@ -91,7 +100,7 @@ export function createMix() {
     if (["summit", "flight", "rescue"].includes(zone) && !room)
       load("weather").then(buffer => {
         if (buffer && !room && token === epoch && !silent())
-          room = play("weather", buffer, levels.weather, 1.5);
+          room = play("weather", buffer, weatherLevel(), 1.5);
       });
   }
   function unlock() {
@@ -101,6 +110,9 @@ export function createMix() {
         ctx = new AudioContext();
         master = ctx.createGain();
         master.connect(ctx.destination);
+        score = ctx.createGain();
+        score.gain.value = reading ? 0.52 : 1;
+        score.connect(master);
         update();
       }
       if (ctx.state !== "running") ctx.resume().catch(() => {});
@@ -108,18 +120,30 @@ export function createMix() {
       /* The game also runs without Web Audio. */
     }
   }
+  // Leave effects and the weather audible while students read or choose.
+  function soften(value) {
+    if (reading === value) return;
+    reading = value;
+    if (score)
+      score.gain.setTargetAtTime(
+        value ? 0.52 : 1,
+        ctx.currentTime,
+        value ? 0.09 : 0.22
+      );
+  }
   function scene(next) {
     if (zone === next && !paused) return;
     paused = false;
     if (zone !== next) {
       epoch++;
       zone = next;
+      soften(false);
       fade(music, 0, 0.84);
       music = null;
       if (room && !["summit", "flight", "rescue"].includes(zone)) {
         fade(room, 0, 0.85);
         room = null;
-      }
+      } else if (room) fade(room, weatherLevel(), 1.5);
       if (lastEffect) fade(lastEffect, 0, 0.12);
       lastEffect = null;
     }
@@ -150,6 +174,7 @@ export function createMix() {
   document.addEventListener("keydown", unlock, true);
   return {
     scene,
+    soften,
     effect,
     pause,
     mute,
