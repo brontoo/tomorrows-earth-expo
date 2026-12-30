@@ -1,37 +1,48 @@
 # Fujairah 2050 · Build Tomorrow
 
-Phase 2 of the seventh Tomorrow’s Earth mission. This is a stylised 3D planning exercise set in a fictional neighbourhood on the Gulf of Oman. The blue path illustrates runoff through a dry wadi. It does not model flood depths or certify a real building site.
+Phase 3 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
 
 ## Play as Noora
 
-Choose a school site close to homes and shared transport. Explore the wadi, raised lot and protected shore. Trace the rain from the foothills, through the bridges and out to the sea. A and C explain why building there could cause harm. B places a courtyard school by a shaded bus stop. Replan to try again, or visit the gate and investigate three features before finishing.
+Build a school, a fresh market and a solar charging hub in any order. Select a project, inspect a marker or a 3D plot, then confirm with **Build here**. Watch the foundations, structure and roof installation, or skip the animation. Finished projects stay visible on the map. The counter shows how many of the three projects are complete.
 
-The survey and completed campus use a real-time 3D camera. The opening and close-up school visit retain the Phase 1 illustrations. Without WebGL 2 or after a graphics context loss, the same choices remain available on an illustrated map. No network, account, timer, audio or passport stamp is required. The school appears as a finished model. Construction sequencing, the wider city economy and expo integration are future work.
+| Plot | Planning decision |
+| --- | --- |
+| A | Keep the wadi clear. Trace runoff from the foothills to the coast. |
+| B | Place the school on the large raised lot near the bus stop. Visit its gate to explore solar power, shade and shared transport. |
+| C | Protect the beach as nesting habitat. |
+| D | Choose between easier walks to the market and charging closer to home. |
+| E | Use the main road for delivery trucks or passing drivers. |
 
-## Controls
+After placing the last project, choose **View city** to see the outcome. To compare both layouts, open **Review projects**, select the market or chargers, choose **Replan**, then tap the other site and confirm **Swap sites**. Returning to Projects before confirmation preserves the current plan. The final summary reflects the chosen layout. Replay clears all three projects and school discoveries.
 
-- Drag horizontally to orbit and vertically to change elevation. Use a mouse wheel or a two-finger pinch to zoom. The five camera buttons turn, zoom and restore the overview.
-- Tap a plot or its letter. A dashed marker brings a displaced site back into view. Choose **Trace the rain** to show or hide the runoff route.
-- Use arrow keys to turn or tilt, + and − to zoom and 0 to reset the view. Keys 1–3 select markers in order. Tab and Enter operate the buttons. Escape returns to the opening.
-- Switch language at any point. Geography stays fixed when the page changes direction. The device’s reduced-motion setting freezes the water and arrows and makes camera changes immediate.
+## Controls and access
+
+- Drag to orbit or tilt. Use a mouse wheel or pinch to zoom. The five camera buttons turn, zoom and restore the overview.
+- Select a plot or its letter. A dashed marker brings a displaced site back into view. **Trace the rain** toggles runoff.
+- Use arrow keys to turn or tilt, + and − to zoom and 0 to reset. Keys 1–3 choose projects or school discoveries. Keys 1–5 choose plots. Tab and Enter operate the buttons. Escape returns from the site survey to Projects. Elsewhere Escape starts over.
+- Switching between English and Arabic preserves progress and site coordinates. Reduced motion skips construction, stops water animation and makes camera changes immediate.
+- The survey, construction and final city use WebGL 2. The opening and school visit remain illustrated. If WebGL 2 is unavailable, the illustrated map supports the same decisions with instant placement.
+- No account or network connection is required. The game has no sound, resource economy or expo stamp at this phase.
 
 ## Build and verify
 
-Keep the two folders under games together. The source index.html is a packaging template. Open the built HTML in a modern browser. To build from the source archive, run the following in games/fujairah-2050 with Node and npm installed.
+Keep both folders under games together. The source index.html is a packaging template. Open the packaged HTML in a modern browser. To build from the archive, run the following in games/fujairah-2050 with Node and npm installed.
 
 ```sh
 npm install --no-save --no-package-lock three@0.186.1 esbuild@0.25.10 playwright@1.62.1
-node pack.cjs Fujairah-2050-3D.html
-node check.cjs Fujairah-2050-3D.html
-node check-world.cjs Fujairah-2050-3D.html
+node pack.cjs Fujairah-2050-Phase-3.html
+node check.cjs Fujairah-2050-Phase-3.html
+node check-world.cjs Fujairah-2050-Phase-3.html
 ```
 
-Tests use a local Chromium executable. Set CHROMIUM to its path if it differs from /usr/bin/chromium. check.cjs exercises the illustrated fallback across ten viewport sizes. check-world.cjs uses software WebGL 2 for offline camera, gesture, water, site selection, Arabic, replay and context-loss checks. These tests simulate phone input. Check performance on physical expo hardware before release.
+Tests use a local Chromium executable. Set CHROMIUM to its path if it differs from /usr/bin/chromium. check.cjs tests the offline illustrated fallback in ten viewport sizes, including both languages, site restrictions, swap cancellation and confirmation, and replay. check-world.cjs uses software WebGL 2 for camera movement, touch gestures, water animation, project placement, swaps, a school visit, replay and context loss. Verify performance on physical expo hardware before release.
 
 ## Files
 
 - city.js and city.css manage the bilingual activity, responsive controls and illustrated fallback.
-- coast.js generates a seeded elevation grid, mineral surfaces, the wadi, land parcels and a time-varying sea shader.
-- district.js builds instanced homes, roofs, bridges, pavements, vehicles, palms and the school.
+- coast.js generates the terrain, wadi, five parcels and sea shader.
+- district.js builds the district and project models with instanced geometry.
+- construction.js animates the staged structure, tower crane, trolley, rigging and roof panels.
 - world.js handles lighting, camera interpolation, ray picking, projected markers, runoff and graphics fallback.
 - pack.cjs embeds the scene, artwork, fonts and licences in one offline file. Three.js uses the MIT licence. The shared DM Sans, Fraunces and Noto Sans Arabic fonts have their licences in the sibling troubled-waters/assets folder.

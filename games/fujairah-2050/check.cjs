@@ -16,7 +16,7 @@ const { chromium } = require("playwright"),
     p.on("pageerror", e => errors.push(e.message));
     await p.setContent(fs.readFileSync(process.argv[2], "utf8"));
     await p.evaluate(() => document.fonts.ready);
-    p.setDefaultTimeout(2400);
+    p.setDefaultTimeout(6000);
     const test = async stage => {
       assert((await p.locator("#town").evaluate(el => el.className)) === stage);
       const checks = await p.evaluate(() =>
@@ -64,35 +64,81 @@ const { chromium } = require("playwright"),
       await test("intro");
       await shot("hero");
       await tap("go");
+      await test("choose");
+      await shot("choose");
+      await tap("project0");
       await test("plan");
-      await shot("plan");
-      await p.tap("#actions button");
+      await tap("rain");
       assert(await p.locator("#flow.on").count());
-      await tap("pin0");
-      await test("plan");
-      await shot("rain");
-      await tap("pin2");
-      assert.equal(await p.locator("#area2.on").count(), 1);
+      for (const i of [0, 2, 3, 4]) {
+        await tap("pin" + i);
+        await test("plan");
+        assert.equal(await p.locator("#build").count(), 0);
+      }
       await tap("pin1");
       await test("plan");
-      await shot("site");
-      await p.tap("#actions .gold");
+      await tap("build");
       await test("built");
-      await shot("built");
-      await p.tap("#actions .gold");
+      await tap("visit");
       await test("walk");
-      await shot("walk");
       await tap("pin1");
       await tap("pin1");
       assert.equal(await p.locator(".seen").count(), 1);
       await p.keyboard.press("1");
       await tap("pin2");
       await test("walk");
-      await shot("finish");
-      await p.tap("#actions .gold");
+      await tap("back");
+      await tap("next");
+      const market = width % 3 === 0 ? 3 : 4,
+        hub = 7 - market;
+      for (const [i, slot] of [
+        [1, market],
+        [2, hub],
+      ]) {
+        await tap("project" + i);
+        await test("plan");
+        await tap("pin1");
+        assert.equal(await p.locator("#build").count(), 0);
+        if (i === 2) {
+          await tap("pin" + market);
+          assert.equal(await p.locator("#build").count(), 0);
+        }
+        await tap("pin" + slot);
+        await test("plan");
+        await tap("build");
+        await test("built");
+        await tap("next");
+      }
       await test("end");
-      await p.tap("#actions .gold");
-      assert.equal(await p.locator(".pin[aria-pressed=true]").count(), 0);
+      assert.equal(await p.locator("#models img").count(), 2);
+      assert.equal(
+        await p.locator("#gates").evaluate(el => getComputedStyle(el).opacity),
+        "0"
+      );
+      assert.equal(
+        await p.locator("#campus").evaluate(el => getComputedStyle(el).opacity),
+        "1"
+      );
+      const first = await p.innerText("#hint");
+      await tap("review");
+      await tap("project1");
+      await tap("replan");
+      await tap("pin" + hub);
+      await test("plan");
+      await tap("projects");
+      await tap("projects");
+      assert.equal(await p.innerText("#hint"), first);
+      await tap("review");
+      await tap("project1");
+      await tap("replan");
+      await tap("pin" + hub);
+      await tap("build");
+      await tap("next");
+      await test("end");
+      assert.notEqual(await p.innerText("#hint"), first);
+      await tap("replay");
+      await test("choose");
+      assert.equal(await p.locator(".complete").count(), 0);
       await tap("home");
       await tap("lang");
     }

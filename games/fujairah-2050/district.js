@@ -1,5 +1,6 @@
 import * as T from "three";
 import {
+  parcels,
   base,
   bed,
   elevation,
@@ -15,7 +16,7 @@ import {
 } from "./coast.js";
 
 // Reuse a few meshes for all of the district's small architectural details.
-class Parts {
+export class Parts {
   constructor() {
     this.items = {};
     this.m = new T.Object3D();
@@ -181,7 +182,11 @@ export function district(scene) {
       // Break the curb only where this side meets a cross street.
       const through =
         across || (x === -77 && sign < 0) || (x === 57 && sign > 0);
-      const breaks = through ? [] : junctions;
+      const entrance =
+        across &&
+        sign === -1 &&
+        ((x === 23 && z === 54) || (x === -44 && z === -40));
+      const breaks = entrance ? [z === 54 ? 0 : 10] : through ? [] : junctions;
       let start = -len / 2;
       for (const end of [...breaks.map(t => t - 3.9), len / 2]) {
         const center = (across ? 1 : -1) * (start + end) * 0.5,
@@ -192,6 +197,8 @@ export function district(scene) {
         start = end + 7.8;
       }
     }
+    if (across && ((x === 23 && z === 54) || (x === -44 && z === -40)))
+      strip(z === 54 ? 0 : 10, -4.73, 0.026, 7.8, 0.19, 1.76, 0xa8987e);
     for (let u = -len / 2 + 2.2; u < len / 2; u += 5)
       strip(u, 0, 0.132, 2.6, 0.018, 0.12, 0xeae0bf);
     if (bridge) {
@@ -261,7 +268,9 @@ export function district(scene) {
       box(x, roof + 0.32, z + side * (d / 2 - 0.1), w, 0.65, 0.24, c);
       box(x + side * (w / 2 - 0.1), roof + 0.32, z, 0.24, 0.65, d, c);
     }
-    if (school || r() < 0.77) {
+    if (school && z === 17) {
+      /* The crane sets the main solar array. */
+    } else if (school || r() < 0.77) {
       solar(x, roof + 0.56, z, w * 0.83, d * 0.66);
     } else {
       box(x - w * 0.2, roof + 0.84, z - 1, w * 0.4, 1.6, d * 0.45, sand);
@@ -333,7 +342,7 @@ export function district(scene) {
   }
   for (const x of [-60, -30, 6, 39])
     for (const z of [-108, -79, -54, 68, 84, 109]) {
-      if (z > -90 && z < -40 && x > 0) continue;
+      if (z > -90 && z < -40 && x >= -30) continue;
       if (x < -55 && z > 70 && r() < 0.55) continue;
       house(x + r() * 2 - 1, z, 13 + r() * 5, 9 + r() * 2, 2 + floorRand(3));
     }
@@ -344,7 +353,45 @@ export function district(scene) {
     house(x, -25, 11, 11, 2 + floorRand(2));
     if (x > 10) house(x, -8, 10, 9, 2);
   }
-  for (let x of [4, 22, 41]) house(x, 39, 11, 11, 2);
+  // Match the plaza and residential lots to the same ground geometry as the picker.
+  for (const i of [3, 4]) {
+    const { x, z, w, d } = parcels[i];
+    box(x, 6.01, z, w, 0.16, d, 0xd9ab78);
+    for (const sign of [-1, 1]) {
+      box(x + sign * (w / 2 - 0.16), 6.18, z, 0.32, 0.32, d, cream);
+      box(
+        x + sign * (w / 4 + 1.8),
+        6.175,
+        z + d / 2,
+        (w - 7.2) / 2,
+        0.32,
+        0.33,
+        cream
+      );
+    }
+    box(x, 6.18, z - d / 2, w, 0.32, 0.32, cream);
+    const end = (i === 3 ? 54 : -40) - 5.6;
+    box(x, 6.04, (end + z + d / 2) / 2, 7.2, 0.17, end - z - d / 2, pave);
+    if (i === 4) {
+      box(x, 6.12, z + 11.85, 7.2, 0.13, 7.5, pave);
+      for (const sign of [-1, 1]) {
+        box(x + sign * 9.3, 6.18, z + 12.3, 10.8, 0.25, 4.33, 0xc89868);
+        for (let j = 0; j < 3; j++) {
+          box(
+            x + sign * (5.68 + 3.55 * j),
+            6.4,
+            z + 12.3,
+            3.35,
+            0.38,
+            3.87,
+            0x818341
+          );
+          if (j === 1) palm(x + sign * 9.22, z + 12.3, 5.33, 6.5);
+          else tree(x + sign * (5.68 + 3.55 * j), z + 12.3, 0.53, 6.4);
+        }
+      }
+    }
+  }
   house(-61, -2, 11, 7, 2);
   for (let z of [15, 39, 67, -53, -78]) tree(-85, z, 1.4);
   // Sun court. Folded copper roof panels around an open oculus.
@@ -415,7 +462,7 @@ export function district(scene) {
         [-91, -40, 54, 96].some(zz => abs(z - zz) < 6)
       )
         continue;
-      if (x === -3 && z < -46 && z > -88) continue;
+      if ((x === -3 || x === -20) && z < -46 && z > -88) continue;
       if (x === 65 && z > -50 && z < -10) continue;
       if (r() < 0.57) palm(x, z, 4 + r() * 3);
       else tree(x, z, 0.8 + r() * 0.22);
@@ -594,5 +641,105 @@ export function district(scene) {
   school.add(arch);
   school.visible = false;
   scene.add(school);
-  return school;
+  const projects = [school];
+  for (const market of [true, false]) {
+    // Local coordinates. Both designs fit either secondary parcel.
+    batch = new Parts();
+    box(0, 6.14, 0, 29.5, 0.19, 16.5, 0xe8ccb0);
+    if (market) {
+      // Two shops, a central arcade, striped canvas awnings and produce counters.
+      for (const s of [-1, 1]) {
+        const x = s * 7;
+        box(x, 8.56, -2, 11.6, 4.72, 9.2, 0xf6d4a1);
+        box(x, 8.19, 2.65, 10.6, 3.8, 0.23, glass);
+        for (let j = -2; j <= 2; j++)
+          box(x + j * 2.44, 8.24, 2.85, 0.18, 4, 0.29, cream);
+        for (let j = 0; j < 13; j++) {
+          const col = j % 2 ? cream : s < 0 ? 0xba5638 : 0x147d72;
+          batch.put(
+            "box",
+            x - 5.4 + j * 0.9,
+            9.85,
+            4.05,
+            0.915,
+            0.15,
+            2.89,
+            col,
+            0,
+            0,
+            0.25
+          );
+          box(x - 5.4 + j * 0.9, 9.32, 5.42, 0.91, 0.43, 0.15, col);
+        }
+        for (let j = -1; j <= 1; j++) {
+          const u = x + j * 2.98;
+          box(u, 6.84, 4.56, 2.76, 1.18, 1.24, copper);
+          box(u, 7.47, 4.56, 2.82, 0.15, 1.28, 0xf3b966);
+          for (let k = 0; k < 4; k++)
+            for (let q = 0; q < 2; q++)
+              batch.put(
+                "rock",
+                u - 1 + k * 0.65,
+                7.65,
+                4.23 + q * 0.55,
+                0.61,
+                0.55,
+                0.58,
+                [0xe25120, 0x85ad36, 0xffb722][j + 1]
+              );
+        }
+        box(x, 11.05, -2, 12.3, 0.48, 10.1, cream);
+        for (const x2 of [x - 5.82, x + 5.82])
+          box(x2, 8.47, 5.1, 0.23, 4.69, 0.23, copper);
+        for (let k = 0; k < 9; k++)
+          box(x - 5.61 + k * 1.4, 10.87, 4.1, 0.26, 0.21, 3.35, copper);
+        solar(x, 11.51, -2, 10.17, 7.8);
+        palm(s * 13.6, 6.18, 4.75, 6.23);
+      }
+      box(0, 11.28, -0.25, 3.1, 0.27, 13.6, cream);
+      for (const s of [-1, 1])
+        box(s * 1.3, 8.74, 5.52, 0.24, 5.13, 0.27, cream);
+    } else {
+      // Paired solar carports with working lanes between the bays.
+      box(0, 6.23, 0.2, 27, 0.07, 15.6, 0x777f7e);
+      for (const s of [-1, 1]) {
+        const x = s * 7.1;
+        for (let i = -2; i <= 2; i++)
+          box(x + i * 3.05, 6.28, -2, 0.095, 0.035, 8.5, cream);
+        for (let i = -1; i <= 1; i++) {
+          const u = x + i * 4.8;
+          box(u, 8.37, -2.85, 0.36, 4.3, 0.48, 0x135864);
+          for (const a of [-1, 1])
+            batch.put(
+              "box",
+              u,
+              9.46,
+              -2.85 + a * 1.45,
+              0.25,
+              0.26,
+              3.63,
+              0x217786,
+              0,
+              0,
+              -a * 0.54
+            );
+          box(u, 7.47, -0.86, 0.89, 2.4, 0.57, cream);
+          box(u, 7.93, -0.54, 0.66, 0.74, 0.11, dark);
+          box(u, 7.99, -0.47, 0.42, 0.19, 0.05, 0x39e6ba);
+        }
+        box(x, 10.56, -2.32, 12.85, 0.36, 8.94, 0x117a7e);
+        box(x, 10.82, -2.32, 12.7, 0.19, 8.87, cream);
+        if (s < 0) solar(x, 11.01, -2.32, 12.17, 8.36);
+        car(x + s * 1.53, 1.19, false, PI / 2);
+        for (let k = 0; k < 3; k++)
+          box(x + 2 * k - 2, 6.56, 6.93, 1.8, 0.6, 1.4, 0x667c3b);
+        palm(s * 12.66, 6.33, 4.18, 6.22);
+      }
+    }
+    const model = batch.finish();
+    model.visible = false;
+    scene.add(model);
+    projects.push(model);
+  }
+  return projects;
 }

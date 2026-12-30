@@ -96,6 +96,8 @@ export const parcels = [
   { x: 19, z: bed(19), w: 32, d: 12, y: riverY(19) + 0.32 },
   { x: -45, z: 27, w: 44, d: 39, y: base + 0.12 },
   { x: 78, z: -32, w: 14, d: 32, y: 3 },
+  { x: 23, z: 39, w: 36, d: 18, y: base + 0.12 },
+  { x: -34, z: -65, w: 31, d: 31, y: base + 0.12 },
 ];
 export function grainMap() {
   const n = 512,

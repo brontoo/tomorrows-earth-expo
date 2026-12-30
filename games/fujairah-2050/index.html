@@ -81,7 +81,24 @@
                 id="area2"
                 d="M1231 422L1303 291L1444 322L1379 444Z"
               />
+              <ellipse
+                class="plot"
+                id="area3"
+                cx="485"
+                cy="777"
+                rx="120"
+                ry="52"
+              />
+              <ellipse
+                class="plot"
+                id="area4"
+                cx="803"
+                cy="254"
+                rx="109"
+                ry="50"
+              />
             </svg>
+            <div id="models"></div>
             <div id="pins"></div>
           </div>
           <div id="camera" role="group" dir="ltr" hidden>
@@ -95,6 +112,7 @@
             <div class="tag" id="kind"></div>
             <h2 id="question" tabindex="-1"></h2>
             <p id="hint"></p>
+            <progress id="meter" max="1" hidden></progress>
           </div>
           <div id="features"></div>
           <div id="actions"></div>
@@ -126,6 +144,7 @@
           <div><b id="brand"></b><small id="chapter"></small></div>
         </div>
         <nav>
+          <button id="projects" hidden></button>
           <button id="home" hidden></button>
 
           <button id="lang"></button>

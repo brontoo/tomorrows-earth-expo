@@ -1,3 +1,4 @@
+import { works } from "./construction.js";
 import * as T from "three";
 import {
   landscape,
@@ -53,7 +54,10 @@ export function createWorld(host, canvas, select, fallback) {
   sun.shadow.camera.updateProjectionMatrix();
   landscape(scene);
   const ocean = createSea(scene),
-    school = district(scene);
+    construction = works(scene, district(scene));
+  renderer.localClippingEnabled = true;
+  let job = null,
+    previous = "";
   renderer.shadowMap.needsUpdate = true;
   const plots = parcels.map(({ x, y, z, w, d }, id) => {
     const pts = [],
@@ -65,7 +69,11 @@ export function createWorld(host, canvas, select, fallback) {
           v = j / 10 - 0.5;
         const px = x + u * w,
           pz = id === 0 ? bed(px) + v * d : z + v * d;
-        pts.push(px, id === 1 ? y + 0.065 : elevation(px, pz) + 0.29, pz);
+        pts.push(
+          px,
+          id !== 0 && id !== 2 ? y + 0.065 : elevation(px, pz) + 0.29,
+          pz
+        );
         uv.push(u + 0.5, v + 0.5);
         let a = i + j * 17;
         if (i < 16 && j < 10) idx.push(a, a + 17, a + 1, a + 17, a + 18, a + 1);
@@ -79,7 +87,7 @@ export function createWorld(host, canvas, select, fallback) {
       depthWrite: false,
       side: T.DoubleSide,
       uniforms: {
-        color: { value: new T.Color(id === 1 ? 0x12ad82 : 0xff8a38) },
+        color: { value: new T.Color(0x12ad82) },
         chosen: { value: 0 },
         size: { value: new T.Vector2(w, d) },
       },
@@ -142,7 +150,7 @@ export function createWorld(host, canvas, select, fallback) {
     raf = 0,
     changed = true,
     low = false;
-  const overview = { az: 0.14, el: 0.661, scale: 1, x: -3, z: 1 };
+  const overview = { height: 5, az: 0.14, el: 0.661, scale: 1, x: -3, z: 1 };
   const aim = { ...overview },
     cam = { ...aim };
   const touch = new Map(),
@@ -230,13 +238,22 @@ export function createWorld(host, canvas, select, fallback) {
     const radius = fit / cam.scale;
     camera.position.set(
       cam.x + radius * sin(cam.az) * cos(cam.el),
-      5 + radius * sin(cam.el),
+      cam.height + radius * sin(cam.el),
       cam.z + radius * cos(cam.az) * cos(cam.el)
     );
-    camera.lookAt(cam.x, 5, cam.z);
+    camera.lookAt(cam.x, cam.height, cam.z);
     camera.updateMatrixWorld();
     ocean.value = elapsed;
     if (flow.visible) runoff(elapsed);
+    if (job) {
+      construction.animate(job.progress);
+      // Refresh static shadows at the frame and roof milestones.
+      const level = Math.floor(job.progress * 6);
+      if (job.light !== level) {
+        job.light = level;
+        renderer.shadowMap.needsUpdate = true;
+      }
+    }
     if (changed || moving) pins();
     renderer.render(scene, camera);
     changed = false;
@@ -266,14 +283,14 @@ export function createWorld(host, canvas, select, fallback) {
       } else cam[k] = aim[k];
     }
     if (!reduced.matches) elapsed += dt;
-    if (moving || changed || !reduced.matches) {
+    if (moving || changed || !reduced.matches || job) {
       draw(moving);
       if (!reduced.matches && dt > 0.08 && ++slow > 9 && !low) {
         low = true;
         measure();
       }
     }
-    if (!reduced.matches || moving) wake();
+    if (!reduced.matches || moving || job) wake();
   }
   function wake() {
     if (active && !raf && !document.hidden) raf = requestAnimationFrame(loop);
@@ -300,13 +317,21 @@ export function createWorld(host, canvas, select, fallback) {
     changed = true;
     wake();
   }
-  function focus(i, built = false) {
+  function focus(i, built = false, building = false) {
     const p = parcels[i];
+    aim.height = building ? 10 : 5;
     aim.x = p.x;
     aim.z = p.z;
-    aim.scale = min(3.2, fit / max(built ? 106 : 133, 124 / camera.aspect));
+    aim.scale = min(
+      3.2,
+      fit /
+        max(
+          building ? 116 : built ? (i === 1 ? 98 : 74) : 133,
+          (building ? 117 : built ? 88 : 124) / camera.aspect
+        )
+    );
     if (built) aim.az = nearestAngle(-0.32);
-    aim.el = 0.78;
+    aim.el = building ? 0.62 : 0.78;
     changed = true;
     wake();
   }
@@ -401,28 +426,50 @@ export function createWorld(host, canvas, select, fallback) {
     observer.disconnect();
     fallback();
   });
-  return function sync(stage, pick, water, recenter) {
+  return function sync(
+    stage,
+    pick,
+    water,
+    recenter,
+    plan,
+    id,
+    site,
+    allow,
+    task
+  ) {
     const before = mode;
     mode = stage;
-    active = mode === "plan" || mode === "built";
+    active = !["intro", "walk"].includes(mode);
     if (!active) {
+      job = null;
       touch.clear();
       return;
     }
-    if (stage === "plan" && before !== stage) reset(true);
+    job = task;
     measure();
-    if (stage === "built" && before !== stage) focus(1, true);
-    else if (recenter) focus(pick);
-    const built = stage === "built";
-    if (school.visible !== built) {
-      school.visible = built;
+    if (stage !== before) {
+      if (stage === "construct" || stage === "built")
+        focus(site, true, stage === "construct");
+      else if (stage === "plan" && before === "choose") {
+        /* preserve the player's survey angle */
+      } else reset(before === "intro");
+    }
+    if (recenter) focus(pick);
+    const key = plan.join(",") + (job ? "@" + id + "-" + site : "");
+    if (key !== previous) {
+      construction.update(plan, id, site, !!task);
+      previous = key;
       renderer.shadowMap.needsUpdate = true;
     }
     plots.forEach((p, i) => {
-      p.visible = !built;
-      p.material.uniforms.chosen.value = pick === i ? 1 : 0;
+      p.visible =
+        mode === "plan" ||
+        (mode === "choose" && !plan.includes(i) && [1, 3, 4].includes(i));
+      const u = p.material.uniforms;
+      u.chosen.value = pick === i ? 1 : 0;
+      u.color.value.set(allow ? 0x12ad82 : 0xf58134);
     });
-    flow.visible = water && !built;
+    flow.visible = water && mode === "plan";
     if (reduced.matches) Object.assign(cam, aim);
     oldTime = performance.now();
     draw();

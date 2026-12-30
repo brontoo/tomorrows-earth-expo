@@ -22,10 +22,14 @@ let html = read("index.html")
     () => "<script>" + js + "</script>"
   );
 html = html.replace(
-  /(art\/[a-z]+\.png|\.\.\/troubled-waters\/assets\/\d\.ttf)/g,
+  /(art\/[a-z]+\.(?:png|webp)|\.\.\/troubled-waters\/assets\/\d\.ttf)/g,
   f =>
     "data:" +
-    (f.endsWith(".png") ? "image/png" : "font/ttf") +
+    (f.endsWith(".png")
+      ? "image/png"
+      : f.endsWith(".webp")
+        ? "image/webp"
+        : "font/ttf") +
     ";base64," +
     fs.readFileSync(f).toString("base64")
 );
