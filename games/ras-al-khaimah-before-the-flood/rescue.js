@@ -57,7 +57,8 @@ export function createRescue({
     moving = paused = fallback = pending = false;
     checked.clear();
     river.pause();
-    river.volume = 0.55;
+    // The surge peaks roughly 10 dB above the score before mixing.
+    river.volume = 0.17;
     if (river.error) river.load();
     if (river.readyState) river.currentTime = 0;
     if (river.networkState === 0 || river.networkState === 3) river.load();

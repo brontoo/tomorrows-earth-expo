@@ -367,7 +367,7 @@ function kit() {
   });
 }
 function watch() {
-  film.volume = 0.61;
+  film.volume = 0.37;
   film.playbackRate = 1;
   film.currentTime = 0;
   show("cinema");

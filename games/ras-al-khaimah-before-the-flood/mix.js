@@ -14,13 +14,13 @@ export function createMix() {
   const levels = {
     summit: 0.57,
     flight: 0.44,
-    rescue: 0.49,
+    rescue: 0.62,
     basin: 0.46,
     safe: 0.68,
-    weather: 0.31,
-    radio: 0.68,
+    weather: 0.275,
+    radio: 0.64,
     seal: 0.84,
-    thunder: 0.7,
+    thunder: 0.62,
   };
   const repeats = ["summit", "flight", "rescue", "basin", "weather"];
   function load(name) {
