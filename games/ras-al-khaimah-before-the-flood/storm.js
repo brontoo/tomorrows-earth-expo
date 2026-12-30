@@ -1,3 +1,4 @@
+import { inlet } from "./aqueduct.js";
 // A classroom water balance. Each pulse carries a number of equal water
 // units. Retained water remains in storage for the duration of the event.
 export const pulses = [2, 4, 6, 8, 10, 9, 7, 5, 3, 1];
@@ -151,10 +152,10 @@ function pool(ctx, f, t) {
   g.addColorStop(1, "#b4aa92");
   ctx.fillStyle = g;
   ctx.fill(path);
-  ctx.strokeStyle = "#3a3324a6";
-  ctx.lineWidth = 16;
+  ctx.strokeStyle = "#382f237a";
+  ctx.lineWidth = 8;
   ctx.stroke(path);
-  ctx.strokeStyle = "#eee1b988";
+  ctx.strokeStyle = "#eee1b9a8";
   ctx.lineWidth = 3;
   ctx.stroke(path);
   for (let i = 0; i < 910; i++) {
@@ -166,42 +167,6 @@ function pool(ctx, f, t) {
         : "rgba(235,224,186," + (0.12 + 0.11 * Math.sin(t * 4 + i)) + ")";
     ctx.fillRect(x, y, 3 + (i % 21), 0.65 + (i % 4) * 0.36);
   }
-  ctx.restore();
-}
-function inlet(ctx, q, t) {
-  const a = unit(q / 2);
-  ctx.save();
-  const ditch = new Path2D("M715 390 Q630 386 552 360 Q516 348 472 310");
-  ctx.lineCap = "round";
-  ctx.lineWidth = 21;
-  ctx.strokeStyle = "#4c372687";
-  ctx.stroke(ditch);
-  ctx.lineWidth = 14;
-  ctx.strokeStyle = "#b39973";
-  ctx.stroke(ditch);
-  if (q > 0) {
-    ctx.lineWidth = 9 + 13 * a;
-    ctx.strokeStyle = "#816045";
-    ctx.stroke(ditch);
-    ctx.lineWidth = 4 + 6 * a;
-    ctx.strokeStyle = "#e2c999";
-    ctx.setLineDash([4, 8, 11, 6]);
-    ctx.lineDashOffset = -t * 125;
-    ctx.stroke(ditch);
-    ctx.setLineDash([]);
-  }
-  ctx.translate(619, 379);
-  ctx.rotate(0.19);
-  ctx.fillStyle = "#211b18a8";
-  ctx.fillRect(-17, -16, 30, 42);
-  ctx.fillStyle = "#adaba2";
-  ctx.fillRect(-12, -20, 25, 40);
-  ctx.fillStyle = "#30373a";
-  ctx.fillRect(-8, -15, 17, 29);
-  ctx.fillStyle = a ? "#a08766" : "#58585e";
-  ctx.fillRect(-7, -14, 15, 27);
-  ctx.fillStyle = "#f2b654";
-  ctx.fillRect(-8 - a * 4, -16, 6, 32);
   ctx.restore();
 }
 function tent(ctx, x, y, s) {
@@ -254,12 +219,11 @@ export function createValley(canvas, bg) {
     tent(ctx, cx - 23, cy, 0.92);
     tent(ctx, cx + 24, cy + 10, 1.02);
     if (!frame) {
-      if (plan !== original) inlet(ctx, 0, 0);
+      if (plan !== original) inlet(ctx, 0, 0, 0);
       return;
     }
     const value = key => read(plan, frame, key);
     const stored = value("stored") / capacity;
-    if (plan !== original) inlet(ctx, value("diverted"), elapsed);
     pool(ctx, stored, elapsed);
     px.fill(0);
     for (let row = 0; row < 470; row++) {
@@ -319,6 +283,7 @@ export function createValley(canvas, bg) {
     }
     wc.putImageData(img, 0, 0);
     ctx.drawImage(water, 320, 0, 920, 940);
+    if (plan !== original) inlet(ctx, value("diverted"), elapsed, stored);
     ctx.save();
     ctx.clip(grove);
     ctx.drawImage(bg, 0, 0);

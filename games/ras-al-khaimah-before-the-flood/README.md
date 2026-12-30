@@ -1,9 +1,9 @@
 # Before the Flood
 ## قبل السيل
 
-Ras Al Khaimah · Chapter 06 · Phase 6 · Sound and final polish
+Ras Al Khaimah · Chapter 06 · Rescue edition
 
-Launch the mission from the UAE Eco Missions selector or the travel book. For an offline display, open `Before-the-Flood-Phase-6.html` in a browser. English and Arabic are available throughout.
+Launch the mission from the UAE Eco Missions selector or the travel book. For an offline display, open `Before-the-Flood-Rescue-Edition.html` in a browser. English and Arabic are available throughout.
 
 ### The investigation
 
@@ -19,7 +19,7 @@ Original illustrations and the terrain texture in `art/` were created using Open
 
 Use Start rescue to begin at the camp, or send the early warning during the drone mission. Choose the uphill trail, then direct the group to the broad terrace away from the drop. An unsafe choice pauses the action and explains why the route would put the team at risk. Tap the matching letters on the camera or use Tab and Enter on the route buttons. Pause at any time during movement. Skip animation goes to the next decision. At the terrace, check in each of the four campers, then report their safety by radio.
 
-The Canvas camera draws the group in real time over the original valley illustration and a pre-rendered strip of floodwater. The two walking segments share the water video clock. Each camper has a different step length, build and pace. Planted feet follow a measured trail profile and two-link inverse kinematics pose the knees. With reduced motion the view stays fixed during each leg. If the video cannot be decoded, the group continues along the trail on a local clock.
+The Canvas camera composites four animated hikers over the original valley illustration and a pre-rendered strip of floodwater. Each hiker uses a 25 fps sequence rendered from a jointed Three.js model. At roll call students tap jackets on a still rescue photo. Narrow screens show individual portraits from the same photo. The two walking segments share the water video clock. Each camper has a different step length, build and pace. Planted feet follow a measured trail profile and two-link inverse kinematics pose the knees. With reduced motion the view stays fixed during each leg. If the video cannot be decoded, the group continues along the trail on a local clock.
 
 The side view uses a separate 18-second, 25 fps render with an advancing flood front, displaced water surface, rough banks, spray and sediment shading. The channel fills during the climb. Decisions pause the simulated event so students can read the guidance. The simulation does not predict evacuation time.
 
@@ -29,7 +29,7 @@ Enter from the rescue or select **Flood lab** on the title screen. First inspect
 
 This fictional classroom model uses ten equal time steps and a basin that can store 14 units during the storm. The inlet diverts only the flow above the selected mark, up to the remaining storage space. The village edge floods above 6 units per step. The model compares each site's position to the illustrated flood extent at the peak. The high terrace and settings 5 and 6 pass. The results show the total stored over the storm and the peak flow near the village. Neither the unit scale nor these thresholds apply to real locations. No real flood forecast or engineering guidance is implied.
 
-The map uses a generated aerial landscape, a hand-mapped channel and procedural water textures. The animated storm and results use the same water balance. The reduced-motion setting goes directly to the peak comparison. Retrying keeps the previous choices. A new plan starts from the original conditions.
+The map uses a generated aerial landscape, a hand-mapped channel and procedural water textures. The concrete aqueduct illustrates a diversion from the wadi to the basin. Diverted flow drives the gate, current and spray. Stored volume controls the pool level. The animated storm and results use the same water balance. The reduced-motion setting goes directly to the peak comparison. Retrying keeps the previous choices. A new plan starts from the original conditions.
 
 ### Storm film
 
@@ -44,7 +44,7 @@ The 18-second film runs at 24 fps with 1,664 × 936 pixels. The landscape is a p
 
 ### Sound and rewards
 
-Audio starts on interaction. The title and first briefing share the lookout theme. Flying, rescuing the campers and testing the basin each have an original instrumental loop. The closing cue plays once. The archive film retains its own synchronized sound at both playback speeds. The mute button or M controls the whole mix. Reduced motion suppresses the extra rescue flashes, moving rain and reward transitions.
+Audio starts on interaction. The title and first briefing share a 30-second, 96 BPM rescue theme with a low pulse, strings and percussion. Flying, rescuing the campers and testing the basin each have an original instrumental loop. The closing cue plays once. The archive film retains its own synchronized sound at both playback speeds. The mute button or M controls the whole mix. Reduced motion suppresses the extra rescue flashes, moving rain and reward transitions.
 
 The music, weather bed, distant thunder, radio chirp and stamp impact in `audio/` were generated with OpenAI Sound for this mission. Music loops are cut to bar boundaries and crossfaded. The web game requests MP3s when needed. The offline package embeds them. The original video soundtracks, interactive rotor and reservoir are procedural.
 
@@ -52,14 +52,14 @@ Finish all three stages from Fly the drone to earn a browser-local passport stam
 
 ### Build and verify
 
-Keep the sibling `games/troubled-waters/assets` directory for fonts and licences. The web package also uses the sibling Sharjah and Umm Al Quwain public font assets. From `games/ras-al-khaimah-before-the-flood`, use Node, ImageMagick, Three.js 0.186.1, esbuild 0.25.10 and Playwright with Chromium. Set CHROMIUM to your Chromium executable if needed. The film and overhead drone image are included. Run `node pose.cjs` to regenerate the overhead image after changing the drone model.
+Keep the sibling `games/troubled-waters/assets` directory for fonts and licences. The web package also uses the sibling Sharjah and Umm Al Quwain public font assets. From `games/ras-al-khaimah-before-the-flood`, use Node, ImageMagick, Three.js 0.186.1, esbuild 0.25.10 and Playwright with Chromium. Set CHROMIUM to your Chromium executable if needed. The film and overhead drone image are included. Run `node pose.cjs` to regenerate the overhead image after changing the drone model. Run `node render/bake-party.cjs` after changes to the hiking rig or route to regenerate the four WebP sheets.
 
 ```sh
 node test-storm.mjs
 node package.cjs --web
-node package.cjs Before-the-Flood-Phase-6.html
-node check.cjs Before-the-Flood-Phase-6.html
-WEBGL=1 SHORT=1 node check.cjs Before-the-Flood-Phase-6.html
+node package.cjs Before-the-Flood-Rescue-Edition.html
+node check.cjs Before-the-Flood-Rescue-Edition.html
+WEBGL=1 SHORT=1 node check.cjs Before-the-Flood-Rescue-Edition.html
 ```
 
 Use `GAME_URL` with `node reward-check.cjs` for the full travel-book test or `node check-mix.cjs` to verify audible playback, transitions, pauses and muting through a real-time rescue.

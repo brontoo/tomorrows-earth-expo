@@ -75,7 +75,7 @@ const { chromium } = require("playwright"),
     }
     assert.equal(await p.evaluate(() => clips.length), 0);
     await click("start");
-    await track(26.667);
+    await track(30);
     await track(19);
     await audible();
     await click("sound");

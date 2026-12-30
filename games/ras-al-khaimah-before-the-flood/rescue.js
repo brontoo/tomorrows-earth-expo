@@ -5,7 +5,7 @@ function smooth(x) {
   x = clamp(x);
   return x * x * (3 - 2 * x);
 }
-const lerp = (a, b, t) => a + (b - a) * t;
+
 const roof = 18;
 export function createRescue({
   $,
@@ -23,7 +23,7 @@ export function createRescue({
   const view = $("viewfinder"),
     panel = $("orders"),
     landmarks = $("landmarks"),
-    checked = new Map();
+    checked = new Set();
   let active = false,
     step = 0,
     moving = false,
@@ -31,11 +31,9 @@ export function createRescue({
     paused = false,
     time = 0,
     last = 0,
-    clock = 0,
     raf = 0,
     generation = 0,
     fallback = false,
-    zoomStart = -1,
     pending = false;
   const locations = [
     [
@@ -52,8 +50,8 @@ export function createRescue({
   function start() {
     generation++;
     active = true;
-    step = time = clock = last = 0;
-    zoomStart = bad = -1;
+    step = time = last = 0;
+    bad = -1;
     moving = paused = fallback = pending = false;
     checked.clear();
     river.pause();
@@ -185,16 +183,25 @@ export function createRescue({
     if (!fallback && (skip || Math.abs(river.currentTime - time) > 0.12))
       river.currentTime = Math.min(time, 17.96);
     step++;
-    if (step === 2) zoomStart = clock;
+
     tapTone(700);
     render();
     $("radioTitle").focus({ preventScroll: true });
   }
   function register(i) {
     if (checked.has(i)) return;
-    checked.set(i, clock);
+    checked.add(i);
     tapTone(600 + 90 * checked.size);
     render();
+    if (!motion.matches)
+      $("person" + i).firstElementChild.animate(
+        [
+          { scale: ".78", opacity: 0.5 },
+          { scale: "1.17", offset: 0.6 },
+          { scale: "1" },
+        ],
+        { duration: 340, easing: "ease-out" }
+      );
     const el =
       $("transmit") || landmarks.querySelector("button:not(:disabled)");
     el?.focus({ preventScroll: true });
@@ -207,6 +214,7 @@ export function createRescue({
     const title = $("radioTitle"),
       hint = $("guidance");
     view.classList.toggle("roll", step === 2);
+    if (step !== 2) view.classList.remove("portraits");
     const selected = document.activeElement?.id;
     landmarks.replaceChildren();
     panel.replaceChildren();
@@ -215,7 +223,7 @@ export function createRescue({
       moving && !paused
         ? tr("Wadi camera", "كاميرا الوادي")
         : step === 2
-          ? tr("High ground", "مكان مرتفع")
+          ? tr("Rescue photo", "صورة الإنقاذ")
           : tr("Time paused", "الوقت متوقّف");
     $("liveTag").classList.toggle("running", moving && !paused);
     $("stepLabel").textContent = [
@@ -315,8 +323,8 @@ export function createRescue({
             "أبلغي فريق الإنقاذ. ابقوا هنا حتى تعلن السلطات زوال الخطر."
           )
         : tr(
-            "Tap each person on the trail to confirm they made it.",
-            "اضغطي على كل شخص في الدرب للتأكّد من وصوله."
+            "Tap each camper in the photo to confirm they reached high ground.",
+            "اضغطي على كلّ مخيّم في الصورة للتأكّد من وصوله إلى مكان مرتفع."
           );
       for (let i = 3; i >= 0; i--) {
         const safe = checked.has(i);
@@ -364,14 +372,13 @@ export function createRescue({
     if (selected && $(selected) && panel.contains($(selected)))
       $(selected).focus({ preventScroll: true });
     paint();
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (moving && !paused && !raf) raf = requestAnimationFrame(frame);
   }
   function frame(now) {
     raf = 0;
-    if (!active) return;
+    if (!active || step === 2) return;
     const dt = last ? clamp((now - last) / 1000, 0, 0.08) : 0;
     last = now;
-    if (!paused && !document.hidden) clock += dt;
     if (moving && !paused && !pending) {
       const previous = time;
       if (fallback) time += dt;
@@ -392,7 +399,7 @@ export function createRescue({
       (!motion.matches || moving || river.seeking || now % 250 < 35)
     )
       paint();
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (moving && !paused && !raf) raf = requestAnimationFrame(frame);
   }
   function paint() {
     const w = view.clientWidth,
@@ -409,8 +416,10 @@ export function createRescue({
     }
     const first = smooth(time / fork),
       second = smooth((time - fork) / (roof - fork));
-    const closer =
-      step < 2 ? 0 : motion.matches ? 1 : smooth((clock - zoomStart) / 1.13);
+    if (step === 2) {
+      drawPhoto(w, h, px);
+      return;
+    }
     // Camera follows the party, leaving the banks visible during both climbs.
     let cx = 385 + first * 630 + second * 160,
       cy = 566 - first * 44 - second * 22;
@@ -427,11 +436,8 @@ export function createRescue({
       height = 753;
       span = step === 0 ? 1050 : 970;
     }
-    let sw = Math.min(1672, ratio * 940, Math.max(span, height * ratio));
-    sw = lerp(sw, Math.max(356, Math.min(600, ratio * 235)), closer);
-    let sh = sw / ratio;
-    cx = lerp(cx, 1351, closer);
-    cy = lerp(cy, 316, closer);
+    const sw = Math.min(1672, ratio * 940, Math.max(span, height * ratio)),
+      sh = sw / ratio;
     const ox = clamp(cx - sw * 0.5, 0, 1672 - sw),
       oy = clamp(cy - sh * 0.5, 0, 940 - sh);
     const z = canvas.width / sw;
@@ -454,25 +460,90 @@ export function createRescue({
     }
     const storm = smooth((time - 1) / 15);
     illuminate(ctx, time, storm, motion.matches);
-    const people = drawParty(ctx, time, clock, checked, motion.matches);
+    drawParty(ctx, time);
     if (!motion.matches) downpour(ctx, time, storm);
     if (moving) return;
     const place = (node, x, y) => {
       node.style.left = clamp(((x - ox) * w) / sw, 23, w - 23) + "px";
       node.style.top = clamp(((y - oy) * h) / sh, 24, h - 24) + "px";
     };
-    if (step < 2) {
-      locations[step].forEach(([x, y], i) => place($("pin" + i), x, y));
-    } else {
-      landmarks.style.visibility = closer < 0.99 ? "hidden" : "visible";
-      people.forEach(({ x, y, head }, i) => {
-        const b = $("person" + i);
-        place(b, x, (head + y) * 0.5);
-        b.style.height = Math.max(52, ((y - head) * h) / sh + 12) + "px";
-        b.style.width = Math.max(44, Math.min(110, (48 * w) / sw)) + "px";
-      });
-    }
+    locations[step].forEach(([x, y], i) => place($("pin" + i), x, y));
   }
+  // The horizontal camera image and portrait contact sheet both use
+  // the same unmirrored exposure. Place targets on jackets, below faces.
+  function drawPhoto(w, h, px) {
+    const image = $("terrace"),
+      grid = w / h < 1.32;
+    ctx.setTransform(px, 0, 0, px, 0, 0);
+    ctx.fillStyle = "#091927";
+    ctx.fillRect(0, 0, w, h);
+    const portrait = [
+      [1247, 304],
+      [982, 352],
+      [659, 282],
+      [364, 298],
+    ];
+    const pad = grid ? Math.min(w < 650 ? 64 : 84, h * 0.19) : 0;
+    const wide = Math.min(w, h * 2.92),
+      left = (w - wide) / 2;
+    const scale = Math.max(wide / 1672, h / 941);
+    const top = (h - 941 * scale) * 0.305;
+    if (!grid && image.naturalWidth)
+      ctx.drawImage(image, left, top, 1672 * scale, 941 * scale);
+    view.classList.toggle("portraits", grid);
+    portrait.forEach(([x, y], i) => {
+      const b = $("person" + i);
+      if (grid) {
+        const k = 3 - i,
+          cw = w / 2,
+          ch = (h - pad) / 2,
+          l = (k % 2) * cw,
+          u = pad + Math.floor(k / 2) * ch;
+        const sw = Math.min(292, (605 * cw) / ch),
+          sh = (sw * ch) / cw;
+        if (image.naturalWidth)
+          ctx.drawImage(
+            image,
+            x - sw / 2,
+            y - sh * 0.32,
+            sw,
+            sh,
+            l + 1,
+            u + 1,
+            cw - 2,
+            ch - 2
+          );
+        b.style.cssText =
+          "left:" +
+          (l + cw / 2) +
+          "px;top:" +
+          (u + ch / 2) +
+          "px;width:" +
+          (cw - 3) +
+          "px;height:" +
+          (ch - 3) +
+          "px";
+      } else {
+        const cx = left + x * scale,
+          head = top + (y - 70) * scale;
+        const bottom = Math.min(h - 12, top + (y + 331) * scale);
+        b.style.cssText =
+          "left:" +
+          cx +
+          "px;top:" +
+          (bottom + head) / 2 +
+          "px;height:" +
+          (bottom - head) +
+          "px;width:" +
+          Math.min(247 * scale, w * 0.16) +
+          "px";
+      }
+    });
+  }
+  for (const name of ["terrace", "climb0", "climb1", "climb2", "climb3"])
+    $(name).onload = () => {
+      if (active) paint();
+    };
   const sinPi = x => Math.sin(x * Math.PI);
   new ResizeObserver(() => {
     if (active) paint();

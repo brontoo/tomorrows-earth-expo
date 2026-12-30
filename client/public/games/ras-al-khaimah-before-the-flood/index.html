@@ -2000,7 +2000,7 @@
 }
 @media (max-width: 640px) and (orientation: portrait) {
   #viewfinder.roll {
-    max-height: 148vw;
+    max-height: none;
   }
   #viewfinder:not(.roll) {
     max-height: 120vw;
@@ -3014,6 +3014,67 @@
     }
   }
 }
+
+/* Roll call is an interactive camera exposure. Never cover a face. */
+#viewfinder.roll #landmarks .person span {
+  bottom: 5%;
+  width: clamp(26px, 2.8vw, 48px);
+  height: clamp(26px, 2.8vw, 48px);
+  border: 2px solid #ffe2a0;
+  box-shadow:
+    0 0 0 4px #101a2570,
+    0 2px 10px #091524ad;
+}
+#viewfinder.roll #landmarks .person:enabled span::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 1px solid #ffe29aab;
+  border-radius: 100%;
+}
+#viewfinder.roll #landmarks .person:disabled span {
+  border-color: #dffff1;
+}
+#viewfinder.roll #landmarks .person:focus-visible {
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+#viewfinder.portraits #liveTag {
+  display: none;
+}
+#viewfinder.portraits #landmarks .person span {
+  bottom: 10%;
+  left: 80%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #viewfinder.roll #camp {
+    animation: exposure 0.56s ease-out both;
+  }
+  #viewfinder.roll #landmarks .person:enabled span::after {
+    animation: signal 2s ease-out infinite;
+  }
+  @keyframes exposure {
+    from {
+      opacity: 0;
+      filter: brightness(1.25);
+    }
+    to {
+      opacity: 1;
+      filter: none;
+    }
+  }
+  @keyframes signal {
+    0% {
+      scale: 0.8;
+      opacity: 0.95;
+    }
+    85%,
+    100% {
+      scale: 1.32;
+      opacity: 0;
+    }
+  }
+}
 </style>
   </head>
   <body>
@@ -3098,6 +3159,41 @@
           id="hills"
           fetchpriority="low"
           src="art/ascent.webp"
+          alt=""
+        />
+        <img
+          hidden
+          id="terrace"
+          fetchpriority="low"
+          src="art/terrace.webp"
+          alt=""
+        />
+        <img
+          hidden
+          id="climb0"
+          fetchpriority="low"
+          src="art/climb0.webp"
+          alt=""
+        />
+        <img
+          hidden
+          id="climb1"
+          fetchpriority="low"
+          src="art/climb1.webp"
+          alt=""
+        />
+        <img
+          hidden
+          id="climb2"
+          fetchpriority="low"
+          src="art/climb2.webp"
+          alt=""
+        />
+        <img
+          hidden
+          id="climb3"
+          fetchpriority="low"
+          src="art/climb3.webp"
           alt=""
         />
         <video

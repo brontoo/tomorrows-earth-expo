@@ -27,7 +27,9 @@ if (web) {
 }
 const files = new Set(
   [
-    ...page.matchAll(/(?:url\(|src="|poster=")([^")]+\.(?:ttf|mp4|mp3|png))/g),
+    ...page.matchAll(
+      /(?:url\(|src="|poster=")([^")]+\.(?:ttf|mp4|mp3|webp|png))/g
+    ),
   ].map(m => m[1])
 );
 for (const key of files) {
@@ -58,7 +60,7 @@ for (const key of files) {
     page = page.replaceAll(
       key,
       "data:" +
-        (png
+        (png || key.endsWith(".webp")
           ? "image/webp"
           : key.endsWith("ttf")
             ? "font/ttf"
