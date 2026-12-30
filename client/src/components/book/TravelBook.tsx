@@ -15,6 +15,8 @@ import {
   useSharjahGameStamp,
   usePearlGameStamp,
   PearlMission,
+  useFloodGameStamp,
+  FloodMission,
 } from "./GameStamp";
 import { useBookProgress } from "./useBookProgress";
 import { resolveBookEngine } from "./frames/engineConfig";
@@ -72,6 +74,7 @@ function BookJourney({
   const gameStars = useDubaiGameStamp();
   const sharjahStars = useSharjahGameStamp();
   const pearlStars = usePearlGameStamp();
+  const floodStars = useFloodGameStamp();
   const saved = useRef(readBook(profile));
   const requested = chapters.findIndex(
     c => c.id === new URLSearchParams(window.location.search).get("chapter")
@@ -537,7 +540,9 @@ function BookJourney({
                         ? sharjahStars
                         : c.id === "umm-al-quwain"
                           ? pearlStars
-                          : 0;
+                          : c.id === "ras-al-khaimah"
+                            ? floodStars
+                            : 0;
                   return (
                     <button
                       key={c.id}
@@ -568,7 +573,7 @@ function BookJourney({
               </div>
               <p className="book-small-print">
                 {countText} ·{" "}
-                {gameStars || sharjahStars || pearlStars
+                {gameStars || sharjahStars || pearlStars || floodStars
                   ? "Game stars stay on this browser. Only completed or verified challenges count here."
                   : "Only verified or completed challenges earn stamps."}
               </p>
@@ -615,12 +620,7 @@ function BookJourney({
                   <PearlMission stars={pearlStars} />
                 )}
                 {chapter.id === "ras-al-khaimah" && (
-                  <a
-                    className="book-forest-entry"
-                    href="/games/ras-al-khaimah-before-the-flood/index.html?from=book"
-                  >
-                    Play Before the Flood
-                  </a>
+                  <FloodMission stars={floodStars} />
                 )}
                 {chapter.id === "ajman" && (
                   <a

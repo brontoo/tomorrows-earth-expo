@@ -1,3 +1,4 @@
+import { floodBest } from "@shared/floodPassport";
 import { useSyncExternalStore } from "react";
 import { hasPearlStamp } from "@shared/pearlPassport";
 import { dubaiBest } from "@shared/dubaiStamp";
@@ -56,6 +57,24 @@ export function PearlMission({ stars }: { stars: number }) {
         href="/games/umm-al-quwain-pearl/index.html?from=book"
       >
         Play The Pearl Diver’s Secret
+      </a>
+    </>
+  );
+}
+
+export function useFloodGameStamp() {
+  return useSyncExternalStore(subscribe, floodBest, () => 0);
+}
+
+export function FloodMission({ stars }: { stars: number }) {
+  return (
+    <>
+      <GameStamp stars={stars} name="Ras Al Khaimah" />
+      <a
+        className="book-forest-entry"
+        href="/games/ras-al-khaimah-before-the-flood/index.html?from=book"
+      >
+        Play Before the Flood
       </a>
     </>
   );

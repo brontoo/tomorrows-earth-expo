@@ -21,6 +21,7 @@ export function createPlanner({ $, tr, icon, motion, tapTone, muted, finish }) {
     setting = 3,
     plan,
     attempt = 0,
+    firstTestPassed = false,
     baseline = false,
     frame = 0,
     paused = false,
@@ -103,6 +104,8 @@ export function createPlanner({ $, tr, icon, motion, tapTone, muted, finish }) {
       frame = 0;
       attempt++;
       plan = route(setting);
+      if (attempt === 1)
+        firstTestPassed = !inundated(site, plan.peak) && plan.peak <= limit;
       if (motion.matches) mode = "compare";
     }
     render();
@@ -538,7 +541,7 @@ export function createPlanner({ $, tr, icon, motion, tapTone, muted, finish }) {
         button(
           "sendPlan",
           tr("Field report", "التقرير") + icon("arrow"),
-          () => finish(plan),
+          () => finish(plan, firstTestPassed),
           "gold"
         );
       } else {

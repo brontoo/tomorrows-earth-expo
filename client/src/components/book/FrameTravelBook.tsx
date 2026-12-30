@@ -17,6 +17,8 @@ import {
   useSharjahGameStamp,
   usePearlGameStamp,
   PearlMission,
+  useFloodGameStamp,
+  FloodMission,
 } from "./GameStamp";
 import { useBookProgress } from "./useBookProgress";
 import { readBook, saveBook } from "./persistence";
@@ -96,6 +98,7 @@ export default function FrameTravelBook() {
   const gameStars = useDubaiGameStamp();
   const sharjahStars = useSharjahGameStamp();
   const pearlStars = usePearlGameStamp();
+  const floodStars = useFloodGameStamp();
   useEffect(() => {
     startBookDiagnostics();
     return stopBookDiagnostics;
@@ -322,6 +325,9 @@ export default function FrameTravelBook() {
                 onClick={() => jump(i)}
               >
                 {c.name}
+                {c.id === "ras-al-khaimah" && floodStars > 0 && (
+                  <span aria-label="Ras Al Khaimah game stamp earned"> ★</span>
+                )}
                 {c.id === "umm-al-quwain" && pearlStars > 0 && (
                   <span aria-label="Umm Al Quwain game stamp earned"> ★</span>
                 )}
@@ -389,12 +395,7 @@ export default function FrameTravelBook() {
                   <PearlMission stars={pearlStars} />
                 )}
                 {active.id === "ras-al-khaimah" && (
-                  <a
-                    className="book-forest-entry"
-                    href="/games/ras-al-khaimah-before-the-flood/index.html?from=book"
-                  >
-                    Play Before the Flood
-                  </a>
+                  <FloodMission stars={floodStars} />
                 )}
                 {active.id === "ajman" && (
                   <a

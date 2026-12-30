@@ -6,7 +6,15 @@ function smooth(x) {
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 const roof = 18;
-export function createRescue({ $, tr, icon, motion, tapTone, finish }) {
+export function createRescue({
+  $,
+  tr,
+  icon,
+  motion,
+  tapTone,
+  onUnsafe,
+  finish,
+}) {
   const river = $("current"),
     canvas = $("camp"),
     ctx = canvas.getContext("2d", { alpha: false });
@@ -152,6 +160,7 @@ export function createRescue({ $, tr, icon, motion, tapTone, finish }) {
   function choose(i) {
     if (moving || step > 1) return;
     if (i !== (step === 0 ? 1 : 0)) {
+      onUnsafe();
       bad = i;
       tapTone(230);
       render();

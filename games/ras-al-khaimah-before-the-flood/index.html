@@ -923,7 +923,19 @@
       <section id="menu">
         <img id="hero" src="art/lookout.png" alt="" />
         <div id="intro" dir="auto">
-          <small id="ridgeline"></small>
+          <small
+            ><span id="ridgeline"></span
+            ><button id="rewards" aria-haspopup="dialog"></button
+          ></small>
+          <dialog id="rules" aria-labelledby="rulesTitle">
+            <small id="best"></small>
+            <h2 id="rulesTitle"></h2>
+            <p id="rulesText"></p>
+            <ol id="criteria"></ol>
+            <form method="dialog">
+              <button class="gold" id="gotIt"></button>
+            </form>
+          </dialog>
           <h1 id="title"></h1>
           <p id="brief"></p>
           <div class="actions">
@@ -1052,13 +1064,67 @@
         </div>
       </section>
       <section id="end" hidden>
+        <img class="back" id="sunset" src="art/return.png" alt="" hidden />
         <img class="back" id="valley" src="art/survey.png" alt="" />
         <div class="panel">
           <small id="status"></small>
           <h2 id="result"></h2>
+          <div id="award" hidden>
+            <div id="medal">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                  <linearGradient id="brass" x2=".7" y2="1">
+                    <stop stop-color="#ffbf64" />
+                    <stop offset=".46" stop-color="#fff3c4" />
+                    <stop offset="1" stop-color="#cc7a36" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="47"
+                  fill="#102b39"
+                  stroke="url(#brass)"
+                  stroke-width="4"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  stroke="#ffdd9a"
+                  stroke-dasharray="1 4"
+                />
+                <circle cx="61" cy="37" r="11" fill="#f8a34d" stroke="none" />
+                <path
+                  d="M17 61 43 26 57 46 65 37 83 61Z"
+                  fill="#245366"
+                  stroke="url(#brass)"
+                  stroke-width="3"
+                />
+                <path
+                  d="m34 40 9-13 11 15-10-5-5 5-1-4z"
+                  fill="#ffedbd"
+                  stroke="none"
+                />
+                <path
+                  d="M27 67q10-4 23 0t23 0M35 74q8-3 16 0t14 0"
+                  stroke="#9eebd7"
+                  stroke-width="3"
+                />
+              </svg>
+              <div><strong id="badge"></strong><span id="saved"></span></div>
+            </div>
+            <ol id="score"></ol>
+          </div>
           <p id="lesson"></p>
+          <div id="practice" hidden></div>
           <div class="actions">
             <button class="gold" id="again"></button
+            ><a
+              id="passport"
+              href="/eco-journey?chapter=ras-al-khaimah"
+              hidden
+            ></a
             ><button id="review"></button><button id="repeatRescue"></button
             ><button id="retryPlan" hidden></button>
           </div>

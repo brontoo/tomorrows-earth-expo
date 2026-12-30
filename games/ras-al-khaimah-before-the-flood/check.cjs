@@ -242,6 +242,8 @@ const url = process.env.GAME_URL,
       await snap("plan");
       await tap("sendPlan");
       await check("end");
+      assert.equal(await p.locator("#score .won").count(), 1);
+      await snap("report");
       assert.match(await p.innerText("#lesson"), /10.+6/);
       assert.match(await p.innerText("#status"), /أُرسل|warning sent/i);
       console.log("PASS", width, height, await p.getAttribute("html", "lang"));
@@ -268,6 +270,8 @@ const url = process.env.GAME_URL,
     assert.equal(await p.locator("#desk .lost").count(), 1);
     await tap("editPlan", "plot1", "toGate", "tryStorm", "sendPlan");
     assert.doesNotMatch(await p.innerText("#status"), /أُرسل|warning sent/i);
+    assert(await p.isVisible("#practice"));
+    assert(!(await p.isVisible("#award")));
     await tap("retryPlan", "home", "quick");
     await ready();
     await p.keyboard.press("Escape");

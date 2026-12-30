@@ -1,3 +1,4 @@
+import { createRewards } from "./rewards.js";
 import { createPlanner } from "./planning.js";
 import { createRescue } from "./rescue.js";
 import {
@@ -45,6 +46,7 @@ const tr = (e, a) => (ar ? a : e),
   txt = (id, en, arabic) => ($(id).textContent = tr(en, arabic));
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let report = null;
+const rewards = createRewards($, tr);
 const planner = createPlanner({
   $,
   tr,
@@ -52,12 +54,14 @@ const planner = createPlanner({
   motion,
   tapTone,
   muted: () => muted,
-  finish: summary => {
+  finish: (summary, firstTestPassed) => {
+    rewards.finish(firstTestPassed);
     report = summary;
     show("end");
   },
 });
 function beginPlanning(afterRescue = false) {
+  if (!afterRescue) rewards.practice();
   warned = afterRescue;
   report = null;
   tapTone(820);
@@ -71,6 +75,7 @@ const rescue = createRescue({
   icon,
   motion,
   tapTone,
+  onUnsafe: rewards.miss,
   finish: () => beginPlanning(true),
 });
 const scenes = [
@@ -126,11 +131,8 @@ function render() {
   }[scene];
   for (const key of scenes) $(key).hidden = scene !== key;
   if (scene === "menu") {
-    txt(
-      "ridgeline",
-      "Jebel Jais  /  Mountain rescue",
-      "جبل جيس  /  الإنقاذ الجبلي"
-    );
+    rewards.menu();
+    txt("ridgeline", "Jebel Jais", "جبل جيس");
     $("title").innerHTML = tr(
       "Before <span>the Flood</span>",
       "قبل <span>السيل</span>"
@@ -219,6 +221,7 @@ function render() {
       );
       $("retryPlan").textContent = tr("New plan", "خطّة جديدة");
     }
+    rewards.show(report);
     $("repeatRescue").innerHTML =
       icon("radio") +
       tr(
@@ -259,6 +262,7 @@ function show(next) {
   $(target).focus({ preventScroll: true });
 }
 function start() {
+  rewards.start();
   report = null;
   stage = 0;
   warned = false;
@@ -405,6 +409,7 @@ function toggle() {
 $("home").onclick = () => show("menu");
 $("start").onclick = $("again").onclick = start;
 $("quick").onclick = () => {
+  rewards.practice();
   report = null;
   warned = false;
   watch();
@@ -417,7 +422,10 @@ function beginRescue() {
   rescue.start();
   show("rescue");
 }
-$("rescueNow").onclick = $("repeatRescue").onclick = beginRescue;
+$("rescueNow").onclick = $("repeatRescue").onclick = () => {
+  rewards.practice();
+  beginRescue();
+};
 $("kit").onclick = () => {
   tool = 0;
   show("case");
@@ -444,6 +452,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) film.pause();
 });
 document.addEventListener("keydown", e => {
+  if ($("rules").open) return;
   if (e.key === "Escape") {
     if (scene === "planning" && planner.pause()) return;
     if (scene === "rescue" && rescue.pause()) return;
@@ -909,6 +918,7 @@ function panel() {
     return b;
   }
   function retry(kind) {
+    if (kind === "delay") rewards.miss();
     tapTone(250);
     feedback = kind;
     note();
