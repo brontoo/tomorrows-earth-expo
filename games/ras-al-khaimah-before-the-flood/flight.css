@@ -1783,6 +1783,8 @@
 
 /* Field guide and final rescue report */
 #intro #rewards {
+  position: relative;
+  z-index: 1;
   min-height: 36px;
   padding: 5px 14px;
   font:

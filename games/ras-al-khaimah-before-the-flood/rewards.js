@@ -22,6 +22,7 @@ export function createRewards($, tr) {
   ];
   function menu() {
     const best = floodBest();
+    $("rewards").hidden = false;
     $("rewards").textContent =
       "★ " + tr("Rewards", "المكافآت") + (best ? " · " + best + "/3" : "");
     $("best").textContent = best

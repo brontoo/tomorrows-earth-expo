@@ -74,6 +74,33 @@ const url = process.env.GAME_URL,
       console.log("PASS", mistake, score, "stars", await p.innerText("#saved"));
     };
     await p.goto(url);
+    await p.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [844, 390],
+      [1024, 768],
+      [1920, 1080],
+      [1366, 768],
+    ]) {
+      await p.setViewportSize({ width, height });
+      for (let language = 0; language < 2; language++) {
+        await tap("rewards");
+        assert(
+          await p.isVisible("#rules"),
+          "Rewards at " + width + " " + (await p.getAttribute("html", "lang"))
+        );
+        assert(
+          await p.evaluate(
+            () =>
+              document.getElementById("rules").scrollWidth <=
+              document.getElementById("rules").clientWidth + 1
+          )
+        );
+        await tap("gotIt", "lang");
+      }
+    }
+    console.log("PASS touch rewards in both languages at six screen sizes");
     await tap("rewards");
     await snap("rules");
     await tap("gotIt", "rescueNow");
@@ -125,7 +152,7 @@ const url = process.env.GAME_URL,
       .waitFor({ timeout: 22000 });
     await snap("travelbook");
     await p.locator('a[href*="ras-al-khaimah-before-the-flood"]').click();
-    await p.waitForSelector("#rewards");
+    await p.locator("#rewards").filter({ hasText: /3\/3/ }).waitFor();
     assert.match(await p.innerText("#rewards"), /3\/3/);
     assert.deepEqual(errors, []);
     console.log(
