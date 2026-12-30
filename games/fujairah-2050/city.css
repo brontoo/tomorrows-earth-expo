@@ -926,3 +926,88 @@ nav button {
 #pins:empty {
   display: none;
 }
+#bay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  inset: 0;
+  cursor: grab;
+}
+#bay:active {
+  cursor: grabbing;
+}
+#bay:focus-visible {
+  outline: 3px solid #ffcc8a;
+  outline-offset: -4px;
+}
+.live #frame {
+  inset: 0;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  aspect-ratio: auto;
+  pointer-events: none;
+  background: none;
+  box-shadow: none;
+}
+.live #frame > img,
+.live #layers {
+  display: none;
+}
+#camera {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 34px;
+  background: #05252de8;
+  box-shadow: 0 2px 14px #11262743;
+  border: 1px solid #fff6;
+  align-items: center;
+}
+#camera button {
+  border: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+}
+#camera button:hover {
+  background: #ffffff24;
+}
+#camera button svg {
+  width: 22px;
+  height: 22px;
+}
+#camera #centre {
+  color: var(--warm);
+}
+.live .pin.far {
+  border-style: dashed;
+}
+@media (max-height: 500px), (max-width: 550px) {
+  #camera {
+    bottom: 5px;
+    padding: 2px;
+  }
+  #camera button {
+    width: 39px;
+    min-height: 39px;
+  }
+  #camera button svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (max-width: 700px) and (min-height: 740px) and (orientation: portrait) {
+  #scene.live {
+    aspect-ratio: auto;
+    height: min(49dvh, 105vw);
+    max-height: none;
+  }
+}

@@ -26,6 +26,7 @@
       </section>
       <section id="board" hidden>
         <div id="scene">
+          <canvas id="bay" tabindex="0" hidden></canvas>
           <div id="frame" dir="ltr">
             <img id="plan" src="art/plan.png" alt="" />
             <img id="campus" src="art/campus.png" alt="" />
@@ -83,6 +84,11 @@
             </svg>
             <div id="pins"></div>
           </div>
+          <div id="camera" role="group" dir="ltr" hidden>
+            <button id="west"></button><button id="east"></button>
+            <button id="wider"></button><button id="closer"></button>
+            <button id="centre"></button>
+          </div>
         </div>
         <section class="panel">
           <div id="prompt" aria-live="polite" aria-atomic="true">
@@ -126,6 +132,6 @@
         </nav>
       </header>
     </main>
-    <script src="city.js"></script>
+    <script src="city.bundle.js"></script>
   </body>
 </html>

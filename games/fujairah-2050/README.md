@@ -1,33 +1,37 @@
 # Fujairah 2050 · Build Tomorrow
 
-Phase 1 is an illustrated bilingual interaction study for chapter 7 of Tomorrow’s Earth. The geography, protected beach and neighbourhood are fictional. The rain path illustrates a concept, without modelling flood depths or certifying a safe building site.
+Phase 2 of the seventh Tomorrow’s Earth mission. This is a stylised 3D planning exercise set in a fictional neighbourhood on the Gulf of Oman. The blue path illustrates runoff through a dry wadi. It does not model flood depths or certify a real building site.
 
-## Student experience
+## Play as Noora
 
-Play as Noora, the city planner. Inspect three candidate school sites, trace runoff and see how each choice affects families or habitat. The raised site by the bus stop leaves the wadi and shore open. Place the school and visit its gate. Explore the roof, courtyard and shared transport, then consider a change to your own school journey. The visit is untimed and repeatable. It does not award a passport stamp.
+Choose a school site close to homes and shared transport. Explore the wadi, raised lot and protected shore. Trace the rain from the foothills, through the bridges and out to the sea. A and C explain why building there could cause harm. B places a courtyard school by a shaded bus stop. Replan to try again, or visit the gate and investigate three features before finishing.
 
-Use touch, mouse or Tab and Enter. Number keys 1–3 follow the markers in order. Escape returns to the opening. The language switch keeps the current choice. The reduced motion setting freezes the flow arrows and removes crossfades.
+The survey and completed campus use a real-time 3D camera. The opening and close-up school visit retain the Phase 1 illustrations. Without WebGL 2 or after a graphics context loss, the same choices remain available on an illustrated map. No network, account, timer, audio or passport stamp is required. The school appears as a finished model. Construction sequencing, the wider city economy and expo integration are future work.
 
-## Art direction
+## Controls
 
-| View | Visual direction | Function in the future 3D scene |
-| --- | --- | --- |
-| Lookout | Noora’s teal scarf, canvas jacket and tablet stand out against silver-blue hills. Sunlight enters from the sea. | Establish the coastline and Noora’s role before the first choice. |
-| District | The pale gravel wadi cuts across the street grid. The copper pavilion, bridge, bus stop and sheltered homes orient the player. | Keep the wadi continuous from ridge to shore. Build roads and lots around it. |
-| Built site | A two-storey courtyard campus occupies the raised block. The roadway, rock retaining wall and nearby homes stay in place. | Maintain the same camera and anchors during construction. |
-| School gate | Terracotta screens, shaded arcades and deep indigo solar panels. An electric bus pulls up beside a shaded pavement. | Show each planning decision at a child’s eye level. |
+- Drag horizontally to orbit and vertically to change elevation. Use a mouse wheel or a two-finger pinch to zoom. The five camera buttons turn, zoom and restore the overview.
+- Tap a plot or its letter. A dashed marker brings a displaced site back into view. Choose **Trace the rain** to show or hide the runoff route.
+- Use arrow keys to turn or tilt, + and − to zoom and 0 to reset the view. Keys 1–3 select markers in order. Tab and Enter operate the buttons. Escape returns to the opening.
+- Switch language at any point. Geography stays fixed when the page changes direction. The device’s reduced-motion setting freezes the water and arrows and makes camera changes immediate.
 
-Use warm stone and dusty mountain colours in the landscape. Reserve amber for interaction, sea green for confirmed choices and cyan for the water overlay. Keep type and controls separate from the artwork. Use Fraunces, DM Sans and Noto Sans Arabic from the existing expo package. English and Arabic share world coordinates. The page direction changes independently of geography.
+## Build and verify
 
-Phase 2 can use these four illustrations as art references for terrain, a connected channel, coastline, camera and a buildable lot. The current implementation uses fixed camera illustrations. Resource simulation, animated construction, free camera movement, sound, passport integration and release are outside this concept.
-
-## Packaging
-
-Run from this folder with the sibling troubled-waters assets in place. Use Node and Playwright with Chromium. Set CHROMIUM to change the browser executable.
+Keep the two folders under games together. The source index.html is a packaging template. Open the built HTML in a modern browser. To build from the source archive, run the following in games/fujairah-2050 with Node and npm installed.
 
 ```sh
-node pack.cjs Fujairah-2050.html
-node check.cjs Fujairah-2050.html
+npm install --no-save --no-package-lock three@0.186.1 esbuild@0.25.10 playwright@1.62.1
+node pack.cjs Fujairah-2050-3D.html
+node check.cjs Fujairah-2050-3D.html
+node check-world.cjs Fujairah-2050-3D.html
 ```
 
-The standalone HTML includes all four PNGs, fonts and licences. It needs no service, account or network connection.
+Tests use a local Chromium executable. Set CHROMIUM to its path if it differs from /usr/bin/chromium. check.cjs exercises the illustrated fallback across ten viewport sizes. check-world.cjs uses software WebGL 2 for offline camera, gesture, water, site selection, Arabic, replay and context-loss checks. These tests simulate phone input. Check performance on physical expo hardware before release.
+
+## Files
+
+- city.js and city.css manage the bilingual activity, responsive controls and illustrated fallback.
+- coast.js generates a seeded elevation grid, mineral surfaces, the wadi, land parcels and a time-varying sea shader.
+- district.js builds instanced homes, roofs, bridges, pavements, vehicles, palms and the school.
+- world.js handles lighting, camera interpolation, ray picking, projected markers, runoff and graphics fallback.
+- pack.cjs embeds the scene, artwork, fonts and licences in one offline file. Three.js uses the MIT licence. The shared DM Sans, Fraunces and Noto Sans Arabic fonts have their licences in the sibling troubled-waters/assets folder.

@@ -1,3 +1,4 @@
+import { createWorld } from "./world.js";
 const $ = id => document.getElementById(id);
 let ar = false,
   stage = "intro",
@@ -15,6 +16,10 @@ const paths = {
   leaf: "M4 21L17 8M7 18C-2 6 14 6 20 3C21 16 17 21 7 18Z",
   sun: "M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0a5 5 0 0 1 10 0",
   bus: "M5 18h14V6Q19 3 16 3H8Q5 3 5 6ZM5 12h14M7 18v3m10-3v3M8 15h1M15 15h1",
+  west: "M7 4 3 8l4 4M3 8h12a6 6 0 1 1 0 12h-4",
+  east: "M17 4l4 4-4 4m4-4H9a6 6 0 0 0 0 12h4",
+  centre: "M9 3H4v5m11-5h5v5M4 16v5h5m11-5v5h-5M7 12l5-4 5 4-5 4Z",
+  wider: "M5 12h14",
   plus: "M5 12h14M12 5v14",
 };
 const icon = name =>
@@ -54,17 +59,61 @@ function go(s) {
   $(s === "intro" ? "heading" : "question").focus({ preventScroll: true });
 }
 function mark(i) {
+  const recenter = stage === "plan" && $("pin" + i)?.classList.contains("far");
   pick = i;
   if (stage === "walk") seen.add(i);
   if (stage === "plan" && i === 0) water = true;
-  draw();
+  draw(recenter);
   $("pin" + i).focus({ preventScroll: true });
 }
 function showWater() {
   water = !water;
   draw();
 }
-function draw() {
+let world = null,
+  unavailable = false;
+function restore() {
+  unavailable = true;
+  $("bay").hidden = $("camera").hidden = true;
+  $("scene").classList.remove("live");
+  draw();
+}
+function mapView(recenter) {
+  const plan = stage === "plan" || stage === "built";
+  if (plan && !world && !unavailable) {
+    try {
+      world = createWorld($("scene"), $("bay"), mark, restore);
+    } catch (error) {
+      console.warn("Using the illustrated map", error);
+      unavailable = true;
+    }
+  }
+  const live = plan && !unavailable;
+  $("bay").hidden = $("camera").hidden = !live;
+  $("scene").classList.toggle("live", live);
+  if (live) {
+    title(
+      $("bay"),
+      t(
+        "Drag to orbit. Scroll or pinch to zoom. Press 0 to reset.",
+        "اسحبي لتدوير المشهد. قرّبي بإصبعين. اضغطي 0 للعودة."
+      )
+    );
+    title($("camera"), t("Camera", "الكاميرا"));
+    for (const [id, txt] of [
+      ["west", t("Rotate left", "دوران لليسار")],
+      ["east", t("Rotate right", "دوران لليمين")],
+      ["wider", t("Zoom out", "تصغير")],
+      ["closer", t("Zoom in", "تكبير")],
+      ["centre", t("Reset view", "إعادة المنظور")],
+    ]) {
+      title($(id), txt);
+      $(id).innerHTML = icon(id === "closer" ? "plus" : id);
+    }
+  }
+  if (world && !unavailable) world(stage, pick, water, recenter);
+}
+function draw(recenter = false) {
   const root = document.documentElement;
   root.dir = ar ? "rtl" : "ltr";
   root.lang = ar ? "ar" : "en";
@@ -100,7 +149,10 @@ function draw() {
     "A fictional neighbourhood on the Gulf of Oman",
     "حيّ خيالي على ساحل خليج عُمان"
   );
-  if (intro) return;
+  if (intro) {
+    mapView();
+    return;
+  }
   $("actions").replaceChildren();
   $("pins").replaceChildren();
   $("flow").classList.toggle("on", water && plan);
@@ -158,7 +210,7 @@ function draw() {
   ];
   for (let i = 0; i < 3; i++) {
     $("area" + i).classList.toggle("on", plan && pick === i);
-    if (built) continue;
+    if (!walk && !plan) continue;
     const b = document.createElement("button"),
       [x, y] = (walk ? tour : sites)[i];
     b.id = "pin" + i;
@@ -185,7 +237,7 @@ function draw() {
           "تتبّعي الخط الأزرق من الجبال إلى البحر. اتركي المسار مفتوحاً وابحثي عن موقع قريب من المنازل."
         )
       : t(
-          "Tap A, B or C to inspect a site. Look for nearby homes and a bus stop. Keep the wadi and beach clear.",
+          "Inspect A, B or C. Find a site near homes and a bus stop. Keep the wadi and beach clear.",
           "اضغطي على أ أو ب أو ج لفحص الموقع. ابحثي عن منازل وموقف حافلة قريبَين. حافظي على مجرى الوادي والشاطئ."
         );
     if (pick >= 0) {
@@ -289,6 +341,12 @@ function draw() {
   $("kind").textContent = label;
   $("question").textContent = q;
   $("hint").textContent = h;
+  mapView(recenter);
+  if (plan && pick < 0 && !unavailable)
+    $("kind").textContent = t(
+      "3D survey  /  Drag to rotate",
+      "استكشاف ثلاثي الأبعاد  /  اسحبي للتدوير"
+    );
 }
 $("go").onclick = () => go("plan");
 $("home").onclick = () => go("intro");

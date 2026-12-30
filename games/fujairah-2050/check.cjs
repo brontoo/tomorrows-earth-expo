@@ -3,6 +3,7 @@ const { chromium } = require("playwright"),
   assert = require("node:assert/strict");
 (async () => {
   const b = await chromium.launch({
+    args: ["--disable-webgl"],
     executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
   });
   try {
