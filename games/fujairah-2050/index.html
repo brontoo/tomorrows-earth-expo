@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#072b30" />
+    <title>Fujairah 2050 · Build Tomorrow</title>
+    <link rel="stylesheet" href="city.css" />
+  </head>
+  <body>
+    <main id="town" class="intro">
+      <section id="start">
+        <img class="cover" src="art/lookout.png" alt="" fetchpriority="high" />
+        <div class="story">
+          <div class="tag" id="kicker"></div>
+          <h1 id="heading" tabindex="-1">
+            <span id="place"></span><span id="year">2050</span>
+          </h1>
+          <p id="brief"></p>
+          <button id="go" class="gold"></button>
+        </div>
+        <div class="caption" id="fiction"></div>
+      </section>
+      <section id="board" hidden>
+        <div id="scene">
+          <div id="frame" dir="ltr">
+            <img id="plan" src="art/plan.png" alt="" />
+            <img id="campus" src="art/campus.png" alt="" />
+            <img id="gates" src="art/gates.png" alt="" />
+            <svg id="layers" viewBox="0 0 1672 941" aria-hidden="true">
+              <defs>
+                <path
+                  id="run"
+                  d="M182 -10Q143 69 244 110T318 200Q397 227 394 271T515 338Q710 378 742 427C783 486 924 492 942 582S1060 668 1144 706L1447 802"
+                />
+                <marker
+                  id="tip"
+                  viewBox="0 0 10 10"
+                  refX="7"
+                  refY="5"
+                  markerWidth="4"
+                  markerHeight="4"
+                  orient="auto-start-reverse"
+                >
+                  <path fill="#fff" d="M0 0L10 5L0 10L3 5Z" />
+                </marker>
+              </defs>
+              <g id="flow">
+                <use href="#run" stroke="#02263399" stroke-width="37" />
+                <use href="#run" stroke="#078d9f" stroke-width="30" />
+                <use
+                  href="#run"
+                  stroke="#b6f4fb"
+                  stroke-width="10"
+                  stroke-dasharray="15 27"
+                  class="current"
+                />
+                <path
+                  d="M467 324L499 334 M835 479L863 494 M1100 692L1130 701"
+                  stroke="white"
+                  stroke-width="9"
+                  marker-end="url(#tip)"
+                />
+              </g>
+              <path
+                class="plot"
+                id="area0"
+                d="M809 482L915 524L998 641L907 599Z"
+              />
+              <path
+                class="plot"
+                id="area1"
+                d="M215 546L396 492L661 565L703 611L528 677L258 604Z"
+              />
+              <path
+                class="plot"
+                id="area2"
+                d="M1231 422L1303 291L1444 322L1379 444Z"
+              />
+            </svg>
+            <div id="pins"></div>
+          </div>
+        </div>
+        <section class="panel">
+          <div id="prompt" aria-live="polite" aria-atomic="true">
+            <div class="tag" id="kind"></div>
+            <h2 id="question" tabindex="-1"></h2>
+            <p id="hint"></p>
+          </div>
+          <div id="features"></div>
+          <div id="actions"></div>
+        </section>
+      </section>
+      <header>
+        <div id="logo">
+          <svg
+            viewBox="0 0 52 52"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="26" cy="26" r="24" />
+            <path
+              d="M5 31L18 16L31 30M24 23L31 16L46 31M9 36Q16 32 26 36T43 36M15 41Q19 39 26 41T37 41"
+            />
+            <circle
+              cx="35"
+              cy="11.5"
+              r="2.3"
+              fill="currentColor"
+              stroke="none"
+            />
+          </svg>
+          <div><b id="brand"></b><small id="chapter"></small></div>
+        </div>
+        <nav>
+          <button id="home" hidden></button>
+
+          <button id="lang"></button>
+        </nav>
+      </header>
+    </main>
+    <script src="city.js"></script>
+  </body>
+</html>
