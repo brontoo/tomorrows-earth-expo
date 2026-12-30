@@ -21,13 +21,14 @@ let page = fs
     () => "<style>" + fs.readFileSync("flight.css", "utf8") + "</style>"
   );
 if (web) {
+  fs.mkdirSync(dir + "/audio", { recursive: true });
   fs.mkdirSync(dir + "/art", { recursive: true });
   fs.writeFileSync(dir + "/flight.bundle.js", bundle);
 }
 const files = new Set(
-  [...page.matchAll(/(?:url\(|src="|poster=")([^")]+\.(?:ttf|mp4|png))/g)].map(
-    m => m[1]
-  )
+  [
+    ...page.matchAll(/(?:url\(|src="|poster=")([^")]+\.(?:ttf|mp4|mp3|png))/g),
+  ].map(m => m[1])
 );
 for (const key of files) {
   const png = key.endsWith(".png"),
@@ -57,7 +58,13 @@ for (const key of files) {
     page = page.replaceAll(
       key,
       "data:" +
-        (png ? "image/webp" : key.endsWith("ttf") ? "font/ttf" : "video/mp4") +
+        (png
+          ? "image/webp"
+          : key.endsWith("ttf")
+            ? "font/ttf"
+            : key.endsWith("mp3")
+              ? "audio/mpeg"
+              : "video/mp4") +
         ";base64," +
         data.toString("base64")
     );

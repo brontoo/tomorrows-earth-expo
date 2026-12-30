@@ -1,3 +1,4 @@
+import { createMix } from "./mix.js";
 import { createRewards } from "./rewards.js";
 import { createPlanner } from "./planning.js";
 import { createRescue } from "./rescue.js";
@@ -36,6 +37,8 @@ const label = (el, text) => {
   el.title = text;
 };
 const film = $("film");
+const mix = createMix();
+mix.scene("summit");
 let ar = false,
   scene = "menu",
   muted = false,
@@ -53,6 +56,7 @@ const planner = createPlanner({
   icon,
   motion,
   tapTone,
+  mix,
   muted: () => muted,
   finish: (summary, firstTestPassed) => {
     rewards.finish(firstTestPassed);
@@ -75,6 +79,7 @@ const rescue = createRescue({
   icon,
   motion,
   tapTone,
+  mix,
   onUnsafe: rewards.miss,
   finish: () => beginPlanning(true),
 });
@@ -241,12 +246,29 @@ function show(next) {
   if (scene === "rescue") rescue.stop();
   if (scene === "cinema") film.pause();
   if (scene === "overview" && next !== "overview") stopFlight();
+  const from = scene;
   scene = next;
+  if (next !== "overview") {
+    mix.scene(
+      {
+        menu: "summit",
+        case: "summit",
+        rescue: "rescue",
+        planning: "basin",
+        cinema: "",
+        end: report && from === "planning" ? "safe" : "",
+      }[next]
+    );
+  }
   render();
+  if (next === "rescue" || (next === "planning" && from === "rescue"))
+    mix.effect("radio");
+  if (next === "end" && from === "planning" && !$("award").hidden)
+    mix.effect("seal", motion.matches ? 0 : 0.33);
   window.scrollTo(0, 0);
   if (!motion.matches)
-    $(next).animate([{ opacity: 0.1 }, { opacity: 1 }], {
-      duration: 480,
+    $(next).animate([{ opacity: 0.18 }, { opacity: 1 }], {
+      duration: next === "end" ? 820 : 520,
       easing: "ease-out",
     });
   const target = {
@@ -272,8 +294,9 @@ function start() {
 function tapTone(f) {
   if (muted) return;
   try {
-    const ctx = (tapTone.ctx ??= new AudioContext());
-    if (ctx.state === "suspended") ctx.resume();
+    mix.unlock();
+    const ctx = mix.ctx;
+    if (!ctx) return;
     const o = ctx.createOscillator(),
       v = ctx.createGain(),
       t = ctx.currentTime;
@@ -282,7 +305,7 @@ function tapTone(f) {
     v.gain.exponentialRampToValueAtTime(0.075, t + 0.012);
     v.gain.exponentialRampToValueAtTime(0.00001, t + 0.23);
     o.connect(v);
-    v.connect(ctx.destination);
+    v.connect(mix.output);
     o.start();
     o.stop(t + 0.24);
   } catch {}
@@ -436,6 +459,8 @@ $("lang").onclick = () => {
 };
 $("sound").onclick = () => {
   muted = !muted;
+  mix.mute(muted);
+  if (!muted && scene === "overview") rotors();
   render();
   if (!muted && scene !== "cinema") tapTone(570);
 };
@@ -502,11 +527,11 @@ const distance = () =>
   Math.hypot(goals[stage][0] - vehicle.x, goals[stage][1] - vehicle.z);
 const flightAudio = {};
 function rotors() {
-  if (muted || !tapTone.ctx || flightAudio.gain) return;
-  const ctx = tapTone.ctx,
+  if (muted || !mix.ctx || flightAudio.gain) return;
+  const ctx = mix.ctx,
     gain = ctx.createGain();
   gain.gain.value = 0;
-  gain.connect(ctx.destination);
+  gain.connect(mix.output);
   const wave = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   let v = wave.getChannelData(0);
   for (let i = 0; i < v.length; i++) v[i] = Math.random() - 0.5;
@@ -538,7 +563,7 @@ function volume(speed = 0) {
     !muted &&
     (mode === "fly" || mode === "scan");
   a.gain.gain.setTargetAtTime(
-    on ? 0.13 + speed * 0.004 : 0,
+    on ? 0.09 + speed * 0.003 : 0,
     a.ctx.currentTime,
     0.09
   );
@@ -617,6 +642,8 @@ async function initFlight() {
   }
 }
 function survey() {
+  mix.scene(mode === "brief" ? "summit" : "flight");
+  mix.pause(mode === "help");
   const fly = mode === "fly" || mode === "scan";
   $("console").dir = $("commands").dir = ar ? "rtl" : "ltr";
   $("lab").hidden = fly;
@@ -770,6 +797,7 @@ function tick(now) {
   last = now;
   clock += dt;
   const s = vehicle;
+  const oldHeight = s.h;
   s.dt = dt;
   const held = (...a) => +a.some(k => controls.has(k));
   let x = held("d", "ArrowRight") - held("a", "ArrowLeft") + (stick?.x || 0),
@@ -811,7 +839,10 @@ function tick(now) {
       s.h + (safeHeight(s.x, s.z, s.alt) - s.h) * (1 - Math.exp(-dt * 3))
     );
   }
-  volume(Math.hypot(s.vx, s.vz));
+  volume(
+    Math.hypot(s.vx, s.vz) +
+      Math.min(8, Math.max(-3, (s.h - oldHeight) / Math.max(dt, 0.001)))
+  );
   paint();
   hud();
   wake();

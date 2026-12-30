@@ -1,9 +1,9 @@
 # Before the Flood
 ## قبل السيل
 
-Ras Al Khaimah · Chapter 06 · Phase 4 · The Next Storm
+Ras Al Khaimah · Chapter 06 · Phase 6 · Sound and final polish
 
-Launch the mission from the UAE Eco Missions selector or the travel book. For an offline display, open `Before-the-Flood-Lab.html` in a browser. English and Arabic are available throughout.
+Launch the mission from the UAE Eco Missions selector or the travel book. For an offline display, open `Before-the-Flood-Phase-6.html` in a browser. English and Arabic are available throughout.
 
 ### The investigation
 
@@ -42,6 +42,14 @@ The 18-second film runs at 24 fps with 1,664 × 936 pixels. The landscape is a p
 | 9–14 s | The approaching surge fills the channel. Sediment, spray and foam become visible. |
 | 14–18 s | The current occupies the foreground. Low rumble gives way to the turbulent rush of water. |
 
+### Sound and rewards
+
+Audio starts on interaction. The title and first briefing share the lookout theme. Flying, rescuing the campers and testing the basin each have an original instrumental loop. The closing cue plays once. The archive film retains its own synchronized sound at both playback speeds. The mute button or M controls the whole mix. Reduced motion suppresses the extra rescue flashes, moving rain and reward transitions.
+
+The music, weather bed, distant thunder, radio chirp and stamp impact in `audio/` were generated with OpenAI Sound for this mission. Music loops are cut to bar boundaries and crossfaded. The web game requests MP3s when needed. The offline package embeds them. The original video soundtracks, interactive rotor and reservoir are procedural.
+
+Finish all three stages from Fly the drone to earn a browser-local passport stamp. Guided flight counts. One star is for completion, one for an immediate warning and safe first choices on both trails, and one for protecting both sites on the first test. Starting directly in the rescue or lab is practice. Browser scores remain separate from verified school records.
+
 ### Build and verify
 
 Keep the sibling `games/troubled-waters/assets` directory for fonts and licences. The web package also uses the sibling Sharjah and Umm Al Quwain public font assets. From `games/ras-al-khaimah-before-the-flood`, use Node, ImageMagick, Three.js 0.186.1, esbuild 0.25.10 and Playwright with Chromium. Set CHROMIUM to your Chromium executable if needed. The film and overhead drone image are included. Run `node pose.cjs` to regenerate the overhead image after changing the drone model.
@@ -49,10 +57,12 @@ Keep the sibling `games/troubled-waters/assets` directory for fonts and licences
 ```sh
 node test-storm.mjs
 node package.cjs --web
-node package.cjs Before-the-Flood-Lab.html
-node check.cjs Before-the-Flood-Lab.html
-WEBGL=1 SHORT=1 node check.cjs Before-the-Flood-Lab.html
+node package.cjs Before-the-Flood-Phase-6.html
+node check.cjs Before-the-Flood-Phase-6.html
+WEBGL=1 SHORT=1 node check.cjs Before-the-Flood-Phase-6.html
 ```
+
+Use `GAME_URL` with `node reward-check.cjs` for the full travel-book test or `node check-mix.cjs` to verify audible playback, transitions, pauses and muting through a real-time rescue.
 
 The default test runs offline at six simulated screen sizes. Set GAME_URL to the full hosted game URL to check the website and mission selector. WEBGL=1 tests 3D flight and SHORT=1 limits the run to two viewport sizes.
 

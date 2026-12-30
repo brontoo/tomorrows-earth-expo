@@ -132,14 +132,19 @@ function journey(t, index) {
   const dt = min(finish - begin, max(0, t - begin)),
     duration = finish - begin;
   // Integrate a trapezoidal velocity curve. No instant starts or stops.
-  const ramp = 0.52;
+  const ramp = 0.49 + 0.045 * index;
   const travel =
     dt < ramp
       ? (dt * dt) / (2 * ramp)
       : dt > duration - ramp
         ? duration - ramp - (duration - dt) ** 2 / (2 * ramp)
         : dt - ramp / 2;
-  const u = travel / (duration - ramp),
+  // A slight personal cadence change through the climb. The offset and
+  // its derivative vanish at each end. All foot locks still use arc length.
+  const progress = travel / (duration - ramp);
+  const u =
+      progress +
+      0.004 * sin(PI * progress) ** 2 * sin(6 * PI * progress + index * 1.32),
     d = blend(a, b, u);
   const pace = clamp(min(dt, duration - dt) / ramp);
   const steps = Math.round((b - a) / (32 * step));
@@ -222,7 +227,7 @@ function gait(t, i) {
   }
   // Limit pelvis height by both planted legs. Solve the two-link knee chain
   // independently on each side before posing the spine and shoulders.
-  const pelvisX = 0.022 * pace;
+  const pelvisX = (0.024 + 0.012 * sin(2 * PI * phase - 0.45)) * pace;
   let pelvisY =
     -0.946 - 0.022 * pace * cos(2 * PI * phase) - slope * 0.049 * pace;
   for (const { ax, ay, side } of feet) {
@@ -283,8 +288,15 @@ export function drawParty(ctx, t, clock, checked, quiet) {
         : quiet
           ? 1
           : ease((clock - amount) / 0.46) * ease((amount + 2.1 - clock) / 0.64);
+    const anticip = quiet
+      ? 0
+      : ease((t - (0.72 * i) / 3) / 0.24) *
+        (1 - ease((t - (0.72 * i) / 3 - 0.24) / 0.53));
     const lean =
-      (0.122 - 0.26 * slope) * pace + 0.02 + 0.022 * slow * (1 - pace);
+      (0.125 - 0.27 * slope + 0.017 * sin(2 * PI * phase - 0.62)) * pace +
+      0.02 +
+      0.022 * slow * (1 - pace) +
+      0.05 * anticip;
     const chestX = pelvisX + lean * 0.49,
       chestY = pelvisY - 0.485 + 0.008 * idling + 0.25 * lean ** 2;
     const [, , , , , , shell, dark, pants, hat, pack] = party[i];
@@ -392,11 +404,20 @@ export function drawParty(ctx, t, clock, checked, quiet) {
       const lit = side === -1 ? 0.67 : 1;
       const sx = chestX + side * (0.025 - 0.057 * stride - 0.152 * turn),
         sy = chestY + 0.027 * side;
+      // Arm and forearm lag the hips by different amounts. Steeper
+      // stretches bring the elbows closer in for balance.
+      const drive = pace * sin(phase * PI - 0.19);
       let swing =
-        -side * stride * 0.57 - 0.15 * pace + 0.07 * slow * (1 - pace);
+        side * drive * (0.49 + i * 0.025 + 0.09 * slope) -
+        0.13 * pace +
+        0.07 * slow * (1 - pace);
       const raise = side === 1 ? wave : 0;
       swing = blend(swing, -1.99, raise);
-      const elbow = swing + 0.27 + pace * 0.88 + waiting * 0.24;
+      const elbow =
+        swing +
+        0.27 +
+        pace * (0.71 - 0.19 * slope + side * 0.15 * sin(phase * PI - 0.58)) +
+        waiting * 0.24;
       const ex = sx + 0.311 * sin(swing),
         ey = sy + 0.311 * cos(swing);
       const bend = blend(elbow, -3.02 + 0.22 * idling, raise);
@@ -454,7 +475,7 @@ export function drawParty(ctx, t, clock, checked, quiet) {
       dark
     );
     segment(pelvisX, pelvisY - 0.115, chestX, chestY, 0.167, 0.157, shell);
-    const bounce = 0.02 * pace * sin(phase * 2 * PI + 0.56);
+    const bounce = 0.027 * pace * sin(phase * 2 * PI - 0.66);
     const back = pelvisX - 0.17 + 0.102 * turn;
     segment(
       back,
@@ -553,7 +574,7 @@ export function drawParty(ctx, t, clock, checked, quiet) {
     }
     // Hood, collar, jaw, cap and brim. Glance towards the group at the fork.
     const hx = chestX + 0.052 + 0.12 * lean,
-      hy = chestY - 0.198 + 0.013 * pace * sin(2 * PI * phase - 0.4);
+      hy = chestY - 0.198 + 0.012 * pace * cos(2 * PI * phase - 0.29);
     const look = 1 - 0.72 * turn - 0.92 * waiting * (i % 2 === 0 ? 1 : 0.32);
     segment(hx - 0.03, hy + 0.04, chestX, chestY, 0.081, 0.092, skin);
     segment(
@@ -567,7 +588,7 @@ export function drawParty(ctx, t, clock, checked, quiet) {
     );
     ctx.save();
     ctx.translate(hx, hy);
-    ctx.rotate(0.05 + 0.088 * slow + slope * 0.65 * pace);
+    ctx.rotate(0.05 + 0.058 * slow + slope * 0.52 * pace - 0.075 * wave);
     oval(-0.026, 0, 0.119, 0.143, hat);
     oval(0.041 * look, 0.01, 0.096, 0.129, skin);
     oval(0.13 * look, 0.027, 0.025, 0.022, tint(skin, 1.19));

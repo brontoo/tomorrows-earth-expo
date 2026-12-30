@@ -921,7 +921,7 @@
         ><button id="lang" lang="ar">عربي</button>
       </header>
       <section id="menu">
-        <img id="hero" src="art/lookout.png" alt="" />
+        <img id="hero" fetchpriority="high" src="art/lookout.png" alt="" />
         <div id="intro" dir="auto">
           <small
             ><span id="ridgeline"></span
@@ -986,7 +986,13 @@
         <div id="loading" hidden></div>
       </section>
       <section id="rescue" hidden tabindex="-1" aria-labelledby="radioTitle">
-        <img hidden id="hills" src="art/ascent.png" alt="" />
+        <img
+          hidden
+          id="hills"
+          fetchpriority="low"
+          src="art/ascent.png"
+          alt=""
+        />
         <video
           hidden
           id="current"
@@ -1043,7 +1049,7 @@
       </section>
       <section id="planning" hidden aria-labelledby="planTitle">
         <div id="table" dir="ltr">
-          <img id="basinPlate" src="art/basin.png" alt="" />
+          <img id="basinPlate" fetchpriority="low" src="art/basin.png" alt="" />
           <div id="atlas">
             <canvas
               width="1672"
@@ -1064,7 +1070,14 @@
         </div>
       </section>
       <section id="end" hidden>
-        <img class="back" id="sunset" src="art/return.png" alt="" hidden />
+        <img
+          class="back"
+          id="sunset"
+          fetchpriority="low"
+          src="art/return.png"
+          alt=""
+          hidden
+        />
         <img class="back" id="valley" src="art/survey.png" alt="" />
         <div class="panel">
           <small id="status"></small>
@@ -1131,6 +1144,17 @@
         </div>
       </section>
     </main>
+    <div hidden>
+      <span id="cue-basin" data-src="audio/basin.mp3"></span>
+      <span id="cue-flight" data-src="audio/flight.mp3"></span>
+      <span id="cue-radio" data-src="audio/radio.mp3"></span>
+      <span id="cue-rescue" data-src="audio/rescue.mp3"></span>
+      <span id="cue-safe" data-src="audio/safe.mp3"></span>
+      <span id="cue-seal" data-src="audio/seal.mp3"></span>
+      <span id="cue-summit" data-src="audio/summit.mp3"></span>
+      <span id="cue-thunder" data-src="audio/thunder.mp3"></span>
+      <span id="cue-weather" data-src="audio/weather.mp3"></span>
+    </div>
     <script src="flight.bundle.js"></script>
   </body>
 </html>

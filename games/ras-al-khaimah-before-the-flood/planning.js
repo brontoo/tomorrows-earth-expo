@@ -10,7 +10,16 @@ import {
   createValley,
 } from "./storm.js";
 
-export function createPlanner({ $, tr, icon, motion, tapTone, muted, finish }) {
+export function createPlanner({
+  $,
+  tr,
+  icon,
+  motion,
+  tapTone,
+  mix,
+  muted,
+  finish,
+}) {
   const marks = $("markers"),
     desk = $("desk"),
     actions = $("planActions"),
@@ -63,7 +72,7 @@ export function createPlanner({ $, tr, icon, motion, tapTone, muted, finish }) {
   }
   // Filtered noise tracks the simulated discharge and honours the mission mute.
   function sound() {
-    const ctx = tapTone.ctx;
+    const ctx = mix.ctx;
     if (
       !ctx ||
       !ctx.createBuffer ||
@@ -87,7 +96,7 @@ export function createPlanner({ $, tr, icon, motion, tapTone, muted, finish }) {
       gain.gain.value = 0;
       filter.type = "lowpass";
       filter.Q.value = 0.42;
-      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.connect(filter).connect(gain).connect(mix.output);
       src.start();
       noise = { src, gain, filter, ctx };
     }
@@ -342,6 +351,7 @@ export function createPlanner({ $, tr, icon, motion, tapTone, muted, finish }) {
   }
   function render() {
     if (mode === "off") return;
+    mix.pause(paused);
     const focus = document.activeElement?.id;
     clearClock();
     desk.replaceChildren();

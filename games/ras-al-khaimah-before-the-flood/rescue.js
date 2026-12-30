@@ -1,3 +1,4 @@
+import { illuminate, downpour } from "./stormLight.js";
 import { drawParty, fork } from "./hikers.js";
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 function smooth(x) {
@@ -12,6 +13,7 @@ export function createRescue({
   icon,
   motion,
   tapTone,
+  mix,
   onUnsafe,
   finish,
 }) {
@@ -167,7 +169,7 @@ export function createRescue({
       $("order" + i)?.focus({ preventScroll: true });
       return;
     }
-    tapTone(820);
+    mix.effect("radio");
     bad = -1;
     moving = true;
     play();
@@ -198,6 +200,7 @@ export function createRescue({
   }
   function render() {
     if (!active) return;
+    mix.pause(paused);
     const stage = step === 0,
       done = checked.size === 4;
     const title = $("radioTitle"),
@@ -351,7 +354,6 @@ export function createRescue({
           "transmit",
           icon("radio") + tr("Radio all safe", "أبلغي عن سلامة الجميع"),
           () => {
-            tapTone(1020);
             finish();
           },
           panel,
@@ -370,8 +372,10 @@ export function createRescue({
     last = now;
     if (!paused && !document.hidden) clock += dt;
     if (moving && !paused && !pending) {
+      const previous = time;
       if (fallback) time += dt;
       else if (!river.seeking) time = Math.max(time, river.currentTime);
+      if (previous < 13.55 && time >= 13.55) mix.effect("thunder");
       if (time >= (step === 0 ? fork : roof - 0.015) || river.ended) {
         arrive();
         return;
@@ -382,6 +386,7 @@ export function createRescue({
       }
     }
     if (
+      !document.hidden &&
       !paused &&
       (!motion.matches || moving || river.seeking || now % 250 < 35)
     )
@@ -447,21 +452,9 @@ export function createRescue({
       );
     }
     const storm = smooth((time - 1) / 15);
-    ctx.fillStyle = "rgba(9,32,57," + 0.24 * storm + ")";
-    ctx.fillRect(0, 0, 1672, 941);
+    illuminate(ctx, time, storm, motion.matches);
     const people = drawParty(ctx, time, clock, checked, motion.matches);
-    if (storm > 0.1 && !motion.matches) {
-      ctx.beginPath();
-      for (let i = 1; i <= 575; i++) {
-        const y = (i * 233.614 + time * (365 + (i % 8) * 58)) % 943;
-        const x = (i * 918.215 + time * (67 + (i % 8) * 9)) % 1672;
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + 1 + (i % 3) * 0.36, y + 5 + (i % 3) * 2);
-      }
-      ctx.lineWidth = 0.84;
-      ctx.strokeStyle = "rgba(205,227,254," + storm * 0.175 + ")";
-      ctx.stroke();
-    }
+    if (!motion.matches) downpour(ctx, time, storm);
     if (moving) return;
     const place = (node, x, y) => {
       node.style.left = clamp(((x - ox) * w) / sw, 23, w - 23) + "px";
