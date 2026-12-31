@@ -33,7 +33,7 @@
  </header>
  <div id="heading"><h1 id="title"></h1><p id="intro"></p></div>
  <section id="mission" aria-labelledby="missionTitle">
-   <div id="feature"><img id="photo" alt=""><div id="count" dir="ltr"></div><div id="seal" hidden></div></div>
+   <div id="feature"><img id="photo" alt=""><div id="count" dir="ltr"></div><div id="seal" hidden></div><canvas id="smallScene" hidden aria-hidden="true"></canvas><button id="viewChange" hidden></button></div>
    <div id="details" aria-live="polite">
     <div id="place"></div><h2 id="missionTitle"></h2><p id="task"></p>
     <div id="actions"><a target="_blank" rel="noopener" id="play"><span></span><svg viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></svg></a>
@@ -72,9 +72,33 @@
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <button id="close"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
- <h2 id="guideTitle"></h2><p id="guideText"></p><div id="list"></div><h3 id="about"></h3><p id="notes"></p>
+ <h2 id="guideTitle"></h2><p id="guideText"></p><button id="again"></button><div id="list"></div><h3 id="about"></h3><p id="notes"></p>
  <div id="sources"><a target="_blank" rel="noopener" href="https://www.arcgis.com/home/item.html?id=62dd7abecb3f42cd80719cfd14797933">Emirates · MOID / MBRSCLab ↗</a><a target="_blank" rel="noopener" href="https://www.geoboundaries.org/api/current/gbOpen/ARE/ADM1/">geoBoundaries · OSM ↗</a><a target="_blank" rel="noopener" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen terrain · SRTM ↗</a><a target="_blank" rel="noopener" href="https://www.naturalearthdata.com/">Natural Earth ↗</a></div>
 </dialog>
-<script>/*SCRIPT*/</script>
+<dialog id="prologue" class="theatre" aria-labelledby="welcome">
+   <div id="aerial" dir="ltr" aria-hidden="true"><div id="projection"></div></div>
+   <div id="mist" dir="ltr" aria-hidden="true"></div>
+   <div id="dawn" aria-hidden="true"></div>
+   <div class="slate"><span id="mark"></span><button id="openingLang"></button></div>
+   <div id="invitation">
+    <div class="eyeline" id="trail"></div>
+    <h1 id="welcome"></h1>
+    <p id="purpose"></p>
+    <button class="forward" id="startAtlas"></button>
+   </div>
+   <button id="skip"></button>
+ </dialog>
+ <dialog id="memory" class="theatre" aria-labelledby="newTitle">
+   <div id="scene"><img id="panorama" alt=""><canvas id="life" aria-hidden="true"></canvas></div>
+   <div id="matte"></div>
+   <div class="slate"><span id="locationTag"></span><button id="closeMemory"></button></div>
+   <div id="consequence">
+    <div class="eyeline" id="accomplishment"></div>
+    <h2 id="newTitle"></h2>
+    <p id="newLesson"></p>
+    <div id="memoryActions"><button id="continueTrip" class="forward"></button><button id="revisit"></button></div>
+   </div>
+ </dialog>
+ <script>/*SCRIPT*/</script>
 <!--LICENSE-->
 </body></html>

@@ -22,6 +22,7 @@ function stamped(i){
  }
  return /^[123]$/.test(v);
 }
+let unlockedAtStart=false;
 function refreshBook(){
  passportState=reg.map((r,i)=>stamped(i));
  const count=passportState.filter(Boolean).length;
@@ -34,6 +35,7 @@ function refreshBook(){
  count===7?t('All seven missions complete on this browser!','أكملتِ المهمات السبع في هذا المتصفّح!'):
  t('Finish a mission to earn its stamp on this browser. In Ajman, earn all three Nature Lab awards.','أكملي المهمة لجمع ختمها في هذا المتصفّح. في عجمان، اجمعي جوائز مختبر الطبيعة الثلاث.');
  label('leaveBook',t('Close','إغلاق'));
+ syncHavens();
  const win=t('Stamp earned','حصلتِ على الختم');
  $('seal').textContent='✓ '+win;$('seal').hidden=!passportState[sel];
  buttons.forEach((b,i)=>{
@@ -104,13 +106,14 @@ function leaveMission(){
  window.scrollTo(0,screenScroll);
  if(!reduce.matches)$('atlas').animate([{opacity:.4,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:460,easing:'cubic-bezier(.22,.7,.3,1)'});
  refreshBook();wake();$('play').focus({preventScroll:true});
+ if(sel<2&&!unlockedAtStart&&passportState[sel])showHaven(sel,true);
 }
 function launch(e){
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();if(game)return;
  const ticket=++txn, index=sel, r=reg[index], url=localGames&&!offline?new URL('../'+r[6]+'/index.html',location.href).href:$('play').href;
  const langURL=url+(ar?'?lang=ar':'');
- screenScroll=scrollY;
+ unlockedAtStart=passportState[index];pauseScene();screenScroll=scrollY;
  if(compact()&&scrollY>0)window.scrollTo(0,0);
  travelLight(index);
  const hold=reduce.matches?0:2180;
@@ -187,4 +190,4 @@ function launch(e){
 $('play').addEventListener('click',launch);$('back').onclick=leaveMission;
 window.addEventListener('focus',refreshBook);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&!$('curtain').hidden)leaveMission()});
-language();resize();document.fonts.ready.then(resize);new ResizeObserver(resize).observe($('map'));wake();
+language();resize();document.fonts.ready.then(resize);new ResizeObserver(resize).observe($('map'));beginAtlas();

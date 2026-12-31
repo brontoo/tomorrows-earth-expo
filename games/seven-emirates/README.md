@@ -1,5 +1,13 @@
 # Seven Emirates · Tomorrow’s Earth
-Phase 2 · Living Atlas. A private bilingual educational prototype on a separate route. The existing game hub is unchanged.
+Phase 3 · Living Atlas. A private bilingual educational prototype on a separate route. The existing game hub is unchanged.
+
+## Opening and impact scenes
+
+The first visit opens a bilingual introduction, replayable through Map guide. Dismissal saves sevenEmirates:atlas:opening:v3 in this browser. The opening uses the same territory paths as the main map. No map geometry changed in this phase.
+
+In the complete edition, return from a first successful Abu Dhabi or Dubai mission to see the scene. Revisit via See your impact. The standalone preview offers Preview transformation without writing awards. Reduced motion shows a still version of each scene. The illustrations depict possible outcomes of the missions. They do not show measured conditions in either city.
+
+cinema.js and cinema.css control the introduction, progress cues and scene layout. scenes.js draws animated turtle anatomy, water, traffic and lights over the two original illustrated panoramas. Run node phase3.cjs against the integrated server or set ATLAS_URL to the portable server URL. The test uses simulated results in a new browser context.
 
 ## Opening and editing
 

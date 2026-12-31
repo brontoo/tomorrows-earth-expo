@@ -55,7 +55,7 @@ function ocean(time){
  paint.globalAlpha=1;
 }
 function waveLoop(now){
- if(reduce.matches||document.hidden||!$('journey').hidden){skyFrame=0;return}
+ if(reduce.matches||document.hidden||$("prologue").open||$("memory").open||!$('journey').hidden){skyFrame=0;return}
  if(now-lastPaint>42){ocean(now/1000);lastPaint=now}
  skyFrame=requestAnimationFrame(waveLoop);
 }

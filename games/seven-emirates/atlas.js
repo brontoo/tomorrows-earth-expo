@@ -39,7 +39,7 @@ function pick(i,user){
  $('photo').src=photos[sel];$('place').innerHTML=icon(sel)+r[ar?1:0];$('missionTitle').textContent=r[ar?3:2];$('task').textContent=r[ar?5:4];
  $('count').textContent=fmt("0"+(sel+1)+" / 07");
  $('play').href="https://tomorrows-earth-expo.vercel.app/games/"+r[6]+"/index.html";
- refreshBook();if(user&&!reduce.matches)$('photo').animate([{opacity:.55,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],{duration:500,easing:"ease-out"});
+ refreshBook();if(user&&!reduce.matches)$(sel<2&&passportState[sel]?'feature':'photo').animate([{opacity:.55,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],{duration:500,easing:"ease-out"});
  tint();if(!view)return;
  if(user&&mode!=="all" && (sel===0||mode==="free"))setView(sel===0?"all":"east");
  else draw();
@@ -225,7 +225,7 @@ $("map").onpointercancel=$("map").onlostpointercapture=e=>pointers.delete(e.poin
 $("map").onpointerleave=()=>{hover=-1;tint()};
 $("map").addEventListener("wheel",e=>{if(compact()&&!e.ctrlKey)return;e.preventDefault();magnify(Math.exp(-Math.min(100,Math.max(-100,e.deltaY))*.0037),...coord(e))},{passive:false});
 document.addEventListener("keydown",e=>{
- if(!$("journey").hidden||$("collection").open||$("guide").open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if($("prologue").open||$("memory").open||!$("journey").hidden||$("collection").open||$("guide").open||e.metaKey||e.ctrlKey||e.altKey)return;
  if(/^[1-7]$/.test(e.key))return pick(+e.key-1,true);
  const keys={ArrowUp:()=>pan(cx,cy-50/k),ArrowDown:()=>pan(cx,cy+50/k),ArrowLeft:()=>pan(cx-50/k,cy),ArrowRight:()=>pan(cx+50/k,cy),"+":$("plus").onclick,"=":$("plus").onclick,"-":$("minus").onclick,"0":$("all").onclick,Escape:$("all").onclick};
  if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]()}

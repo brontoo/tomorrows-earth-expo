@@ -6,6 +6,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
  p.on("pageerror",e=>console.log("ERROR",e.message.slice(0,210)));
  p.setDefaultTimeout(12000);
  await p.setContent(require('fs').readFileSync(process.env.ATLAS_FILE||'Atlas.html','utf8'));await p.evaluate(()=>document.fonts.ready);
+ await p.evaluate(()=>endIntro());
  const coords=require('fs').readFileSync('qa.txt','utf8').split('\n').slice(1,21).map(s=>s.split(' ').slice(-3).map(Number));
  const urls=require('fs').readFileSync('urls','utf8').trim().split('\n');
  for(const [x,y,id] of coords)assert.equal(await p.evaluate(([x,y])=>hit(...P(x,y)),[x,y]),id);
