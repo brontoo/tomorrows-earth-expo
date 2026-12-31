@@ -6,40 +6,41 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
  p.on('pageerror',e=>console.log('ERROR',e.message.slice(0,155)));
  const url=process.env.ATLAS_URL||'http://127.0.0.1:8179/games/seven-emirates/index.html';
  await p.goto(url);
- await p.evaluate(()=>endIntro());
- assert.equal(await p.evaluate(()=>localGames),true);
- const count=()=>p.evaluate(()=>passportState.filter(Boolean).length);
+ await p.click('#skip');
+ const keys=['inletSurvey:complete:v1','powerUnderPressure:best:v1','wasteWarriors:best:v2','natureLab:awards:v1','pearlDiver:best:v1','beforeTheFlood:best:v1','fujairah2050:best:v1'].map(k=>'sevenEmirates:'+k);
+ const start=async i=>{await p.keyboard.press(String(i+1));await p.click('#play')};
+
+ const count=()=>p.locator('#markers .done').count();
  assert.equal(await count(),0);
  // Test fixture records only in this new, disposable browser context.
- await p.evaluate(()=>{
+ await p.evaluate(keys=>{
    for (const i of [1,2,5,6])localStorage.setItem(keys[i],'0');
    localStorage.setItem(keys[4],JSON.stringify({history:true,survey:false,score:12}));
-   localStorage.setItem(keys[2],'1');localStorage.setItem(keys[3],'5');refreshBook();
- });
+   localStorage.setItem(keys[2],'1');localStorage.setItem(keys[3],'5');
+ },keys);await p.reload();
  assert.equal(await count(),0);
- await p.evaluate(()=>{
+ await p.evaluate(keys=>{
    for(const i of [1,2,5,6]) localStorage.setItem(keys[i],i===2?'2':'1');
    localStorage.setItem(keys[4],JSON.stringify({history:true,survey:true,score:9}));
-   refreshBook()
- });
+ },keys);await p.reload();
  assert.equal(await count(),5);
- await p.evaluate(()=>{localStorage.removeItem(keys[3]);pick(3,false);$('play').click()});
+ await p.evaluate(key=>localStorage.removeItem(key),keys[3]);await start(3);
  await p.waitForSelector('#curtain[hidden]',{state:'attached'});
  assert.equal(await count(),5);
  for(const [id,expected] of [['night',5],['eco',5],['eco',5],['burn',6]]){
-   await p.evaluate(id=>game.contentDocument.getElementById(id).dataset.phase='award',id);
+   await p.evaluate(id=>document.querySelector('#screen iframe').contentDocument.getElementById(id).dataset.phase='award',id);
    assert.equal(await count(),expected);
  }
- await p.evaluate(()=>{leaveMission();pick(0,false);$('play').click()});
+ await p.click('#back');await start(0);
  await p.waitForSelector('#curtain[hidden]',{state:'attached'});
  assert.equal(await count(),6);
- await p.evaluate(()=>{const doc=game.contentDocument,button=doc.createElement('button');button.dataset.do='free';doc.body.append(button)});
+ await p.evaluate(()=>{const doc=document.querySelector('#screen iframe').contentDocument,button=doc.createElement('button');button.dataset.do='free';doc.body.append(button)});
  assert.equal(await count(),7);
- await p.evaluate(()=>leaveMission());
- assert(await p.evaluate(()=>memory.open&&sceneId===0));
- await p.evaluate(()=>leaveHaven());await p.reload();
+ await p.click('#back');
+ assert(await p.locator('#memory').isVisible());assert.equal(await p.locator('#newTitle').textContent(),'Life in the mangroves');
+ await p.click('#continueTrip');await p.reload();
  assert.equal(await count(),7);
- await p.evaluate(()=>openBook());assert.equal(await p.locator('#shelf .done').count(),7);
+ await p.click('#passport');assert.equal(await p.locator('#shelf .done').count(),7);
  console.log('PASS fresh profile, partial/malformed records, award screen fixtures, duplicate Ajman awards, return, persisted stamp shelf');
  }finally{await b.close()}
 })().catch(e=>{console.log(e.message.slice(0,350));process.exit(1)})

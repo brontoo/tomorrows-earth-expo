@@ -11,15 +11,17 @@ const reg=[
 ];
 const colors=["#ffbe56","#ff9252","#c05a49","#75e3c7","#369ba0","#b38363","#b5c46c"];
 let ar=false,sel=0,W,H,k,base,cx,cy,offsetX,offsetY,zoom=1,mode="all",anim,view,hover=-1;
-const t=(a,b)=>ar?b:a, fmt=x=>ar?String(x).replace(/[0-9]/g,v=>"٠١٢٣٤٥٦٧٨٩"[v]):x,reduce=matchMedia("(prefers-reduced-motion:reduce)");
+const t=(a,b)=>ar?b:a, fmt=x=>ar?String(x).replace(/[0-9]/g,v=>"٠١٢٣٤٥٦٧٨٩"[v]):x,reduce=!Element.prototype.animate||!Element.prototype.getAnimations?{matches:true}:matchMedia("(prefers-reduced-motion:reduce)");
 const compact=()=>matchMedia("(max-width:960px), (orientation:portrait)").matches;
 const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+reg[i][9]+'"/></svg>';
-const nodes=[], areas=[],edges=[],buttons=[],links=[],ctx=document.createElement('canvas').getContext('2d');
+const nodes=[], areas=[],edges=[],buttons=[],links=[],ctx=context2d(document.createElement('canvas'));
 function path(layer,d){let p=document.createElementNS(NS,'path');p.setAttribute('d',d);$(layer).append(p);return p}
 reg.forEach((r,i)=>{
   const a=path("fills",paths[i]),e=path("edges",paths[i]);
   e.setAttribute('stroke','#523625');e.setAttribute('stroke-width','2.2');e.setAttribute("opacity",.79);
-  areas.push(a);edges.push(path('gold',paths[i]));nodes.push(new Path2D(paths[i]));
+  areas.push(a);edges.push(path('gold',paths[i]));if(ctx&&typeof Path2D==='function'){
+    try{nodes[i]=new Path2D(paths[i])}catch{/* SVG remains interactive below */}
+  }
   for(let parent of ['markers','list']){
    const el=document.createElement("button");el.onclick=()=>{if($("guide").open)$("guide").close();pick(i,true)};
    el.onmouseenter=()=>{hover=i;tint()};el.onmouseleave=()=>{hover=-1;tint()};
@@ -193,7 +195,10 @@ $("next").onclick=()=>pick(sel+1,true);$("prev").onclick=()=>pick(sel-1,true);
 $("source").onclick=$("info").onclick=()=>{$("guide").showModal();$("guide").scrollTop=0};
 $("close").onclick=()=>$("guide").close();
 $("guide").onclick=e=>{if(e.target===$("guide") && !e.target.matches(":hover"))$("guide").close()};
-function hit(x,y){const [u,v]=inv(x,y);return nodes.findIndex(p=>ctx.isPointInPath(p,u,v,"evenodd"))}
+function hit(x,y){
+ const [u,v]=inv(x,y),point=$('lines').createSVGPoint();point.x=u;point.y=v;
+ return areas.findIndex((area,i)=>nodes[i]?ctx.isPointInPath(nodes[i],u,v,'evenodd'):area.isPointInFill&&area.isPointInFill(point))
+}
 function coord(e){const r=$("map").getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 $("topos").onclick=e=>{if(e.target.hasAttribute("data-region"))pick(+e.target.dataset.region,true)};
 const pointers=new Map();let start,drag=false;
@@ -228,5 +233,5 @@ document.addEventListener("keydown",e=>{
  if($("prologue").open||$("memory").open||!$("journey").hidden||$("collection").open||$("guide").open||e.metaKey||e.ctrlKey||e.altKey)return;
  if(/^[1-7]$/.test(e.key))return pick(+e.key-1,true);
  const keys={ArrowUp:()=>pan(cx,cy-50/k),ArrowDown:()=>pan(cx,cy+50/k),ArrowLeft:()=>pan(cx-50/k,cy),ArrowRight:()=>pan(cx+50/k,cy),"+":$("plus").onclick,"=":$("plus").onclick,"-":$("minus").onclick,"0":$("all").onclick,Escape:$("all").onclick};
- if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]()}
+ if(Object.prototype.hasOwnProperty.call(keys,e.key)){e.preventDefault();keys[e.key]()}
 });

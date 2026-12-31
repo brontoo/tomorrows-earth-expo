@@ -8,36 +8,42 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
  p.on('pageerror',err=>errors.push(err.message.slice(0,120)));
  p.setDefaultTimeout(20000);
  await p.goto(process.env.ATLAS_URL||'http://127.0.0.1:8179/games/seven-emirates/index.html');
- const run=f=>p.evaluate(f);
- assert(await run(()=>introLayer.open));
- await p.tap('#openingLang');assert(await run(()=>ar&&introLayer.open));await p.tap('#skip');
- await p.reload();assert(await run(()=>!introLayer.open));
- await p.tap('#info');await p.tap('#again');assert(await run(()=>introLayer.open));
+ const open=()=>p.locator('#prologue').isVisible();
+ const reward=()=>p.locator('#memory').isVisible();
+ assert(await open());
+ await p.tap('#openingLang');assert.equal(await p.locator('html').getAttribute('lang'),'ar');await p.tap('#skip');
+ await p.reload();assert(!await open());
+ await p.tap('#info');await p.tap('#again');assert(await open());
  await p.keyboard.press('Escape');
- assert(await run(()=>!introLayer.open&&!passportState[1]&&$('viewChange').hidden));
+ assert(!await open()&&await p.locator('#viewChange').isHidden());
  const launchDubai=async()=>{
-   await run(()=>{pick(1,true);$('play').click()});
+   await p.keyboard.press('2');await p.tap('#play');
    await p.waitForSelector('#curtain[hidden]',{state:'attached'});
-   assert(await run(()=>game.contentDocument.querySelector('button')!=null))
+   assert(await p.frameLocator('#screen iframe').locator('button').count()>0)
  };
  await launchDubai();await p.tap('#back');
- assert(await run(()=>!memory.open&&$('viewChange').hidden));
+ assert(!await reward()&&await p.locator('#viewChange').isHidden());
  await launchDubai();
- await run(()=>{game.contentWindow.localStorage.setItem(keys[1],'2')});
- await p.tap('#back');assert(await run(()=>memory.open&&sceneId===1&&$('revisit').hidden));
+ await p.evaluate(()=>document.querySelector('#screen iframe').contentWindow.localStorage.setItem('sevenEmirates:powerUnderPressure:best:v1','2'));
+ await p.tap('#back');assert(await reward()&&await p.locator('#revisit').isHidden());
  await p.keyboard.press('Escape');await p.reload();
- await run(()=>pick(1,false));
- assert(await run(()=>!memory.open&&passportState[1]&&!$('viewChange').hidden&&$('photo').src===landscapes[1]));
- await launchDubai();await p.tap('#back');assert(await run(()=>!memory.open));
- await run(()=>{save(0,'done');refreshBook()});
+ await p.keyboard.press('2');
+ assert(!await reward()&&await p.locator('#viewChange').isVisible());
+ assert.equal(await p.locator('#newTitle').textContent(),'');
+ await launchDubai();await p.tap('#back');assert(!await reward());
+ await p.evaluate(()=>localStorage.setItem('sevenEmirates:inletSurvey:complete:v1','done'));await p.reload();
+ await p.keyboard.press('2');
  await p.emulateMedia({reducedMotion:'no-preference'});
  await p.tap('#viewChange');await p.tap('#revisit');
- assert(await run(()=>memory.open&&sceneId===1&&!$('revisit').hidden));
+ assert(await reward()&&await p.locator('#revisit').isVisible());
+ assert.equal(await p.locator('#newTitle').textContent(),'A smarter skyline');
+ assert.equal(await p.locator('#panorama').getAttribute('src'),await p.locator('#photo').getAttribute('src'));
  await p.tap('#continueTrip');
- await run(()=>document.fonts.ready);
+ await p.evaluate(()=>document.fonts.ready);
  for(const [width,height] of [[320,568],[390,844],[640,360],[812,375],[768,1024],[800,600],[960,960],[1280,720],[1440,840],[2560,1080]]){
    await p.setViewportSize({width,height});
-   const issues=await run(()=>{
+   const issues=await p.evaluate(()=>{
+     const $=id=>document.getElementById(id),introLayer=$('prologue'),memory=$('memory');
      const problems=[];
      function check(...ids){
        let previous;
@@ -48,13 +54,13 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
          previous=box
        }
      }
-     for(const lang of [true,false]){
-       ar=lang;language();openIntro();introLayer.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=8000});
-       check('mark','trail','welcome','purpose','startAtlas');check('skip');endIntro();
+     for(const ar of [true,false]){
+       $('lang').click();$('info').click();$('again').click();introLayer.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=8000});
+       check('mark','trail','welcome','purpose','startAtlas');check('skip');$('skip').click();
        for(const i of [0,1]){
-         pick(i,false);showHaven(i,false);memory.getAnimations({subtree:true}).forEach(a=>a.finish());
+         $('markers').children[i].click();$('viewChange').click();memory.getAnimations({subtree:true}).forEach(a=>a.finish());
          check('locationTag','accomplishment','newTitle','newLesson','memoryActions');check('continueTrip','revisit');
-         leaveHaven()
+         $('continueTrip').click()
        }
      }
      return problems

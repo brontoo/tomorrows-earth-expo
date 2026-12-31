@@ -73,7 +73,7 @@ $('skip').onclick=$('startAtlas').onclick=endIntro;
 $('openingLang').onclick=()=>{ar=!ar;language();introLabels();drawPrologue()};
 introLayer.oncancel=e=>{e.preventDefault();endIntro()};
 $('again').onclick=()=>{$('guide').close();openIntro()};
-new ResizeObserver(drawPrologue).observe(introLayer);
+observeSize(drawPrologue).observe(introLayer);
 function beginAtlas(){
  try{seenOnce=localStorage.getItem(introKey)==='seen'}catch{}
  if(!seenOnce)openIntro();else wake();
@@ -127,7 +127,7 @@ function runHaven(){
 }
 function leaveHaven(){
  if(!memory.open)return;
- memory.getAnimations({subtree:true}).forEach(a=>a.cancel());memory.close();pauseScene();syncHavens();wake();
+ cancelEffects(memory);memory.close();pauseScene();syncHavens();wake();
  if(!reduce.matches){
    buttons[sceneId].querySelector('.mini').animate([{scale:1},{scale:1.24},{scale:1}],{duration:950,easing:'ease-in-out'});
    $('atlas').animate([{opacity:.44},{opacity:1}],{duration:450})

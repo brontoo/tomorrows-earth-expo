@@ -3,6 +3,11 @@
 <title>Seven Emirates · Living Atlas · Tomorrow’s Earth</title>
 <style>/*CSS*/</style></head>
 <body>
+<section id="missionLinks">
+ <h1>Seven Emirates <span lang="ar" dir="rtl">الإمارات السبع</span></h1>
+ <p>Choose a mission directly <span lang="ar" dir="rtl">اختاري مهمة مباشرةً</span></p>
+ <!--DIRECT_LINKS-->
+</section>
 <main id="atlas">
  <section id="map" dir="ltr" tabindex="0" aria-label="Interactive map of the United Arab Emirates">
   <div id="world">

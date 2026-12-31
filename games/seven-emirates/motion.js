@@ -1,6 +1,6 @@
 // Decorative miniature plates sit on labels. All geographic anchors stay on the source layer.
 const models=@models@,clouds=@clouds@,waterSamples=@sea@;
-const sea=$('tide'), paint=sea.getContext('2d');
+const sea=$('tide'), paint=context2d(sea);
 const banks=[[-258,-100,124,.24],[-85,-158,142,.29],[29,-142,70,.26],[-139,97,103,.29],[38,172,98,.26],[287,83,116,.35],[274,-175,97,.35],[-122,-32,59,.16],[114,39,64,.21]];
 const atmosphere=banks.map(([x,y,width,alpha],i)=>{
  const img=document.createElement('img');img.alt='';img.src=clouds[i%2];img.style.cssText='--speed:'+(39+i*5)+'s;--delay:-'+(i*17)+'s;opacity:'+alpha;
@@ -10,7 +10,7 @@ const waveData=waterSamples.map(([x,y,angle,d],i)=>[x,y,Math.cos(angle),Math.sin
 let ratio=1,lastPaint=-500,skyFrame=0;
 function placeWeather(){
  ratio=Math.min(devicePixelRatio,1.5);
- if(sea.width!==Math.round(W*ratio)||sea.height!==Math.round(H*ratio)){
+ if(paint&&(sea.width!==Math.round(W*ratio)||sea.height!==Math.round(H*ratio))){
    sea.width=Math.round(W*ratio);sea.height=Math.round(H*ratio);paint.setTransform(ratio,0,0,ratio,0,0);
  }
  atmosphere.forEach((img,i)=>{
@@ -21,6 +21,7 @@ function placeWeather(){
  if(reduce.matches)ocean(0);
 }
 function ocean(time){
+ if(!paint)return;
  paint.clearRect(0,0,W,H);
  // Position each wavefront along the tangent of the nearest shoreline.
  paint.lineCap='round';paint.strokeStyle='#c3fff7';
@@ -60,7 +61,7 @@ function waveLoop(now){
  skyFrame=requestAnimationFrame(waveLoop);
 }
 function wake(){
- if(!skyFrame&&!reduce.matches)skyFrame=requestAnimationFrame(waveLoop);
+ if(paint&&!skyFrame&&!reduce.matches)skyFrame=requestAnimationFrame(waveLoop);
  if(reduce.matches)ocean(0);
 }
-document.addEventListener('visibilitychange',wake);reduce.addEventListener('change',wake);
+document.addEventListener('visibilitychange',wake);onMotionChange(wake);

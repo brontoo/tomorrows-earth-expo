@@ -1,5 +1,5 @@
 // Screen-space wildlife and lighting use the coordinates of the two 1672 x 941 plates.
-const habitat=(()=>{
+function createHabitat(){
  const {sin,cos,PI}=Math,turn=2*PI;
  function noise(i){let n=sin(i*12.988+2.4)*43758.5453;return n-Math.floor(n)}
  function oval(c,x,y,a,b,color){
@@ -135,7 +135,8 @@ const habitat=(()=>{
    if(!w||!h)return;
    const ratio=Math.min(2,devicePixelRatio),cw=Math.round(w*ratio),ch=Math.round(h*ratio);
    if(cw!==canvas.width||ch!==canvas.height){canvas.width=cw;canvas.height=ch}
-   const c=canvas.getContext('2d'),s=Math.max(cw/1672,ch/941);
+   const c=context2d(canvas);if(!c)return;
+   const s=Math.max(cw/1672,ch/941);
    c.resetTransform();c.clearRect(0,0,cw,ch);
    c.setTransform(s,0,0,s,(cw-1672*s)*(full?(i?.69:.6):.5),(ch-941*s)*(full&&i?0:.5));
    if(i)city(c,t);else inlet(c,t,Math.max(155,Math.min(326,cw/s*.34)))
@@ -145,7 +146,7 @@ const habitat=(()=>{
  function render(){
    if(active)paint(active.i,active.canvas,active.full,reduce.matches?5:active.time)
  }
- const observer=new ResizeObserver(render);
+ const observer=observeSize(render);
  function tick(now){
    if(!active||document.hidden||reduce.matches)return;
    if(now-previous>=1000/(active.full?65:26)){
@@ -165,7 +166,23 @@ const habitat=(()=>{
    observer.observe(canvas);resume()
  }
  document.addEventListener('visibilitychange',resume);
- reduce.addEventListener('change',()=>{$('revisit').hidden=reduce.matches;resume()});
+ onMotionChange(()=>{$('revisit').hidden=reduce.matches;resume()});
  return {play,stop,paint}
-})();
-const pauseScene=habitat.stop,animateHaven=habitat.play;
+}
+// Build the animated wildlife only when a scene is earned or previewed.
+// The panorama and lesson still work when graphics acceleration or canvas is restricted.
+let habitat;
+function pauseScene(){if(habitat)habitat.stop()}
+function animateHaven(index,canvas,full){
+ if(habitat===null)return;
+ try{
+   if(!habitat){
+     if(!context2d(canvas)||typeof Path2D!=='function'){habitat=null;return}
+     habitat=createHabitat()
+   }
+   habitat.play(index,canvas,full)
+ }catch(error){
+   pauseScene();habitat=null;
+   console.warn('Showing the still panorama.',error)
+ }
+}

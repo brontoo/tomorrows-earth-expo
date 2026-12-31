@@ -99,9 +99,9 @@ function leaveMission(){
  if(!game)return;
  ++txn;clearTimeout(timeout);clearTimeout(readyTimer);watch?.disconnect();watch=null;
  assetScript?.remove();assetScript=null;game.remove();game=null;
- for(const el of document.querySelectorAll('#markers,#wires,#topos,#heading,#compass,#scale,#tools,#mission,#atlas header,#source'))el.getAnimations().forEach(a=>a.cancel());
+ for(const el of document.querySelectorAll('#markers,#wires,#topos,#heading,#compass,#scale,#tools,#mission,#atlas header,#source'))cancelEffects(el);
  ride?.cancel();flight?.cancel();
- $('journey').getAnimations({subtree:true}).forEach(a=>a.cancel());
+ cancelEffects($('journey'));
  $('journey').hidden=true;$('screen').inert=false;$('atlas').inert=false;document.body.classList.remove('travel');
  window.scrollTo(0,screenScroll);
  if(!reduce.matches)$('atlas').animate([{opacity:.4,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:460,easing:'cubic-bezier(.22,.7,.3,1)'});
@@ -190,4 +190,9 @@ function launch(e){
 $('play').addEventListener('click',launch);$('back').onclick=leaveMission;
 window.addEventListener('focus',refreshBook);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&!$('curtain').hidden)leaveMission()});
-language();resize();document.fonts.ready.then(resize);new ResizeObserver(resize).observe($('map'));beginAtlas();
+language();resize();
+if(document.fonts)document.fonts.ready.then(resize);
+observeSize(resize).observe($('map'));
+beginAtlas();
+document.documentElement.classList.add('atlas-ready');
+$('missionLinks').hidden=true;
