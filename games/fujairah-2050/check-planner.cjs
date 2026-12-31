@@ -31,6 +31,8 @@ const assert = require("node:assert/strict");
           ),
         key
       );
+    const order = () =>
+      p.locator("#designs button").evaluateAll(els => els.map(el => el.id));
     const outcome = () => p.getAttribute("#town", "data-outcome");
     for (const [width, height] of [
       [1366, 768],
@@ -41,9 +43,11 @@ const assert = require("node:assert/strict");
       console.log(width, height);
       await p.setViewportSize({ width, height });
       await tap("go");
+      await tap("begin");
       await tap("limits");
       await tap("apply");
       assert.deepEqual(await totals(), [0, 0, 0, 0]);
+      const orders = [];
       for (const [project, site] of [
         [0, 1],
         [1, 3],
@@ -53,14 +57,21 @@ const assert = require("node:assert/strict");
         await tap("pin" + site);
         const preview = await totals();
         await tap("build");
+        const ids = await order();
+        assert.deepEqual(ids.slice().sort(), ["option0", "option1", "option2"]);
+        assert(!orders.includes(ids.join()));
+        orders.push(ids.join());
         assert.deepEqual(await totals("totals"), preview);
         if (project === 0) {
+          assert.equal(await p.locator("#option2 .best").count(), 1);
           await tap("option2");
+          assert.deepEqual(await order(), ids);
           assert.deepEqual(await totals("totals"), [39, 26, 13, 8]);
           await p.keyboard.press("Escape");
           assert.equal(await p.locator("dialog[open]").count(), 0);
           assert.deepEqual(await totals(), preview);
           await tap("build");
+          assert.deepEqual(await order(), ids);
         }
         await tap("apply");
         await tap("next");
@@ -93,6 +104,11 @@ const assert = require("node:assert/strict");
       assert.deepEqual(await totals(), [94, 60, 37, 22]);
       await tap("replay");
       assert.deepEqual(await totals(), [0, 0, 0, 0]);
+      await tap("project0");
+      await tap("pin1");
+      await tap("build");
+      assert.notEqual((await order()).join(), orders[0]);
+      await tap("dismiss");
       await tap("home");
     }
     assert.deepEqual(errors, []);

@@ -179,6 +179,10 @@ export function createWorld(host, canvas, select, fallback) {
       canvas.height !== Math.floor(h * ratio)
     )
       renderer.setDrawingBufferSize(w, h, ratio);
+    for (const item of labels) {
+      item.width = item.el.offsetWidth;
+      item.height = item.el.offsetHeight;
+    }
     const bounds = host.getBoundingClientRect();
     edge = (document.getElementById("pin0")?.offsetWidth || 44) / 2 + 6;
     reserved = ["#logo", "nav", "#camera", "#limits"].map(selector => {
@@ -193,7 +197,58 @@ export function createWorld(host, canvas, select, fallback) {
     changed = true;
   }
   const anchors = parcels.map(p => new T.Vector3(p.x, p.y + 0.6, p.z));
+  // Anchor names above completed roofs. Skip a label if it would cover
+  // another label, camera controls, or a different landmark after rotation.
+  let labels = [];
+  function labelRoofs() {
+    const blocked = reserved.map(([l, t, r, b]) => [
+      l + edge - 4,
+      t + edge - 4,
+      r - edge + 4,
+      b - edge + 4,
+    ]);
+    const points = labels.map(({ anchor }) => anchor.clone().project(camera));
+    for (let i = 0; i < labels.length; i++) {
+      const { el, width, height } = labels[i],
+        point = points[i];
+      const x = ((1 + point.x) * w) / 2,
+        y = ((1 - point.y) * h) / 2;
+      el.style.visibility = "hidden";
+      if (Math.abs(point.z) > 1 || x < 0 || x > w || y > h || y < 0) continue;
+      const left = clamp(x - width / 2, 5, w - width - 5);
+      for (let dy = 8; dy < 58; dy += 6) {
+        const bottom = y - dy,
+          top = bottom - height,
+          right = left + width;
+        if (top < 4) break;
+        if (
+          blocked.some(
+            ([l, t, r, b]) => left < r && right > l && bottom > t && top < b
+          )
+        )
+          continue;
+        if (
+          points.some(
+            (q, j) =>
+              j !== i &&
+              Math.abs(((q.x - point.x) * w) / 2) < width / 2 + 9 &&
+              ((1 - q.y) * h) / 2 < bottom &&
+              ((1 - q.y) * h) / 2 > top - 36
+          )
+        )
+          continue;
+        el.style.transform =
+          "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+        el.style.setProperty("--stem", dy + "px");
+        el.style.setProperty("--anchor", x - left + "px");
+        el.style.visibility = "visible";
+        blocked.push([left - 5, top - 6, right + 5, bottom + 6]);
+        break;
+      }
+    }
+  }
   function pins() {
+    if (labels.length) labelRoofs();
     if (mode !== "plan") return;
     const coords = anchors.map(p => {
       const v = p.clone().project(camera);
@@ -307,7 +362,7 @@ export function createWorld(host, canvas, select, fallback) {
     wake();
   }
   function zoom(f) {
-    aim.scale = clamp(aim.scale * f, 0.81, 3.2);
+    aim.scale = clamp(aim.scale * f, 0.81, 4);
     changed = true;
     wake();
   }
@@ -319,19 +374,19 @@ export function createWorld(host, canvas, select, fallback) {
   }
   function focus(i, built = false, building = false) {
     const p = parcels[i];
-    aim.height = building ? 10 : 5;
+    aim.height = building ? 10 : built ? 8.6 : 5;
     aim.x = p.x;
-    aim.z = p.z;
+    aim.z = p.z + (built && i === 1 ? 4 : 0);
     aim.scale = min(
-      3.2,
+      4,
       fit /
         max(
-          building ? 116 : built ? (i === 1 ? 98 : 74) : 133,
-          (building ? 117 : built ? 88 : 124) / camera.aspect
+          building ? 116 : built ? (i === 1 ? 100 : 66) : 133,
+          (building ? 117 : built ? (i === 1 ? 89 : 60) : 124) / camera.aspect
         )
     );
     if (built) aim.az = nearestAngle(-0.32);
-    aim.el = building ? 0.62 : 0.78;
+    aim.el = building ? 0.62 : built ? (i === 1 ? 0.74 : 0.605) : 0.78;
     changed = true;
     wake();
   }
@@ -453,6 +508,15 @@ export function createWorld(host, canvas, select, fallback) {
       touch.clear();
       return;
     }
+    labels = Array.from(host.querySelectorAll(".landmark"), el => {
+      const { x, z } = parcels[Number(el.dataset.slot)];
+      const anchor = new T.Vector3(
+        x,
+        [18.9, 15.1, 12.3][Number(el.dataset.id)],
+        z - 4
+      );
+      return { el, anchor, width: el.offsetWidth, height: el.offsetHeight };
+    });
     job = task;
     measure();
     if (stage !== before) {

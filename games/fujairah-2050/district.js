@@ -1,3 +1,10 @@
+import {
+  campus,
+  marketRoof,
+  solarPlaza,
+  schoolBus,
+  sign,
+} from "./landmarks.js";
 import * as T from "three";
 import {
   parcels,
@@ -247,8 +254,8 @@ export function district(scene) {
           box(x + sign * 4.8, base + 0.17, z + i * 3.94, 1.9, 0.39, 0.2, cream);
       }
     }
-  function solar(x, y, z, w, d) {
-    box(x, y, z, w, 0.19, d, 0x203855);
+  function solar(x, y, z, w, d, charging = false) {
+    box(x, y, z, w, 0.19, d, charging ? 0x194e92 : 0x32485e);
     for (let a = -w * 0.5; a <= w * 0.5 + 0.05; a += w / 5)
       box(x + a, y + 0.115, z, 0.052, 0.043, d, 0x98aec3);
     for (const a of [-0.5, 0, 0.5])
@@ -270,7 +277,7 @@ export function district(scene) {
     }
     if (school && z === 17) {
       /* The crane sets the main solar array. */
-    } else if (school || r() < 0.77) {
+    } else if (r() < 0.21) {
       solar(x, roof + 0.56, z, w * 0.83, d * 0.66);
     } else {
       box(x - w * 0.2, roof + 0.84, z - 1, w * 0.4, 1.6, d * 0.45, sand);
@@ -343,6 +350,16 @@ export function district(scene) {
   for (const x of [-60, -30, 6, 39])
     for (const z of [-108, -79, -54, 68, 84, 109]) {
       if (z > -90 && z < -40 && x >= -30) continue;
+      // Leave the school crossing visible from the main approach.
+      if (x === -60 && z === 68) {
+        box(-58, 6.07, 68, 21, 0.16, 13, 0x819850);
+        box(-58, 6.18, 68, 21, 0.09, 1.22, 0xeacb9c);
+        for (const u of [-66, -60, -54, -49]) {
+          tree(u, 72, 0.65);
+          tree(u, 64, 0.61);
+        }
+        continue;
+      }
       if (x < -55 && z > 70 && r() < 0.55) continue;
       house(x + r() * 2 - 1, z, 13 + r() * 5, 9 + r() * 2, 2 + floorRand(3));
     }
@@ -518,12 +535,10 @@ export function district(scene) {
   box(-38, 7.9, 48.8, 8, 2.35, 0.13, 0x6d9995);
   box(-38, 6.77, 49.1, 7, 0.26, 0.62, copper);
   solar(-38, 9.22, 48.85, 9, 2.54);
-  function car(x, z, bus = false, angle = 0) {
-    const len = bus ? 10.8 : 4.38,
-      w = bus ? 2.31 : 1.87,
-      color = bus
-        ? 0x0a979c
-        : choose([cream, cream, 0xad5631, 0x334454, 0xb8b9ae]);
+  function car(x, z, angle = 0, paint) {
+    const len = 4.38,
+      w = 1.87,
+      color = paint ?? choose([cream, cream, 0xad5631, 0x334454, 0xb8b9ae]);
     const piece = (u, y, v, l, h, d, c) =>
       box(
         x + cos(angle) * u + sin(angle) * v,
@@ -535,40 +550,16 @@ export function district(scene) {
         c,
         angle
       );
-    piece(0, bus ? 1.04 : 0.79, 0, len, bus ? 1.24 : 0.73, w, color);
-    piece(
-      0,
-      bus ? 2.13 : 1.38,
-      0,
-      bus ? len - 0.12 : len * 0.61,
-      bus ? 1.16 : 0.53,
-      w - 0.05,
-      dark
-    );
-    piece(
-      0,
-      bus ? 2.79 : 1.69,
-      0,
-      bus ? len : len * 0.52,
-      0.19,
-      w - 0.13,
-      color
-    );
-    if (bus) {
-      piece(0, 2.98, 0, 5, 0.29, 1.6, cream);
-      for (let i = -4; i <= 4; i += 2) piece(i, 2.17, 0, 0.13, 1.17, w, color);
+    piece(0, 0.79, 0, len, 0.73, w, color);
+    piece(0, 1.38, 0, len * 0.61, 0.53, w - 0.05, dark);
+    piece(0, 1.69, 0, len * 0.52, 0.19, w - 0.13, color);
+    for (const v of [-0.59, 0.59]) {
+      piece(2.2, 0.89, v, 0.05, 0.24, 0.43, 0xffefbf);
+      piece(-2.2, 0.89, v, 0.05, 0.24, 0.43, 0xad210f);
     }
     for (let a of [-1, 1])
       for (let b of [-1, 1]) {
-        piece(
-          len * 0.335 * a,
-          0.54,
-          b * w * 0.5,
-          bus ? 0.98 : 0.73,
-          bus ? 0.9 : 0.67,
-          0.17,
-          0x24272a
-        );
+        piece(len * 0.335 * a, 0.54, b * w * 0.5, 0.73, 0.67, 0.17, 0x24272a);
         piece(
           len * 0.335 * a,
           0.54,
@@ -580,14 +571,14 @@ export function district(scene) {
         );
       }
   }
-  car(-37, 51.92, true);
+  schoolBus(batch, -37, 51.92);
   for (let [x, z, l, across] of streets) {
     for (let j = -l * 0.43; j < l * 0.46; j += 21 + r() * 23) {
       if (r() > 0.67 || (across && z === 54 && x < 0)) continue;
       let side = r() > 0.5 ? 1 : -1;
       if (across) car(x + j, z + 1.74 * side);
       else if ([-91, -40, 54, 96].every(k => abs(k - j) > 8))
-        car(x + 1.74 * side, j, false, PI / 2);
+        car(x + 1.74 * side, j, PI / 2);
     }
   }
   // Small paved courtyards and a canopy beside the civic plaza.
@@ -612,24 +603,9 @@ export function district(scene) {
   batch = new Parts();
   box(-45, 6.15, 27, 43.7, 0.17, 38.7, 0xeed7b5);
   block(-45, 17, 36, 10, 2, true);
-  for (let x of [-58, -32]) {
-    block(x, 31, 10, 17, 2, true);
-    palm(x, 43, 6);
-  }
-  tree(-45, 29, 1.14, 6.2);
-  for (let side of [-1, 1]) {
-    const x = side < 0 ? -54 : -36;
-    for (let j = 0; j < 4; j++) {
-      box(x - 2.4 + 1.6 * j, 7.99, 43.2, 0.15, 3.6, 0.15, copper);
-    }
-    for (let j = 0; j < 12; j++)
-      box(x - 2.76 + 0.5 * j, 9.8, 43.2, 0.37, 0.12, 2.96, copper);
-  }
-  for (let x of [-51, -39]) {
-    box(x, 10, 39.1, 2.7, 8, 2, cream);
-    box(x, 9.75, 40.2, 1.74, 7, 0.3, copper);
-  }
-  box(-45, 13.55, 39, 15, 2.2, 2, cream);
+  campus(batch);
+  schoolBus(batch, -55.8, 51.92);
+  for (const x of [-58, -32]) palm(x, 43, 6);
   const arch = new T.Mesh(
     new T.TorusGeometry(4.95, 0.73, 9, 30, PI),
     new T.MeshStandardMaterial({ color: cream })
@@ -639,6 +615,17 @@ export function district(scene) {
   arch.receiveShadow = true;
   const school = batch.finish();
   school.add(arch);
+  sign(
+    school,
+    -45,
+    13.9,
+    41.01,
+    10.67,
+    2.03,
+    "مدرسة الفجيرة|FUJAIRAH SCHOOL",
+    "#0b5252"
+  );
+  sign(school, -45, 16.91, 41.01, 3.42, 3.42, "clock", "#fff0cd", "#114253");
   school.visible = false;
   scene.add(school);
   const projects = [school];
@@ -647,6 +634,7 @@ export function district(scene) {
     batch = new Parts();
     box(0, 6.14, 0, 29.5, 0.19, 16.5, 0xe8ccb0);
     if (market) {
+      marketRoof(batch);
       // Two shops, a central arcade, striped canvas awnings and produce counters.
       for (const s of [-1, 1]) {
         const x = s * 7;
@@ -655,7 +643,7 @@ export function district(scene) {
         for (let j = -2; j <= 2; j++)
           box(x + j * 2.44, 8.24, 2.85, 0.18, 4, 0.29, cream);
         for (let j = 0; j < 13; j++) {
-          const col = j % 2 ? cream : s < 0 ? 0xba5638 : 0x147d72;
+          const col = j % 2 ? cream : s < 0 ? 0xcc3224 : 0x0d8050;
           batch.put(
             "box",
             x - 5.4 + j * 0.9,
@@ -693,19 +681,19 @@ export function district(scene) {
           box(x2, 8.47, 5.1, 0.23, 4.69, 0.23, copper);
         for (let k = 0; k < 9; k++)
           box(x - 5.61 + k * 1.4, 10.87, 4.1, 0.26, 0.21, 3.35, copper);
-        solar(x, 11.51, -2, 10.17, 7.8);
+
         palm(s * 13.6, 6.18, 4.75, 6.23);
       }
       box(0, 11.28, -0.25, 3.1, 0.27, 13.6, cream);
       for (const s of [-1, 1])
         box(s * 1.3, 8.74, 5.52, 0.24, 5.13, 0.27, cream);
     } else {
+      solarPlaza(batch);
       // Paired solar carports with working lanes between the bays.
       box(0, 6.23, 0.2, 27, 0.07, 15.6, 0x777f7e);
       for (const s of [-1, 1]) {
         const x = s * 7.1;
-        for (let i = -2; i <= 2; i++)
-          box(x + i * 3.05, 6.28, -2, 0.095, 0.035, 8.5, cream);
+
         for (let i = -1; i <= 1; i++) {
           const u = x + i * 4.8;
           box(u, 8.37, -2.85, 0.36, 4.3, 0.48, 0x135864);
@@ -729,14 +717,51 @@ export function district(scene) {
         }
         box(x, 10.56, -2.32, 12.85, 0.36, 8.94, 0x117a7e);
         box(x, 10.82, -2.32, 12.7, 0.19, 8.87, cream);
-        if (s < 0) solar(x, 11.01, -2.32, 12.17, 8.36);
-        car(x + s * 1.53, 1.19, false, PI / 2);
+        if (s < 0) solar(x, 11.01, -2.32, 12.17, 8.36, true);
+        car(x + s * 1.53, 1.19, PI / 2, s < 0 ? 0xfff8e6 : 0x50c7df);
         for (let k = 0; k < 3; k++)
           box(x + 2 * k - 2, 6.56, 6.93, 1.8, 0.6, 1.4, 0x667c3b);
         palm(s * 12.66, 6.33, 4.18, 6.22);
       }
     }
     const model = batch.finish();
+    if (market)
+      sign(
+        model,
+        0,
+        10.2,
+        5.78,
+        4.98,
+        2.07,
+        "سوق الفجيرة|FRESH MARKET",
+        "#16523d"
+      );
+    else
+      for (const s of [-1, 1]) {
+        sign(
+          model,
+          s * 10.49,
+          11.52,
+          6.03,
+          2.48,
+          3.72,
+          "bolt",
+          "#00665e",
+          "#c8ff7d"
+        );
+        sign(
+          model,
+          s * 4.83,
+          6.36,
+          1.74,
+          2.38,
+          3.5,
+          "bolt",
+          "#247864",
+          "#f6fff0",
+          true
+        );
+      }
     model.visible = false;
     scene.add(model);
     projects.push(model);

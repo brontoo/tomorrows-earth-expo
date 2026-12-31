@@ -1,4 +1,12 @@
-import { evaluate, limits, projects, hint as findHint } from "./resources.js";
+import {
+  evaluate,
+  limits,
+  projects,
+  deal,
+  routes,
+  compare,
+  hint as findHint,
+} from "./resources.js";
 import { createWorld } from "./world.js";
 const $ = id => document.getElementById(id);
 new ResizeObserver(([entry]) => {
@@ -14,6 +22,10 @@ let ar = false,
 const seen = new Set();
 const t = (en, arabic) => (ar ? arabic : en);
 const paths = {
+  star: "M12 2l3.1 6.5L22 9.4l-5 5 1.1 7L12 18l-6.2 3.4 1.2-7-5-5 6.9-.9Z",
+  book: "M12 6C8 4 5 4 2 5v14c4-1 6-1 10 1 4-2 6-2 10-1V5c-3-1-6-1-10 1v14",
+  stall:
+    "M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M5 14v6h14v-6M10 20v-5h4v5",
   budget: "M3 6h17v14H3zM4 6l13-4v4M20 11h-6v5h6",
   power: "M14 2 4 14h7l-1 8 10-12h-7Z",
   water: "M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13Zm-4 13q0 3 3 3",
@@ -48,6 +60,7 @@ const sites = [
   [0.48, 0.27],
 ];
 const designs = [0, 0, 0];
+let order = deal();
 const placement = [-1, -1, -1];
 let project = -1,
   site = -1,
@@ -95,6 +108,7 @@ function go(s) {
   if (s === "intro") {
     placement.fill(-1);
     designs.fill(0);
+    order = deal(order);
     project = site = -1;
     job = null;
     seen.clear();
@@ -108,7 +122,9 @@ function go(s) {
   water = false;
   draw();
   window.scrollTo(0, 0);
-  $(s === "intro" ? "heading" : "question").focus({ preventScroll: true });
+  $(s === "intro" ? "heading" : s === "mission" ? "goal" : "question").focus({
+    preventScroll: true,
+  });
 }
 function choose(id) {
   project = id;
@@ -198,7 +214,7 @@ function visiblePlan() {
   return next;
 }
 function mapView(recenter) {
-  const plan = !["walk", "intro"].includes(stage);
+  const plan = !["walk", "intro", "mission"].includes(stage);
   if (plan && !world && !unavailable) {
     try {
       world = createWorld($("scene"), $("bay"), mark, restore);
@@ -244,6 +260,80 @@ function mapView(recenter) {
       designs
     );
 }
+function briefing() {
+  $("mission").style.setProperty(
+    "--lookout",
+    'url("' + document.querySelector(".cover").src + '")'
+  );
+  $("role").textContent = t(
+    "Your role  /  Noora, city planner",
+    "دوركِ  /  نورة، مخطّطة المدينة"
+  );
+  $("goal").textContent = t(
+    "Can you build a neighbourhood that stays cool and saves water?",
+    "كيف تبنين حيّاً يخفّف الحرّ ويوفّر المياه؟"
+  );
+  $("reason").textContent = t(
+    "It’s 2050. Families are moving to a new neighbourhood between Fujairah’s mountains and the sea. Cooling buildings takes electricity, and fresh water is limited. Three groups need your help.",
+    "في عام ٢٠٥٠، تنتقل عائلات إلى حيّ جديد بين جبال الفجيرة والبحر. يحتاج تبريد المباني إلى الكهرباء، والمياه العذبة محدودة. ثلاث فئات تحتاج إلى مساعدتكِ."
+  );
+  $("needs").innerHTML = [
+    [
+      t("A school for students", "مدرسة للطلاب"),
+      t(
+        "Find a safe site near the bus stop. How could you cool classrooms with less power?",
+        "اختاري موقعاً آمناً قرب موقف الحافلات. كيف تبرّدين الصفوف بكهرباء أقل؟"
+      ),
+    ],
+    [
+      t("A market for families", "سوق للعائلات"),
+      t(
+        "Keep food fresh and save water when washing produce. Can families walk there?",
+        "حافظي على طزاجة الخضار ووفّري مياه الغسل. هل يمكن للعائلات الوصول سيراً؟"
+      ),
+    ],
+    [
+      t("Solar charging for drivers", "شحن شمسي للسائقين"),
+      t(
+        "Use sunlight to charge cars. Where can drivers stop without adding traffic near homes?",
+        "استخدمي الشمس لشحن السيارات. أين يتوقّف السائقون دون زيادة الازدحام قرب المنازل؟"
+      ),
+    ],
+  ]
+    .map(
+      ([title, text], i) =>
+        '<article><img alt="" src="' +
+        thumbs[i] +
+        '"><div><h3>' +
+        title +
+        "</h3><p>" +
+        text +
+        "</p></div></article>"
+    )
+    .join("");
+  $("target").textContent = t(
+    "Build all three within four limits",
+    "أنجزي المشاريع الثلاثة ضمن أربعة حدود"
+  );
+  $("caps").innerHTML = limits
+    .map(
+      (cap, i) =>
+        '<span data-metric="' +
+        i +
+        '">' +
+        icon(metricIcons[i]) +
+        metricNames()[i] +
+        " <b>" +
+        format(cap) +
+        "</b></span>"
+    )
+    .join("");
+  $("instructions").textContent = t(
+    "Choose a site and compare designs before you build. Leave the wadi clear for rain and the beach for nesting turtles. The limits are game points. Revise your plan as often as you like.",
+    "اختاري موقعاً وقارني التصاميم قبل البناء. اتركي مجرى الوادي للسيول والشاطئ لتعشيش السلاحف. الحدود هي نقاط في اللعبة ويمكنكِ تعديل خطتكِ في أي وقت."
+  );
+  $("begin").innerHTML = t("Start planning", "ابدئي التخطيط") + icon("arrow");
+}
 function draw(recenter = false) {
   const root = document.documentElement;
   root.dir = ar ? "rtl" : "ltr";
@@ -254,7 +344,9 @@ function draw(recenter = false) {
     plan = stage === "plan";
   $("town").className = stage;
   $("start").hidden = !intro;
-  $("board").hidden = intro;
+  const mission = stage === "mission";
+  $("board").hidden = intro || mission;
+  $("mission").hidden = !mission;
   $("home").hidden = intro;
   $("heading").lang = root.lang;
   $("lang").textContent = ar ? "EN" : "عربي";
@@ -265,22 +357,29 @@ function draw(recenter = false) {
   $("brand").textContent = intro
     ? t("Tomorrow’s Earth", "أرض الغد")
     : t("Fujairah 2050", "الفجيرة 2050");
-  $("chapter").textContent = intro
-    ? t("07 / Seven Emirates", "٠٧ / الإمارات السبع")
-    : t(count() + " / 3 built", "اكتمل " + number(count()) + " من ٣");
+  $("chapter").textContent = mission
+    ? t("Mission briefing", "موجز المهمة")
+    : intro
+      ? t("07 / Seven Emirates", "٠٧ / الإمارات السبع")
+      : t(count() + " / 3 built", "اكتمل " + number(count()) + " من ٣");
   $("place").textContent = t("Fujairah", "الفجيرة");
   $("kicker").textContent = t("Build Tomorrow", "ابني مدينة الغد");
   $("brief").textContent = t(
-    "You’re Noora, Fujairah’s city planner. Build three projects within budget. Keep electricity use, water use and emissions within their limits.",
-    "أنتِ نورة، مخطّطة مدينة الفجيرة. أنجزي ثلاثة مشاريع ضمن الميزانية ولا تتجاوزي حدود استهلاك الكهرباء والمياه والانبعاثات."
+    "You’re Noora, Fujairah’s city planner. A new neighbourhood is taking shape on the coast. What will you build for the families moving in?",
+    "أنتِ نورة، مخطّطة مدينة الفجيرة. يتشكّل حيّ جديد على الساحل. ماذا ستبنين للعائلات التي ستسكن فيه؟"
   );
-  $("go").innerHTML = t("Start planning", "ابدئي التخطيط") + icon("arrow");
+  $("go").innerHTML = t("See your mission", "اكتشفي مهمتكِ") + icon("arrow");
   $("fiction").textContent = t(
     "A fictional neighbourhood on the Gulf of Oman",
     "حيّ خيالي على ساحل خليج عُمان"
   );
   $("projects").hidden = !plan && !(stage === "choose" && count() === 3);
   $("limits").hidden = intro || walk || stage === "construct";
+  if (mission) {
+    $("limits").hidden = true;
+    briefing();
+    return;
+  }
   if (intro) {
     mapView();
     return;
@@ -476,6 +575,20 @@ function draw(recenter = false) {
     b.onclick = () => mark(i);
     $("pins").append(b);
   }
+  $("landmarks").replaceChildren();
+  if (choosing || end)
+    placement.forEach((slot, i) => {
+      if (slot < 0) return;
+      const tag = document.createElement("span");
+      tag.className = "landmark";
+      tag.dataset.slot = slot;
+      tag.dataset.id = i;
+      tag.dir = ar ? "rtl" : "ltr";
+      tag.style.setProperty("--x", sites[slot][0] * 100 + "%");
+      tag.style.setProperty("--y", (sites[slot][1] - 0.115) * 100 + "%");
+      tag.innerHTML = icon(["book", "stall", "power"][i]) + names[i];
+      $("landmarks").append(tag);
+    });
   $("models").replaceChildren();
   if (!walk)
     visiblePlan().forEach((slot, i) => {
@@ -672,6 +785,7 @@ function draw(recenter = false) {
       () => {
         placement.fill(-1);
         designs.fill(0);
+        order = deal(order);
         seen.clear();
         go("choose");
       },
@@ -921,6 +1035,31 @@ function openPlanner(preview) {
   document.querySelector(".sheetBody").scrollTop = 0;
   $("plannerTitle").focus({ preventScroll: true });
 }
+function guidance(id, i, result, paths) {
+  const base = projects[id][0],
+    metrics = projects[id][i];
+  const power = format(base[1] - metrics[1]),
+    water = format(base[2] - metrics[2]);
+  const benefit = [
+    t("Lowest cost", "أقل تكلفة"),
+    t("Saves " + power + " power points", "توفير الكهرباء −" + power),
+    t("Saves " + water + " water points", "توفير المياه −" + water),
+  ][i];
+  let label;
+  if (!result.ok) label = excess(result);
+  else if (result.complete)
+    label = t("Meets all four limits", "ضمن الحدود الأربعة");
+  else if (!paths)
+    label = t("Another design must change", "يلزم تعديل تصميم آخر");
+  else
+    label =
+      paths === 1
+        ? t("1 way to finish", "طريقة واحدة لإكمال المخطّط")
+        : paths === 2
+          ? t("2 ways to finish", "طريقتان لإكمال المخطّط")
+          : t(paths + " ways to finish", format(paths) + " طرق لإكمال المخطّط");
+  return { benefit, label };
+}
 function renderPlanner() {
   const { slots, active, preview, values, tip } = draft;
   const report = evaluate(slots, values);
@@ -943,8 +1082,8 @@ function renderPlanner() {
           "لديكِ ١٠٠ نقطة للبناء. أبقي كهرباء الشبكة والمياه العذبة والانبعاثات ضمن حدودها. هذه نقاط افتراضية للّعبة."
         )
       : t(
-          "City totals above. Compare each design’s cost and impact in game points.",
-          "بالأعلى إجمالي المدينة. قارني تكلفة كل تصميم وأثره بنقاط اللعبة."
+          "Lower numbers use fewer points. Savings are measured against the basic design.",
+          "كلما قلّت الأرقام قلّ الاستهلاك. نقارن التوفير بالتصميم العادي."
         );
   const tabs = $("tabs"),
     choices = $("designs");
@@ -966,22 +1105,29 @@ function renderPlanner() {
     };
     tabs.append(tab);
   });
+  const options = active < 0 ? [] : compare(slots, values, active);
+  const best = options.findIndex(o => o.reason);
   if (active >= 0)
-    projects[active].forEach((_, i) => {
+    order[active].forEach(i => {
       const [name, explain] = designText(active, i);
       const b = document.createElement("button");
       const selected = i === values[active];
       b.id = "option" + i;
       b.setAttribute("aria-pressed", String(selected));
-      const trial = values.slice();
-      trial[active] = i;
-      const row = evaluate(slots, trial).rows[active];
+      const { result, paths } = options[i],
+        row = result.rows[active];
+      const badge = i === best ? t("Best fit", "الأنسب") : "";
+      const { benefit, label } = guidance(active, i, result, paths);
+      b.dataset.fits = String(paths > 0);
       b.innerHTML =
         '<span class="designTitle"><strong>' +
         name +
         '</strong><span class="radio">' +
         (selected ? icon("check") : "") +
-        '</span></span><span class="explainer">' +
+        '</span></span><span class="benefit">' +
+        icon(["budget", "power", "water"][i]) +
+        benefit +
+        '</span><span class="explainer">' +
         explain +
         '</span><span class="costs">' +
         row
@@ -997,12 +1143,24 @@ function renderPlanner() {
               "</span>"
           )
           .join("") +
+        '</span><span class="fit">' +
+        icon(paths ? "check" : "redo") +
+        label +
+        (badge
+          ? '<span class="best">' + icon("star") + badge + "</span>"
+          : "") +
         "</span>";
       title(
         b,
         name +
           ". " +
+          benefit +
+          ". " +
           explain +
+          " " +
+          label +
+          " " +
+          badge +
           " " +
           row.map((v, k) => metricNames()[k] + " " + format(v)).join(", ")
       );
@@ -1033,10 +1191,43 @@ function renderPlanner() {
               "All four limits met. Your plan works.",
               "المخطط ضمن الحدود الأربعة. أحسنتِ!"
             )
-          : t(
-              "Within limits so far. Leave room for the remaining projects.",
-              "ضمن الحدود حتى الآن. اتركي مجالاً لبقية المشاريع."
-            );
+          : routes(slots, values)
+            ? t(
+                "This choice leaves a way to finish. Compare the other designs before you build.",
+                "يمكن إكمال المخطط بهذا الاختيار. قارني التصاميم الأخرى قبل البناء."
+              )
+            : t(
+                "You’ll need to change a design to finish all three projects.",
+                "ستحتاجين لتعديل أحد التصاميم لإكمال المشاريع الثلاثة."
+              );
+  if (best >= 0 && !report.complete && report.ok) {
+    const bestName = designText(active, best)[0];
+    const why =
+      options[best].reason === "tie"
+        ? t(
+            "keeps the most options open for fewer credits.",
+            "يتيح أكبر عدد من الخيارات لإكمال المخطط بتكلفة أقل."
+          )
+        : t(
+            "leaves the most ways to finish within all four limits.",
+            "يتيح أكبر عدد من الخيارات لإكمال المخطّط ضمن الحدود الأربعة."
+          );
+    feedback =
+      (routes(slots, values)
+        ? ""
+        : t("Your selection needs a change. ", "اختياركِ يحتاج إلى تعديل. ")) +
+      bestName +
+      " " +
+      why;
+  }
+  if (best >= 0 && report.success)
+    feedback =
+      t("All four limits met. ", "المخطط ضمن الحدود الأربعة. ") +
+      designText(active, best)[0] +
+      t(
+        " is the lowest-cost design that works with the other projects.",
+        " هو التصميم الأقل تكلفة الذي يناسب المشاريع الأخرى."
+      );
   if ((active === 1 && slots[1] === 4) || (active === 2 && slots[2] === 3))
     feedback +=
       " " +
@@ -1052,8 +1243,15 @@ function renderPlanner() {
       " — " +
       designText(tip[0], tip[1])[1];
   $("advice").textContent = feedback;
-  $("advice").className = tip ? "tip" : report.ok ? "" : "warning";
-  const next = findHint(slots, values);
+  $("advice").className = tip ? "tip" : routes(slots, values) ? "" : "warning";
+  // If one change here solves the problem, point the hint at the same
+  // viable design as the badge. Otherwise find a change on another tab.
+  const next =
+    best >= 0
+      ? routes(slots, values)
+        ? null
+        : [active, best]
+      : findHint(slots, values);
   if (tip) $("option" + tip[1]).classList.add("recommended");
   if (active >= 0 && !report.ok) {
     $("advice").textContent += t(
@@ -1095,7 +1293,8 @@ $("planner").addEventListener("close", () => {
   if (!$("planner").open) draft = null;
 });
 
-$("go").onclick = () => go("choose");
+$("go").onclick = () => go("mission");
+$("begin").onclick = () => go("choose");
 $("home").onclick = () => go("intro");
 $("lang").onclick = () => {
   ar = !ar;

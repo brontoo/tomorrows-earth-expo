@@ -1995,6 +1995,386 @@ nav button {
     font-size: 13px;
   }
 }
+
+#landmarks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.landmark {
+  --accent: #ffcb62;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.37em 0.85em 0.37em 0.7em;
+  color: white;
+  background: #04282bed;
+  border: 1px solid var(--accent);
+  box-shadow: 0 3px 9px #00181c55;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: clamp(12px, 1.04vw, 18px);
+  white-space: nowrap;
+}
+.landmark[data-id="1"] {
+  --accent: #ff976b;
+}
+.landmark[data-id="2"] {
+  --accent: #70f9c9;
+}
+.landmark svg {
+  width: 1.22em;
+  height: 1.22em;
+  color: var(--accent);
+}
+.landmark:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: var(--anchor, 50%);
+  width: 2px;
+  height: var(--stem, 9px);
+  background: var(--accent);
+  box-shadow: 1px 0 3px #10171266;
+}
+#scene:not(.live) .landmark {
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -100%);
+}
+@media (max-width: 620px) {
+  .landmark {
+    font-size: 11px;
+    padding: 0.3em 0.58em;
+    gap: 0.28em;
+  }
+}
+#mission {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(82px, 11vh, 118px) 4vw 3vh;
+  background: radial-gradient(ellipse at 30% 25%, #185558, #041d25 80%);
+}
+.briefing {
+  width: min(1120px, 100%);
+  background: #092f35;
+  box-shadow: 0 20px 60px #00151770;
+  border: 1px solid #82bdaf61;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.briefHero {
+  padding: clamp(20px, 3.4vh, 42px) 4%;
+  background:
+    linear-gradient(90deg, #06292ff5 8%, #07282cdc 47%, transparent 78%),
+    var(--lookout) 50% 3% / cover;
+}
+.briefHero h2 {
+  font-size: clamp(30px, 2.85vw, 46px);
+  margin: 12px 0;
+  max-width: 64%;
+  text-wrap: balance;
+}
+.briefHero p {
+  max-width: 64%;
+  font-size: clamp(15px, 1.21vw, 19px);
+  color: #f4f8ee;
+  text-shadow: 0 1px 3px #001b20;
+}
+.briefHero:lang(ar) {
+  direction: ltr;
+  text-align: right;
+}
+.briefHero:lang(ar) > * {
+  direction: rtl;
+  max-width: 64%;
+}
+.briefing h3 {
+  font-size: clamp(17px, 1.24vw, 21px);
+  line-height: 1.35;
+  margin: 0 0 5px;
+}
+#needs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 19px 2%;
+  background: #103d40;
+}
+#needs article {
+  padding: 0 7%;
+}
+#needs article + article {
+  border-inline-start: 1px solid #b5dbcd33;
+}
+#needs img {
+  width: 100%;
+  height: clamp(90px, 14vh, 162px);
+  display: block;
+  object-fit: contain;
+  transform: scale(1.22);
+  filter: drop-shadow(0 6px 7px #02191566);
+}
+#needs h3 {
+  color: var(--warm);
+  margin-top: 6px;
+}
+#needs p,
+.objective p {
+  font-size: clamp(14px, 1.05vw, 17px);
+  color: #d3e8e5;
+}
+.objective {
+  display: flex;
+  gap: 3%;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(16px, 2.6vh, 30px) 4%;
+}
+#begin {
+  flex-shrink: 0;
+}
+#caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 9px 0 11px;
+}
+#caps span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: clamp(14px, 1.12vw, 18px);
+}
+#caps svg {
+  color: var(--green);
+  width: 1.15em;
+  height: 1.15em;
+}
+#caps span:first-child svg {
+  color: var(--warm);
+}
+#caps span:nth-child(2) svg {
+  color: #ffdf65;
+}
+#caps span:nth-child(3) svg {
+  color: #8bdbff;
+}
+@media (max-width: 760px) {
+  #mission {
+    padding: 76px 12px 12px;
+  }
+  .briefHero {
+    background-position: 76% 33%;
+    background-image:
+      linear-gradient(90deg, #03262bf5, #06292fe8 57%, #06292f33 98%),
+      var(--lookout);
+  }
+  .briefHero h2 {
+    font-size: 24px;
+    max-width: 75%;
+  }
+  .briefHero p,
+  .briefHero:lang(ar) > * {
+    max-width: 75%;
+    font-size: 14px;
+  }
+  .briefHero:lang(ar) h2 {
+    font-size: 22px;
+  }
+  .briefHero .tag {
+    font-size: 11px;
+  }
+  #needs {
+    grid-template-columns: 1fr;
+    padding: 0 4%;
+  }
+  #needs article {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+  }
+  #needs img {
+    width: 26%;
+    height: auto;
+  }
+  #needs h3 {
+    margin: 0 0 3px;
+    font-size: 16px;
+  }
+  #needs article + article {
+    border-inline-start: none;
+    border-top: 1px solid #b5dbcd33;
+  }
+  .objective {
+    display: grid;
+    gap: 14px;
+  }
+  #caps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mission .briefing {
+    animation: unfoldBrief 0.45s ease-out both;
+  }
+  @keyframes unfoldBrief {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+.benefit,
+.fit {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  font-size: 14px;
+  line-height: 1.33;
+}
+.benefit {
+  color: var(--warm);
+}
+.fit {
+  color: var(--green);
+}
+.fit svg,
+.benefit svg {
+  height: 1.12em;
+  width: 1.12em;
+  stroke-width: 2.5;
+}
+[data-fits="false"] .fit {
+  color: #ffb599;
+}
+#designs button {
+  gap: 8px;
+}
+#designs .costs {
+  padding-top: 8px;
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  .sheetHead,
+  .sheetFoot {
+    padding-block: 12px;
+  }
+  #designs {
+    margin: 11px 0;
+  }
+  #designs button {
+    padding: 14px;
+  }
+  #reading {
+    margin: 9px 0;
+  }
+}
+@media (max-width: 760px), (max-height: 510px) {
+  .benefit,
+  .fit {
+    font-size: 12px;
+  }
+  #designs button {
+    gap: 4px;
+  }
+  #designs .costs {
+    padding-top: 3px;
+  }
+  #needs img {
+    transform: scale(1.12);
+  }
+}
+@media (max-width: 680px) and (orientation: portrait),
+  (max-width: 680px) and (min-height: 481px) {
+  #designs button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 6px;
+  }
+  .designTitle,
+  .explainer,
+  .fit {
+    grid-column: 1/-1;
+  }
+  .explainer {
+    grid-row: 2;
+  }
+  .costs {
+    gap: 7px;
+    font-size: 12px;
+    align-self: center;
+  }
+  .benefit {
+    font-size: 12px;
+  }
+  .benefit svg {
+    display: none;
+  }
+  #designs .costs {
+    padding: 0;
+  }
+}
+.fit {
+  flex-wrap: wrap;
+}
+.best {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  color: #072927;
+  background: var(--green);
+  border-radius: 18px;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 0.2em 0.6em;
+  white-space: nowrap;
+}
+.best svg {
+  fill: currentColor;
+  width: 1em;
+  height: 1em;
+}
+@media (min-width: 681px) {
+  .fit {
+    min-height: 23px;
+  }
+}
+@media (max-height: 490px) {
+  .best {
+    font-size: 11px;
+  }
+}
+@media (max-width: 680px) and (max-height: 480px) and (orientation: landscape) {
+  #designs button {
+    padding-inline: 6px;
+  }
+  .costs {
+    gap: 0;
+  }
+  .benefit svg {
+    display: none;
+  }
+  .fit,
+  .benefit,
+  .costs {
+    font-size: 11px;
+  }
+  .best {
+    margin-inline-start: 0;
+  }
+}
 </style>
   </head>
   <body>
@@ -2010,6 +2390,24 @@ nav button {
           <button id="go" class="gold"></button>
         </div>
         <div class="caption" id="fiction"></div>
+      </section>
+      <section id="mission" hidden aria-labelledby="goal">
+        <div class="briefing">
+          <div class="briefHero">
+            <div class="tag" id="role"></div>
+            <h2 id="goal" tabindex="-1"></h2>
+            <p id="reason"></p>
+          </div>
+          <div id="needs"></div>
+          <div class="objective">
+            <div>
+              <h3 id="target"></h3>
+              <div id="caps"></div>
+              <p id="instructions"></p>
+            </div>
+            <button id="begin" class="gold"></button>
+          </div>
+        </div>
       </section>
       <section id="board" hidden>
         <div id="scene">
@@ -2086,6 +2484,7 @@ nav button {
               />
             </svg>
             <div id="models"></div>
+            <div id="landmarks"></div>
             <div id="pins"></div>
           </div>
           <div id="camera" role="group" dir="ltr" hidden>

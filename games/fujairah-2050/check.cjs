@@ -64,6 +64,11 @@ const { chromium } = require("playwright"),
       await test("intro");
       await shot("hero");
       await tap("go");
+      await shot("mission");
+      assert(await p.isVisible("#mission"));
+      assert.equal(await p.locator("#needs article").count(), 3);
+      assert.equal(await p.locator("#caps span").count(), 4);
+      await tap("begin");
       await test("choose");
       await shot("choose");
       await tap("project0");

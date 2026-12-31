@@ -43,3 +43,57 @@ console.log(
   valid,
   "pass. All over-limit plans are solvable in at most three hints."
 );
+
+import { compare, deal, routes } from "./resources.js";
+let previous = [];
+for (let i = 0; i < 50; i++) {
+  const orders = deal(previous, () => i / 50);
+  assert.equal(new Set(orders.map(a => a.join())).size, 3);
+  orders.forEach((o, j) => {
+    assert.deepEqual(o.slice().sort(), [0, 1, 2]);
+    assert.notDeepEqual(o, previous[j]);
+  });
+  previous = orders;
+}
+assert.equal(routes([-1, -1, -1], [0, 0, 0]), valid);
+assert.deepEqual(
+  compare([1, -1, -1], [0, 0, 0], 0).map(o => o.paths),
+  [2, 5, 5]
+);
+assert.equal(compare([1, -1, -1], [0, 0, 0], 0)[2].reason, "tie");
+assert.equal(compare([1, 3, 4], [1, 2, 0], 2)[0].reason, "cost");
+for (const layout of [
+  [1, 3, 4],
+  [1, 4, 3],
+]) {
+  for (let mask = 1; mask < 8; mask++) {
+    const slots = layout.map((v, j) => (mask & (1 << j) ? v : -1));
+    for (let n = 0; n < 27; n++) {
+      const v = [n % 3, Math.floor(n / 3) % 3, Math.floor(n / 9)];
+      for (let i = 0; i < 3; i++) {
+        if (slots[i] < 0) continue;
+        const alternatives = compare(slots, v, i);
+        const max = Math.max(...alternatives.map(a => a.paths));
+        assert.equal(
+          alternatives.filter(a => a.reason).length,
+          max > 0 ? 1 : 0
+        );
+        for (const a of alternatives) {
+          if (a.reason) {
+            assert.equal(a.paths, max);
+            assert(a.result.ok);
+            assert(
+              !alternatives.some(
+                b => b.paths === max && b.result.totals[0] < a.result.totals[0]
+              )
+            );
+          }
+          if (mask === 7) assert.equal(a.paths, Number(a.result.success));
+        }
+      }
+    }
+  }
+}
+console.log(
+  "PASS shuffled orders, legal completions and best fit across both layouts and all partial plans"
+);

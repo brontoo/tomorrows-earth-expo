@@ -69,6 +69,7 @@ const assert = require("node:assert/strict");
       assert.deepEqual(errors, []);
     };
     await tap("#go");
+    await tap("#begin");
     await ui("choose");
     await tap("#project0");
     await ui("plan");

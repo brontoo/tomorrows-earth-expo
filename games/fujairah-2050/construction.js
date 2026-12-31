@@ -8,9 +8,9 @@ const targets = [
   [0, -0.25, 11.57, 2.68, 11.98],
   [7.1, -2.32, 11.04, 12.17, 8.36],
 ];
-function panel(w, d) {
+function panel(w, d, charging) {
   const a = new Parts();
-  a.put("box", 0, 0, 0, w, 0.19, d, 0x203855);
+  a.put("box", 0, 0, 0, w, 0.19, d, charging ? 0x194e92 : 0x203855);
   const cols = Math.max(2, Math.round(w / 3)),
     rows = Math.max(2, Math.round(d / 2.4));
   for (let i = 0; i <= cols; i++)
@@ -232,7 +232,7 @@ export function works(scene, models) {
   scene.add(crane.rig);
   const projects = models.map((model, id) => {
     const cut = new T.Plane(new T.Vector3(0, -1, 0), 6);
-    const load = panel(...targets[id].slice(3));
+    const load = panel(...targets[id].slice(3), id === 2);
     const equipment = [null, upgrade(id, 1), upgrade(id, 2)];
     model.add(equipment[1], equipment[2]);
     const pieces = [];
@@ -275,7 +275,7 @@ export function works(scene, models) {
     cut.constant =
       6 +
       0.26 * smooth(0.06, 0.21, progress) +
-      (current === 0 ? 8.5 : 6.2) * smooth(0.22, 0.72, progress);
+      (current === 0 ? 13.8 : 9.1) * smooth(0.22, 0.72, progress);
     crane.pose(current, lot, progress, load);
   }
   return { update, animate };

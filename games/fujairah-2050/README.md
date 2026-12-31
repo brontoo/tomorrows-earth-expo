@@ -1,6 +1,10 @@
 # Fujairah 2050 · Build Tomorrow
 
-Phase 4 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
+Updated Phase 4 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
+
+## Mission briefing
+
+Choose **See your mission** to meet the residents, learn why the district needs each project and see the limits. Choose **Start planning** to enter the map. Finished buildings have bilingual signs and labels in the city overview. Two yellow school buses stop on either side of the crossing once the school is finished.
 
 ## Play as Noora
 
@@ -23,6 +27,8 @@ Finish all three projects without going over any limit. Numbers are fictional cl
 | Budget | Grid power | Fresh water | Emissions |
 | --- | --- | --- | --- |
 | 100 | 60 | 40 | 25 |
+
+Each project gets a shuffled order for the three designs. The order stays stable during a run and changes on replay. **Best fit** favours the most ways to complete the neighbourhood without changing any other chosen sites or designs. A way is one valid combination of remaining sites and designs. Ties go to the lower cost. When all sites are set, the badge marks the cheapest design for this project that fits with the other two. When no single change works, use the hint to revise another choice. A tick in the corner shows the current selection.
 
 Compare the basic design against two upgrades per project. The city totals update as you change cards. Switch project tabs to adjust more than one design. The market on E adds two emissions points for longer shopping trips. Charging on D adds two points for traffic entering the neighbourhood. The cards include the location effect.
 
@@ -63,6 +69,7 @@ Run `node games/fujairah-2050/pack.cjs --web` from the repository root with Imag
 - city.js and city.css manage the bilingual activity, responsive controls and illustrated fallback.
 - resources.js defines the four limits, nine designs, travel effects and hint search.
 - coast.js generates the terrain, wadi, five parcels and sea shader.
+- landmarks.js models the school, buses, market, charging equipment and bilingual signs.
 - district.js builds the district and project models with instanced geometry.
 - construction.js places the selected upgrades and animates the staged structure, tower crane, trolley, rigging and roof panels.
 - world.js handles lighting, camera interpolation, ray picking, projected markers, runoff and graphics fallback.

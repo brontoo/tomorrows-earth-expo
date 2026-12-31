@@ -62,3 +62,66 @@ export function hint(slots, choices) {
   const id = indices.sort((a, b) => severity(a) - severity(b))[0];
   return [id, best.candidate[id]];
 }
+
+// Preserve the design IDs used by scoring and equipment. Draw distinct card
+// orders for the three projects, then keep them fixed for the whole run.
+export function deal(previous = [], random = Math.random) {
+  const permutations = [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 0, 2],
+    [1, 2, 0],
+    [2, 0, 1],
+    [2, 1, 0],
+  ];
+  const result = [];
+  for (let id = 0; id < projects.length; id++) {
+    const pool = permutations.filter(
+      order => !result.includes(order) && order.join() !== previous[id]?.join()
+    );
+    result.push(pool[Math.floor(random() * pool.length)]);
+  }
+  return result;
+}
+
+// Count legal completions, keeping all confirmed or previewed sites and
+// designs fixed. Include both possible layouts when neither lot is taken.
+export function routes(slots, choices) {
+  let count = 0;
+  for (const layout of [
+    [1, 3, 4],
+    [1, 4, 3],
+  ]) {
+    if (slots.some((slot, id) => slot >= 0 && layout[id] !== slot)) continue;
+    for (let n = 0; n < 27; n++) {
+      const design = [n % 3, Math.floor(n / 3) % 3, Math.floor(n / 9)];
+      if (slots.some((slot, id) => slot >= 0 && choices[id] !== design[id]))
+        continue;
+      if (evaluate(layout, design).success) count++;
+    }
+  }
+  return count;
+}
+
+// Early on favour flexibility. When several options allow the same number
+// of completions, keep the most budget available for the neighbourhood.
+export function compare(slots, values, active) {
+  const options = projects[active].map((_, i) => {
+    const trial = values.slice();
+    trial[active] = i;
+    return { result: evaluate(slots, trial), paths: routes(slots, trial) };
+  });
+  const most = Math.max(...options.map(o => o.paths));
+  const leaders = options.filter(o => o.paths === most);
+  if (most > 0) {
+    const best = leaders.reduce((a, b) =>
+      a.result.totals[0] < b.result.totals[0] ? a : b
+    );
+    best.reason = best.result.complete
+      ? "cost"
+      : leaders.length > 1
+        ? "tie"
+        : "flexibility";
+  }
+  return options;
+}
