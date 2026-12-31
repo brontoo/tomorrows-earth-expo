@@ -1,3 +1,4 @@
+import { summer } from "./summer.js";
 import {
   evaluate,
   limits,
@@ -22,6 +23,7 @@ let ar = false,
 const seen = new Set();
 const t = (en, arabic) => (ar ? arabic : en);
 const paths = {
+  moon: "M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12ZM17 3v6m-3-3h6",
   star: "M12 2l3.1 6.5L22 9.4l-5 5 1.1 7L12 18l-6.2 3.4 1.2-7-5-5 6.9-.9Z",
   book: "M12 6C8 4 5 4 2 5v14c4-1 6-1 10 1 4-2 6-2 10-1V5c-3-1-6-1-10 1v14",
   stall:
@@ -105,6 +107,8 @@ function button(txt, fn, symbol, primary = false) {
   return b;
 }
 function go(s) {
+  if (stage === "heat") hot.stop();
+  if (s === "choose" || s === "intro") hot.reset();
   if (s === "intro") {
     placement.fill(-1);
     designs.fill(0);
@@ -121,8 +125,17 @@ function go(s) {
   pick = -1;
   water = false;
   draw();
+  if (s === "heat") $("summer").scrollTop = 0;
   window.scrollTo(0, 0);
-  $(s === "intro" ? "heading" : s === "mission" ? "goal" : "question").focus({
+  $(
+    s === "intro"
+      ? "heading"
+      : s === "mission"
+        ? "goal"
+        : s === "heat"
+          ? "dayTitle"
+          : "question"
+  ).focus({
     preventScroll: true,
   });
 }
@@ -257,7 +270,8 @@ function mapView(recenter) {
       site,
       permitted(pick),
       job,
-      designs
+      designs,
+      stage === "heat" ? hot.snapshot() : null
     );
 }
 function briefing() {
@@ -328,8 +342,8 @@ function briefing() {
     )
     .join("");
   $("instructions").textContent = t(
-    "Choose a site and compare designs before you build. Leave the wadi clear for rain and the beach for nesting turtles. The limits are game points. Revise your plan as often as you like.",
-    "اختاري موقعاً وقارني التصاميم قبل البناء. اتركي مجرى الوادي للسيول والشاطئ لتعشيش السلاحف. الحدود هي نقاط في اللعبة ويمكنكِ تعديل خطتكِ في أي وقت."
+    "Choose a site and compare designs before you build. Leave the wadi clear for rain and the beach for nesting turtles. Then test your city in a summer heatwave. All limits use game points.",
+    "اختاري موقعاً وقارني التصاميم قبل البناء. اتركي مجرى الوادي للسيول والشاطئ لتعشيش السلاحف. ثم اختبري مدينتكِ خلال موجة حرّ صيفية. تُقاس الحدود بنقاط اللعبة."
   );
   $("begin").innerHTML = t("Start planning", "ابدئي التخطيط") + icon("arrow");
 }
@@ -341,7 +355,12 @@ function draw(recenter = false) {
     walk = stage === "walk",
     built = stage === "built",
     plan = stage === "plan";
-  $("town").className = stage;
+  const heat = stage === "heat",
+    results = stage === "results";
+  $("town").className = results ? "end results" : stage;
+  $("summer").hidden = $("weather").hidden = !heat;
+  document.querySelector(".panel").hidden = heat;
+  if (!heat) delete $("town").dataset.hour;
   $("start").hidden = !intro;
   const mission = stage === "mission";
   $("board").hidden = intro || mission;
@@ -541,7 +560,7 @@ function draw(recenter = false) {
   ];
   const choosing = stage === "choose",
     construct = stage === "construct",
-    end = stage === "end";
+    end = stage === "end" || results;
   $("meter").hidden = !construct;
   $("projects").innerHTML =
     icon("back") +
@@ -575,7 +594,7 @@ function draw(recenter = false) {
     $("pins").append(b);
   }
   $("landmarks").replaceChildren();
-  if (choosing || end)
+  if (choosing || end || heat)
     placement.forEach((slot, i) => {
       if (slot < 0) return;
       const tag = document.createElement("span");
@@ -599,6 +618,12 @@ function draw(recenter = false) {
       img.style.top = sites[slot][1] * 100 + "%";
       $("models").append(img);
     });
+  if (heat) {
+    $("limits").hidden = true;
+    hot.show(placement, designs);
+    mapView();
+    return;
+  }
   let label, q, h;
   if (choosing) {
     label = t("City plan", "مخطّط المدينة");
@@ -790,14 +815,6 @@ function draw(recenter = false) {
       },
       "redo"
     ).id = "replay";
-    button(t("Visit school", "زوري المدرسة"), () => go("walk"), "home").id =
-      "visit";
-    button(
-      t("Review projects", "راجعي المشاريع"),
-      () => go("choose"),
-      "arrow",
-      true
-    ).id = "review";
   }
   $("features").innerHTML = walk
     ? ["Solar", "Shade", "Bus"]
@@ -828,17 +845,57 @@ function draw(recenter = false) {
           " Compare designs to bring the totals down.",
           " قارني التصاميم لخفض الاستهلاك."
         );
-      $("review").innerHTML =
-        t("Adjust designs", "عدّلي التصاميم") + icon("arrow");
-      $("review").onclick = () => openPlanner(false);
-      $("visit").innerHTML = t("Projects", "المشاريع") + icon("back");
-      $("visit").onclick = () => go("choose");
+      button(t("Projects", "المشاريع"), () => go("choose"), "back").id =
+        "visit";
+      button(
+        t("Adjust designs", "عدّلي التصاميم"),
+        () => openPlanner(false),
+        "arrow",
+        true
+      ).id = "review";
     } else {
       label = t(
         "All four limits met  /  3 built",
         "ضمن الحدود الأربعة  /  ٣ مشاريع"
       );
       q = t("Your city is in balance", "مدينتكِ متوازنة");
+      if (results) {
+        const { before, peak } = hot.summary();
+        label = t(
+          "Summer test passed  /  3 of 3 checks",
+          "اجتزتِ اختبار الصيف  /  ٣ من ٣"
+        );
+        q = t("Your city beat the heat", "مدينتكِ صمدت أمام الحرّ");
+        h =
+          t("Peak grid demand fell from ", "انخفضت ذروة الطلب على الشبكة من ") +
+          format(Math.max(...before)) +
+          t(" to ", " إلى ") +
+          format(peak) +
+          t(" points. ", " نقطة. ") +
+          h;
+        $("town").dataset.outcome = "passed";
+      } else {
+        h += t(
+          " Now test the power grid on a hot day.",
+          " اختبري الآن شبكة الكهرباء في يوم حارّ."
+        );
+      }
+      button(
+        t("Review projects", "راجعي المشاريع"),
+        () => go("choose"),
+        "arrow"
+      ).id = "review";
+      button(
+        results
+          ? t("Test again", "أعيدي الاختبار")
+          : t("Heatwave test", "اختبار الحرّ"),
+        () => {
+          if (results) hot.reset();
+          go("heat");
+        },
+        "sun",
+        true
+      ).id = "heatTest";
     }
   }
   if (built) {
@@ -1279,10 +1336,13 @@ function renderPlanner() {
   apply.onclick = () => {
     sheet.close();
     if (active < 0) return;
+    const revised = values.some((v, i) => v !== designs[i]);
+    if (revised) hot.reset();
     designs.splice(0, 3, ...values);
     if (preview) build();
     else {
-      draw();
+      if (stage === "results" && revised) go("end");
+      else draw();
       $("limits").focus({ preventScroll: true });
     }
   };
@@ -1301,6 +1361,12 @@ $("lang").onclick = () => {
 };
 document.addEventListener("keydown", e => {
   if ($("planner").open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (stage === "heat") {
+    if (e.key === "Escape") go("end");
+    else if (!e.repeat && ["1", "2", "3"].includes(e.key))
+      hot.toggle(Number(e.key) - 1);
+    return;
+  }
   if (e.key === "Escape" && stage !== "intro") {
     go(stage === "plan" ? "choose" : "intro");
     return;
@@ -1310,5 +1376,14 @@ document.addEventListener("keydown", e => {
   if (i < 0) return;
   if (stage === "plan" || (stage === "walk" && i < 3)) mark(i);
   else if (stage === "choose" && i < 3) choose(i);
+});
+const hot = summer({
+  t,
+  format,
+  icon,
+  thumbs,
+  back: () => go("end"),
+  finish: () => go("results"),
+  render: () => draw(),
 });
 draw();

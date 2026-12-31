@@ -121,12 +121,41 @@
             <div id="landmarks"></div>
             <div id="pins"></div>
           </div>
+          <div id="weather" hidden>
+            <div id="daySky"></div>
+            <div id="demandNow"></div>
+          </div>
           <div id="camera" role="group" dir="ltr" hidden>
             <button id="west"></button><button id="east"></button>
             <button id="wider"></button><button id="closer"></button>
             <button id="centre"></button>
           </div>
         </div>
+        <section id="summer" hidden aria-labelledby="dayTitle">
+          <div class="dayHead">
+            <div class="dayTop">
+              <span id="dayLabel"></span><button id="leaveDay"></button>
+            </div>
+            <h2 id="dayTitle" tabindex="-1"></h2>
+            <p id="dayIntro"></p>
+          </div>
+          <div class="forecastPanel">
+            <div class="subhead">
+              <strong id="clockLabel"></strong><span id="ceiling"></span>
+            </div>
+            <div id="daySlots"></div>
+          </div>
+          <div class="movePanel">
+            <div class="subhead">
+              <strong id="moveLabel"></strong><span id="remaining"></span>
+            </div>
+            <div id="moves"></div>
+          </div>
+          <div class="dayFoot">
+            <p id="dayAdvice" role="status"></p>
+            <button id="runDay" class="gold"></button>
+          </div>
+        </section>
         <section class="panel">
           <div id="prompt" aria-live="polite" aria-atomic="true">
             <div class="tag" id="kind"></div>

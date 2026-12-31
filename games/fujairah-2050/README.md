@@ -1,6 +1,6 @@
 # Fujairah 2050 · Build Tomorrow
 
-Updated Phase 4 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
+Phase 5 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
 
 ## Mission briefing
 
@@ -36,12 +36,26 @@ Choose the top bars to review the plan. Closing the comparison or pressing Escap
 
 A classroom example uses the school at B, market at D and chargers at E. All three basic designs total 80, 69, 45 and 27 points. Choose shaded classrooms and smart washing to reach 94, 60, 37 and 22. Ask students why they might spend more up front to reduce the need for grid power and water.
 
+## Summer heatwave
+
+Once all four planning limits are met, choose **Heatwave test**. In a simulated 44°C heatwave, keep grid demand at or below 60 points at 08:00, 14:00 and 19:00. Tap any time to compare the original and revised readings. The map lighting follows the selected hour. Choose up to two actions and select **Run the day**. Tap a selected action again to take it back. Students have unlimited retries. **City** returns to the same plan. **Test again** clears the response, while **Replay** clears the whole plan.
+
+| Action | Morning | Afternoon | Evening |
+| --- | --- | --- | --- |
+| Lower classroom blinds | 0 | −9 | 0 |
+| Close cold-room doors | 0 | −7 | −5 |
+| Charge cars earlier | +8 | −5 | −10 |
+
+The three readings are separate snapshots. Each starts from the plan's power score, with offsets of −10, +15 and +9. Shaded classrooms and efficient market cooling reduce the afternoon increase by 4 and 3 respectively. The second charging design reduces the evening increase by 5. These fictional points illustrate peak demand and the time of use. The readings cannot be added to calculate daily energy.
+
+For the 94-point budget example above, demand starts at 50, 71 and 69. Lowering the blinds and closing the cold-room doors leaves evening demand at 64. Replace the cold-room action with earlier charging. The three readings are now 58, 57 and 59. Ask students why accepting higher morning demand helped.
+
 ## Controls and access
 
 - Drag to orbit or tilt. Use a mouse wheel or pinch to zoom. The five camera buttons turn, zoom and restore the overview.
 - Select a plot or its letter. A dashed marker brings a displaced site back into view. **Trace the rain** toggles runoff.
-- Use arrow keys to turn or tilt, + and − to zoom and 0 to reset. Keys 1–3 choose projects or school discoveries. Keys 1–5 choose plots. Tab and Enter operate the buttons. Escape closes the comparison or returns from the site survey to Projects. Elsewhere Escape starts over.
-- Switching between English and Arabic preserves progress and site coordinates. Reduced motion skips construction, stops water animation and makes camera changes immediate.
+- Use arrow keys to turn or tilt, + and − to zoom and 0 to reset. Keys 1–3 choose projects or school discoveries and toggle heatwave actions. Keys 1–5 choose plots. Tab and Enter operate the buttons. Escape closes the comparison or returns from the site survey to Projects. During the heatwave Escape returns to the city. Elsewhere Escape starts over.
+- Switching between English and Arabic preserves progress and site coordinates. Reduced motion skips the timed day animation and construction, stops water animation and makes camera changes immediate.
 - The survey, construction and final city use WebGL 2. The opening and school visit remain illustrated. If WebGL 2 is unavailable, the illustrated map supports the same decisions with instant placement.
 - No account or network connection is required. The game has no sound or expo stamp at this phase.
 
@@ -51,14 +65,16 @@ Keep both folders under games together. The source index.html is a packaging tem
 
 ```sh
 npm install --no-save --no-package-lock three@0.186.1 esbuild@0.25.10 playwright@1.62.1
-node pack.cjs Fujairah-2050-Phase-4.html
+node pack.cjs Fujairah-2050-Phase-5.html
 node check-resources.mjs
-node check-planner.cjs Fujairah-2050-Phase-4.html
-node check.cjs Fujairah-2050-Phase-4.html
-node check-world.cjs Fujairah-2050-Phase-4.html
+node check-heat.mjs
+node check-summer.cjs Fujairah-2050-Phase-5.html
+node check-planner.cjs Fujairah-2050-Phase-5.html
+node check.cjs Fujairah-2050-Phase-5.html
+node check-world.cjs Fujairah-2050-Phase-5.html
 ```
 
-The scoring test enumerates all 54 plans and tests hint recovery. The planner test verifies previews, cancellation, failure and revision. Browser tests use a local Chromium executable. Set CHROMIUM to its path if it differs from /usr/bin/chromium. check.cjs tests the offline illustrated fallback in ten viewport sizes, including both languages, site restrictions, swap cancellation and confirmation, and replay. check-world.cjs uses software WebGL 2 for camera movement, touch gestures, water animation, project placement, swaps, a school visit, replay and context loss. Verify performance on physical expo hardware before release.
+The heatwave tests cover 432 combinations and exercise the full task in both languages, including the entry check, retries, animation, skipping, replay, and both site layouts. The scoring test enumerates all 54 plans and tests hint recovery. The planner test verifies previews, cancellation, failure and revision. Browser tests use a local Chromium executable. Set CHROMIUM to its path if it differs from /usr/bin/chromium. check.cjs tests the offline illustrated fallback in ten viewport sizes, including both languages, site restrictions, swap cancellation and confirmation, and replay. check-world.cjs uses software WebGL 2 for camera movement, touch gestures, water animation, project placement, swaps, a school visit, replay and context loss. Verify performance on physical expo hardware before release.
 
 ## Web release
 
@@ -68,6 +84,7 @@ Run `node games/fujairah-2050/pack.cjs --web` from the repository root with Imag
 
 - city.js and city.css manage the bilingual activity, responsive controls and illustrated fallback.
 - resources.js defines the four limits, nine designs, travel effects and hint search.
+- heat.js calculates the hourly demand. summer.js manages choices, feedback and the trial. daylight.js controls the changing sun, windows, street lighting and visible equipment.
 - coast.js generates the terrain, wadi, five parcels and sea shader.
 - landmarks.js models the school, buses, market, charging equipment and bilingual signs.
 - district.js builds the district and project models with instanced geometry.

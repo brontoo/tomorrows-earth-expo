@@ -1957,6 +1957,7 @@ nav button {
 #town[data-outcome="revise"] #kind {
   color: #ffb39c;
 }
+#town[data-outcome="passed"] #kind,
 #town[data-outcome="balanced"] #kind {
   color: var(--green);
 }
@@ -2389,5 +2390,509 @@ nav button {
   }
   .best {
     margin-inline-start: 0;
+  }
+}
+
+/* Run a summer day on the student's completed district. */
+#town.heat #board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(396px, 34vw, 640px);
+  grid-template-rows: 100%;
+  padding: 0;
+  height: 100dvh;
+  min-height: 0;
+}
+#town.heat #board ~ header {
+  width: calc(100% - clamp(396px, 34vw, 640px));
+  padding: 16px 2vw 32px;
+  background: linear-gradient(#021720e8, transparent);
+}
+#town.heat #scene {
+  height: 100%;
+  width: 100%;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.heat #scene:not(.live) #frame {
+  width: 100%;
+  left: 50%;
+  box-shadow: 0 0 45px #01212d;
+}
+.heat #scene:not(.live) {
+  background: radial-gradient(#446e73, #06232e);
+}
+.heat #scene:not(.live) #frame:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ff993510;
+  pointer-events: none;
+  transition: background 0.7s;
+}
+.heat[data-hour="2"] #scene:not(.live) #frame:after {
+  background: #0c255a75;
+  mix-blend-mode: multiply;
+}
+#weather {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 2vw 24px;
+  background: linear-gradient(transparent 80%, #0019237a);
+}
+#daySky,
+#demandNow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(13px, 1vw, 18px);
+  font-weight: 600;
+  background: #07252ded;
+  border: 1px solid #e8f2d64d;
+  padding: 0.65em 0.95em;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px #001a2566;
+}
+#weather svg,
+#dayLabel svg {
+  width: 1.4em;
+  height: 1.4em;
+  color: var(--warm);
+}
+#daySky b,
+#demandNow b {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.14em;
+}
+#demandNow span:last-child {
+  color: var(--green);
+}
+#demandNow[data-over="true"] span:last-child {
+  color: #ffb48f;
+}
+#town.heat #camera {
+  bottom: 82px;
+}
+#town.heat #camera button {
+  min-height: 40px;
+  width: 42px;
+}
+.heat .landmark[data-applied="true"] {
+  background: #115948;
+  border-color: var(--green);
+}
+.heat .landmark b {
+  color: var(--green);
+}
+.heat #landmarks {
+  z-index: 1;
+}
+#summer {
+  position: relative;
+  z-index: 2;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: radial-gradient(ellipse at top, #154950, #04262f 65%);
+  padding: clamp(15px, 2.8vh, 42px) clamp(18px, 2vw, 42px);
+  border-inline-start: 1px solid #c4e9e840;
+  box-shadow: 0 0 38px #00162144;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.35vh, 36px);
+  justify-content: safe center;
+  font-size: clamp(14px, 1.08vw, 21px);
+}
+#summer > * {
+  flex-shrink: 0;
+}
+.dayTop,
+.subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#dayLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--warm);
+  font-weight: 700;
+  font-size: 0.86em;
+}
+#dayLabel:lang(ar) {
+  letter-spacing: 0;
+}
+#dayTitle {
+  font-size: clamp(28px, 2.6vw, 50px);
+  margin: 0.31em 0 0.24em;
+}
+#dayIntro {
+  color: #d6ece8;
+  text-wrap: pretty;
+}
+#leaveDay {
+  min-height: 39px;
+  font-size: 0.95em;
+  gap: 0.4em;
+  padding: 5px 13px;
+}
+#leaveDay svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+.subhead {
+  margin-bottom: 0.6em;
+  font-size: 1.03em;
+}
+.subhead span {
+  font-size: 0.92em;
+  color: var(--warm);
+  font-weight: 700;
+}
+#daySlots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#daySlots button,
+#moves button {
+  background: #041e27c9;
+  color: #fff8e9;
+  border: 1px solid #b3dfdd45;
+  border-radius: 15px;
+  padding: 0.72em;
+  font-size: 1em;
+  gap: 0.35em;
+}
+#daySlots button {
+  display: grid;
+  justify-content: stretch;
+  justify-items: center;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+#daySlots button[aria-pressed="true"] {
+  border-color: #ffd594;
+  box-shadow: inset 0 0 0 1px #ffd594;
+  background: #224647;
+}
+#daySlots button b {
+  font-size: 1.6em;
+  line-height: 1.23;
+}
+#daySlots button small {
+  font-size: 0.81em;
+  color: var(--reading);
+}
+#daySlots button {
+  --reading: #8bf4cb;
+}
+#daySlots button[data-over="true"] {
+  --reading: #ffb092;
+}
+#daySlots button b {
+  color: var(--reading);
+}
+.track {
+  display: block;
+  width: 100%;
+  height: 5px;
+  position: relative;
+  margin: 6px 0 7px;
+  border-radius: 6px;
+  background: #abc9cd40;
+  direction: ltr;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: var(--reading);
+  border-radius: inherit;
+}
+.track:after {
+  content: "";
+  position: absolute;
+  left: 75%;
+  top: -3px;
+  width: 2px;
+  bottom: -3px;
+  background: white;
+  box-shadow: 0 0 3px #011c25;
+}
+#moves {
+  display: grid;
+  gap: 0.6em;
+}
+#moves button {
+  display: grid;
+  grid-template-columns: 20% 1fr 24px;
+  gap: 0.75em;
+  text-align: start;
+  padding: 0.75em;
+}
+#moves img {
+  width: 100%;
+  filter: drop-shadow(0 4px 3px #01161d70);
+}
+.moveCopy {
+  display: grid;
+  gap: 3px;
+}
+.moveCopy > span {
+  font-size: 0.9em;
+  font-weight: 400;
+  color: #d3e3df;
+  line-height: 1.32;
+}
+.moveCheck {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #a0c1bc88;
+  aspect-ratio: 1;
+}
+.moveCheck svg {
+  width: 1em;
+  height: 1em;
+}
+#moves button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: #164947;
+}
+[aria-pressed="true"] .moveCheck {
+  color: #052831;
+  background: var(--green);
+}
+.moveCopy .deltas {
+  display: flex;
+  gap: 0.6em;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  font-weight: 700;
+  font-size: 0.82em;
+}
+.saved {
+  color: var(--green);
+}
+.added {
+  color: var(--warm);
+}
+#summer button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#moves button:enabled:hover,
+#daySlots button:enabled:hover {
+  border-color: #fff;
+}
+.dayFoot {
+  display: grid;
+  gap: 0.7em;
+}
+#dayAdvice {
+  font-size: 0.96em;
+  color: var(--green);
+  font-weight: 700;
+}
+#dayAdvice.warn {
+  color: #ffbd94;
+}
+#runDay {
+  padding: 0.75em 1em;
+  font-size: 1.06em;
+}
+@media (min-width: 961px) and (max-height: 840px) {
+  #summer {
+    padding-block: 14px;
+    font-size: 14px;
+    gap: 12px;
+  }
+  #dayTitle {
+    font-size: 29px;
+  }
+  #moves button {
+    padding: 0.58em;
+  }
+  #daySlots button {
+    padding: 0.48em;
+  }
+}
+@media (max-width: 960px) and (orientation: portrait), (max-width: 680px) {
+  #town.heat #board {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+  }
+  #town.heat #board ~ header {
+    width: 100%;
+    padding: 10px 4vw 18px;
+  }
+  #town.heat #scene {
+    flex: none;
+    height: clamp(245px, 38dvh, 425px);
+  }
+  #town.heat #camera {
+    display: none;
+  }
+  #town.heat #summer {
+    width: 100%;
+    padding: 14px 4vw;
+    gap: 12px;
+    font-size: 14px;
+    flex: auto;
+    overflow: visible;
+  }
+  #dayTitle {
+    font-size: 25px;
+    margin: 0.16em 0;
+  }
+  #moves img {
+    width: 90%;
+  }
+  #moves button {
+    padding: 0.53em 0.75em;
+    grid-template-columns: 16% 1fr 22px;
+    gap: 7px;
+  }
+  #daySlots button {
+    padding: 0.4em;
+  }
+  #daySlots button b {
+    font-size: 1.4em;
+  }
+  #weather {
+    padding: 10px;
+  }
+  #daySky,
+  #demandNow {
+    font-size: 12px;
+    padding: 7px 9px;
+    gap: 5px;
+  }
+  #daySky span {
+    display: none;
+  }
+  #dayLabel {
+    font-size: 11px;
+  }
+  #summer .moveCopy {
+    gap: 2px;
+  }
+  .moveCopy .deltas {
+    font-size: 11px;
+  }
+  .subhead {
+    margin-bottom: 5px;
+  }
+  .heat #scene:not(.live) #frame {
+    width: 100%;
+    top: calc(50% + 8px);
+  }
+  .heat #scene:not(.live) .landmark[data-slot="4"] {
+    top: max(var(--y), calc(81px - var(--sceneHalf) + 50%));
+  }
+  .heat #scene:not(.live) .landmark[data-slot="4"]:after {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (min-width: 681px) and (max-width: 1100px) {
+  #town.heat #board {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  #town.heat #board ~ header {
+    width: calc(100% - 360px);
+  }
+  #summer {
+    font-size: 13px;
+    padding: 13px 15px;
+    gap: 10px;
+  }
+  #weather {
+    padding: 8px;
+  }
+  #daySky,
+  #demandNow {
+    font-size: 11px;
+    padding: 7px;
+    gap: 6px;
+  }
+  #daySky span {
+    display: none;
+  }
+  #town.heat #camera {
+    bottom: 51px;
+  }
+}
+@media (max-height: 590px) and (min-width: 681px) {
+  #town.heat #camera {
+    display: none;
+  }
+  #dayTitle {
+    font-size: 24px;
+  }
+  .dayFoot {
+    padding-block: 8px;
+  }
+  #moves {
+    padding-bottom: 5px;
+  }
+}
+.heat[data-outcome="won"] #moves button[aria-pressed="false"] {
+  display: none;
+}
+.heat[data-hour="0"] #scene:not(.live) #frame:after {
+  background: linear-gradient(120deg, #c97a2e18, #ffe4a04a);
+}
+.heat #daySlots button,
+.heat #moves button {
+  min-width: 0;
+  white-space: normal;
+}
+.heat #daySlots button small {
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media (max-width: 960px) and (orientation: portrait),
+  (max-width: 680px),
+  (max-height: 590px) {
+  .heat[data-outcome="running"] .movePanel {
+    display: none;
+  }
+  .heat[data-outcome="running"] #dayIntro {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  #daySlots {
+    gap: 4px;
+  }
+  #daySlots button {
+    padding-inline: 2px;
+  }
+  #moves button {
+    grid-template-columns: 12% 1fr 20px;
+    padding-inline: 6px;
+  }
+  #weather {
+    padding-inline: 5px;
+  }
+  #daySky,
+  #demandNow {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heat #scene:not(.live) #frame:after {
+    transition: none;
   }
 }

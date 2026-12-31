@@ -18,6 +18,7 @@ import {
   sin,
   PI,
   abs,
+  hypot,
   min,
   max,
 } from "./coast.js";
@@ -67,6 +68,8 @@ export class Parts {
 }
 export function district(scene) {
   let batch = new Parts();
+  const lamps = new Parts(),
+    pools = [];
   const r = random(3277),
     choose = a => a[Math.floor(r() * a.length)];
   const box = (...p) => batch.put("box", ...p),
@@ -307,6 +310,18 @@ export function district(scene) {
           const y = base + 1.9 + 3.32 * k;
           face(u, 0.06, y, slot * 0.82, 2.32, 0.14, 0x6b5543);
           face(u, 0.15, y, slot * 0.74, 2.13, 0.09, glass);
+          if (!school && (i + j + 2 * k) % 3 !== 0)
+            lamps.put(
+              "box",
+              x + cos(a) * u + sin(a) * (extent + 0.205),
+              y,
+              z - sin(a) * u + cos(a) * (extent + 0.205),
+              slot * 0.73,
+              2.06,
+              0.019,
+              (i + k) % 2 ? 0xffc36e : 0xffe4ab,
+              a
+            );
           face(u, 0.24, y + 0.99, slot * 0.86, 0.2, 0.67, cream);
           face(u, 0.22, y, 0.075, 2.18, 0.09, 0xf7cd91);
           if (!screen && k > 0 && (j % 3 === 0 || school)) {
@@ -524,6 +539,8 @@ export function district(scene) {
       box(x, 8.26, z, 0.135, 4.51, 0.135, dark);
       box(x + sign * 0.67, 10.5, z, 1.62, 0.13, 0.19, dark);
       box(x + sign * 1.3, 10.4, z, 0.62, 0.12, 0.31, cream);
+      lamps.put("box", x + sign * 1.3, 10.38, z, 0.75, 0.19, 0.38, 0xffcc87);
+      pools.push([x + sign * 4.6, z]);
     }
   }
   for (let x of [-67, -23]) box(x, 6.38, 27, 0.39, 0.85, 39, cream);
@@ -766,5 +783,43 @@ export function district(scene) {
     scene.add(model);
     projects.push(model);
   }
+  const glow = lamps.finish();
+  glow.name = "eveningLights";
+  glow.visible = false;
+  for (const light of glow.children) {
+    light.material = new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    });
+    light.castShadow = light.receiveShadow = false;
+  }
+  // One transparent instanced draw for the soft pools of light on the roads.
+  const size = 64,
+    pixels = new Uint8Array(size * size * 4);
+  for (let i = 0; i < size * size; i++) {
+    const r = hypot((i % size) - 31.5, Math.floor(i / size) - 31.5) / 32;
+    pixels.set([255, 179, 85, Math.round(117 * max(0, 1 - r * r) ** 3)], 4 * i);
+  }
+  const map = new T.DataTexture(pixels, size, size);
+  map.magFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  const pavement = new T.InstancedMesh(
+    new T.PlaneGeometry(7.4, 10).rotateX(-PI / 2),
+    new T.MeshBasicMaterial({
+      map,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+    pools.length
+  );
+  pools.forEach(([x, z], i) =>
+    pavement.setMatrixAt(i, new T.Matrix4().makeTranslation(x, 6.16, z))
+  );
+  glow.add(pavement);
+  scene.add(glow);
   return projects;
 }

@@ -1,3 +1,4 @@
+import { daylight } from "./daylight.js";
 import { works } from "./construction.js";
 import * as T from "three";
 import {
@@ -54,7 +55,9 @@ export function createWorld(host, canvas, select, fallback) {
   sun.shadow.camera.updateProjectionMatrix();
   landscape(scene);
   const ocean = createSea(scene),
-    construction = works(scene, district(scene));
+    models = district(scene),
+    construction = works(scene, models),
+    lighting = daylight(scene, renderer, sun, hemi, ocean, models);
   renderer.localClippingEnabled = true;
   let job = null,
     previous = "";
@@ -165,7 +168,10 @@ export function createWorld(host, canvas, select, fallback) {
     w = width;
     h = height;
     camera.aspect = w / h;
-    fit = Math.max(232, 345 / camera.aspect);
+    fit =
+      mode === "heat"
+        ? Math.max(h < 460 ? 298 : 254, 282 / camera.aspect)
+        : Math.max(232, 345 / camera.aspect);
     camera.fov = 36;
     camera.updateProjectionMatrix();
     const ratio = min(
@@ -185,7 +191,14 @@ export function createWorld(host, canvas, select, fallback) {
     }
     const bounds = host.getBoundingClientRect();
     edge = (document.getElementById("pin0")?.offsetWidth || 44) / 2 + 6;
-    reserved = ["#logo", "nav", "#camera", "#limits"].map(selector => {
+    reserved = [
+      "#logo",
+      "nav",
+      "#camera",
+      "#limits",
+      "#daySky",
+      "#demandNow",
+    ].map(selector => {
       const r = document.querySelector(selector).getBoundingClientRect();
       return [
         r.left - bounds.left - edge,
@@ -328,6 +341,7 @@ export function createWorld(host, canvas, select, fallback) {
       return;
     }
     const dt = min(0.15, (now - oldTime) * 0.001);
+    lighting.tick(dt, reduced.matches);
     oldTime = now;
     let moving = false;
     for (const k in aim) {
@@ -356,6 +370,10 @@ export function createWorld(host, canvas, select, fallback) {
   }
   function reset(instant = false) {
     Object.assign(aim, overview);
+    if (mode === "heat") {
+      aim.z = -10;
+      aim.x = -8;
+    }
     aim.az = nearestAngle(overview.az);
     if (instant || reduced.matches) Object.assign(cam, aim);
     changed = true;
@@ -498,10 +516,12 @@ export function createWorld(host, canvas, select, fallback) {
     site,
     allow,
     task,
-    designs
+    designs,
+    summerState = null
   ) {
     const before = mode;
     mode = stage;
+    lighting.set(summerState, reduced.matches);
     active = !["intro", "walk"].includes(mode);
     if (!active) {
       job = null;

@@ -248,9 +248,9 @@ export function createSea(scene) {
   geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
   geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
   geo.setIndex(indices);
-  const time = { value: 0 };
+  const time = { value: 0, dusk: { value: 0 } };
   const mat = new T.ShaderMaterial({
-    uniforms: { clock: time, grain: { value: grainMap() } },
+    uniforms: { clock: time, dusk: time.dusk, grain: { value: grainMap() } },
     vertexShader: `
  varying vec2 st;varying vec3 world;
  uniform float clock;
@@ -261,7 +261,7 @@ export function createSea(scene) {
  }`,
     fragmentShader: `
  varying vec2 st;varying vec3 world;
- uniform float clock;uniform sampler2D grain;
+ uniform float clock;uniform float dusk;uniform sampler2D grain;
  void main(){
  vec2 uv=world.xz;
  float t=clock;
@@ -287,6 +287,7 @@ export function createSea(scene) {
  foam+=smoothstep(.51,1.,waves+1.6*(p-.5))*(1.-smoothstep(0.,12.,d))*.78;
  col=mix(col,vec3(.84,.95,.90),clamp(foam*(p+.43),0.,1.));
  col=mix(col,vec3(.61,.74,.77),smoothstep(305.,605.,distance(world,cameraPosition))*.84);
+ col*=mix(vec3(1.),vec3(.12,.20,.39),dusk);
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`,
