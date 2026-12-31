@@ -1,0 +1,20 @@
+TOMORROW’S EARTH   ·   SEVEN EMIRATES
+Living Atlas, Phase 2  /  Private review
+
+Extract the whole ZIP. Keep the games folder beside Start.html. Open Start.html in a current desktop browser with WebGL 2 enabled. The seven games are included. The external arrow and map credits open online pages.
+
+If your browser limits local files, run Launch.py with Python 3, then keep that window open while you play. It serves this folder only on your computer. Use the same browser and launch method each time to retain stamps.
+
+Select a name, miniature or region, then choose Play mission. Map at the top returns to your last view and ends the current round. Use Northeast to see the smaller territories. Numbers 1–7 select games. + and − zoom, arrows pan and 0 returns to the country view. Set your device to reduce motion to skip scenic transitions.
+
+Stamps are local souvenirs, separate from school records. Finish the inlet survey in Abu Dhabi and collect all three Nature Lab awards in Ajman. The other five games use their existing saved awards. Sharjah practice runs do not count. Different students using one browser profile share these stamps. Private browsing or blocked storage can prevent saving.
+
+Land boundaries follow the MOID-attributed layer with 2019 records. The prototype is for educational review. Check current official boundaries and permission before public distribution. See Map guide for details.
+
+أرض الغد   ·   الإمارات السبع
+الأطلس التفاعلي، المرحلة الثانية
+
+فكّي ضغط المجلد بالكامل ثم افتحي Start.html في متصفّح حديث. أبقي مجلد games بجانبه. الألعاب السبع مضمّنة في المجلد. إذا منع المتصفّح فتح الملفات المحلية، شغّلي Launch.py باستخدام Python 3.
+
+اختاري إمارة ثم اضغطي على «ابدئي المهمة». زر «الخريطة» ينهي الجولة ويعيدك إلى موقعك السابق. اختاري «الشمال الشرقي» لاستكشاف المناطق الصغيرة.
+تُحفظ الأختام في هذا المتصفّح على هذا الجهاز. أكملي فحص المدخل في أبوظبي واجمعي جوائز مختبر الطبيعة الثلاث في عجمان. لا يمنح التدريب في الشارقة ختماً.

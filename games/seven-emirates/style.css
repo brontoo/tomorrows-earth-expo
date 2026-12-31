@@ -1,0 +1,188 @@
+@font-face{font-family:DM;src:url(@font1@)}
+@font-face{font-family:DM;src:url(@font4@);font-weight:700}
+@font-face{font-family:Peak;src:url(@font5@)}
+@font-face{font-family:Arab;src:url(@font6@)}
+@font-face{font-family:Arab;src:url(@font8@);font-weight:700}
+:root{color-scheme:dark;--gold:#ffcf89;--paper:#fff7e5;--glass:#042332ec;--line:#edd5a842;--pad:3.8vw}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{background:#041b27;color:var(--paper);font:clamp(15px,1.11vw,22px)/1.48 DM,Arab,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button,nav button,.pair,#play{display:inline-flex;justify-content:center;align-items:center;gap:.6em;min-height:44px;background:#062431eb;border:1px solid #bacdcb56;border-radius:50px;padding:.7em 1.15em;transition:background .2s,box-shadow .2s;font-size:.96em;font-weight:700}
+button:hover,button[aria-pressed=true]{background:#174655;color:#fff2cc}
+button:focus-visible,a:focus-visible,#map:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{display:block}button svg,#play svg,#place svg{width:1.34em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#atlas{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100dvh;min-height:640px}
+#map{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;outline-offset:-5px!important;cursor:grab;background:#061e2c}
+#map:active{cursor:grabbing}
+#world{position:absolute;transform-origin:0 0;will-change:transform}
+#terrain,#lines,#edgeShade,#wires,#markers,#topos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#edgeShade{background:linear-gradient(90deg,#031821e8,#031c26b5 18%,rgba(0,17,29,.13) 39%,transparent 65%),linear-gradient(0deg,#011825ce,transparent 13%,transparent 83%,#001827eb),linear-gradient(270deg,#00182255,transparent 13%)}
+#world{pointer-events:none}
+#fills path{transition:fill-opacity .32s}
+#edges path,#gold path{vector-effect:non-scaling-stroke}
+#compass{position:absolute;top:14%;right:3.7vw;width:clamp(64px,6vw,122px);color:#ffde9fdb;pointer-events:none;filter:drop-shadow(0 1px 6px #062a35)}
+#scale{position:absolute;bottom:5.2%;right:var(--pad);font-size:12px;color:#ffeed4;display:grid;gap:5px;justify-items:end;pointer-events:none}
+#scale i{height:6px;border:solid currentColor;border-width:0 1px 2px;box-shadow:0 1px #012635}
+#scale span{text-shadow:0 1px 4px #001919}
+#topos span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#c3e4dfac;letter-spacing:.3em;font-weight:bold;font-size:clamp(10px,.8vw,17px);text-shadow:0 2px 4px #00151b}
+#topos span.water{color:#a1dbdfb8;letter-spacing:.25em;font:italic clamp(14px,1.2vw,24px) Peak,Arab,serif}
+#topos span.country{color:#bacbc27d}
+#topos span.sand{color:#6a3916a8;text-shadow:0 1px 3px #ffd79580}
+#topos span.town{font-size:clamp(10px,.86vw,18px);letter-spacing:.04em;background:#042432ad;color:#fff8e4;border-radius:.35em;padding:2px 6px}
+#markers button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);font:700 clamp(13px,1.08vw,21px)/1.2 DM,Arab,sans-serif;white-space:nowrap;padding:.54em .97em;gap:.65em;min-height:unset;background:linear-gradient(160deg,#113c48,#072533);border:1px solid #fff3cf87;color:#fffae9;box-shadow:0 3px 10px #001c2a40}
+#markers button i{display:grid;place-items:center;color:var(--gold);width:1.28em}
+#markers button svg{width:100%;stroke-width:1.65}
+#markers button[aria-pressed=true],#markers button:hover,#markers button:focus-visible{color:#05242f;background:linear-gradient(135deg,#ffe7b3,#ffbd65);border-color:#fff0ba;box-shadow:0 4px 20px #301e0d52}
+#markers button:is([aria-pressed=true],:hover,:focus-visible) i{color:inherit}
+#markers button::after{content:'';position:absolute;inset:-4px;border-radius:30px}
+#wires path{fill:none;stroke:#fff0c0;stroke-linejoin:round;stroke-width:1.35;filter:drop-shadow(0 1px 1px #081921)}
+#wires circle{stroke:#fff1c2;stroke-width:1.65;fill:#083044;filter:drop-shadow(0 1px 1px #083044)}
+#wires .beacon{stroke:#fff5d6;fill:#ffb141;stroke-width:2}
+#wires .halo{stroke:#ffda85;fill:none;stroke-width:2;transform-origin:center;transform-box:fill-box;animation:ripple 2.7s infinite}
+@keyframes ripple{0%{transform:scale(.5);opacity:1}100%{transform:scale(2.3);opacity:0}}
+header{position:absolute;top:3.6%;width:100%;display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding:0 var(--pad);direction:ltr}
+nav,.brand{display:flex;align-items:center;gap:.85em}
+nav{pointer-events:auto;gap:.65em}
+.brand{font-size:clamp(15px,1.18vw,25px);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 6px #00121b}
+.brand svg{width:2.46em;color:var(--gold)}
+#lang{min-width:5.3em}
+#heading,#mission{position:absolute;left:var(--pad);text-shadow:0 1px 7px #00161e}
+#heading{top:16%;pointer-events:none;width:39vw}
+h1,h2{font-family:Peak,Arab,serif;font-weight:400;letter-spacing:-.04em;line-height:1.02}
+h1{font-size:clamp(44px,4.36vw,110px);text-wrap:nowrap}
+h1 em{font-style:normal;color:var(--gold)}
+#intro{margin-top:.92em;font-size:clamp(15px,1.2vw,23px);max-width:22em;color:#e0f4ef}
+#mission{top:36%;width:clamp(291px,25vw,485px);border-radius:23px;overflow:hidden;background:linear-gradient(150deg,#103e46f7,#031e2cec);border:1px solid #dbddbf55;box-shadow:0 12px 42px #00131b60}
+#feature{height:clamp(136px,20.6vh,315px);position:relative;overflow:hidden}
+#photo{width:100%;height:100%;object-fit:cover;display:block}
+#feature:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 62%,#082f3e75)}
+#count{position:absolute;top:1em;left:1.15em;padding:.38em .8em;font-size:.83em;letter-spacing:.12em;font-weight:700;background:var(--glass);border:1px solid var(--line);border-radius:32px;color:#ffdda1}
+#details{padding:1.32em 1.46em 1.46em}
+#place{color:var(--gold);text-transform:uppercase;letter-spacing:.17em;font-size:.84em;font-weight:700;display:flex;align-items:center;gap:.64em}
+#missionTitle{font-size:clamp(28px,2.24vw,54px);margin:.27em 0 .38em}
+#task{color:#d8eeea;font-size:1em;line-height:1.48;min-height:4.44em;text-wrap:pretty}
+#actions{display:flex;align-items:center;gap:.48em;margin-top:1.15em}
+#play{min-width:0;flex:1;padding:.85em .75em;background:linear-gradient(110deg,#ffe4ad,#ffb75e);font-weight:700;color:#072634;text-shadow:none;gap:.8em}
+#play:hover{background:#ffebb9}
+#prev,#next,#close{width:2.85em;height:2.85em;min-width:42px;min-height:42px;padding:0}
+#tools{position:absolute;bottom:3.6%;left:61%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;white-space:nowrap}
+#tools button,.pair{box-shadow:0 3px 10px #03273038}
+.pair{padding:0;gap:0}
+.pair button{box-shadow:none!important;border:0;background:none;width:3em;padding:0;font-size:1em}
+.pair button:hover{color:var(--gold)}
+.pair:before{content:"";order:1;width:1px;height:1.5em;background:var(--line)}
+#plus{order:2}
+#source{position:absolute;left:var(--pad);bottom:3.5%;background:none;border:0;padding:0;font-size:clamp(11px,.83vw,15px);font-weight:400;color:#b7d1d0;text-decoration:underline;text-underline-offset:.25em}
+dialog{width:min(550px,94vw);border:1px solid var(--line);border-radius:24px;padding:2em;max-height:90dvh;color:var(--paper);background:linear-gradient(145deg,#11434b,#031b28)}
+dialog::backdrop{background:#01121abb;backdrop-filter:blur(5px)}
+dialog h2{font-size:2em;margin-bottom:.5em}
+dialog h3{color:var(--gold);margin:.95em 0 .3em}
+dialog p{font-size:.94em;color:#d5eeea}
+#close{position:absolute;top:1.5em;inset-inline-end:1.5em}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em;margin-top:1em}
+#list button{justify-content:flex-start;font-size:.92em;gap:.5em;padding:.6em 1em}
+#list svg{color:var(--gold)}
+#sources{display:flex;flex-wrap:wrap;gap:.7em 1.2em;margin-top:1em;font-size:.82em;color:#ffde99}
+#sources a{text-decoration:underline;text-underline-offset:3px}
+[dir=rtl] :is(.brand,h1,h2,#place,#topos span,#markers button){letter-spacing:0}
+:lang(ar):is(h1,h2){line-height:1.34}
+:lang(ar) #actions svg{transform:scaleX(-1)}
+:lang(ar) #heading{width:27vw}
+:lang(ar) #count{left:auto;right:1.15em}
+@media(min-width:961px) and (max-aspect-ratio:15/10){#heading{top:17%}#mission{top:35%}}
+@media(min-width:961px) and (min-aspect-ratio:17/10){
+ #heading{top:15%}#intro{margin-top:.48em;font-size:1.08em}
+ #mission{top:33%}#feature{height:20.7vh}#details{font-size:.92em;padding:1em 1.32em 1.2em}
+ #task{min-height:3em}#missionTitle{font-size:2em}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:960px),(orientation:portrait){
+ :root{--pad:4vw}
+ #atlas{height:auto;min-height:100dvh;display:flex;flex-direction:column}
+ #map{position:relative;height:max(63dvh,480px);flex:auto;min-height:480px}
+ #edgeShade{background:linear-gradient(#031f2bea,transparent 35%,transparent 79%,#031b28)}
+ header{top:16px}
+ .brand{font-size:14px;letter-spacing:.11em}
+ #heading,:lang(ar) #heading{top:78px;width:92vw}
+ h1{font-size:clamp(30px,5vw,44px)}
+ #intro{font-size:14px;margin-top:5px;max-width:none}
+ #mission{position:relative;top:auto;left:auto;width:92vw;margin:0 auto 20px;display:grid;grid-template-columns:36% 1fr}
+ #feature{height:100%}
+ #details{padding:1.2em}
+ #missionTitle{font-size:29px}
+ #task{font-size:14px;min-height:unset}
+ #info span{display:none}
+ #info{min-width:44px;padding:0}
+ #tools{position:relative;left:auto;bottom:auto;transform:none;justify-content:center;order:0;padding:0 0 16px;margin-top:-44px;gap:7px;font-size:14px;z-index:1}
+ #mission{order:1}
+ #source{position:relative;bottom:auto;left:auto;order:2;margin:-16px auto 0}
+ #compass{right:5%;top:15%;width:50px}
+ #scale{bottom:12%;font-size:10px}
+ #markers button{font-size:12px;gap:6px;padding:.5em .78em}
+ #topos span{font-size:9px}
+ #topos span.water{font-size:12px}
+}
+@media(max-width:589px){
+ #map{height:clamp(520px,66dvh,680px)}
+ .brand{font-size:12px;letter-spacing:.09em;gap:.65em}
+ nav{gap:6px}nav button{font-size:13px;min-height:39px;padding:.5em}
+ #lang{min-width:4.3em}#info{min-width:39px}
+ #heading,:lang(ar) #heading{top:68px}
+ #intro{display:none}
+ #compass{width:38px;top:13%;right:5%}
+ #tools{font-size:13px;gap:5px;margin-top:-46px}
+ #tools button{gap:5px;padding:.6em .85em;min-height:40px}
+ .pair{min-height:40px}
+ #tools .pair button{padding:0;width:2.8em}
+ #tools .pair svg{width:1.5em}
+ #mission{display:block;margin-bottom:12px}
+ #feature{height:clamp(102px,15dvh,180px)}
+ #details{padding:13px 15px 16px}
+ #missionTitle{font-size:26px;margin:4px 0 6px}
+ #actions{margin-top:12px}
+ #task{font-size:14px}
+ #place{font-size:11px}
+ #count{left:10px;top:10px}
+ #markers button{font-size:11.5px;gap:5px;padding:.56em .77em}
+ #markers button i{display:none}
+ #topos span.water{letter-spacing:.05em}
+ #topos span.country{letter-spacing:.1em}
+ dialog{padding:18px}
+ #list{grid-template-columns:1fr}
+ #close{top:12px;inset-inline-end:12px}
+}
+#wires{z-index:1}
+#topos{z-index:2}
+#markers{z-index:3}
+#topos .town.active{background:#ffd389;color:#032231;text-shadow:none}
+#wires path.fine{stroke-width:1;stroke:#fff9d4}
+#map{isolation:isolate}
+#count,.pair{direction:ltr}
+@media (min-width:961px) and (orientation:landscape){
+ #details{font-size:min(1em,2vh)}
+ #missionTitle{font-size:min(2em,3.72vh)}
+ #task{min-height:3em}
+ #heading{top:15%}
+ h1{font-size:min(4.36vw,7.6vh)}
+ #intro{margin-top:.6em;font-size:min(1.08em,2.13vh)}
+ #source{bottom:1.4%}
+ #feature{height:20vh}
+}
+@media (min-width:961px) and (min-aspect-ratio:2/1){
+ #details{font-size:clamp(13px,2vh,21px)}
+ #heading{top:17%}
+ #mission{top:34%}
+ #intro{font-size:.85em;margin-top:4px}
+ #missionTitle{font-size:1.83em}
+ #feature{height:19vh}
+}
+@media(max-width:589px){#topos span.town{font-size:10px}}
+#terrain{mask-image:linear-gradient(0deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+@media (min-width:590px) and (max-width:960px){#map{min-height:640px}}
+@media (max-width:960px),(orientation:portrait){
+  #map.overview{touch-action:pan-y}
+  #map.overview #markers button{touch-action:pan-y}
+}
+#topos .town[data-region]{pointer-events:auto;cursor:pointer}
+#topos .town[data-region]:hover{background:#ffd389;color:#032231;text-shadow:none}

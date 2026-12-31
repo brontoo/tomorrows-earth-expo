@@ -1,0 +1,28 @@
+# Seven Emirates · Tomorrow’s Earth
+Phase 2 · Living Atlas. A private bilingual educational prototype on a separate route. The existing game hub is unchanged.
+
+## Opening and editing
+
+Run `python3 build.py` in this directory, then open Atlas.html in a browser. The map, artwork and fonts are embedded. The standalone HTML preview opens online games within a frame. Browser cross-origin rules prevent reading their progress in that edition. The card number is the mission index.
+
+For the integrated build, run `python3 build.py ../../client/public/games/seven-emirates/index.html` from this folder and serve client/public over HTTP. Visit /games/seven-emirates/index.html. This loads games from sibling directories, carries over the selected language and reads the games’ browser-local awards. Returning to the map closes the active frame, ends the current round and retains the selection. The direct arrow opens the independent game.
+
+To package the downloadable folder, use `python3 portable.py OUTPUT_DIR ABU_DHABI DUBAI SHARJAH AJMAN UAQ RAK FUJAIRAH`. Supply paths to the seven complete self-contained HTML game exports. Only the chosen game is loaded. Launch.py is a localhost-only Python 3 fallback for browsers that restrict direct file access. Keep the games folder beside Start.html.
+
+## Progress and testing
+
+Dubai, Sharjah, Umm Al Quwain, Ras Al Khaimah and Fujairah use existing game records. Sharjah requires two or three stars. Pearl Diver requires history, survey and a score of 9 or 12. Abu Dhabi uses the completed inlet survey. Ajman retains a three-bit mask of Nature Lab awards. The last two are tracked during play from the integrated or portable atlas. Data is shared by the current browser profile and origin, independent of school records. No identifiers or student names are collected by the map.
+
+Run `node test.cjs` after the standalone build to check hit testing and responsive layouts. With the integrated site served locally, run `ATLAS_URL=http://127.0.0.1:8179/games/seven-emirates/index.html node stamps.cjs` in a Playwright environment for simulated award and persistence checks. Each test uses a temporary browser context.
+
+Use Full map and Northeast to switch scales. Tap a territory or a name. Try Ajman in Northeast to see the capital area, Manama and Masfout together. Keyboard shortcuts include 1 through 7 for missions, arrows for panning, + and − for zoom and 0 for reset. On smaller screens the overview allows vertical page scrolling. Use Northeast or zoom in to pan freely.
+
+Edit the mission list and map logic in atlas.js, the structure in index.tpl and the styles in style.css and motion.css. motion.js draws wavelets along the mapped coastline using sea.json. fx.js adds destination-specific effects. journey.js handles awards, entry and return. The generated vector coordinates are in paths.json. The shaded terrain is in relief.webp. Mission artwork is derived from the seven Tomorrow’s Earth games. Fonts are DM Sans, Fraunces and Noto Sans Arabic. See licenses.
+
+## Geography and review before publication
+
+* The land geometry follows the [Emirates layer](https://www.arcgis.com/home/item.html?id=62dd7abecb3f42cd80719cfd14797933) published on ArcGIS by daldogom_mbrsclab, with MOID in the source agency field and record dates in 2019. Public access alone does not confirm redistribution rights. Check reuse terms and obtain an up-to-date approved UAE boundary reference before publishing. This concept is unsuitable for legal, survey, navigation or maritime use.
+* The [geoBoundaries ARE ADM1 comparison layer](https://www.geoboundaries.org/api/current/gbOpen/ARE/ADM1/) represents 2017 OpenStreetMap data via Wambacher, ODbL. Used for comparison only. It assigns a test point at 56.015° E, 25.331° N to Fujairah while the MOID-attributed layer includes it in Ajman’s Manama enclave. This concept follows the latter. Check the coastal islands and the small detached polygons during official review. The overview frames the principal territory and nearby islands. A distant, very small source polygon west of the main group falls outside that frame.
+* Geometry was repaired for validity, projected into Lambert conformal conic with standard parallels 23° and 26° N, central meridian 54° E and latitude of origin 24.5° N, WGS84. Coordinates are kilometres east and south of this origin. The display is north up. SVG outlines and interactive hit tests use the same paths, including interior rings. The source has about 1,116 square metres of residual overlap between regions, below the map’s visual resolution. Do not use the display to infer property boundaries.
+* Relief uses [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) via AWS Terrarium, including NASA SRTM elevation. [Natural Earth](https://www.naturalearthdata.com/) provides the surrounding land context. Dune textures, coastal glow, sea colours and lighting are illustrative. The scale bar is approximate.
+* qa.txt records the 20 location checks. IDs 0 through 6 follow the mission order in urls, and −1 represents Oman at Madha. For repeat browser testing, run node test.cjs with Playwright and Chromium installed, adjusting the Chromium path as needed. Browser checks do not replace student testing on physical phones and the expo screen.
