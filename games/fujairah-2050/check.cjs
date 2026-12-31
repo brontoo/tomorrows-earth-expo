@@ -64,6 +64,7 @@ const { chromium } = require("playwright"),
       await test("intro");
       await shot("hero");
       await tap("go");
+      await p.locator("#briefLandscape").evaluate(img => img.decode());
       await shot("mission");
       assert(await p.isVisible("#mission"));
       assert.equal(await p.locator("#needs article").count(), 3);

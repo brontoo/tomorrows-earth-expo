@@ -6,7 +6,7 @@ Updated Phase 4 of the seventh Tomorrow’s Earth mission. This untimed city pla
 
 Choose **See your mission** to meet the residents, learn why the district needs each project and see the limits. Choose **Start planning** to enter the map. Finished buildings have bilingual signs and labels in the city overview. Two yellow school buses stop on either side of the crossing once the school is finished.
 
-## Play as Noora
+## Plan the neighbourhood
 
 Build a school, a fresh market and a solar charging hub in any order. Select a project, inspect a marker or a 3D plot, then choose **Compare designs**. Select a design and confirm with **Build here**. Watch the foundations, structure and roof installation, or skip the animation. Finished projects stay visible on the map. The counter shows how many of the three projects are complete.
 

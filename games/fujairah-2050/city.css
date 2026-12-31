@@ -141,7 +141,7 @@ header small,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 79% 50%;
+  object-position: 59% 50%;
   z-index: -2;
 }
 #start:after {
@@ -150,12 +150,12 @@ header small,
   background:
     linear-gradient(
       90deg,
-      #031921e8,
-      #061e26a6 26%,
-      #00151a0d 59%,
-      transparent 70%
+      #021b24eb,
+      #031e27c4 26%,
+      #05202a95 40%,
+      transparent 57%
     ),
-    linear-gradient(#02172155, transparent 19%, transparent 76%, #01151e99);
+    linear-gradient(#02172166, transparent 20%, transparent 74%, #01151e99);
 }
 .story {
   width: min(38vw, 680px);
@@ -207,7 +207,7 @@ h1:lang(ar) {
   font-weight: bold;
 }
 #brief {
-  max-width: 23em;
+  max-width: 21em;
   text-wrap: pretty;
   font-size: clamp(17px, 1.4vw, 27px);
   text-shadow: 0 1px 9px #001a21;
@@ -461,7 +461,7 @@ h2 {
     padding-top: 35vh;
   }
   .cover {
-    object-position: 87% 40%;
+    object-position: 71% 40%;
   }
   #start:after {
     background: linear-gradient(
@@ -567,10 +567,16 @@ h2 {
   }
   .cover {
     height: 74%;
-    object-position: 86% 25%;
+    object-position: 72% 25%;
   }
   #start:after {
-    background: linear-gradient(transparent 31%, #041f2759 42%, #031f27 73%);
+    background: linear-gradient(
+      #00182599,
+      transparent 18%,
+      transparent 30%,
+      #041f2775 43%,
+      #031f27 69%
+    );
   }
   .caption {
     font-size: 9px;
@@ -785,7 +791,7 @@ h2 {
     padding: 8px 3vw;
   }
   .cover {
-    object-position: 80% 16%;
+    object-position: 60% 38%;
   }
   #board .panel {
     min-height: 110px;
@@ -2059,9 +2065,29 @@ nav button {
 }
 .briefHero {
   padding: clamp(20px, 3.4vh, 42px) 4%;
-  background:
-    linear-gradient(90deg, #06292ff5 8%, #07282cdc 47%, transparent 78%),
-    var(--lookout) 50% 3% / cover;
+  position: relative;
+  isolation: isolate;
+}
+#briefLandscape,
+.briefHero::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+  z-index: -2;
+}
+.briefHero::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #06292ff5 8%,
+    #07282ce8 46%,
+    #05273191 61%,
+    transparent 80%
+  );
 }
 .briefHero h2 {
   font-size: clamp(30px, 2.85vw, 46px);
@@ -2079,7 +2105,7 @@ nav button {
   direction: ltr;
   text-align: right;
 }
-.briefHero:lang(ar) > * {
+.briefHero:lang(ar) > :not(img) {
   direction: rtl;
   max-width: 64%;
 }
@@ -2157,18 +2183,18 @@ nav button {
   #mission {
     padding: 76px 12px 12px;
   }
-  .briefHero {
-    background-position: 76% 33%;
-    background-image:
-      linear-gradient(90deg, #03262bf5, #06292fe8 57%, #06292f33 98%),
-      var(--lookout);
+  #briefLandscape {
+    object-position: 76% 33%;
+  }
+  .briefHero::before {
+    background: linear-gradient(90deg, #03262bf5, #06292fe8 57%, #06292f33 98%);
   }
   .briefHero h2 {
     font-size: 24px;
     max-width: 75%;
   }
   .briefHero p,
-  .briefHero:lang(ar) > * {
+  .briefHero:lang(ar) > :not(img) {
     max-width: 75%;
     font-size: 14px;
   }

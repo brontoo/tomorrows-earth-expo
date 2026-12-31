@@ -261,13 +261,12 @@ function mapView(recenter) {
     );
 }
 function briefing() {
-  $("mission").style.setProperty(
-    "--lookout",
-    'url("' + document.querySelector(".cover").src + '")'
-  );
+  const landscape = $("briefLandscape");
+  if (!landscape.hasAttribute("src"))
+    landscape.src = document.querySelector(".cover").src;
   $("role").textContent = t(
-    "Your role  /  Noora, city planner",
-    "دوركِ  /  نورة، مخطّطة المدينة"
+    "Your role  /  City planner",
+    "دوركِ  /  مخطّطة المدينة"
   );
   $("goal").textContent = t(
     "Can you build a neighbourhood that stays cool and saves water?",
@@ -365,8 +364,8 @@ function draw(recenter = false) {
   $("place").textContent = t("Fujairah", "الفجيرة");
   $("kicker").textContent = t("Build Tomorrow", "ابني مدينة الغد");
   $("brief").textContent = t(
-    "You’re Noora, Fujairah’s city planner. A new neighbourhood is taking shape on the coast. What will you build for the families moving in?",
-    "أنتِ نورة، مخطّطة مدينة الفجيرة. يتشكّل حيّ جديد على الساحل. ماذا ستبنين للعائلات التي ستسكن فيه؟"
+    "Build a school, a market and a solar charging hub. Can you meet the city’s needs without exceeding its limits?",
+    "مهمتكِ تخطيط حيّ ساحلي جديد يضمّ مدرسة وسوقاً ومحطة شحن بالطاقة الشمسية ضمن حدود الميزانية والموارد والانبعاثات."
   );
   $("go").innerHTML = t("See your mission", "اكتشفي مهمتكِ") + icon("arrow");
   $("fiction").textContent = t(
