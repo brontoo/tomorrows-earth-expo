@@ -143,6 +143,7 @@
           </svg>
           <div><b id="brand"></b><small id="chapter"></small></div>
         </div>
+        <button id="limits" hidden></button>
         <nav>
           <button id="projects" hidden></button>
           <button id="home" hidden></button>
@@ -151,6 +152,28 @@
         </nav>
       </header>
     </main>
+    <dialog id="planner" aria-labelledby="plannerTitle">
+      <div class="designSheet">
+        <div class="sheetHead">
+          <div>
+            <small class="tag" id="sheetLabel"></small>
+            <h2 id="plannerTitle" tabindex="-1"></h2>
+          </div>
+          <button id="dismiss"></button>
+        </div>
+        <div class="sheetBody">
+          <div id="totals"></div>
+          <p id="reading"></p>
+          <div id="tabs" role="group"></div>
+          <div id="designs" role="group"></div>
+          <div id="advice" aria-live="polite"></div>
+        </div>
+        <div class="sheetFoot">
+          <button id="suggest"></button
+          ><button id="apply" class="gold"></button>
+        </div>
+      </div>
+    </dialog>
     <script src="city.bundle.js"></script>
   </body>
 </html>

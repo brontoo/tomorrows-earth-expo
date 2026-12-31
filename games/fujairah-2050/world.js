@@ -181,7 +181,7 @@ export function createWorld(host, canvas, select, fallback) {
       renderer.setDrawingBufferSize(w, h, ratio);
     const bounds = host.getBoundingClientRect();
     edge = (document.getElementById("pin0")?.offsetWidth || 44) / 2 + 6;
-    reserved = ["#logo", "nav", "#camera"].map(selector => {
+    reserved = ["#logo", "nav", "#camera", "#limits"].map(selector => {
       const r = document.querySelector(selector).getBoundingClientRect();
       return [
         r.left - bounds.left - edge,
@@ -392,7 +392,14 @@ export function createWorld(host, canvas, select, fallback) {
     { passive: false }
   );
   document.addEventListener("keydown", e => {
-    if (!active || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (
+      document.querySelector("dialog[open]") ||
+      !active ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey
+    )
+      return;
     const keys = {
       ArrowRight: () => rotate(0.22, 0),
       ArrowLeft: () => rotate(-0.22, 0),
@@ -435,7 +442,8 @@ export function createWorld(host, canvas, select, fallback) {
     id,
     site,
     allow,
-    task
+    task,
+    designs
   ) {
     const before = mode;
     mode = stage;
@@ -455,9 +463,13 @@ export function createWorld(host, canvas, select, fallback) {
       } else reset(before === "intro");
     }
     if (recenter) focus(pick);
-    const key = plan.join(",") + (job ? "@" + id + "-" + site : "");
+    const key =
+      plan.join(",") +
+      ":" +
+      designs.join(",") +
+      (job ? "@" + id + "-" + site : "");
     if (key !== previous) {
-      construction.update(plan, id, site, !!task);
+      construction.update(plan, id, site, !!task, designs);
       previous = key;
       renderer.shadowMap.needsUpdate = true;
     }

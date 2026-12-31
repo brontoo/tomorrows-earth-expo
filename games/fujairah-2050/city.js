@@ -1,5 +1,12 @@
+import { evaluate, limits, projects, hint as findHint } from "./resources.js";
 import { createWorld } from "./world.js";
 const $ = id => document.getElementById(id);
+new ResizeObserver(([entry]) => {
+  $("scene").style.setProperty(
+    "--sceneHalf",
+    entry.contentRect.height / 2 + "px"
+  );
+}).observe($("scene"));
 let ar = false,
   stage = "intro",
   pick = -1,
@@ -7,6 +14,10 @@ let ar = false,
 const seen = new Set();
 const t = (en, arabic) => (ar ? arabic : en);
 const paths = {
+  budget: "M3 6h17v14H3zM4 6l13-4v4M20 11h-6v5h6",
+  power: "M14 2 4 14h7l-1 8 10-12h-7Z",
+  water: "M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13Zm-4 13q0 3 3 3",
+  close: "M5 5l14 14M5 19 19 5",
   arrow: "M4 12H20M13 5l7 7-7 7",
   home: "M3 10l9-8 9 8v11h-6v-8H9v8H3Z",
   rain: "M6 14a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11 2 4 4 0 0 1 1 8M9 13l-2 4m7-4-2 4m5 0-2 4M10 20l-.5 1",
@@ -36,6 +47,7 @@ const sites = [
   [0.29, 0.826],
   [0.48, 0.27],
 ];
+const designs = [0, 0, 0];
 const placement = [-1, -1, -1];
 let project = -1,
   site = -1,
@@ -82,6 +94,7 @@ function button(txt, fn, symbol, primary = false) {
 function go(s) {
   if (s === "intro") {
     placement.fill(-1);
+    designs.fill(0);
     project = site = -1;
     job = null;
     seen.clear();
@@ -227,7 +240,8 @@ function mapView(recenter) {
       project,
       site,
       permitted(pick),
-      job
+      job,
+      designs
     );
 }
 function draw(recenter = false) {
@@ -257,8 +271,8 @@ function draw(recenter = false) {
   $("place").textContent = t("Fujairah", "الفجيرة");
   $("kicker").textContent = t("Build Tomorrow", "ابني مدينة الغد");
   $("brief").textContent = t(
-    "You’re Noora, Fujairah’s city planner. Build a school, a fresh market and a solar charging hub. Keep the wadi and beach clear.",
-    "أنتِ نورة، مخطّطة مدينة الفجيرة. ابني مدرسة وسوقاً للخضار والفواكه ومحطة شحن بالطاقة الشمسية. حافظي على مجرى الوادي والشاطئ."
+    "You’re Noora, Fujairah’s city planner. Build three projects within budget. Keep electricity use, water use and emissions within their limits.",
+    "أنتِ نورة، مخطّطة مدينة الفجيرة. أنجزي ثلاثة مشاريع ضمن الميزانية ولا تتجاوزي حدود استهلاك الكهرباء والمياه والانبعاثات."
   );
   $("go").innerHTML = t("Start planning", "ابدئي التخطيط") + icon("arrow");
   $("fiction").textContent = t(
@@ -266,6 +280,7 @@ function draw(recenter = false) {
     "حيّ خيالي على ساحل خليج عُمان"
   );
   $("projects").hidden = !plan && !(stage === "choose" && count() === 3);
+  $("limits").hidden = intro || walk || stage === "construct";
   if (intro) {
     mapView();
     return;
@@ -484,8 +499,8 @@ function draw(recenter = false) {
     h =
       count() === 0
         ? t(
-            "Pick a project, then tap a site on the map.",
-            "اختاري مشروعاً ثم اضغطي على موقع في الخريطة."
+            "Pick a project, tap a site and compare designs. Keep all four bars within their limits.",
+            "اختاري مشروعاً وموقعاً ثم قارني التصاميم. لا تتجاوزي الحدود الأربعة."
           )
         : count() === 3
           ? t(
@@ -584,12 +599,8 @@ function draw(recenter = false) {
     rain.setAttribute("aria-pressed", String(water));
     if (permitted(pick))
       button(
-        swapping(pick)
-          ? t("Swap sites", "بدّلي الموقعين")
-          : placement[project] === pick
-            ? t("Keep site", "أبقي الموقع")
-            : t("Build here", "ابني هنا"),
-        build,
+        t("Compare designs", "قارني التصاميم"),
+        () => openPlanner(true),
         "arrow",
         true
       ).id = "build";
@@ -646,8 +657,6 @@ function draw(recenter = false) {
     ).id = "back";
   }
   if (end) {
-    label = t("City plan complete", "اكتمل مخطّط المدينة");
-    q = t("Your Fujairah in 2050", "الفجيرة عام ٢٠٥٠ برؤيتكِ");
     h =
       placement[1] === 3
         ? t(
@@ -662,6 +671,7 @@ function draw(recenter = false) {
       t("Replay", "إعادة اللعب"),
       () => {
         placement.fill(-1);
+        designs.fill(0);
         seen.clear();
         go("choose");
       },
@@ -689,12 +699,402 @@ function draw(recenter = false) {
         )
         .join("")
     : "";
+  const report = evaluate(placement, designs);
+  $("town").dataset.outcome = end
+    ? report.success
+      ? "balanced"
+      : "revise"
+    : "";
+  if (end) {
+    if (!report.success) {
+      label = t("City review  /  3 built", "مراجعة المدينة  /  ٣ مشاريع");
+      q = t("Your plan needs a change", "مخطّطكِ يحتاج إلى تعديل");
+      h =
+        excess(report) +
+        t(
+          " Compare designs to bring the totals down.",
+          " قارني التصاميم لخفض الاستهلاك."
+        );
+      $("review").innerHTML =
+        t("Adjust designs", "عدّلي التصاميم") + icon("arrow");
+      $("review").onclick = () => openPlanner(false);
+      $("visit").innerHTML = t("Projects", "المشاريع") + icon("back");
+      $("visit").onclick = () => go("choose");
+    } else {
+      label = t(
+        "All four limits met  /  3 built",
+        "ضمن الحدود الأربعة  /  ٣ مشاريع"
+      );
+      q = t("Your city is in balance", "مدينتكِ متوازنة");
+    }
+  }
+  if (built) {
+    label = code(site) + " · " + designText(project, designs[project])[0];
+    if (!report.ok)
+      h =
+        excess(report) +
+        t(
+          " Tap the bars to adjust your plan.",
+          " اضغطي على المؤشرات لتعديل المخطط."
+        );
+    if (report.complete && !report.ok)
+      $("next").innerHTML = t("Check plan", "راجعي المخطط") + icon("arrow");
+  }
+  if (!walk && !construct) {
+    const preview = permitted(pick);
+    const totals = preview ? evaluate(proposed(), designs) : report;
+    $("limits").innerHTML =
+      barMarkup(totals) +
+      (preview
+        ? '<span class="forecast">' + t("Preview", "تقدير") + "</span>"
+        : "");
+    title(
+      $("limits"),
+      (preview ? t("Preview", "تقدير") : t("City totals", "إجمالي المدينة")) +
+        " · " +
+        summary(totals) +
+        t(". Review designs", ". مراجعة التصاميم")
+    );
+    $("limits").onclick = () => openPlanner(preview);
+  }
   $("kind").textContent = label;
   $("question").textContent = q;
   $("hint").textContent = h;
   if (construct) progress();
   mapView(recenter);
 }
+// A draft lives only while the comparison sheet is open. Site and design changes
+// are applied together, including moves that swap both commercial projects.
+let draft = null;
+const format = n =>
+  ar ? String(n).replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c]) : String(n);
+const metricIcons = ["budget", "power", "water", "leaf"];
+const metricNames = () => [
+  t("Budget", "الميزانية"),
+  t("Power", "الكهرباء"),
+  t("Water", "المياه"),
+  t("Emissions", "الانبعاثات"),
+];
+const shortNames = () => [
+  t("School", "المدرسة"),
+  t("Market", "السوق"),
+  t("Charging", "الشحن"),
+];
+function designText(id, variant) {
+  return [
+    [
+      [
+        t("Basic school", "مدرسة عادية"),
+        t(
+          "Lower cost. Classrooms use standard cooling and taps.",
+          "تكلفة أقل مع تبريد وصنابير عادية."
+        ),
+      ],
+      [
+        t("Shaded classrooms", "صفوف مظلّلة"),
+        t(
+          "Extra window shades reduce the need for cooling.",
+          "مظلّات إضافية للنوافذ تقلّل الحاجة إلى التبريد."
+        ),
+      ],
+      [
+        t("Water reuse", "إعادة استخدام المياه"),
+        t(
+          "Treat water from sinks to irrigate the courtyard.",
+          "تُعالَج مياه المغاسل لريّ الفناء."
+        ),
+      ],
+    ],
+    [
+      [
+        t("Basic stalls", "أكشاك عادية"),
+        t(
+          "Low cost, with open coolers and hoses for cleaning.",
+          "تكلفة أقل مع برّادات مفتوحة وخراطيم للتنظيف."
+        ),
+      ],
+      [
+        t("Efficient coolers", "برّادات موفّرة"),
+        t(
+          "Closed display cases keep cold air in. Low-flow taps save water.",
+          "تحفظ الأبواب البرودة وتوفّر الصنابير المياه."
+        ),
+      ],
+      [
+        t("Smart washing", "غسل موفّر"),
+        t(
+          "Trigger sprays stop water between rinses.",
+          "تتوقف مرشّات الغسل عند ترك المقبض."
+        ),
+      ],
+    ],
+    [
+      [
+        t("Basic charging", "شحن عادي"),
+        t(
+          "Cars also draw grid power when the sun is low.",
+          "تستخدم السيارات كهرباء الشبكة عند ضعف ضوء الشمس."
+        ),
+      ],
+      [
+        t("Battery storage", "تخزين الطاقة"),
+        t(
+          "Store spare solar power for evening charging.",
+          "تُخزّن الطاقة الشمسية الفائضة للشحن مساءً."
+        ),
+      ],
+      [
+        t("Dry cleaning", "تنظيف جاف"),
+        t(
+          "Brushes clean the panels without rinsing. Clean panels produce more power.",
+          "تنظّف الفُرش الألواح دون شطف فتنتج طاقة أكثر."
+        ),
+      ],
+    ],
+  ][id][variant];
+}
+function proposed() {
+  const slots = placement.slice();
+  if (permitted(pick)) {
+    if (swapping(pick)) slots[3 - project] = placement[project];
+    slots[project] = pick;
+  }
+  return slots;
+}
+function summary(report) {
+  return report.totals
+    .map(
+      (value, i) =>
+        metricNames()[i] + " " + format(value) + " / " + format(limits[i])
+    )
+    .join(" · ");
+}
+function excess(report) {
+  return (
+    t("Over limit · ", "فوق الحدّ · ") +
+    report.over
+      .map((v, i) => (v ? metricNames()[i] + " +" + format(v) : ""))
+      .filter(Boolean)
+      .join(" · ") +
+    "."
+  );
+}
+function barMarkup(report) {
+  return report.totals
+    .map((value, i) => {
+      const over = report.over[i] > 0;
+      return (
+        '<span data-metric="' +
+        i +
+        '" class="metric ' +
+        (over ? "over" : "") +
+        '">' +
+        icon(metricIcons[i]) +
+        '<span class="name">' +
+        metricNames()[i] +
+        '</span><b dir="ltr">' +
+        (over ? "! " : "") +
+        format(value) +
+        "<small> / " +
+        format(limits[i]) +
+        '</small></b><span class="scale"><i style="width:' +
+        Math.min(100, (value / limits[i]) * 100) +
+        '%"></i></span></span>'
+      );
+    })
+    .join("");
+}
+function openPlanner(preview) {
+  const slots = preview ? proposed() : placement.slice();
+  const report = evaluate(slots, designs);
+  const hint = !report.ok ? findHint(slots, designs) : null;
+  let active = preview
+    ? project
+    : hint
+      ? hint[0]
+      : stage === "built"
+        ? project
+        : slots.findIndex(s => s >= 0);
+  draft = { slots, active, preview, values: designs.slice(), tip: null };
+  renderPlanner();
+  $("planner").showModal();
+  document.querySelector(".sheetBody").scrollTop = 0;
+  $("plannerTitle").focus({ preventScroll: true });
+}
+function renderPlanner() {
+  const { slots, active, preview, values, tip } = draft;
+  const report = evaluate(slots, values);
+  const sheet = $("planner");
+  sheet.classList.toggle("guide", active < 0);
+  $("sheetLabel").textContent = preview
+    ? t("Preview · Site ", "معاينة · الموقع ") + code(pick)
+    : t("City plan", "مخطط المدينة");
+  $("plannerTitle").textContent =
+    active < 0
+      ? t("Your four limits", "الحدود الأربعة")
+      : t("Compare designs", "قارني التصاميم");
+  $("dismiss").innerHTML = icon("close");
+  title($("dismiss"), t("Cancel changes", "إلغاء التغييرات"));
+  $("totals").innerHTML = barMarkup(report);
+  $("reading").textContent =
+    active < 0
+      ? t(
+          "Use up to 100 building credits. Keep grid electricity, fresh water and emissions within their limits. These are fictional game points.",
+          "لديكِ ١٠٠ نقطة للبناء. أبقي كهرباء الشبكة والمياه العذبة والانبعاثات ضمن حدودها. هذه نقاط افتراضية للّعبة."
+        )
+      : t(
+          "City totals above. Compare each design’s cost and impact in game points.",
+          "بالأعلى إجمالي المدينة. قارني تكلفة كل تصميم وأثره بنقاط اللعبة."
+        );
+  const tabs = $("tabs"),
+    choices = $("designs");
+  tabs.replaceChildren();
+  choices.replaceChildren();
+  title(tabs, t("Projects", "المشاريع"));
+  title(choices, t("Designs", "التصاميم"));
+  slots.forEach((slot, i) => {
+    if (slot < 0) return;
+    const tab = document.createElement("button");
+    tab.id = "tab" + i;
+    tab.setAttribute("aria-pressed", String(active === i));
+    tab.textContent = shortNames()[i] + " · " + code(slot);
+    tab.onclick = () => {
+      draft.active = i;
+      draft.tip = null;
+      renderPlanner();
+      $(tab.id).focus({ preventScroll: true });
+    };
+    tabs.append(tab);
+  });
+  if (active >= 0)
+    projects[active].forEach((_, i) => {
+      const [name, explain] = designText(active, i);
+      const b = document.createElement("button");
+      const selected = i === values[active];
+      b.id = "option" + i;
+      b.setAttribute("aria-pressed", String(selected));
+      const trial = values.slice();
+      trial[active] = i;
+      const row = evaluate(slots, trial).rows[active];
+      b.innerHTML =
+        '<span class="designTitle"><strong>' +
+        name +
+        '</strong><span class="radio">' +
+        (selected ? icon("check") : "") +
+        '</span></span><span class="explainer">' +
+        explain +
+        '</span><span class="costs">' +
+        row
+          .map(
+            (v, k) =>
+              '<span data-metric="' +
+              k +
+              '" title="' +
+              metricNames()[k] +
+              '">' +
+              icon(metricIcons[k]) +
+              format(v) +
+              "</span>"
+          )
+          .join("") +
+        "</span>";
+      title(
+        b,
+        name +
+          ". " +
+          explain +
+          " " +
+          row.map((v, k) => metricNames()[k] + " " + format(v)).join(", ")
+      );
+      b.onclick = () => {
+        values[active] = i;
+        draft.tip = null;
+        renderPlanner();
+        $(b.id).focus({ preventScroll: true });
+      };
+      choices.append(b);
+    });
+
+  let feedback =
+    active < 0
+      ? t(
+          "Tap a site, compare designs and build all three projects. You can revise any design for free.",
+          "اختاري موقعاً وقارني التصاميم وأنجزي المشاريع الثلاثة. يمكنكِ تعديل أي تصميم مجاناً."
+        )
+      : !report.ok
+        ? excess(report) +
+          " " +
+          t(
+            "Try another design or ask for a hint.",
+            "جرّبي تصميماً آخر أو اطلبي تلميحاً."
+          )
+        : report.complete
+          ? t(
+              "All four limits met. Your plan works.",
+              "المخطط ضمن الحدود الأربعة. أحسنتِ!"
+            )
+          : t(
+              "Within limits so far. Leave room for the remaining projects.",
+              "ضمن الحدود حتى الآن. اتركي مجالاً لبقية المشاريع."
+            );
+  if ((active === 1 && slots[1] === 4) || (active === 2 && slots[2] === 3))
+    feedback +=
+      " " +
+      t(
+        "This site adds 2 emissions points for extra driving.",
+        "يضيف هذا الموقع نقطتَي انبعاثات بسبب زيادة القيادة."
+      );
+  if (tip)
+    feedback =
+      shortNames()[tip[0]] +
+      " · " +
+      designText(tip[0], tip[1])[0] +
+      " — " +
+      designText(tip[0], tip[1])[1];
+  $("advice").textContent = feedback;
+  $("advice").className = tip ? "tip" : report.ok ? "" : "warning";
+  const next = findHint(slots, values);
+  if (tip) $("option" + tip[1]).classList.add("recommended");
+  if (active >= 0 && !report.ok) {
+    $("advice").textContent += t(
+      " You can revise after building.",
+      " يمكنكِ التعديل بعد البناء."
+    );
+  }
+  $("suggest").hidden = !next || !!tip;
+  $("suggest").textContent = t("Hint", "تلميح");
+  $("suggest").onclick = () => {
+    draft.active = next[0];
+    draft.tip = next;
+    renderPlanner();
+    $("option" + next[1]).focus();
+  };
+  const apply = $("apply");
+  const action =
+    active < 0
+      ? t("Got it", "فهمت")
+      : preview && swapping(pick)
+        ? t("Swap sites", "بدّلي الموقعين")
+        : preview && pick !== placement[project]
+          ? t("Build here", "ابني هنا")
+          : t("Apply designs", "اعتمدي التصاميم");
+  apply.innerHTML = action + icon("arrow");
+  apply.onclick = () => {
+    sheet.close();
+    if (active < 0) return;
+    designs.splice(0, 3, ...values);
+    if (preview) build();
+    else {
+      draw();
+      $("limits").focus({ preventScroll: true });
+    }
+  };
+}
+$("dismiss").onclick = () => $("planner").close();
+$("planner").addEventListener("close", () => {
+  if (!$("planner").open) draft = null;
+});
+
 $("go").onclick = () => go("choose");
 $("home").onclick = () => go("intro");
 $("lang").onclick = () => {
@@ -702,7 +1102,7 @@ $("lang").onclick = () => {
   draw();
 };
 document.addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($("planner").open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Escape" && stage !== "intro") {
     go(stage === "plan" ? "choose" : "intro");
     return;

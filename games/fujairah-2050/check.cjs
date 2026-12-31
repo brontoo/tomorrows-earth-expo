@@ -78,6 +78,7 @@ const { chromium } = require("playwright"),
       await tap("pin1");
       await test("plan");
       await tap("build");
+      await tap("apply");
       await test("built");
       await tap("visit");
       await test("walk");
@@ -106,6 +107,8 @@ const { chromium } = require("playwright"),
         await tap("pin" + slot);
         await test("plan");
         await tap("build");
+        await tap(i === 1 ? "option2" : "option1");
+        await tap("apply");
         await test("built");
         await tap("next");
       }
@@ -133,6 +136,7 @@ const { chromium } = require("playwright"),
       await tap("replan");
       await tap("pin" + hub);
       await tap("build");
+      await tap("apply");
       await tap("next");
       await test("end");
       assert.notEqual(await p.innerText("#hint"), first);
