@@ -54,6 +54,10 @@ node check-world.cjs Fujairah-2050-Phase-4.html
 
 The scoring test enumerates all 54 plans and tests hint recovery. The planner test verifies previews, cancellation, failure and revision. Browser tests use a local Chromium executable. Set CHROMIUM to its path if it differs from /usr/bin/chromium. check.cjs tests the offline illustrated fallback in ten viewport sizes, including both languages, site restrictions, swap cancellation and confirmation, and replay. check-world.cjs uses software WebGL 2 for camera movement, touch gestures, water animation, project placement, swaps, a school visit, replay and context loss. Verify performance on physical expo hardware before release.
 
+## Web release
+
+Run `node games/fujairah-2050/pack.cjs --web` from the repository root with ImageMagick's `convert` available. Commit the generated `client/public/games/fujairah-2050` files with the source. The production build copies these files to `/games/fujairah-2050/`.
+
 ## Files
 
 - city.js and city.css manage the bilingual activity, responsive controls and illustrated fallback.
