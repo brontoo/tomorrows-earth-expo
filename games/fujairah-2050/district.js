@@ -60,6 +60,7 @@ export class Parts {
         mesh.setMatrixAt(i, matrix);
         mesh.setColorAt(i, c.set(color));
       });
+      if (kind === "leaf") mesh.name = "palmCrowns";
       mesh.receiveShadow = mesh.castShadow = true;
       group.add(mesh);
     }
@@ -588,7 +589,8 @@ export function district(scene) {
         );
       }
   }
-  schoolBus(batch, -37, 51.92);
+  const districtParts = batch;
+  batch = new Parts();
   for (let [x, z, l, across] of streets) {
     for (let j = -l * 0.43; j < l * 0.46; j += 21 + r() * 23) {
       if (r() > 0.67 || (across && z === 54 && x < 0)) continue;
@@ -598,6 +600,28 @@ export function district(scene) {
         car(x + 1.74 * side, j, PI / 2);
     }
   }
+  const parked = batch.finish();
+  parked.name = "ordinaryTraffic";
+  scene.add(parked);
+  const traffic = new T.Group();
+  traffic.name = "tourTraffic";
+  traffic.visible = false;
+  scene.add(traffic);
+  for (let i = 0; i < 10; i++) {
+    batch = new Parts();
+    const side = i % 2 ? 1 : -1;
+    for (const lane of [-77, -11, 57])
+      car(
+        lane + 1.74 * side,
+        side * (lane === -77 ? -4 : lane === 57 ? 4 : 0),
+        (side * PI) / 2,
+        [cream, 0xd25c35, 0x086d76, 0x304660, 0xd0c1b3][(i + lane + 100) % 5]
+      );
+    const fleet = batch.finish();
+    fleet.children.forEach(m => (m.castShadow = false));
+    traffic.add(fleet);
+  }
+  batch = districtParts;
   // Small paved courtyards and a canopy beside the civic plaza.
   for (let i = 0; i < 9; i++) {
     const x = 4 + i * 4.7;
@@ -621,7 +645,13 @@ export function district(scene) {
   box(-45, 6.15, 27, 43.7, 0.17, 38.7, 0xeed7b5);
   block(-45, 17, 36, 10, 2, true);
   campus(batch);
-  schoolBus(batch, -55.8, 51.92);
+  const buses = new T.Group();
+  buses.name = "arrivals";
+  for (const x of [-55.8, -37]) {
+    const parts = new Parts();
+    schoolBus(parts, x, 51.92);
+    buses.add(parts.finish());
+  }
   for (const x of [-58, -32]) palm(x, 43, 6);
   const arch = new T.Mesh(
     new T.TorusGeometry(4.95, 0.73, 9, 30, PI),
@@ -631,7 +661,7 @@ export function district(scene) {
   arch.castShadow = true;
   arch.receiveShadow = true;
   const school = batch.finish();
-  school.add(arch);
+  school.add(arch, buses);
   sign(
     school,
     -45,
@@ -819,6 +849,7 @@ export function district(scene) {
   pools.forEach(([x, z], i) =>
     pavement.setMatrixAt(i, new T.Matrix4().makeTranslation(x, 6.16, z))
   );
+  pavement.name = "streetLightPools";
   glow.add(pavement);
   scene.add(glow);
   return projects;

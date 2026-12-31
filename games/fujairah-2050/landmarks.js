@@ -51,9 +51,9 @@ export function sign(
     g.lineWidth = 38;
     g.lineCap = "round";
     g.beginPath();
-    g.moveTo(-155, -92);
+    g.moveTo(-157, 91);
     g.lineTo(0, 0);
-    g.lineTo(225, -130);
+    g.lineTo(0, -254);
     g.stroke();
   } else {
     g.textAlign = "center";

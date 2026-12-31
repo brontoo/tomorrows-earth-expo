@@ -25,6 +25,11 @@ const presets = [
     -142, 133, -54, 0x99baff, 0.46, 0x87a6ea, 0x53699c, 0.79, 0x324766,
     0x0c2440, 0.00152, 1,
   ],
+  // Late afternoon. Keep the light above the western ridge.
+  [
+    -169, 72, 88, 0xffaf66, 2.6, 0xffeedb, 0xe2a078, 1.36, 0xffba86, 0xeaa58a,
+    0.0017, 0.06,
+  ],
 ].map(
   ([
     x,
@@ -108,13 +113,14 @@ export function daylight(scene, renderer, sun, hemi, ocean, models) {
       if (i === 2) mesh.material = new T.MeshBasicMaterial();
     });
   });
-  let index = 3,
+  let duration = 1,
+    index = 3,
     remaining = 0,
     sinceShadow = 0;
   function tick(dt, instant) {
     if (!remaining) return;
-    remaining = instant ? 0 : Math.max(0, remaining - dt);
-    const a = remaining ? 1 - Math.exp(-dt * 5) : 1;
+    remaining = instant ? 0 : Math.max(0, remaining - dt / duration);
+    const a = remaining ? 1 - Math.exp((-dt * 5) / duration) : 1;
     const target = presets[index],
       blend = (v, b) => v + (b - v) * a;
     sun.position.lerp(target.direction, a);
@@ -137,12 +143,13 @@ export function daylight(scene, renderer, sun, hemi, ocean, models) {
       sinceShadow = 0;
     }
   }
-  function set(state, instant) {
+  function set(state, instant, seconds = 1) {
     indicators.forEach(
       (m, i) => (m.visible = !!state?.moves[i] && (i !== 2 || state.hour === 0))
     );
     const next = state?.hour ?? 3;
     if (next !== index) {
+      duration = seconds;
       index = next;
       remaining = 1;
     }

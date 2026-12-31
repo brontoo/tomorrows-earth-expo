@@ -1,3 +1,4 @@
+import { cityLife, flyover } from "./city-life.js";
 import { network } from "./water-network.js";
 import { daylight } from "./daylight.js";
 import { works } from "./construction.js";
@@ -60,6 +61,26 @@ export function createWorld(host, canvas, select, fallback) {
     construction = works(scene, models),
     lighting = daylight(scene, renderer, sun, hemi, ocean, models);
   const mains = network(scene);
+  let life,
+    film,
+    sliderImage = false,
+    lastShot = "";
+  const beforeView = document.getElementById("beforeView");
+  function splitView() {
+    // Copy a single render at the same pose and time. The live canvas holds the completed city.
+    const dims = canvas.width + "x" + canvas.height;
+    if (sliderImage === dims) return;
+    const ctx = beforeView.getContext("2d");
+    beforeView.width = canvas.width;
+    beforeView.height = canvas.height;
+    models.forEach(model => (model.visible = false));
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    ctx.drawImage(canvas, 0, 0);
+    models.forEach(model => (model.visible = true));
+    renderer.shadowMap.needsUpdate = true;
+    sliderImage = dims;
+  }
   renderer.localClippingEnabled = true;
   let job = null,
     previous = "";
@@ -312,6 +333,24 @@ export function createWorld(host, canvas, select, fallback) {
       cam.z + radius * cos(cam.az) * cos(cam.el)
     );
     camera.lookAt(cam.x, cam.height, cam.z);
+    if (film) {
+      const { time, compare, slots, paused } = film;
+      flyover(camera, time, slots, compare);
+      if (!compare) life.animate(time, slots);
+      const hr = compare ? 3 : time < 7 ? 0 : time < 14 ? 1 : time < 22 ? 5 : 2;
+      if (lastShot !== hr) {
+        lighting.set(
+          { hour: hr, moves: [] },
+          compare || paused || reduced.matches || lastShot === "",
+          hr === 2 ? 5 : 2.8
+        );
+        lastShot = hr;
+      }
+      if (!compare && time <= 5 && Math.floor(time * 5) !== film.shadow) {
+        film.shadow = Math.floor(time * 5);
+        renderer.shadowMap.needsUpdate = true;
+      }
+    }
     camera.updateMatrixWorld();
     ocean.value = elapsed;
     if (mode === "leak") mains.tick(elapsed);
@@ -326,6 +365,7 @@ export function createWorld(host, canvas, select, fallback) {
       }
     }
     if (changed || moving) pins();
+    if (film?.compare) splitView();
     renderer.render(scene, camera);
     changed = false;
   }
@@ -343,8 +383,10 @@ export function createWorld(host, canvas, select, fallback) {
       wake();
       return;
     }
-    const dt = min(0.15, (now - oldTime) * 0.001);
-    lighting.tick(dt, reduced.matches);
+    const wallTime = max(0, (now - oldTime) * 0.001);
+    const dt = min(0.15, wallTime);
+    if (!film?.paused)
+      lighting.tick(film ? min(0.6, wallTime) : dt, reduced.matches);
     oldTime = now;
     let moving = false;
     for (const k in aim) {
@@ -354,7 +396,7 @@ export function createWorld(host, canvas, select, fallback) {
         moving = true;
       } else cam[k] = aim[k];
     }
-    if (!reduced.matches) elapsed += dt;
+    if (!reduced.matches && !film?.paused) elapsed += dt;
     if (moving || changed || !reduced.matches || job) {
       draw(moving);
       if (!reduced.matches && dt > 0.08 && ++slow > 9 && !low) {
@@ -362,7 +404,7 @@ export function createWorld(host, canvas, select, fallback) {
         measure();
       }
     }
-    if (!reduced.matches || moving || job) wake();
+    if ((!reduced.matches && !film?.paused) || moving || job) wake();
   }
   function wake() {
     if (active && !raf && !document.hidden) raf = requestAnimationFrame(loop);
@@ -428,7 +470,7 @@ export function createWorld(host, canvas, select, fallback) {
   let start = null,
     dragged = false;
   canvas.onpointerdown = e => {
-    if (e.button !== 0) return;
+    if (film || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     touch.set(e.pointerId, [e.clientX, e.clientY]);
     if (touch.size === 1) {
@@ -462,6 +504,7 @@ export function createWorld(host, canvas, select, fallback) {
   canvas.addEventListener(
     "wheel",
     e => {
+      if (film) return;
       e.preventDefault();
       zoom(Math.exp(-clamp(e.deltaY, -100, 100) * 0.0026));
     },
@@ -470,6 +513,7 @@ export function createWorld(host, canvas, select, fallback) {
   document.addEventListener("keydown", e => {
     if (
       document.querySelector("dialog[open]") ||
+      film ||
       !active ||
       e.ctrlKey ||
       e.altKey ||
@@ -524,7 +568,20 @@ export function createWorld(host, canvas, select, fallback) {
   ) {
     const before = mode;
     mode = stage;
-    lighting.set(summerState, reduced.matches);
+    film = summerState?.film;
+    if (film && !life) life = cityLife(scene, models);
+    life?.enable(!!film && !film.compare);
+    if (!film) {
+      lighting.set(summerState, reduced.matches || lastShot !== "");
+      if (lastShot !== "" || sliderImage) renderer.shadowMap.needsUpdate = true;
+      lastShot = "";
+      sliderImage = false;
+      if (beforeView.width > 1) beforeView.width = 1;
+    } else if (!film.compare) {
+      sliderImage = false;
+      if (film.paused && reduced.matches) lastShot = "";
+    }
+
     mains.set(summerState?.network);
     active = !["intro", "walk"].includes(mode);
     if (!active) {
@@ -570,7 +627,7 @@ export function createWorld(host, canvas, select, fallback) {
       u.color.value.set(allow ? 0x12ad82 : 0xf58134);
     });
     flow.visible = water && mode === "plan";
-    if (reduced.matches) Object.assign(cam, aim);
+    if (film || reduced.matches) Object.assign(cam, aim);
     oldTime = performance.now();
     draw();
     wake();

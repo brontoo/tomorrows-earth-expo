@@ -1,3 +1,4 @@
+import { screening } from "./tour.js";
 import { leakGame } from "./leak.js";
 import { createMix } from "./mix.js";
 import { finale } from "./finale.js";
@@ -26,6 +27,8 @@ let ar = false,
 const seen = new Set();
 const t = (en, arabic) => (ar ? arabic : en);
 const paths = {
+  play: "M6 4L20 12L6 20Z",
+  pause: "M8 5H6V19H8ZM18 5H16V19H18Z",
   sound: "M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14",
   quiet: "M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6",
   moon: "M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12ZM17 3v6m-3-3h6",
@@ -112,6 +115,8 @@ function button(txt, fn, symbol, primary = false) {
   return b;
 }
 function go(s) {
+  if (stage === "film") film.stop();
+  if (s === "film") film.start();
   if (stage === "heat") hot.stop();
   if (stage === "leak") lab.clear();
   if (s === "leak") lab.begin(placement, designs);
@@ -140,17 +145,19 @@ function go(s) {
   if (s === "results") $("certificate").scrollTop = 0;
   window.scrollTo(0, 0);
   $(
-    s === "intro"
-      ? "heading"
-      : s === "mission"
-        ? "goal"
-        : s === "heat"
-          ? "dayTitle"
-          : s === "leak"
-            ? "leakTitle"
-            : s === "results"
-              ? "stampTitle"
-              : "question"
+    s === "film"
+      ? "filmTitle"
+      : s === "intro"
+        ? "heading"
+        : s === "mission"
+          ? "goal"
+          : s === "heat"
+            ? "dayTitle"
+            : s === "leak"
+              ? "leakTitle"
+              : s === "results"
+                ? "stampTitle"
+                : "question"
   ).focus({
     preventScroll: true,
   });
@@ -255,6 +262,11 @@ function mapView(recenter) {
   const live = plan && !unavailable;
   $("bay").hidden = $("camera").hidden = !live;
   $("scene").classList.toggle("live", live);
+  $("bay").tabIndex = stage === "film" ? -1 : 0;
+  if (stage === "film") {
+    $("camera").hidden = true;
+    film.show(live);
+  }
   if (live) {
     title(
       $("bay"),
@@ -263,6 +275,8 @@ function mapView(recenter) {
         "اسحبي لتدوير المشهد. قرّبي بإصبعين. اضغطي 0 للعودة."
       )
     );
+    if (stage === "film")
+      title($("bay"), t("Your completed city", "مدينتكِ بعد البناء"));
     title($("camera"), t("Camera", "الكاميرا"));
     for (const [id, txt] of [
       ["west", t("Rotate left", "دوران لليسار")],
@@ -287,17 +301,19 @@ function mapView(recenter) {
       permitted(pick),
       job,
       designs,
-      stage === "heat"
-        ? hot.snapshot()
-        : stage === "leak"
-          ? {
-              moves: [false, false, false],
-              hour: lab.done() ? 0 : 4,
-              network: lab.state(),
-            }
-          : stage === "results"
-            ? { ...hot.snapshot(), hour: 2 }
-            : null
+      stage === "film"
+        ? { film: film.state }
+        : stage === "heat"
+          ? hot.snapshot()
+          : stage === "leak"
+            ? {
+                moves: [false, false, false],
+                hour: lab.done() ? 0 : 4,
+                network: lab.state(),
+              }
+            : stage === "results"
+              ? { ...hot.snapshot(), hour: 2 }
+              : null
     );
 }
 function briefing() {
@@ -385,13 +401,23 @@ function draw(recenter = false) {
     results = stage === "results";
   const leak = stage === "leak";
   $("leakLab").hidden = !leak;
-  $("town").className = leak ? "heat leak" : results ? "heat results" : stage;
+  const cinema = stage === "film";
+  $("film").hidden = !cinema;
+  $("town").className = cinema
+    ? film.state.compare
+      ? "heat cinema comparison"
+      : "cinema watching"
+    : leak
+      ? "heat leak"
+      : results
+        ? "heat results"
+        : stage;
   $("certificate").hidden = !results;
   $("rewards").hidden = !intro;
   if (intro) prize.menu();
   mix.label();
   $("summer").hidden = $("weather").hidden = !heat;
-  document.querySelector(".panel").hidden = heat || results || leak;
+  document.querySelector(".panel").hidden = heat || results || leak || cinema;
   if (!heat) delete $("town").dataset.hour;
   $("start").hidden = !intro;
   const mission = stage === "mission";
@@ -650,6 +676,13 @@ function draw(recenter = false) {
       img.style.top = sites[slot][1] * 100 + "%";
       $("models").append(img);
     });
+  if (cinema) {
+    $("home").innerHTML = icon("back");
+    title($("home"), t("Back to results", "العودة إلى النتائج"));
+    $("limits").hidden = true;
+    mapView();
+    return;
+  }
   if (leak) {
     $("limits").hidden = true;
     lab.show(names);
@@ -657,6 +690,8 @@ function draw(recenter = false) {
     return;
   }
   if (results) {
+    $("watchCity").innerHTML =
+      icon("play") + t("Tour your city", "جولة في مدينتكِ") + icon("arrow");
     $("bonusLeak").innerHTML =
       icon(lab.done() ? "check" : "water") +
       (lab.done()
@@ -1374,7 +1409,7 @@ $("planner").addEventListener("close", () => {
 
 $("go").onclick = () => go("mission");
 $("begin").onclick = () => go("choose");
-$("home").onclick = () => go("intro");
+$("home").onclick = () => go(stage === "film" ? "results" : "intro");
 $("lang").onclick = () => {
   ar = !ar;
   draw();
@@ -1388,6 +1423,10 @@ document.addEventListener("keydown", e => {
     e.altKey
   )
     return;
+  if (stage === "film") {
+    if (e.key === "Escape") go("results");
+    return;
+  }
   if (stage === "leak") {
     if (e.key === "Escape") go("results");
     else if (!e.repeat && /^[1-9]$/.test(e.key)) lab.key(Number(e.key) - 1);
@@ -1435,6 +1474,19 @@ $("bonusLeak").onclick = () => {
 };
 const prize = finale({ t, format, icon, seen });
 const mix = createMix($("audioToggle"), t, icon);
+const film = screening({
+  t,
+  format,
+  icon,
+  designText,
+  mix,
+  placement,
+  designs,
+  motion,
+  render: () => draw(),
+  exit: () => go("results"),
+});
+$("watchCity").onclick = () => go("film");
 $("playAgain").onclick = replay;
 $("inspect").onclick = () => go("end");
 $("testAgain").onclick = () => {

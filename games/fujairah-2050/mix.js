@@ -1,11 +1,13 @@
 // Start only from a user gesture. A gain ramp lets the planning theme and
 // grid loop overlap briefly, even when the player switches scenes rapidly.
 export function createMix(button, t, icon) {
-  const tracks = ["coastscore", "grid", "build", "reward"].map(id =>
+  const tracks = ["coastscore", "grid", "build", "reward", "skyline"].map(id =>
     document.getElementById(id + "Audio")
   );
   const contextClass = window.AudioContext || window.webkitAudioContext;
-  let muted = false,
+  let filmClock,
+    held = false,
+    muted = false,
     active = false,
     stage = "intro",
     ctx;
@@ -56,21 +58,33 @@ export function createMix(button, t, icon) {
     const challenge = stage === "heat" || stage === "leak";
     tracks.forEach((el, i) => {
       clearTimeout(el.stopTimer);
-      const loop = i < 2;
+      const loop = i < 2 || i === 4;
       const volume = silent
         ? 0
         : [
-            challenge ? 0 : stage === "results" ? 0.23 : 0.45,
+            challenge || stage === "film"
+              ? 0
+              : stage === "results"
+                ? 0.23
+                : 0.45,
             challenge ? 0.52 : 0,
             stage === "construct" ? 0.36 : 0,
             stage === "results" && cue ? 0.65 : 0,
+            stage === "film" && !held ? 0.63 : 0,
           ][i];
       if (volume) {
         if (!loop) el.currentTime = 0;
+        if (
+          i === 4 &&
+          el.paused &&
+          filmClock &&
+          Math.abs(el.currentTime - filmClock.time) > 0.15
+        )
+          el.currentTime = filmClock.time;
         level(el, volume, loop ? 0.6 : 0.015);
         if (el.paused) el.play().catch(() => {});
       } else if (!el.paused) {
-        if (silent || !loop) {
+        if (silent || !loop || (i === 4 && held)) {
           el.pause();
           level(el, 0, 0);
         } else {
@@ -99,6 +113,13 @@ export function createMix(button, t, icon) {
   window.addEventListener("pageshow", () => update());
   return {
     label,
+    playback(clock) {
+      filmClock = clock;
+      held = clock.paused;
+      const cue = tracks[4];
+      if (active && cue.readyState > 0) cue.currentTime = clock.time;
+      if (stage === "film") update();
+    },
     enter(next, award) {
       stage = next;
       if (!muted && stage === "mission") unlock();

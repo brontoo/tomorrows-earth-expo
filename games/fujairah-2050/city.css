@@ -3676,3 +3676,506 @@ nav button {
     }
   }
 }
+/* City tour and the matched, split-view report. */
+#watchCity {
+  font-size: 1.08em;
+  justify-content: flex-start;
+  padding: 0.75em 1.25em;
+  gap: 12px;
+}
+#watchCity svg:last-child {
+  margin-inline-start: auto;
+}
+#watchCity .play {
+  fill: currentColor;
+  width: 1em;
+}
+#town.cinema #bay {
+  pointer-events: none;
+  touch-action: auto;
+  cursor: default;
+}
+#town.watching #board {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  min-height: 320px;
+  overflow: hidden;
+  padding: 0;
+}
+#town.watching #scene {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+#town.watching #board ~ header {
+  width: 100%;
+  padding: clamp(10px, 2.4dvh, 30px) 3vw 5vh;
+  background: linear-gradient(#031922e3, transparent);
+}
+#town.watching #film {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  z-index: 1;
+  background: linear-gradient(transparent, #021823de 38%, #031a23);
+  padding: 5vh 4vw clamp(16px, 4dvh, 52px);
+}
+#screening {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 1.2em 1.8em;
+}
+#filmStory {
+  min-width: 0;
+  text-shadow: 0 1px 7px #031822;
+}
+#filmTitle {
+  font-size: clamp(28px, 3.25vw, 68px);
+  margin: 5px 0;
+}
+#filmTime,
+#impactTag {
+  color: var(--warm);
+}
+#filmDetail {
+  font-size: clamp(14px, 1.22vw, 24px);
+  color: #e9f7f8;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+#filmProgress {
+  grid-column: 1/-1;
+  grid-row: 2;
+  height: 4px;
+  background: #acd5e043;
+  border-radius: 6px;
+  overflow: hidden;
+}
+#filmProgress i {
+  display: block;
+  height: 100%;
+  transform-origin: 0 0;
+  background: linear-gradient(90deg, #66e7cb, #ffda93);
+}
+.filmKeys {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.filmKeys button {
+  padding: 11px 19px;
+  gap: 9px;
+  min-height: 46px;
+}
+#town.watching #scene:not(.live) #frame {
+  width: 100%;
+  max-width: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 2s ease,
+    filter 2s ease;
+}
+#town.watching #scene:not(.live) {
+  background: radial-gradient(#20505a, #041a26);
+}
+#town.watching #scene:not(.live) #frame:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #f4b86744, transparent);
+  transition: background 1s;
+}
+#town.watching[data-shot="2"] #scene:not(.live) #frame {
+  filter: sepia(0.23) saturate(1.3);
+}
+#town.watching[data-shot="3"] #scene:not(.live) #frame:after {
+  background: #101e556b;
+  mix-blend-mode: multiply;
+}
+#town.comparison #film {
+  overflow: auto;
+  background: radial-gradient(ellipse at 10% 0%, #185154, #052130 80%);
+  border-inline-start: 1px solid #aee2cd44;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+}
+#impact {
+  margin: auto 0;
+  display: grid;
+  gap: clamp(14px, 2.8dvh, 40px);
+  padding: clamp(18px, 2.35vw, 50px);
+  font-size: clamp(14px, 1.11vw, 22px);
+}
+#impactSeal {
+  width: clamp(64px, 5.3vw, 100px);
+  flex: none;
+  line-height: 0;
+  color: var(--warm);
+}
+.impactHead {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+}
+#impactTitle {
+  font-size: clamp(27px, 2.34vw, 52px);
+  margin-top: 0.16em;
+}
+#impactTag {
+  font-size: 0.79em;
+}
+#compareNote {
+  color: var(--green);
+  font-weight: 700;
+}
+#scoreNote {
+  color: #c3dadd;
+  font-size: 0.93em;
+}
+#savings {
+  display: grid;
+  gap: 1.15em;
+}
+.saving {
+  display: grid;
+  grid-template-columns: 1.45em 1fr auto minmax(5em, auto);
+  align-items: center;
+  gap: 0.53em;
+  font-weight: 700;
+}
+.saving svg {
+  width: 100%;
+  color: var(--green);
+}
+.saving b {
+  font-variant-numeric: tabular-nums;
+}
+.saving strong {
+  text-align: end;
+  color: var(--green);
+}
+.saving:last-child :is(svg, strong) {
+  color: var(--warm);
+}
+.saving > div {
+  grid-column: 2/-1;
+  height: 7px;
+  background: var(--green);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.saving:last-child > div {
+  background: var(--warm);
+}
+.saving i {
+  display: block;
+  height: 100%;
+  background: #466b73;
+  border-inline-end: 2px solid #fff;
+}
+#impact .filmKeys button {
+  flex: auto;
+}
+#beforeView,
+#divider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#beforeView {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.comparison #scene:not(.live) #frame:is(.hasSchool) :is(#campus, #models) {
+  clip-path: inset(0 0 0 var(--split));
+  transition: none;
+}
+#divider i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  left: var(--split);
+  width: 3px;
+  background: white;
+  box-shadow: 0 0 12px #0008;
+  transform: translateX(-50%);
+}
+#divider b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffcf81;
+  border: 3px solid #fff7e9;
+  color: #072738;
+  font: 700 27px DM;
+  box-shadow: 0 3px 14px #05182088;
+}
+#divider span {
+  position: absolute;
+  bottom: 5%;
+  padding: 8px 16px;
+  background: #05212ce8;
+  border: 1px solid #afcdca80;
+  border-radius: 32px;
+  font-weight: 700;
+  font-size: clamp(13px, 1.2vw, 22px);
+}
+#oldLabel {
+  left: 4%;
+}
+#newLabel {
+  right: 4%;
+  color: var(--green);
+}
+#reveal {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  cursor: ew-resize;
+  margin: 0;
+  opacity: 0;
+  touch-action: pan-y;
+}
+#reveal::-webkit-slider-thumb {
+  appearance: none;
+  width: 2px;
+  height: 100%;
+}
+#reveal::-moz-range-thumb {
+  width: 2px;
+  height: 100%;
+}
+#reveal:focus-visible + i b {
+  outline: 4px solid #056392;
+}
+#town.comparison #scene:not(.live) #frame::after {
+  background: none;
+}
+@media (max-width: 960px), (max-height: 560px) {
+  #screening {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #filmProgress {
+    grid-row: 3;
+  }
+  .filmKeys button {
+    padding: 8px 12px;
+    min-height: 42px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  #town.watching #film {
+    padding: 28px 3vw 16px;
+  }
+  #impact {
+    font-size: 14px;
+    gap: 16px;
+  }
+}
+@media (max-width: 960px) and (orientation: portrait), (max-width: 680px) {
+  #town.comparison #film {
+    overflow: visible;
+    flex: auto;
+  }
+  #town.comparison #scene {
+    height: clamp(275px, 42dvh, 480px);
+  }
+  #town.watching #board {
+    display: flex;
+    height: auto;
+    min-height: 100dvh;
+  }
+  #town.watching #scene {
+    flex: 1 0 51dvh;
+    min-height: 255px;
+  }
+  #town.watching #film {
+    position: relative;
+    background: linear-gradient(#0e3541, #031e29);
+    padding: 16px 4vw 20px;
+  }
+  #town.watching .filmKeys {
+    gap: 6px;
+  }
+  .filmKeys button {
+    flex: auto;
+    font-size: 13px;
+    padding: 8px;
+  }
+  #savings {
+    gap: 14px;
+  }
+  #divider b {
+    width: 43px;
+    height: 43px;
+  }
+  #impact {
+    padding: 18px 4vw;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #town.watching #board {
+    display: block;
+    height: 100dvh;
+  }
+  #town.watching #scene {
+    height: 100%;
+    min-height: 0;
+  }
+  #town.watching #film {
+    position: absolute;
+    bottom: 0;
+    padding: 14px 2vw 8px;
+    background: linear-gradient(transparent, #021b28ed 30%);
+  }
+  #screening {
+    grid-template-columns: 1fr auto;
+    gap: 5px 10px;
+  }
+  #filmTitle {
+    font-size: 21px;
+    margin: 2px 0;
+  }
+  #filmDetail {
+    font-size: 12px;
+  }
+  #filmTime {
+    font-size: 10px;
+  }
+  #screening .filmKeys {
+    gap: 5px;
+  }
+  #screening .filmKeys button {
+    flex: none;
+    font-size: 12px;
+    padding: 6px 10px;
+    min-height: 38px;
+  }
+  #filmProgress {
+    grid-row: 2;
+  }
+}
+@media (max-width: 390px), (max-width: 710px) and (orientation: landscape) {
+  #screening .filmKeys svg {
+    display: none;
+  }
+  .saving {
+    gap: 6px;
+    font-size: 13px;
+    grid-template-columns: 1.45em 1fr auto minmax(4.8em, auto);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #impactSeal {
+    animation: imprint 0.62s both;
+  }
+  @keyframes imprint {
+    0% {
+      opacity: 0;
+      transform: scale(1.8) rotate(14deg);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(0.94) rotate(-5deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+}
+#skySeal {
+  position: absolute;
+  inset-inline-end: 4vw;
+  bottom: 100%;
+  width: clamp(84px, 9vw, 188px);
+  color: #ffe6b2;
+  filter: drop-shadow(1px 4px 8px #071e2a);
+  line-height: 0;
+  border-radius: 50%;
+  background: #062732a6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #skySeal {
+    animation: imprint 0.72s both;
+  }
+}
+.watching:not([data-shot="3"]) #scene:not(.live) #frame:before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: var(--stop-x);
+  top: var(--stop-y);
+  width: 22%;
+  aspect-ratio: 1.8;
+  border-radius: 50%;
+  border: 2px solid #ffdb94;
+  box-shadow:
+    0 0 15px #ffd980,
+    0 0 0 200vmax #02192266;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+@media (max-width: 960px) and (orientation: portrait), (max-width: 680px) {
+  #skySeal {
+    bottom: calc(100% + 10px);
+    width: 68px;
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #skySeal {
+    bottom: 95%;
+    width: 60px;
+  }
+}
+/* Crop the illustrated fallback around the stop on narrow displays. */
+@media (orientation: portrait) {
+  #town.watching #scene:not(.live) #frame {
+    width: 170%;
+    max-width: none;
+    left: 78%;
+  }
+  #town.watching[data-shot="2"] #scene:not(.live) #frame,
+  #town.watching[data-shot="1"] #scene:not(.live) #frame {
+    left: 68%;
+  }
+  #town.watching #scene:not(.live) {
+    background:
+      linear-gradient(0deg, #0e3541, transparent 40%, #051c27),
+      radial-gradient(#387987, #0e3541);
+  }
+  #town.watching #scene:not(.live) #frame:before {
+    border-width: 3px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #town.watching #scene:not(.live) #frame {
+    width: min(100%, 134dvh);
+    top: 45%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #town.watching #scene:not(.live) #frame,
+  #town.watching #scene:not(.live) #frame:after {
+    transition: none;
+  }
+}
