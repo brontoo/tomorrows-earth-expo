@@ -19,6 +19,7 @@ let html = read("index.html").replace(
 );
 const dir = "../../client/public/games/fujairah-2050";
 if (web) {
+  fs.cpSync("sound", dir + "/sound", { recursive: true });
   fs.mkdirSync(dir + "/art", { recursive: true });
   fs.mkdirSync(dir + "/fonts", { recursive: true });
   for (const name of fs.readdirSync("art")) {
@@ -44,6 +45,10 @@ if (web) {
     js.replace(/[ \t]+$/gm, "").replace(/^ +(?=\t)/gm, "")
   );
 } else {
+  html = html.replace(
+    /sound\/[a-z]+\.mp3/g,
+    file => "data:audio/mpeg;base64," + fs.readFileSync(file).toString("base64")
+  );
   html = html.replace(
     '<script src="city.bundle.js"></script>',
     () => "<script>" + js + "</script>"

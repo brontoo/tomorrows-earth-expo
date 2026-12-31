@@ -15,6 +15,8 @@ import {
   useSharjahGameStamp,
   usePearlGameStamp,
   PearlMission,
+  useFujairahGameStamp,
+  FujairahMission,
   useFloodGameStamp,
   FloodMission,
 } from "./GameStamp";
@@ -75,6 +77,7 @@ function BookJourney({
   const sharjahStars = useSharjahGameStamp();
   const pearlStars = usePearlGameStamp();
   const floodStars = useFloodGameStamp();
+  const fujairahStars = useFujairahGameStamp();
   const saved = useRef(readBook(profile));
   const requested = chapters.findIndex(
     c => c.id === new URLSearchParams(window.location.search).get("chapter")
@@ -542,7 +545,9 @@ function BookJourney({
                           ? pearlStars
                           : c.id === "ras-al-khaimah"
                             ? floodStars
-                            : 0;
+                            : c.id === "fujairah"
+                              ? fujairahStars
+                              : 0;
                   return (
                     <button
                       key={c.id}
@@ -618,6 +623,9 @@ function BookJourney({
               <div className="book-chapter-actions">
                 {chapter.id === "umm-al-quwain" && (
                   <PearlMission stars={pearlStars} />
+                )}
+                {chapter.id === "fujairah" && (
+                  <FujairahMission stars={fujairahStars} />
                 )}
                 {chapter.id === "ras-al-khaimah" && (
                   <FloodMission stars={floodStars} />

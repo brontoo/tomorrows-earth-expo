@@ -169,7 +169,7 @@ export function createWorld(host, canvas, select, fallback) {
     h = height;
     camera.aspect = w / h;
     fit =
-      mode === "heat"
+      mode === "heat" || mode === "results"
         ? Math.max(h < 460 ? 298 : 254, 282 / camera.aspect)
         : Math.max(232, 345 / camera.aspect);
     camera.fov = 36;
@@ -370,7 +370,7 @@ export function createWorld(host, canvas, select, fallback) {
   }
   function reset(instant = false) {
     Object.assign(aim, overview);
-    if (mode === "heat") {
+    if (mode === "heat" || mode === "results") {
       aim.z = -10;
       aim.x = -8;
     }

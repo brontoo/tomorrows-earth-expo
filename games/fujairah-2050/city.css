@@ -2896,3 +2896,367 @@ nav button {
     transition: none;
   }
 }
+/* Expo rewards and sound controls */
+#audioToggle {
+  padding: 0;
+  width: 44px;
+  min-height: 44px;
+  flex: none;
+}
+#audioToggle svg {
+  width: 21px;
+  height: 21px;
+}
+#rewards {
+  color: var(--warm);
+  gap: 7px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+#rewards svg,
+#earned svg {
+  fill: currentColor;
+}
+#rules {
+  width: min(460px, 93vw);
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 24px;
+  color: var(--cream);
+  background: linear-gradient(150deg, #13494e, #05232d);
+  border: 1px solid #a4ddc967;
+  box-shadow: 0 20px 80px #00141688;
+}
+#rules::backdrop {
+  background: #001820af;
+  backdrop-filter: blur(6px);
+}
+#rules h2 {
+  font-size: clamp(26px, 2.3vw, 35px);
+  margin-bottom: 0.5em;
+}
+#rulesList {
+  padding-inline-start: 1.5em;
+  margin: 1.3em 0;
+}
+#rulesList li {
+  padding: 0.3em;
+}
+#rulesList li::marker {
+  color: var(--warm);
+  font-weight: bold;
+}
+#certificate {
+  position: relative;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: clamp(19px, 2vw, 38px);
+  gap: clamp(12px, 2.2vh, 26px);
+  background:
+    radial-gradient(ellipse at 20% 0%, #1a5353, transparent 62%),
+    linear-gradient(165deg, #07373d, #031e2a);
+  border-inline-start: 1px solid #bddac348;
+  box-shadow: 0 0 40px #04181e77;
+  font-size: clamp(14px, 1.08vw, 21px);
+  scrollbar-width: thin;
+}
+#certificate > * {
+  flex: none;
+}
+.sealHead {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+#seal {
+  width: 22%;
+  color: var(--warm);
+  flex: none;
+  filter: drop-shadow(0 3px 12px #eab44442);
+}
+#certificate #stampTitle {
+  font-size: clamp(28px, 2.4vw, 50px);
+  margin: 0.15em 0 0;
+}
+#badgeTitle {
+  font-size: 0.78em;
+  letter-spacing: 0.1em;
+  color: var(--warm);
+}
+#badgeTitle:lang(ar) {
+  letter-spacing: 0;
+}
+#grade {
+  margin-inline-start: auto;
+  font-size: 1.38em;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--warm);
+}
+#finalTotals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 15px 12px;
+  background: #00172380;
+  border-radius: 14px;
+}
+#finalTotals .metric {
+  font-size: 0.85em;
+  column-gap: 4px;
+}
+#finalTotals .metric .name {
+  grid-column: 1/-1;
+}
+#finalTotals .metric svg {
+  display: none;
+}
+#earned {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85em;
+}
+#earned li {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+}
+#earned svg {
+  flex: none;
+  color: var(--warm);
+  width: 1.65em;
+  height: 1.65em;
+}
+#earned .openGoal svg {
+  fill: none;
+  color: #b4cecf;
+  stroke-width: 1.5;
+}
+.openGoal,
+#recap {
+  color: #d0e3df;
+}
+#saved {
+  border-top: 1px solid #b5e2db42;
+  padding-top: 1em;
+  color: var(--green);
+  font-weight: bold;
+}
+#schoolBonus {
+  background: #a6eedc;
+  color: #022931;
+  border: 0;
+  min-height: 42px;
+  padding: 8px 16px;
+  font-size: 1em;
+}
+.returnRow,
+.againRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55em;
+}
+.returnRow a,
+.againRow button {
+  display: inline-flex;
+  gap: 0.45em;
+  justify-content: center;
+  align-items: center;
+  color: var(--cream);
+  font-weight: 700;
+  padding: 9px 8px;
+  font-size: 0.91em;
+  flex: 1 auto;
+  border-radius: 29px;
+  min-height: 43px;
+  white-space: nowrap;
+}
+#passport {
+  color: #042534;
+  background: linear-gradient(115deg, #ffe2aa, #ffbb64);
+  text-decoration: none;
+  padding-inline: 1em;
+  font-size: 1.03em;
+  min-height: 48px;
+}
+#passport svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.returnRow a:hover {
+  color: var(--green);
+}
+#passport:hover {
+  background: #ffe2a9;
+}
+.returnRow:has(a + a[hidden]) {
+  display: none;
+}
+@keyframes sealIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.38) rotate(-16deg);
+  }
+  65% {
+    transform: scale(0.91) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sparkIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #seal {
+    animation: sealIn 0.54s ease-out both;
+  }
+  #earned .awarded svg {
+    animation: sparkIn 0.36s 0.4s ease-out both;
+  }
+  #earned li:nth-child(2) svg {
+    animation-delay: 0.55s;
+  }
+  #earned li:nth-child(3) svg {
+    animation-delay: 0.7s;
+  }
+}
+@media (max-width: 1100px), (max-height: 745px) {
+  #certificate {
+    font-size: 14px;
+    padding: 18px 16px;
+    gap: 12px;
+  }
+  #certificate #stampTitle {
+    font-size: 26px;
+  }
+  #audioToggle {
+    width: 40px;
+    min-height: 40px;
+  }
+  #rewards {
+    padding-inline: 10px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 960px) and (orientation: portrait), (max-width: 680px) {
+  #certificate {
+    overflow: visible;
+    border: 0;
+    width: 100%;
+    flex: auto;
+    padding: 20px 4vw;
+  }
+  #seal {
+    max-width: 80px;
+  }
+}
+@media (max-width: 420px), (orientation: landscape) and (max-width: 940px) {
+  #town header nav {
+    gap: 4px;
+  }
+  #town header #logo b {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  #town header #logo small {
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+  #town header #logo svg {
+    display: none;
+  }
+  #town nav button {
+    font-size: 13px;
+    min-height: 40px;
+    padding-inline: 9px;
+  }
+  #town #home,
+  #town #audioToggle {
+    padding: 0;
+    width: 40px;
+  }
+  #town #rewards {
+    gap: 4px;
+  }
+  #town #rewards svg {
+    width: 1.02em;
+  }
+  .intro header {
+    padding-inline: 3vw;
+  }
+}
+@media (max-width: 370px) {
+  .intro header #logo small,
+  #town.choose:has(#projects:not([hidden])) #logo {
+    display: none;
+  }
+  #town.intro header #logo b {
+    white-space: normal;
+    display: block;
+    width: 69px;
+  }
+  #certificate #stampTitle {
+    font-size: 23px;
+  }
+  #finalTotals {
+    gap: 6px;
+    padding: 10px;
+  }
+  #finalTotals .metric {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-width: 830px) {
+  #town.plan #logo,
+  #town.choose #logo {
+    display: none;
+  }
+  #town.plan #limits,
+  #town.choose #limits {
+    max-width: none;
+  }
+  #town.plan #projects,
+  #town.choose #projects {
+    gap: 2px;
+    padding-inline: 6px;
+  }
+  #town.plan #projects svg,
+  #town.choose #projects svg {
+    display: none;
+  }
+}
+
+#finalTotals .metric b {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+#finalTotals .metric small {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+#town.results #camera {
+  bottom: 22px;
+}
+@media (max-width: 410px) {
+  #town.intro #rewards {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  #town.intro #rewards svg {
+    display: none;
+  }
+}

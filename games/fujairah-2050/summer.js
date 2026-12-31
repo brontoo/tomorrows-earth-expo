@@ -2,7 +2,7 @@ import { capacity, forecast, changes, hours } from "./heat.js";
 
 // Keep the test independent of the planning budget. Nothing is committed
 // to the three building designs when a student experiments with the grid.
-export function summer({ t, format, icon, thumbs, back, finish, render }) {
+export function summer({ t, format, icon, thumbs, back, finish, win, render }) {
   const $ = id => document.getElementById(id);
   const moves = [false, false, false];
   let hour = 1,
@@ -79,6 +79,7 @@ export function summer({ t, format, icon, thumbs, back, finish, render }) {
   function complete() {
     stop();
     mode = data.success ? "won" : "retry";
+    if (data.success) win(data);
     hour = data.success ? 2 : data.worst;
     refresh("runDay");
     if (mode === "won") {

@@ -10,7 +10,8 @@ for (const sites of [
   for (let i = 0; i < 27; i++) {
     const designs = [i % 3, Math.floor(i / 3) % 3, Math.floor(i / 9)];
     const city = evaluate(sites, designs);
-    let fits = false;
+    let fits = false,
+      spare = false;
     for (let mask = 0; mask < 8; mask++) {
       const moves = [1, 2, 4].map(flag => !!(mask & flag));
       const result = forecast(sites, designs, moves);
@@ -21,9 +22,11 @@ for (const sites of [
       assert.equal(result.demand[0], city.totals[1] - 10 + (moves[2] ? 8 : 0));
       assert(!result.success || mask > 0);
       if (result.success) fits = true;
+      if (result.success && result.peak < capacity) spare = true;
       count++;
     }
     assert.equal(fits, city.success);
+    assert.equal(spare, city.success);
     if (fits) solved++;
   }
 assert.equal(solved, 12);

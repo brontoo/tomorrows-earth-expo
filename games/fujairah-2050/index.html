@@ -156,6 +156,46 @@
             <button id="runDay" class="gold"></button>
           </div>
         </section>
+        <section id="certificate" hidden aria-labelledby="stampTitle">
+          <div class="sealHead">
+            <svg
+              id="seal"
+              viewBox="0 0 100 100"
+              fill="none"
+              stroke="currentColor"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="50" cy="50" r="47" stroke-width="2" />
+              <circle cx="50" cy="50" r="42" stroke-dasharray="1 4" />
+              <g stroke-width="2.6">
+                <circle cx="64" cy="30" r="7" fill="currentColor" />
+                <path
+                  d="M64 16v3m-14 11h3m22 0h3M54 20l2 2m16 0 2-2M20 62h60M28 62V44l13-6v24m0-26V22l13 5v35m0-15h17v15M34 47v7m13-23v5m0 5v5m14 7h4"
+                />
+                <path d="M24 70q7-5 16 0t18 0 18 0M34 78q8 4 16 0t16 0" />
+              </g>
+            </svg>
+            <div>
+              <div class="tag" id="badgeTitle"></div>
+              <h2 id="stampTitle" tabindex="-1"></h2>
+            </div>
+            <b id="grade" dir="ltr"></b>
+          </div>
+          <p id="recap"></p>
+          <div id="finalTotals"></div>
+          <ul id="earned"></ul>
+          <button id="schoolBonus"></button>
+          <p id="saved" role="status"></p>
+          <div class="returnRow">
+            <a id="passport"></a><a id="missions"></a>
+          </div>
+          <div class="againRow">
+            <button id="inspect"></button><button id="testAgain"></button
+            ><button id="playAgain"></button>
+          </div>
+        </section>
         <section class="panel">
           <div id="prompt" aria-live="polite" aria-atomic="true">
             <div class="tag" id="kind"></div>
@@ -197,10 +237,29 @@
           <button id="projects" hidden></button>
           <button id="home" hidden></button>
 
+          <button id="rewards" hidden></button>
+          <button id="audioToggle"></button>
           <button id="lang"></button>
         </nav>
       </header>
     </main>
+    <dialog id="rules" aria-labelledby="rulesTitle">
+      <h2 id="rulesTitle"></h2>
+      <p id="rulesIntro"></p>
+      <ol id="rulesList"></ol>
+      <div class="returnRow">
+        <button class="gold" id="closeRules"></button><a id="returnLink"></a>
+      </div>
+    </dialog>
+    <audio
+      id="coastscoreAudio"
+      data-src="sound/coastscore.mp3"
+      loop
+      preload="none"
+    ></audio>
+    <audio id="gridAudio" data-src="sound/grid.mp3" loop preload="none"></audio>
+    <audio id="rewardAudio" data-src="sound/reward.mp3" preload="none"></audio>
+    <audio id="buildAudio" data-src="sound/build.mp3" preload="none"></audio>
     <dialog id="planner" aria-labelledby="plannerTitle">
       <div class="designSheet">
         <div class="sheetHead">

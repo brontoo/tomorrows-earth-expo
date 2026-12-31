@@ -1,3 +1,4 @@
+import { fujairahBest } from "@shared/fujairahStamp";
 import { floodBest } from "@shared/floodPassport";
 import { useSyncExternalStore } from "react";
 import { hasPearlStamp } from "@shared/pearlPassport";
@@ -75,6 +76,24 @@ export function FloodMission({ stars }: { stars: number }) {
         href="/games/ras-al-khaimah-before-the-flood/index.html?from=book"
       >
         Play Before the Flood
+      </a>
+    </>
+  );
+}
+
+export function useFujairahGameStamp() {
+  return useSyncExternalStore(subscribe, fujairahBest, () => 0);
+}
+
+export function FujairahMission({ stars }: { stars: number }) {
+  return (
+    <>
+      <GameStamp stars={stars} name="Fujairah" />
+      <a
+        className="book-forest-entry"
+        href="/games/fujairah-2050/index.html?from=book"
+      >
+        Play Fujairah 2050
       </a>
     </>
   );

@@ -17,6 +17,8 @@ import {
   useSharjahGameStamp,
   usePearlGameStamp,
   PearlMission,
+  useFujairahGameStamp,
+  FujairahMission,
   useFloodGameStamp,
   FloodMission,
 } from "./GameStamp";
@@ -99,6 +101,7 @@ export default function FrameTravelBook() {
   const sharjahStars = useSharjahGameStamp();
   const pearlStars = usePearlGameStamp();
   const floodStars = useFloodGameStamp();
+  const fujairahStars = useFujairahGameStamp();
   useEffect(() => {
     startBookDiagnostics();
     return stopBookDiagnostics;
@@ -325,6 +328,9 @@ export default function FrameTravelBook() {
                 onClick={() => jump(i)}
               >
                 {c.name}
+                {c.id === "fujairah" && fujairahStars > 0 && (
+                  <span aria-label="Fujairah game stamp earned"> ★</span>
+                )}
                 {c.id === "ras-al-khaimah" && floodStars > 0 && (
                   <span aria-label="Ras Al Khaimah game stamp earned"> ★</span>
                 )}
@@ -393,6 +399,9 @@ export default function FrameTravelBook() {
                 )}
                 {active.id === "umm-al-quwain" && (
                   <PearlMission stars={pearlStars} />
+                )}
+                {active.id === "fujairah" && (
+                  <FujairahMission stars={fujairahStars} />
                 )}
                 {active.id === "ras-al-khaimah" && (
                   <FloodMission stars={floodStars} />

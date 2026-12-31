@@ -1,6 +1,6 @@
 # Fujairah 2050 · Build Tomorrow
 
-Phase 5 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
+Phase 6 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
 
 ## Mission briefing
 
@@ -50,6 +50,12 @@ The three readings are separate snapshots. Each starts from the plan's power sco
 
 For the 94-point budget example above, demand starts at 50, 71 and 69. Lowering the blinds and closing the cold-room doors leaves evening demand at 64. Replace the cold-room action with earlier charging. The three readings are now 58, 57 and 59. Ask students why accepting higher morning demand helped.
 
+## Expo finale
+
+Select **Stars** on the opening screen to review the goals. The game awards the first star and a Fujairah game stamp for a balanced city that passes all three heatwave checks. The other stars are for exploring all three school markers and keeping all three readings below 60. Retrying is welcome. Students can finish a school visit from the results screen and return directly to their report. Every valid plan can earn all three stars.
+
+The web edition connects to the Fujairah chapter at /eco-journey?chapter=fujairah and the seven-game hub. The game saves only a best score and mute preference in browser storage. A game stamp is separate from school records and verified chapter progress. Without storage the current result still appears. Replay clears the plan and discoveries but retains the best score.
+
 ## Controls and access
 
 - Drag to orbit or tilt. Use a mouse wheel or pinch to zoom. The five camera buttons turn, zoom and restore the overview.
@@ -57,24 +63,26 @@ For the 94-point budget example above, demand starts at 50, 71 and 69. Lowering 
 - Use arrow keys to turn or tilt, + and − to zoom and 0 to reset. Keys 1–3 choose projects or school discoveries and toggle heatwave actions. Keys 1–5 choose plots. Tab and Enter operate the buttons. Escape closes the comparison or returns from the site survey to Projects. During the heatwave Escape returns to the city. Elsewhere Escape starts over.
 - Switching between English and Arabic preserves progress and site coordinates. Reduced motion skips the timed day animation and construction, stops water animation and makes camera changes immediate.
 - The survey, construction and final city use WebGL 2. The opening and school visit remain illustrated. If WebGL 2 is unavailable, the illustrated map supports the same decisions with instant placement.
-- No account or network connection is required. The game has no sound or expo stamp at this phase.
+- No account or network connection is required. Original instrumental music begins with the briefing and changes during the heatwave. The sound control also mutes construction and award cues.
 
 ## Build and verify
 
-Keep both folders under games together. The source index.html is a packaging template. Open the packaged HTML in a modern browser. To build from the archive, run the following in games/fujairah-2050 with Node and npm installed.
+Keep the games folders and shared/fujairahStamp.ts in their original relative locations. The source index.html is a packaging template. Open the packaged HTML in a modern browser. To build from the archive, run the following in games/fujairah-2050 with Node and npm installed.
 
 ```sh
 npm install --no-save --no-package-lock three@0.186.1 esbuild@0.25.10 playwright@1.62.1
-node pack.cjs Fujairah-2050-Phase-5.html
+node pack.cjs Fujairah-2050-Phase-6.html
 node check-resources.mjs
 node check-heat.mjs
-node check-summer.cjs Fujairah-2050-Phase-5.html
-node check-planner.cjs Fujairah-2050-Phase-5.html
-node check.cjs Fujairah-2050-Phase-5.html
-node check-world.cjs Fujairah-2050-Phase-5.html
+node check-summer.cjs Fujairah-2050-Phase-6.html
+node check-planner.cjs Fujairah-2050-Phase-6.html
+node check.cjs Fujairah-2050-Phase-6.html
+node check-world.cjs Fujairah-2050-Phase-6.html
 ```
 
 The heatwave tests cover 432 combinations and exercise the full task in both languages, including the entry check, retries, animation, skipping, replay, and both site layouts. The scoring test enumerates all 54 plans and tests hint recovery. The planner test verifies previews, cancellation, failure and revision. Browser tests use a local Chromium executable. Set CHROMIUM to its path if it differs from /usr/bin/chromium. check.cjs tests the offline illustrated fallback in ten viewport sizes, including both languages, site restrictions, swap cancellation and confirmation, and replay. check-world.cjs uses software WebGL 2 for camera movement, touch gestures, water animation, project placement, swaps, a school visit, replay and context loss. Verify performance on physical expo hardware before release.
+
+Run node check-expo.cjs followed by the base URL of a complete running Expo build to exercise the hub, controls, stars, school bonus, storage and return from the travel book. The standalone file omits links to the online book.
 
 ## Web release
 
@@ -84,6 +92,7 @@ Run `node games/fujairah-2050/pack.cjs --web` from the repository root with Imag
 
 - city.js and city.css manage the bilingual activity, responsive controls and illustrated fallback.
 - resources.js defines the four limits, nine designs, travel effects and hint search.
+- finale.js and shared/fujairahStamp.ts manage the report and browser souvenir. mix.js controls the four audio clips under sound.
 - heat.js calculates the hourly demand. summer.js manages choices, feedback and the trial. daylight.js controls the changing sun, windows, street lighting and visible equipment.
 - coast.js generates the terrain, wadi, five parcels and sea shader.
 - landmarks.js models the school, buses, market, charging equipment and bilingual signs.

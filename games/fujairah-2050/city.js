@@ -1,3 +1,5 @@
+import { createMix } from "./mix.js";
+import { finale } from "./finale.js";
 import { summer } from "./summer.js";
 import {
   evaluate,
@@ -23,6 +25,8 @@ let ar = false,
 const seen = new Set();
 const t = (en, arabic) => (ar ? arabic : en);
 const paths = {
+  sound: "M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14",
+  quiet: "M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6",
   moon: "M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12ZM17 3v6m-3-3h6",
   star: "M12 2l3.1 6.5L22 9.4l-5 5 1.1 7L12 18l-6.2 3.4 1.2-7-5-5 6.9-.9Z",
   book: "M12 6C8 4 5 4 2 5v14c4-1 6-1 10 1 4-2 6-2 10-1V5c-3-1-6-1-10 1v14",
@@ -121,11 +125,14 @@ function go(s) {
     project = site = -1;
   }
   if (s === "walk") returnTo = stage;
+  if (s === "results" && stage === "walk") prize.award(hot.summary());
+  mix.enter(s, s === "results" && stage === "heat");
   stage = s;
   pick = -1;
   water = false;
   draw();
   if (s === "heat") $("summer").scrollTop = 0;
+  if (s === "results") $("certificate").scrollTop = 0;
   window.scrollTo(0, 0);
   $(
     s === "intro"
@@ -134,7 +141,9 @@ function go(s) {
         ? "goal"
         : s === "heat"
           ? "dayTitle"
-          : "question"
+          : s === "results"
+            ? "stampTitle"
+            : "question"
   ).focus({
     preventScroll: true,
   });
@@ -271,7 +280,11 @@ function mapView(recenter) {
       permitted(pick),
       job,
       designs,
-      stage === "heat" ? hot.snapshot() : null
+      stage === "heat"
+        ? hot.snapshot()
+        : stage === "results"
+          ? { ...hot.snapshot(), hour: 2 }
+          : null
     );
 }
 function briefing() {
@@ -357,9 +370,13 @@ function draw(recenter = false) {
     plan = stage === "plan";
   const heat = stage === "heat",
     results = stage === "results";
-  $("town").className = results ? "end results" : stage;
+  $("town").className = results ? "heat results" : stage;
+  $("certificate").hidden = !results;
+  $("rewards").hidden = !intro;
+  if (intro) prize.menu();
+  mix.label();
   $("summer").hidden = $("weather").hidden = !heat;
-  document.querySelector(".panel").hidden = heat;
+  document.querySelector(".panel").hidden = heat || results;
   if (!heat) delete $("town").dataset.hour;
   $("start").hidden = !intro;
   const mission = stage === "mission";
@@ -560,7 +577,7 @@ function draw(recenter = false) {
   ];
   const choosing = stage === "choose",
     construct = stage === "construct",
-    end = stage === "end" || results;
+    end = stage === "end";
   $("meter").hidden = !construct;
   $("projects").innerHTML =
     icon("back") +
@@ -594,7 +611,7 @@ function draw(recenter = false) {
     $("pins").append(b);
   }
   $("landmarks").replaceChildren();
-  if (choosing || end || heat)
+  if (choosing || end || heat || results)
     placement.forEach((slot, i) => {
       if (slot < 0) return;
       const tag = document.createElement("span");
@@ -618,6 +635,12 @@ function draw(recenter = false) {
       img.style.top = sites[slot][1] * 100 + "%";
       $("models").append(img);
     });
+  if (results) {
+    $("limits").hidden = true;
+    prize.show(hot.summary(), barMarkup(evaluate(placement, designs)));
+    mapView();
+    return;
+  }
   if (heat) {
     $("limits").hidden = true;
     hot.show(placement, designs);
@@ -804,17 +827,7 @@ function draw(recenter = false) {
             "Residents charge near home. Trucks reach the market from the main road. You kept the wadi and beach clear.",
             "يشحن السكان سياراتهم قرب المنزل وتصل الشاحنات إلى السوق من الطريق الرئيسي. حافظتِ على الوادي والشاطئ."
           );
-    button(
-      t("Replay", "إعادة اللعب"),
-      () => {
-        placement.fill(-1);
-        designs.fill(0);
-        order = deal(order);
-        seen.clear();
-        go("choose");
-      },
-      "redo"
-    ).id = "replay";
+    button(t("Replay", "إعادة اللعب"), replay, "redo").id = "replay";
   }
   $("features").innerHTML = walk
     ? ["Solar", "Shade", "Bus"]
@@ -859,40 +872,18 @@ function draw(recenter = false) {
         "ضمن الحدود الأربعة  /  ٣ مشاريع"
       );
       q = t("Your city is in balance", "مدينتكِ متوازنة");
-      if (results) {
-        const { before, peak } = hot.summary();
-        label = t(
-          "Summer test passed  /  3 of 3 checks",
-          "اجتزتِ اختبار الصيف  /  ٣ من ٣"
-        );
-        q = t("Your city beat the heat", "مدينتكِ صمدت أمام الحرّ");
-        h =
-          t("Peak grid demand fell from ", "انخفضت ذروة الطلب على الشبكة من ") +
-          format(Math.max(...before)) +
-          t(" to ", " إلى ") +
-          format(peak) +
-          t(" points. ", " نقطة. ") +
-          h;
-        $("town").dataset.outcome = "passed";
-      } else {
-        h += t(
-          " Now test the power grid on a hot day.",
-          " اختبري الآن شبكة الكهرباء في يوم حارّ."
-        );
-      }
+      h += t(
+        " Now test the power grid on a hot day.",
+        " اختبري الآن شبكة الكهرباء في يوم حارّ."
+      );
       button(
         t("Review projects", "راجعي المشاريع"),
         () => go("choose"),
         "arrow"
       ).id = "review";
       button(
-        results
-          ? t("Test again", "أعيدي الاختبار")
-          : t("Heatwave test", "اختبار الحرّ"),
-        () => {
-          if (results) hot.reset();
-          go("heat");
-        },
+        t("Heatwave test", "اختبار الحرّ"),
+        () => go("heat"),
         "sun",
         true
       ).id = "heatTest";
@@ -1341,8 +1332,7 @@ function renderPlanner() {
     designs.splice(0, 3, ...values);
     if (preview) build();
     else {
-      if (stage === "results" && revised) go("end");
-      else draw();
+      draw();
       $("limits").focus({ preventScroll: true });
     }
   };
@@ -1360,7 +1350,14 @@ $("lang").onclick = () => {
   draw();
 };
 document.addEventListener("keydown", e => {
-  if ($("planner").open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (
+    $("rules").open ||
+    $("planner").open ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey
+  )
+    return;
   if (stage === "heat") {
     if (e.key === "Escape") go("end");
     else if (!e.repeat && ["1", "2", "3"].includes(e.key))
@@ -1377,12 +1374,29 @@ document.addEventListener("keydown", e => {
   if (stage === "plan" || (stage === "walk" && i < 3)) mark(i);
   else if (stage === "choose" && i < 3) choose(i);
 });
+function replay() {
+  placement.fill(-1);
+  designs.fill(0);
+  order = deal(order);
+  seen.clear();
+  go("choose");
+}
+const prize = finale({ t, format, icon, seen });
+const mix = createMix($("audioToggle"), t, icon);
+$("playAgain").onclick = replay;
+$("inspect").onclick = () => go("end");
+$("testAgain").onclick = () => {
+  hot.reset();
+  go("heat");
+};
+$("schoolBonus").onclick = () => go("walk");
 const hot = summer({
   t,
   format,
   icon,
   thumbs,
   back: () => go("end"),
+  win: prize.award,
   finish: () => go("results"),
   render: () => draw(),
 });
