@@ -3270,6 +3270,422 @@ nav button {
     display: none;
   }
 }
+
+/* Optional water network challenge. Left and right stay in physical pipe
+   coordinates, while instructions and readings follow the UI language. */
+#bonusLeak {
+  color: #9de5ff;
+  border: 1px solid #7dd9ff77;
+  background: linear-gradient(105deg, #104357, #0a303f);
+  font-size: 0.98em;
+  min-height: 46px;
+  padding: 0.65em 1em;
+  border-radius: 16px;
+}
+#bonusLeak:hover {
+  background: #0e4d60;
+}
+#bonusLeak svg:last-child {
+  margin-inline-start: auto;
+}
+#leakLab {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: clamp(13px, 2vh, 30px);
+  position: relative;
+  z-index: 2;
+  overflow: auto;
+  scrollbar-width: thin;
+  background:
+    radial-gradient(ellipse at top left, #18495a, transparent 65%),
+    linear-gradient(160deg, #0a2b3e, #031821);
+  color: var(--cream);
+  font-size: clamp(14px, 1.09vw, 21px);
+  padding: clamp(15px, 2.7vh, 42px) clamp(18px, 2vw, 42px);
+  border-inline-start: 1px solid #9ad2e84d;
+  box-shadow: 0 0 42px #00172261;
+}
+#leakLab > * {
+  flex: none;
+}
+#labTag {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  color: #ffd595;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+#labTag:lang(en) {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#labTag svg,
+#leakTotals svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+#labBack {
+  padding: 6px 12px;
+  font-size: 0.9em;
+  min-height: 40px;
+  gap: 6px;
+}
+#leakLab #leakTitle {
+  font-size: clamp(27px, 2.5vw, 52px);
+  margin: 0 0 0.22em;
+}
+#labIntro {
+  color: #d6e8ed;
+}
+#leakStep {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+#leakStep span {
+  font-size: 0.86em;
+  font-weight: 700;
+  color: #abc2cd;
+  border-bottom: 3px solid #54727e;
+  padding-bottom: 7px;
+}
+#leakStep .present {
+  color: #ffe2ac;
+  border-color: #ffcf82;
+}
+#leakStep .past {
+  color: var(--green);
+  border-color: currentColor;
+}
+#leakTotals {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-weight: bold;
+  padding: 0.9em;
+  border-radius: 15px;
+  background: #071e30;
+  border: 1px solid #7aa1b948;
+}
+#leakTotals svg {
+  color: #8ddbfa;
+}
+#leakTotals b {
+  margin-inline-start: auto;
+  font-size: 1.4em;
+  color: #ffb487;
+}
+#leakTotals small {
+  color: #bed3e1;
+  font-size: 0.72em;
+}
+#meters {
+  display: grid;
+  gap: 0.6em;
+}
+#meters button,
+#meterNames {
+  display: grid;
+  grid-template-columns: 1fr 18% 18%;
+  border-radius: 16px;
+  gap: 3px;
+  padding: 0.7em 0.85em;
+  text-align: center;
+  font-size: 1em;
+}
+#meterNames {
+  padding-block: 0;
+  color: #b7d2dd;
+  font-weight: bold;
+}
+#meters button {
+  background: #031825aa;
+  border-color: #bcd6da40;
+  min-height: clamp(70px, 9.2vh, 115px);
+}
+#meters button[aria-pressed="true"] {
+  border-color: #ffce82;
+  background: #264452;
+}
+#meters button:enabled:hover {
+  border-color: #acf0fb;
+}
+#meters button span,
+#meterNames span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  text-align: start;
+}
+#meters button img {
+  width: 33%;
+  max-height: 4em;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px #0005);
+}
+#meters b {
+  font-size: 1.38em;
+  color: #bcdeeb;
+}
+#meters b:last-child {
+  color: #fff9dd;
+}
+.leak[data-outcome="done"] #meters b:last-child,
+.leak[data-outcome="done"] #leakTotals b {
+  color: var(--green);
+}
+#leakStatus {
+  font-weight: 700;
+  color: var(--green);
+  font-size: 0.96em;
+  min-height: 2.8em;
+}
+#leakStatus.warn {
+  color: #ffbc8f;
+}
+#leakLab #labGo {
+  color: #092633;
+  font-size: 1em;
+  min-height: 46px;
+}
+#labGo:disabled {
+  opacity: 0.64;
+  cursor: default;
+}
+#pipeBench {
+  display: grid;
+  gap: 0.7em;
+}
+#pipeLocation {
+  text-align: center;
+  font-weight: 700;
+  color: #ffd59d;
+}
+#pipeGrid {
+  position: relative;
+  width: min(74%, 37dvh);
+  margin-inline: auto;
+}
+#pipeTiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  aspect-ratio: 1;
+  background: #03131e;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 4px #0f2c3b,
+    0 13px 35px #0005;
+}
+#pipeTiles button {
+  position: relative;
+  border-radius: 10px;
+  aspect-ratio: 1;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 10% 10%, #7f9e9f 1%, #071722 2%, transparent 3%),
+    linear-gradient(135deg, #284350, #102734);
+  box-shadow:
+    inset 0 0 0 1.5px #061923,
+    inset 0 0 0 3px #789dad33;
+}
+#pipeTiles button:enabled:hover {
+  background: #265568;
+}
+#pipeTiles button:focus-visible {
+  z-index: 2;
+}
+#pipeTiles button.hintPipe {
+  box-shadow: inset 0 0 0 4px #ffcf78;
+  background: #664927;
+}
+#pipeTiles svg {
+  width: 100%;
+  height: 100%;
+}
+#pipeTiles .currentPipe {
+  stroke: #061e29;
+}
+#pipeTiles .reached .currentPipe {
+  stroke: #51d4ff;
+  filter: drop-shadow(0 0 4px #27affd);
+}
+.leak[data-outcome="testing"] #pipeTiles .currentPipe {
+  stroke: #8bfacc;
+}
+#inlet,
+#outlet {
+  position: absolute;
+  transform: translateY(-50%);
+  font-size: 0.82em;
+  font-weight: bold;
+  color: #99e2ff;
+  line-height: 1.4;
+  background: #123748;
+  border: 1px solid #539bbc;
+  padding: 0.45em;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+#inlet {
+  right: 100%;
+  border-radius: 8px 0 0 8px;
+}
+#outlet {
+  left: 100%;
+  border-radius: 0 8px 8px 0;
+  color: #ffcf8b;
+  border-color: #f2bf70;
+}
+#town.leak #camera {
+  bottom: 20px;
+}
+.leak .landmark.meterTarget {
+  background: #61461d;
+  color: #fff3d0;
+  border-color: #ffd082;
+}
+.leak[data-outcome="done"] .landmark {
+  background: #124d44;
+  border-color: var(--green);
+}
+.leak[data-hour="2"] #scene:not(.live) #frame:after {
+  background: #0b255f99;
+}
+@media (max-height: 800px), (max-width: 1100px) {
+  #leakLab {
+    font-size: 14px;
+    gap: 11px;
+    padding: 14px 17px;
+  }
+  #pipeGrid {
+    width: min(72%, max(203px, 35dvh));
+  }
+  #leakLab #leakTitle {
+    font-size: 27px;
+  }
+  #leakStep span {
+    padding-bottom: 4px;
+  }
+  #leakLab #meters button {
+    min-height: 62px;
+  }
+  #pipeBench {
+    gap: 8px;
+  }
+}
+@media (max-width: 960px) and (orientation: portrait), (max-width: 680px) {
+  #leakLab {
+    overflow: visible;
+    width: 100%;
+    padding: 16px 4vw 22px;
+    flex: auto;
+  }
+  #leakLab #leakTitle {
+    font-size: 26px;
+  }
+  #leakLab #pipeGrid {
+    width: min(70%, 308px);
+  }
+  #labTag {
+    font-size: 0.82em;
+  }
+  #labBack {
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 370px) {
+  #leakLab #meters button {
+    font-size: 0.93em;
+    padding-inline: 6px;
+  }
+  #leakLab #pipeGrid {
+    width: 68%;
+  }
+  #inlet,
+  #outlet {
+    font-size: 11px;
+  }
+  #bonusLeak {
+    gap: 6px;
+    font-size: 13px;
+  }
+}
+#pipeTiles button::after {
+  content: attr(data-index);
+  position: absolute;
+  top: 4%;
+  left: 6%;
+  font-size: 12px;
+  color: #e2fafc;
+  background: #132d39;
+  border-radius: 4px;
+  padding: 1px 3px;
+  line-height: 1.1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .leak[data-outcome="testing"] #pipeTiles .currentPipe {
+    animation: pressure 0.42s calc(var(--step) * 0.135s) both;
+  }
+  @keyframes pressure {
+    0% {
+      stroke: #51d4ff;
+    }
+    45% {
+      stroke: white;
+      filter: drop-shadow(0 0 7px #b2ffda);
+    }
+    100% {
+      stroke: #8bfacc;
+      filter: drop-shadow(0 0 3px #86ffc0);
+    }
+  }
+}
+#utilityMap {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  stroke: #4ddaff;
+  filter: drop-shadow(0 1px 3px #0c2949);
+}
+.leak #scene:not(.live) #utilityMap {
+  display: block;
+}
+#utilityMap .chosenLine {
+  stroke: #ffbc5b;
+}
+.leak[data-outcome="done"] #utilityMap,
+.leak[data-outcome="done"] #utilityMap .chosenLine {
+  stroke: #73fac6;
+}
+#utilityMap use {
+  stroke: #fff;
+  stroke-dasharray: 7 44;
+  stroke-width: 3;
+}
+.leak[data-outcome="repair"] #utilityMap .chosenLine use {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #utilityMap use {
+    animation: mainsFlow 1.5s linear infinite;
+  }
+  @keyframes mainsFlow {
+    to {
+      stroke-dashoffset: -51;
+    }
+  }
+}
 </style>
   </head>
   <body>
@@ -3380,6 +3796,42 @@ nav button {
               />
             </svg>
             <div id="models"></div>
+            <svg
+              id="utilityMap"
+              viewBox="0 0 902 507"
+              aria-hidden="true"
+              fill="none"
+              stroke-width="5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <g>
+                <path
+                  id="trunk"
+                  d="M696 112 L516 174 Q463 192 440 215 L348 247"
+                />
+                <use href="#trunk" />
+                <circle cx="696" cy="112" r="8" />
+              </g>
+              <g data-site="4">
+                <path id="lineE" d="M516 174 L473 151" />
+                <use href="#lineE" />
+                <circle cx="473" cy="151" r="8" />
+              </g>
+              <g data-site="1">
+                <path id="lineB" d="M348 247 L301 258 L281 268" />
+                <use href="#lineB" />
+                <circle cx="281" cy="268" r="8" />
+              </g>
+              <g data-site="3">
+                <path
+                  id="lineD"
+                  d="M348 247 Q472 316 431 375 Q410 402 340 427 L315 414"
+                />
+                <use href="#lineD" />
+                <circle cx="315" cy="414" r="8" />
+              </g>
+            </svg>
             <div id="landmarks"></div>
             <div id="pins"></div>
           </div>
@@ -3418,6 +3870,38 @@ nav button {
             <button id="runDay" class="gold"></button>
           </div>
         </section>
+        <section id="leakLab" hidden aria-labelledby="leakTitle">
+          <div class="dayTop">
+            <span id="labTag"></span><button id="labBack"></button>
+          </div>
+          <div id="leakStep"></div>
+          <div>
+            <h2 id="leakTitle" tabindex="-1"></h2>
+            <p id="labIntro"></p>
+          </div>
+          <div id="leakTotals"></div>
+          <div id="meters">
+            <div id="meterNames"></div>
+            <button id="meter0"></button><button id="meter1"></button
+            ><button id="meter2"></button>
+          </div>
+          <div id="pipeBench" hidden>
+            <div id="pipeLocation"></div>
+            <div id="pipeGrid" dir="ltr">
+              <span id="inlet"></span>
+              <div id="pipeTiles"></div>
+              <span id="outlet"></span>
+            </div>
+            <div class="againRow">
+              <button id="pipeHint"></button><button id="pipeReset"></button>
+            </div>
+          </div>
+          <p id="leakStatus" role="status"></p>
+          <div class="againRow">
+            <button class="gold" id="labGo"></button
+            ><button id="labRetry" hidden></button>
+          </div>
+        </section>
         <section id="certificate" hidden aria-labelledby="stampTitle">
           <div class="sealHead">
             <svg
@@ -3449,6 +3933,7 @@ nav button {
           <div id="finalTotals"></div>
           <ul id="earned"></ul>
           <button id="schoolBonus"></button>
+          <button id="bonusLeak"></button>
           <p id="saved" role="status"></p>
           <div class="returnRow">
             <a id="passport"></a><a id="missions"></a>

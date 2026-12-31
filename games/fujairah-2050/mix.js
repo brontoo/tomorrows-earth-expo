@@ -53,7 +53,7 @@ export function createMix(button, t, icon) {
     if (!active) return;
     const silent = muted || document.hidden;
     if (ctx && !silent && ctx.state !== "running") ctx.resume().catch(() => {});
-    const challenge = stage === "heat";
+    const challenge = stage === "heat" || stage === "leak";
     tracks.forEach((el, i) => {
       clearTimeout(el.stopTimer);
       const loop = i < 2;

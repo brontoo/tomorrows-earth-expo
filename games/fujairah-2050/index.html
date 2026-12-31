@@ -118,6 +118,42 @@
               />
             </svg>
             <div id="models"></div>
+            <svg
+              id="utilityMap"
+              viewBox="0 0 902 507"
+              aria-hidden="true"
+              fill="none"
+              stroke-width="5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <g>
+                <path
+                  id="trunk"
+                  d="M696 112 L516 174 Q463 192 440 215 L348 247"
+                />
+                <use href="#trunk" />
+                <circle cx="696" cy="112" r="8" />
+              </g>
+              <g data-site="4">
+                <path id="lineE" d="M516 174 L473 151" />
+                <use href="#lineE" />
+                <circle cx="473" cy="151" r="8" />
+              </g>
+              <g data-site="1">
+                <path id="lineB" d="M348 247 L301 258 L281 268" />
+                <use href="#lineB" />
+                <circle cx="281" cy="268" r="8" />
+              </g>
+              <g data-site="3">
+                <path
+                  id="lineD"
+                  d="M348 247 Q472 316 431 375 Q410 402 340 427 L315 414"
+                />
+                <use href="#lineD" />
+                <circle cx="315" cy="414" r="8" />
+              </g>
+            </svg>
             <div id="landmarks"></div>
             <div id="pins"></div>
           </div>
@@ -156,6 +192,38 @@
             <button id="runDay" class="gold"></button>
           </div>
         </section>
+        <section id="leakLab" hidden aria-labelledby="leakTitle">
+          <div class="dayTop">
+            <span id="labTag"></span><button id="labBack"></button>
+          </div>
+          <div id="leakStep"></div>
+          <div>
+            <h2 id="leakTitle" tabindex="-1"></h2>
+            <p id="labIntro"></p>
+          </div>
+          <div id="leakTotals"></div>
+          <div id="meters">
+            <div id="meterNames"></div>
+            <button id="meter0"></button><button id="meter1"></button
+            ><button id="meter2"></button>
+          </div>
+          <div id="pipeBench" hidden>
+            <div id="pipeLocation"></div>
+            <div id="pipeGrid" dir="ltr">
+              <span id="inlet"></span>
+              <div id="pipeTiles"></div>
+              <span id="outlet"></span>
+            </div>
+            <div class="againRow">
+              <button id="pipeHint"></button><button id="pipeReset"></button>
+            </div>
+          </div>
+          <p id="leakStatus" role="status"></p>
+          <div class="againRow">
+            <button class="gold" id="labGo"></button
+            ><button id="labRetry" hidden></button>
+          </div>
+        </section>
         <section id="certificate" hidden aria-labelledby="stampTitle">
           <div class="sealHead">
             <svg
@@ -187,6 +255,7 @@
           <div id="finalTotals"></div>
           <ul id="earned"></ul>
           <button id="schoolBonus"></button>
+          <button id="bonusLeak"></button>
           <p id="saved" role="status"></p>
           <div class="returnRow">
             <a id="passport"></a><a id="missions"></a>

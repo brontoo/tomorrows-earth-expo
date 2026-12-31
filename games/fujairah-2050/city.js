@@ -1,3 +1,4 @@
+import { leakGame } from "./leak.js";
 import { createMix } from "./mix.js";
 import { finale } from "./finale.js";
 import { summer } from "./summer.js";
@@ -112,6 +113,9 @@ function button(txt, fn, symbol, primary = false) {
 }
 function go(s) {
   if (stage === "heat") hot.stop();
+  if (stage === "leak") lab.clear();
+  if (s === "leak") lab.begin(placement, designs);
+  if (s === "intro" || s === "choose") lab.reset();
   if (s === "choose" || s === "intro") hot.reset();
   if (s === "intro") {
     placement.fill(-1);
@@ -131,6 +135,7 @@ function go(s) {
   pick = -1;
   water = false;
   draw();
+  if (s === "leak") $("leakLab").scrollTop = 0;
   if (s === "heat") $("summer").scrollTop = 0;
   if (s === "results") $("certificate").scrollTop = 0;
   window.scrollTo(0, 0);
@@ -141,9 +146,11 @@ function go(s) {
         ? "goal"
         : s === "heat"
           ? "dayTitle"
-          : s === "results"
-            ? "stampTitle"
-            : "question"
+          : s === "leak"
+            ? "leakTitle"
+            : s === "results"
+              ? "stampTitle"
+              : "question"
   ).focus({
     preventScroll: true,
   });
@@ -282,9 +289,15 @@ function mapView(recenter) {
       designs,
       stage === "heat"
         ? hot.snapshot()
-        : stage === "results"
-          ? { ...hot.snapshot(), hour: 2 }
-          : null
+        : stage === "leak"
+          ? {
+              moves: [false, false, false],
+              hour: lab.done() ? 0 : 4,
+              network: lab.state(),
+            }
+          : stage === "results"
+            ? { ...hot.snapshot(), hour: 2 }
+            : null
     );
 }
 function briefing() {
@@ -370,13 +383,15 @@ function draw(recenter = false) {
     plan = stage === "plan";
   const heat = stage === "heat",
     results = stage === "results";
-  $("town").className = results ? "heat results" : stage;
+  const leak = stage === "leak";
+  $("leakLab").hidden = !leak;
+  $("town").className = leak ? "heat leak" : results ? "heat results" : stage;
   $("certificate").hidden = !results;
   $("rewards").hidden = !intro;
   if (intro) prize.menu();
   mix.label();
   $("summer").hidden = $("weather").hidden = !heat;
-  document.querySelector(".panel").hidden = heat || results;
+  document.querySelector(".panel").hidden = heat || results || leak;
   if (!heat) delete $("town").dataset.hour;
   $("start").hidden = !intro;
   const mission = stage === "mission";
@@ -611,7 +626,7 @@ function draw(recenter = false) {
     $("pins").append(b);
   }
   $("landmarks").replaceChildren();
-  if (choosing || end || heat || results)
+  if (choosing || end || heat || results || leak)
     placement.forEach((slot, i) => {
       if (slot < 0) return;
       const tag = document.createElement("span");
@@ -635,7 +650,19 @@ function draw(recenter = false) {
       img.style.top = sites[slot][1] * 100 + "%";
       $("models").append(img);
     });
+  if (leak) {
+    $("limits").hidden = true;
+    lab.show(names);
+    mapView();
+    return;
+  }
   if (results) {
+    $("bonusLeak").innerHTML =
+      icon(lab.done() ? "check" : "water") +
+      (lab.done()
+        ? t("Leak repaired · Play again", "أُصلح التسرّب · العبي مجدداً")
+        : t("Bonus · The Midnight Leak", "مهمة إضافية · تسرّب منتصف الليل")) +
+      icon("arrow");
     $("limits").hidden = true;
     prize.show(hot.summary(), barMarkup(evaluate(placement, designs)));
     mapView();
@@ -1328,7 +1355,10 @@ function renderPlanner() {
     sheet.close();
     if (active < 0) return;
     const revised = values.some((v, i) => v !== designs[i]);
-    if (revised) hot.reset();
+    if (revised) {
+      hot.reset();
+      lab.reset();
+    }
     designs.splice(0, 3, ...values);
     if (preview) build();
     else {
@@ -1358,6 +1388,11 @@ document.addEventListener("keydown", e => {
     e.altKey
   )
     return;
+  if (stage === "leak") {
+    if (e.key === "Escape") go("results");
+    else if (!e.repeat && /^[1-9]$/.test(e.key)) lab.key(Number(e.key) - 1);
+    return;
+  }
   if (stage === "heat") {
     if (e.key === "Escape") go("end");
     else if (!e.repeat && ["1", "2", "3"].includes(e.key))
@@ -1381,6 +1416,23 @@ function replay() {
   seen.clear();
   go("choose");
 }
+const lab = leakGame({
+  t,
+  format,
+  icon,
+  thumbs,
+  render: () => draw(),
+  leave: () => go("results"),
+  restart: () => {
+    lab.reset();
+    go("leak");
+  },
+  celebrate: () => mix.enter("results", true),
+});
+$("bonusLeak").onclick = () => {
+  if (lab.done()) lab.reset();
+  go("leak");
+};
 const prize = finale({ t, format, icon, seen });
 const mix = createMix($("audioToggle"), t, icon);
 $("playAgain").onclick = replay;

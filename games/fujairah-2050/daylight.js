@@ -20,6 +20,11 @@ const presets = [
     148, 104, 40, 0xffe9cb, 2.81, 0xe5eeff, 0xe4c1ac, 1.52, 0xf5ddcf, 0xa4d6e9,
     0.00129, 0,
   ],
+  // Midnight, cool diffuse light and street lamps.
+  [
+    -142, 133, -54, 0x99baff, 0.46, 0x87a6ea, 0x53699c, 0.79, 0x324766,
+    0x0c2440, 0.00152, 1,
+  ],
 ].map(
   ([
     x,

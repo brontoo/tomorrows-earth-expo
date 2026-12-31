@@ -1,3 +1,4 @@
+import { network } from "./water-network.js";
 import { daylight } from "./daylight.js";
 import { works } from "./construction.js";
 import * as T from "three";
@@ -58,6 +59,7 @@ export function createWorld(host, canvas, select, fallback) {
     models = district(scene),
     construction = works(scene, models),
     lighting = daylight(scene, renderer, sun, hemi, ocean, models);
+  const mains = network(scene);
   renderer.localClippingEnabled = true;
   let job = null,
     previous = "";
@@ -169,7 +171,7 @@ export function createWorld(host, canvas, select, fallback) {
     h = height;
     camera.aspect = w / h;
     fit =
-      mode === "heat" || mode === "results"
+      mode === "heat" || mode === "results" || mode === "leak"
         ? Math.max(h < 460 ? 298 : 254, 282 / camera.aspect)
         : Math.max(232, 345 / camera.aspect);
     camera.fov = 36;
@@ -312,6 +314,7 @@ export function createWorld(host, canvas, select, fallback) {
     camera.lookAt(cam.x, cam.height, cam.z);
     camera.updateMatrixWorld();
     ocean.value = elapsed;
+    if (mode === "leak") mains.tick(elapsed);
     if (flow.visible) runoff(elapsed);
     if (job) {
       construction.animate(job.progress);
@@ -370,7 +373,7 @@ export function createWorld(host, canvas, select, fallback) {
   }
   function reset(instant = false) {
     Object.assign(aim, overview);
-    if (mode === "heat" || mode === "results") {
+    if (mode === "heat" || mode === "results" || mode === "leak") {
       aim.z = -10;
       aim.x = -8;
     }
@@ -522,6 +525,7 @@ export function createWorld(host, canvas, select, fallback) {
     const before = mode;
     mode = stage;
     lighting.set(summerState, reduced.matches);
+    mains.set(summerState?.network);
     active = !["intro", "walk"].includes(mode);
     if (!active) {
       job = null;

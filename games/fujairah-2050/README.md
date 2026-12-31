@@ -1,6 +1,6 @@
 # Fujairah 2050 · Build Tomorrow
 
-Phase 6 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
+Phase 7 of the seventh Tomorrow’s Earth mission. This untimed city planning exercise uses a fictional district on the Gulf of Oman. The runoff overlay illustrates a route through a wadi. It does not model flood depths or certify a real building site.
 
 ## Mission briefing
 
@@ -56,6 +56,14 @@ Select **Stars** on the opening screen to review the goals. The game awards the 
 
 The web edition connects to the Fujairah chapter at /eco-journey?chapter=fujairah and the seven-game hub. The game saves only a best score and mute preference in browser storage. A game stamp is separate from school records and verified chapter progress. Without storage the current result still appears. Replay clears the plan and discoveries but retains the best score.
 
+## The Midnight Leak
+
+After passing the heatwave, open **Bonus · The Midnight Leak** on the results screen. Compare the planned water points for each project with the new reading on the same row. The biggest user may be operating normally. Only one building has an unexpected increase in this simulation. Select that building and close its valve. Other branches stay connected.
+
+Tap pipes to turn them clockwise until the blue line joins the inlet to the outlet through all nine pieces. Keys 1–3 select a meter and 1–9 turn the numbered pieces. **Hint** highlights one fitting. **Reset pipes** restores the initial puzzle. **Test repair** runs a pressure check, then shows the change in city water points at sunrise. **New leak** switches buildings. **Report** or Escape returns to the results and keeps an unfinished repair during the same run. The bonus does not change the stamp or stars.
+
+In real buildings an unexpected rise is a reason to investigate, not proof of a leak. Students should tell an adult or building manager about suspected leaks. The valves and repair steps are part of the game.
+
 ## Controls and access
 
 - Drag to orbit or tilt. Use a mouse wheel or pinch to zoom. The five camera buttons turn, zoom and restore the overview.
@@ -71,13 +79,16 @@ Keep the games folders and shared/fujairahStamp.ts in their original relative lo
 
 ```sh
 npm install --no-save --no-package-lock three@0.186.1 esbuild@0.25.10 playwright@1.62.1
-node pack.cjs Fujairah-2050-Phase-6.html
+node pack.cjs Fujairah-2050-Phase-7.html
 node check-resources.mjs
 node check-heat.mjs
-node check-summer.cjs Fujairah-2050-Phase-6.html
-node check-planner.cjs Fujairah-2050-Phase-6.html
-node check.cjs Fujairah-2050-Phase-6.html
-node check-world.cjs Fujairah-2050-Phase-6.html
+node check-pipes.mjs
+node check-leak.cjs Fujairah-2050-Phase-7.html
+GL=1 node check-leak.cjs Fujairah-2050-Phase-7.html
+node check-summer.cjs Fujairah-2050-Phase-7.html
+node check-planner.cjs Fujairah-2050-Phase-7.html
+node check.cjs Fujairah-2050-Phase-7.html
+node check-world.cjs Fujairah-2050-Phase-7.html
 ```
 
 The heatwave tests cover 432 combinations and exercise the full task in both languages, including the entry check, retries, animation, skipping, replay, and both site layouts. The scoring test enumerates all 54 plans and tests hint recovery. The planner test verifies previews, cancellation, failure and revision. Browser tests use a local Chromium executable. Set CHROMIUM to its path if it differs from /usr/bin/chromium. check.cjs tests the offline illustrated fallback in ten viewport sizes, including both languages, site restrictions, swap cancellation and confirmation, and replay. check-world.cjs uses software WebGL 2 for camera movement, touch gestures, water animation, project placement, swaps, a school visit, replay and context loss. Verify performance on physical expo hardware before release.
@@ -94,6 +105,7 @@ Run `node games/fujairah-2050/pack.cjs --web` from the repository root with Imag
 - resources.js defines the four limits, nine designs, travel effects and hint search.
 - finale.js and shared/fujairahStamp.ts manage the report and browser souvenir. mix.js controls the four audio clips under sound.
 - heat.js calculates the hourly demand. summer.js manages choices, feedback and the trial. daylight.js controls the changing sun, windows, street lighting and visible equipment.
+- pipes.js generates and checks repairs. leak.js manages the meter table and rotating pipes. water-network.js draws the water network in the 3D district.
 - coast.js generates the terrain, wadi, five parcels and sea shader.
 - landmarks.js models the school, buses, market, charging equipment and bilingual signs.
 - district.js builds the district and project models with instanced geometry.
