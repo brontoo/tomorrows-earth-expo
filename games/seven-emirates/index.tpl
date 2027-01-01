@@ -68,7 +68,7 @@
 </section>
 <dialog id="collection" aria-labelledby="passportTitle">
  <button id="leaveBook"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
- <h2 id="passportTitle"></h2><p id="progressNote"></p>
+ <div class="eyeline" id="passportBrand"></div><h2 id="passportTitle"></h2><p id="progressNote"></p>
  <div id="shelf"></div>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
@@ -92,7 +92,7 @@
  <dialog id="memory" class="theatre" aria-labelledby="newTitle">
    <div id="scene"><img id="panorama" alt=""><canvas id="life" aria-hidden="true"></canvas></div>
    <div id="matte"></div>
-   <div class="slate"><span id="locationTag"></span><button id="closeMemory"></button></div>
+   <div class="slate"><span id="locationTag"></span><div class="sceneTools"><button id="soundscape"></button><button id="closeMemory"></button></div></div>
    <div id="consequence">
     <div class="eyeline" id="accomplishment"></div>
     <h2 id="newTitle"></h2>

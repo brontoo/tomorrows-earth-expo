@@ -20,11 +20,24 @@ def images(prefix,count):
 src=Path('index.tpl').read_text().replace('<!--BASE_MAP-->',Path('base-map.tpl').read_text())
 logo=src.split('<div class="brand">',1)[1].split('</svg>',1)[0]+'</svg>'
 src=src.replace('<div class="baseBrand">','<div class="baseBrand">'+logo)
-for token,files in [('CSS',['style.css','motion.css','cinema.css','base-map.css']),('SCRIPT',['startup.js','atlas.js','motion.js','fx.js','scenes.js','cinema.js','journey.js'])]:
+for token,files in [('CSS',['style.css','motion.css','cinema.css','base-map.css','passport.css']),('SCRIPT',['startup.js','atlas.js','motion.js','fx.js','restoration.js','scenes.js','passport.js','cinema.js','journey.js'])]:
     src=src.replace('/*'+token+'*/','\n'.join(Path(f).read_text() for f in files))
 for i in [1,4,5,6,8]:
     src=src.replace('@font'+str(i)+'@',uri(str(i)+'.ttf','font/ttf'))
-for key,value in {'cloudbank':uri('cumulus.webp'),'landscapes':images('haven',2),'guardian':uri('turtle.webp'),'relief':uri('relief.webp'),'paths':"Array.from(document.querySelectorAll('#baseBorders path'),el=>el.getAttribute('d'))",'sea':Path('sea.json').read_text(),'cards':images('m',7),'models':images('model',7),'clouds':images('cloud',2)}.items():
+# Production uses the existing mission files in place. Standalone exports embed them.
+def mission_art(path):
+    return '../'+path if web else uri(Path('../../client/public/games')/path)
+workshop='sharjah-waste-warriors/rich/'
+ajman='ajman-hidden-world/'
+pearl='umm-al-quwain-pearl/art/'
+coast='fujairah-2050/art/'
+plates=[uri('haven0.webp'),uri('haven1.webp')]+[mission_art(path) for path in [
+    workshop+'textile.webp',ajman+'meadow.webp',pearl+'recovery.webp',
+    'ras-al-khaimah-before-the-flood/art/basin.webp',coast+'campus.webp']]
+props=[[],[],[workshop+name+'.webp' for name in ['bottle','flakes','spool']],
+       [ajman+'asters.webp',ajman+'insects.webp'],[pearl+'spat.webp'],[],[coast+'plan.webp']]
+src=src.replace('@props@',json.dumps([list(map(mission_art,group)) for group in props]))
+for key,value in {'cloudbank':uri('cumulus.webp'),'landscapes':json.dumps(plates),'guardian':uri('turtle.webp'),'relief':uri('relief.webp'),'paths':"Array.from(document.querySelectorAll('#baseBorders path'),el=>el.getAttribute('d'))",'sea':Path('sea.json').read_text(),'cards':images('m',7),'models':images('model',7),'clouds':images('cloud',2)}.items():
     src=src.replace('@'+key+'@',value)
 src=src.replace('<!--LICENSE-->','<!--\n'+'\n'.join((Path('licenses')/(f+'.txt')).read_text() for f in ['fraunces','dmsans','notosansarabic'])+'\n-->')
 # These links are available even if scripts are blocked or the transfer is interrupted.
@@ -49,6 +62,6 @@ if web:
     script,tail=rest.split('</script>',1)
     result=subprocess.run(['../../node_modules/.bin/esbuild','--format=iife','--target=es2018'],
                           input=script,text=True,check=True,stdout=subprocess.PIPE)
-    (dest.parent/'atlas-v3.js').write_text(result.stdout)
-    src=head.rstrip().replace('</head>','<script defer src="atlas-v3.js"></script></head>')+tail
+    (dest.parent/'atlas-v4.js').write_text(result.stdout)
+    src=head.rstrip().replace('</head>','<script defer src="atlas-v4.js"></script></head>')+tail
 dest.write_text(src)

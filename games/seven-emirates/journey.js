@@ -26,17 +26,18 @@ let unlockedAtStart=false;
 function refreshBook(){
  passportState=reg.map((r,i)=>stamped(i));
  const count=passportState.filter(Boolean).length;
- $('passport').querySelector('span').textContent=t('Stamps','أختامي');
+ $('passport').querySelector('span').textContent=t('Passport','جوازي');
  $('passport').querySelector('b').textContent=localGames?fmt(count+'/7'):'';
- label('passport',t('My travel stamps','أختام رحلتي'));
- $('passportTitle').textContent=t('My travel stamps','أختام رحلتي');
+ label('passport',t('Environmental Passport','جواز السفر البيئي'));
+ $('passportTitle').textContent=t('Environmental Passport','جواز السفر البيئي');
  $('progressNote').textContent=!localGames?t('This preview opens the games online. Open the complete edition to collect stamps on this map.','تفتح المعاينة الألعاب عبر الإنترنت. افتحي النسخة الكاملة لجمع الأختام على الخريطة.'):
  !available?t('Storage is unavailable. New map stamps may only last for this visit.','التخزين غير متاح. قد تبقى الأختام الجديدة لهذه الزيارة فقط.'):
  count===7?t('All seven missions complete on this browser!','أكملتِ المهمات السبع في هذا المتصفّح!'):
- t('Finish a mission to earn its stamp on this browser. In Ajman, earn all three Nature Lab awards.','أكملي المهمة لجمع ختمها في هذا المتصفّح. في عجمان، اجمعي جوائز مختبر الطبيعة الثلاث.');
+ t('Complete a mission to earn its badge. Select an earned badge to see your impact.','أكملي مهمة لتحصلي على شارتها. اختاري شارةً حصلتِ عليها لتشاهدي أثر قراراتكِ.');
  label('leaveBook',t('Close','إغلاق'));
- syncHavens();
- const win=t('Stamp earned','حصلتِ على الختم');
+ syncHavens();tint();
+ if($('collection').open)renderPassport();
+ const win=t('Badge earned','حصلتِ على شارة');
  $('seal').textContent='✓ '+win;$('seal').hidden=!passportState[sel];
  buttons.forEach((b,i)=>{
    b.classList.toggle('done',passportState[i]);
@@ -47,17 +48,6 @@ function refreshBook(){
    $('status').textContent=passportState[sel]?'✓ '+win:'';
    if(first&&!reduce.matches&&$('curtain').hidden)$('status').animate([{opacity:0,transform:'scale(1.18)'},{opacity:1,transform:'scale(1)'}],{duration:360,easing:'ease-out'});
  }
-}
-function openBook(){
- refreshBook();$('shelf').replaceChildren();
- reg.forEach((r,i)=>{
-  const b=document.createElement('button'),earned=passportState[i];
-  b.classList.toggle('done',earned);
-  b.innerHTML='<img alt="" src="'+models[i]+'"><span>'+r[ar?1:0]+'</span><small>'+(earned?t('✓ Earned','✓ مكتمل'):t('View mission','عرض المهمة'))+'</small>';
-  b.onclick=()=>{$('collection').close();pick(i,true)};
-  $('shelf').append(b)
- });
- $('collection').showModal();
 }
 $('passport').onclick=openBook;$('leaveBook').onclick=()=>$('collection').close();
 window.addEventListener('storage',refreshBook);window.addEventListener('pageshow',refreshBook);
@@ -106,7 +96,7 @@ function leaveMission(){
  window.scrollTo(0,screenScroll);
  if(!reduce.matches)$('atlas').animate([{opacity:.4,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:460,easing:'cubic-bezier(.22,.7,.3,1)'});
  refreshBook();wake();$('play').focus({preventScroll:true});
- if(sel<2&&!unlockedAtStart&&passportState[sel])showHaven(sel,true);
+ if(!unlockedAtStart&&passportState[sel])showHaven(sel,true);
 }
 function launch(e){
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;

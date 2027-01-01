@@ -138,13 +138,18 @@ function createHabitat(){
    const c=context2d(canvas);if(!c)return;
    const s=Math.max(cw/1672,ch/941);
    c.resetTransform();c.clearRect(0,0,cw,ch);
-   c.setTransform(s,0,0,s,(cw-1672*s)*(full?(i?.69:.6):.5),(ch-941*s)*(full&&i?0:.5));
-   if(i)city(c,t);else inlet(c,t,Math.max(155,Math.min(326,cw/s*.34)))
+   c.setTransform(s,0,0,s,(cw-1672*s)*(full?aims[i]:.5),(ch-941*s)*(full&&i===1?0:.5));
+   if(i>=2){
+     c.save();
+     if(i===5||i===6){c.translate(1672,0);c.scale(-1,1)}
+     drawRestoration(c,i,t,active.art,{noise,oval,glow},full);
+     c.restore()
+   }else if(i)city(c,t);else inlet(c,t,Math.max(155,Math.min(326,cw/s*.34)))
  }
  let active,frame,previous;
  function stop(){cancelAnimationFrame(frame);observer.disconnect();active=null}
  function render(){
-   if(active)paint(active.i,active.canvas,active.full,reduce.matches?5:active.time)
+   if(active)paint(active.i,active.canvas,active.full,reduce.matches?7:active.time)
  }
  const observer=observeSize(render);
  function tick(now){
@@ -162,7 +167,13 @@ function createHabitat(){
  }
  function play(i,canvas,full){
    if(!full&&active?.canvas===canvas&&active.i===i)return;
-   stop();active={i,canvas,full,time:full?0:5};
+   stop();active={i,canvas,full,time:full?0:7,art:loadArt(i,render)};
+   if(full&&i>=2){
+     const session=active;
+     Promise.all(session.art.map(img=>img.decode().catch(()=>{}))).then(()=>{
+       if(session===active){active.time=0;resume()}
+     })
+   }
    observer.observe(canvas);resume()
  }
  document.addEventListener('visibilitychange',resume);

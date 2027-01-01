@@ -30,7 +30,7 @@ reg.forEach((r,i)=>{
 });
 function tint(){
  areas.forEach((a,i)=>{
-  a.setAttribute("fill",colors[i]);a.setAttribute("fill-opacity",sel===i?(i===0?.26:.64):hover===i?.44:i===0?0:.21);
+  a.setAttribute("fill",passportState[i]?"#4adcac":colors[i]);a.setAttribute("fill-opacity",sel===i?(i===0?.26:.64):hover===i?.44:passportState[i]?.36:i===0?0:.21);
   edges[i].setAttribute("stroke",sel===i?"#ffedab":"#fff6dc");
   edges[i].setAttribute("stroke-width",sel===i?(i===0?1.55:2.3):1.05);
   for(const b of [buttons[i],links[i]])b.setAttribute("aria-pressed",String(sel===i));
@@ -41,7 +41,7 @@ function pick(i,user){
  $('photo').src=photos[sel];$('place').innerHTML=icon(sel)+r[ar?1:0];$('missionTitle').textContent=r[ar?3:2];$('task').textContent=r[ar?5:4];
  $('count').textContent=fmt("0"+(sel+1)+" / 07");
  $('play').href="https://tomorrows-earth-expo.vercel.app/games/"+r[6]+"/index.html";
- refreshBook();if(user&&!reduce.matches)$(sel<2&&passportState[sel]?'feature':'photo').animate([{opacity:.55,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],{duration:500,easing:"ease-out"});
+ refreshBook();if(user&&!reduce.matches)$(passportState[sel]?'feature':'photo').animate([{opacity:.55,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],{duration:500,easing:"ease-out"});
  tint();if(!view)return;
  if(user&&mode!=="all" && (sel===0||mode==="free"))setView(sel===0?"all":"east");
  else draw();

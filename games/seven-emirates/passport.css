@@ -1,0 +1,42 @@
+#collection{width:min(910px,95vw);padding:clamp(17px,3vw,36px);background:radial-gradient(ellipse at 20% 0,#185052,#042532 70%);box-shadow:0 24px 80px #0006;border-color:#ffd48373}
+#passportBrand{padding-inline-end:3.5em;font-size:clamp(11px,1vw,15px);line-height:1.6}
+#collection #passportTitle{margin:.32em 0;font-size:clamp(26px,3vw,48px);text-wrap:balance}
+#progressNote{font-size:clamp(14px,1.1vw,18px);max-width:48em}
+#collection #shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1vw,14px)}
+#shelf button,.tally{display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;border-radius:18px;min-width:0;border:1px solid #aee0da40;font-size:clamp(13px,1vw,16px);padding:1.05em .48em;color:#f8f0de;gap:.34em;animation:badgeUp .48s var(--delay,0s) both}
+#shelf button.done{background:linear-gradient(155deg,#216462,#0b383e);border-color:#ffd484a8}
+#shelf button:hover,#shelf button:focus-visible{background:#265257;border-color:var(--gold)}
+#shelf button strong{font-size:1.15em}
+#shelf button span:not(.medallion){font-weight:400;line-height:1.35;margin-bottom:.3em;color:#d6edeb}
+#shelf small{margin-top:auto;font-weight:700;font-size:.92em}
+.medallion,.tally strong{width:clamp(68px,10vh,100px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;margin-bottom:.68em;border:2px dashed #66908f;background:#021e2a}
+.done .medallion{background:radial-gradient(#197777,#073c48 65%);border:3px solid #ffd187;box-shadow:0 0 0 3px #173f41,0 0 0 4px #b78b4f,0 6px 20px #0018}
+#shelf .medallion img{width:96%;height:auto;opacity:.68;filter:grayscale(.85);max-height:100%}
+#shelf .done .medallion img{opacity:1;filter:drop-shadow(0 4px 5px #001d24);animation:badgeUp .68s var(--delay) both}
+.medallion i{position:absolute;bottom:-.55em;font-style:normal;font-size:.84em;line-height:1.7;padding:0 .65em;background:#264853;border-radius:20px}
+.done .medallion i{background:var(--gold);color:#072637;font-size:1em}
+.tally{background:#04202d;--delay:.4s;color:var(--gold)}
+.tally strong{border:none;font-size:1.45em;background:radial-gradient(circle,#092a34 61%,transparent 63%),conic-gradient(#ffcf83 var(--portion),#28545a 0)}
+@keyframes badgeUp{from{transform:translateY(8px) scale(.93);opacity:0}to{opacity:1;transform:none}}
+.token{position:absolute;bottom:1%;left:-4%;border-radius:50%;background:#033d3d;color:#ffdf95;border:1px solid;display:grid;place-items:center;padding:.22em;width:1.58em;height:1.58em}
+#markers .token svg{fill:none;stroke:currentColor;stroke-width:2}
+.sceneTools{display:flex;gap:10px}
+#soundscape{width:46px;height:46px;padding:0}
+#memory:is([data-city="5"],[data-city="6"]) #panorama,#feature:is([data-city="5"],[data-city="6"]) #photo{transform:scaleX(-1)}
+#memory:is([data-city="5"],[data-city="6"]) #panorama{object-position:calc(100% - var(--aim)) 50%}
+#memory[data-city="2"] #panorama{object-position:74% center}
+#memory #newTitle{font-size:min(4.8vw,9vh)}
+@media(max-width:690px){
+ #collection #shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shelf button,.tally{font-size:12px;padding:.9em .3em}
+ .medallion,.tally strong{width:60px}
+ #leaveBook{top:.65em;inset-inline-end:.65em}
+}
+@media(max-aspect-ratio:7/8){
+ #memory #newTitle{font-size:min(8.3vw,5vh)}
+ #memory .slate{top:2.5vh}
+}
+@media(max-height:600px) and (min-aspect-ratio:7/8){
+ #memory #newTitle{font-size:min(4.2vw,7.6vh)}
+ #soundscape{width:36px;height:36px}
+}

@@ -81,17 +81,19 @@ function beginAtlas(){
 const miniSurface=$('smallScene');
 function syncHavens(){
  $('again').innerHTML=replay+t('Replay opening','إعادة المقدّمة');
- for(let i=0;i<2;i++){
+ for(let i=0;i<reg.length;i++){
    const badge=buttons[i].querySelector('.mini');
    if(!badge)continue;
    if(!badge.querySelector('.restored')){
      const living=document.createElement('span');living.className='restored';
      if(i===0)living.innerHTML='<img alt="" src="'+guardian+'">';
-     else living.innerHTML='<span></span><span></span><span></span>';
+     else if(i===1)living.innerHTML='<span></span><span></span><span></span>';
+     else living.innerHTML='<b class="token">'+icon(i)+'</b>';
      badge.append(living)
    }
  }
- const earned=sel<2&&passportState[sel],show=sel<2&&(earned||isReview());
+ const earned=passportState[sel],show=earned||isReview();
+ $('feature').dataset.city=earned?String(sel):'';
  $('viewChange').hidden=!show;
  $('viewChange').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l12 8-12 8z"/></svg>'+(earned?t('See your impact','شاهدي أثر قراراتكِ'):t('Preview transformation','معاينة التحوّل'));
  miniSurface.hidden=!earned;
@@ -103,13 +105,14 @@ function syncHavens(){
 }
 $('viewChange').onclick=()=>showHaven(sel,false);
 function showHaven(i,fresh){
- if(i>1||(!isReview()&&!passportState[i])||game||introLayer.open)return;
+ if(!reg[i]||(!isReview()&&!passportState[i])||game||introLayer.open)return;
  sceneId=i;
  const earned=passportState[i];
  $('locationTag').innerHTML=icon(i)+reg[i][ar?1:0];
- $('accomplishment').textContent=earned?(fresh?t('New stamp earned','ختم جديد'):t('Your impact','أثر قراراتكِ')):t('Transformation preview','معاينة التحوّل');
- $('newTitle').textContent=i?t('A smarter skyline','أضواء أذكى'):t('Life in the mangroves','الحياة بين أشجار القرم');
- $('newLesson').textContent=i?t('Empty offices go dark. Workspaces still in use stay lit, and the building uses less electricity.','تنطفئ أنوار المكاتب الخالية وتبقى أماكن العمل المشغولة مضاءة، فينخفض استهلاك الكهرباء.'):t('Less soil washes into the inlet. Clearer water lets more sunlight reach the seagrass that green turtles feed on.','تقلّ التربة المنجرفة إلى القناة، فتزداد المياه صفاءً ويصل مزيد من الضوء إلى الأعشاب البحرية التي تتغذّى عليها السلاحف الخضراء.');
+ $('accomplishment').textContent=earned?(fresh?'✓ ':'')+t(...badges[i]):t('Transformation preview','معاينة التحوّل');
+ $('newTitle').textContent=t(...rewards[i].slice(0,2));
+ $('newLesson').textContent=t(...rewards[i].slice(2));
+ $('scene').style.setProperty('--aim',aims[i]*100+'%');
  $('closeMemory').innerHTML='<svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg>';
  label('closeMemory',t('Close','إغلاق'));
  $('continueTrip').innerHTML=t('Back to map','العودة إلى الخريطة')+arrow;
@@ -119,6 +122,7 @@ function showHaven(i,fresh){
  memory.showModal();memory.focus({preventScroll:true});runHaven();
 }
 function runHaven(){
+ playAmbience(sceneId);
  animateHaven(sceneId,$('life'),true);
  if(!reduce.matches){
    $('scene').animate([{opacity:.1},{opacity:1}],{duration:650,easing:'ease-out'});
@@ -127,7 +131,7 @@ function runHaven(){
 }
 function leaveHaven(){
  if(!memory.open)return;
- cancelEffects(memory);memory.close();pauseScene();syncHavens();wake();
+ stopAmbience();cancelEffects(memory);memory.close();pauseScene();syncHavens();wake();
  if(!reduce.matches){
    buttons[sceneId].querySelector('.mini').animate([{scale:1},{scale:1.24},{scale:1}],{duration:950,easing:'ease-in-out'});
    $('atlas').animate([{opacity:.44},{opacity:1}],{duration:450})

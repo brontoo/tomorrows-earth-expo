@@ -31,7 +31,9 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
    await p.evaluate(id=>document.querySelector('#screen iframe').contentDocument.getElementById(id).dataset.phase='award',id);
    assert.equal(await count(),expected);
  }
- await p.click('#back');await start(0);
+ await p.click('#back');
+ assert.equal(await p.locator('#newTitle').textContent(),'The valley blooms');
+ await p.click('#continueTrip');await start(0);
  await p.waitForSelector('#curtain[hidden]',{state:'attached'});
  assert.equal(await count(),6);
  await p.evaluate(()=>{const doc=document.querySelector('#screen iframe').contentDocument,button=doc.createElement('button');button.dataset.do='free';doc.body.append(button)});
