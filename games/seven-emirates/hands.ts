@@ -15,7 +15,7 @@ type Point = { x: number; y: number };
 type Action =
   | { type: "pair"; points: Point[]; held: boolean }
   | { type: "point"; point: Point; click: boolean }
-  | { type: "none" };
+  | { type: "none"; visible: boolean };
 
 export function recognizer(send: (action: Action) => void) {
   let lastPoint = -Infinity,
@@ -80,7 +80,7 @@ export function recognizer(send: (action: Action) => void) {
       return;
     }
     if (!hand || now - lastPoint > OPTIONS.pointerGraceMs) pointer = null;
-    send({ type: "none" });
+    send({ type: "none", visible: Boolean(hand) });
   };
 }
 export function camera(

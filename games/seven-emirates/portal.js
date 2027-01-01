@@ -161,7 +161,13 @@ function startThread(){
   if(age<1300){
    const alpha=clamp((1300-age)/900,0,1);
    strand(a,b,tips?5:-13,1,alpha,0);
-   spark(a.x,a.y,38,alpha);spark(b.x,b.y,38,alpha)
+   spark(a.x,a.y,38,alpha);spark(b.x,b.y,38,alpha);
+   if(tips && !age){
+    c.globalAlpha=.9;c.strokeStyle=spreadStart===null?'#ffcb74':'#6affe2';c.lineWidth=2;
+    for(const tip of tips){
+     c.beginPath();c.arc(tip.x,tip.y,spreadStart===null?19:12,0,Math.PI*2);c.stroke()
+    }
+   }
   }
   if(age>0){
    reg.forEach((r,i)=>{
@@ -178,12 +184,15 @@ function startThread(){
  threadFrame=requestAnimationFrame(draw)
 }
 function stopThread(){
+ clearTimeout(lostPairTimer);lostPairTimer=undefined;handCue='raise';
  cancelAnimationFrame(threadFrame);clearTimeout(endTimer);litAt=0;tips=null;spreadStart=null;grabTime=0;zoomGap=0;
  $('thread').hidden=true;introLayer.classList.remove('lit');
  $('startAtlas').disabled=false;
 }
 function ignite(){
  if(!introLayer.open||litAt)return;
+ waitForRelease=!!tips;
+ clearTimeout(lostPairTimer);lostPairTimer=undefined;
  if(reduce.matches||$('thread').hidden){endIntro();return}
  litAt=performance.now();introLayer.classList.add('lit');
  $('startAtlas').disabled=true;endTimer=setTimeout(endIntro,3550)
@@ -191,9 +200,24 @@ function ignite(){
 
 let runtime=null,handState='off',handGeneration=0,noticeTimer;
 const handIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v8l2-2a1.8 1.8 0 0 1 3 2l-5 7q-1 2-4 2H9q-4 0-4-5Z"/></svg>';
+// Gate the next cue on what the camera can see, including a brief occlusion allowance.
+let handCue='raise', lostPairTimer, waitForRelease=false;
+function coach(cue,force=false){
+ if(!force && cue===handCue)return;
+ handCue=cue;
+ const steps={
+  raise:['Raise both hands in front of the camera.','ارفعي يديك أمام الكاميرا.'],
+  one:['One hand in view. Raise your other hand too.','تظهر يد واحدة. ارفعي اليد الأخرى أيضًا.'],
+  pinch:['Both hands in view. Touch each thumb to its index finger.','تظهر اليدان. ضمّي الإبهام والسبابة في كل يد.'],
+  nearer:['Bring your hands closer together, then pinch.','قرّبي يديك من بعضهما ثم ضمّي الإبهام والسبابة في كل يد.'],
+  pull:['You’ve caught the light! Pull your hands apart.','أمسكتِ بالضوء! باعدي بين يديك.']
+ };
+ $('handHint').textContent=t(...steps[cue]);
+ $('handCoach').dataset.cue=cue;
+}
 function handLabels(){
  const active=handState==='active',waiting=['loading','permission'].includes(handState);
- const name=active?t('Camera off','أوقفي الكاميرا'):waiting?t('Cancel','إلغاء'):t('Use hands','استخدمي يديك');
+ const name=active?t('Stop camera','أوقفي الكاميرا'):waiting?t('Cancel','إلغاء'):t('Use hands','استخدمي يديك');
  for(const id of ['openingHands','mapHands']){
   const b=$(id);
   b.innerHTML=handIcon+'<span>'+name+'</span>';b.setAttribute('aria-pressed',String(active));
@@ -201,9 +225,10 @@ function handLabels(){
  }
  const hint=handState==='error'?t('Camera unavailable. You can still tap to play.','الكاميرا غير متاحة. يمكنك المتابعة باللمس.'):
  waiting?t('Preparing camera… Allow access when asked.','جارٍ تجهيز الكاميرا… اسمحي بالوصول عند الطلب.'):
- active?t('Pinch with both hands, then pull them apart.','ضمّي الإبهام والسبابة في كل يد، ثم باعدي بين يديك.'):
  t('Optional camera · Hand tracking stays on this device.','الكاميرا اختيارية · تتم معالجة الحركات على هذا الجهاز فقط.');
- $('handHint').textContent=hint;
+ $('handCoach').hidden=!active;
+ if(!active){clearTimeout(lostPairTimer);lostPairTimer=undefined;handCue='raise';waitForRelease=false}
+ if(active)coach(handCue,true);else $('handHint').textContent=hint;
  const status=$('handStatus');clearTimeout(noticeTimer);
  status.hidden=handState==='off'||introLayer.open;
  status.textContent=active?t('Point and pinch to choose · Spread hands to zoom','أشيري واضغطي للاختيار · باعدي بين يديك للتكبير'):hint;
@@ -239,21 +264,31 @@ async function toggleHands(){
 function onHands(action){
  if(handState!=='active'||game)return;
  const opening=introLayer.open, modal=document.querySelector('dialog[open]:not(#prologue):not(#paper)');
- if(modal||litAt){clearAim();zoomGap=0;spreadStart=null;grabTime=0;return}
+ if(modal||litAt){
+  clearAim();zoomGap=0;spreadStart=null;grabTime=0;
+  if(litAt && action.type!=='pair')waitForRelease=false;
+  return
+ }
+ if(waitForRelease){
+  if(action.type==='pair')return;
+  waitForRelease=false
+ }
  if(action.type==='pair'){
+  clearTimeout(lostPairTimer);lostPairTimer=undefined;
   clearAim();
   const [a,b]=action.points, gap=Math.hypot(a.x-b.x,a.y-b.y);
   if(opening){
    tips=action.points;noteActivity();
    if(spreadStart!==null){
     if(gap>spreadStart+innerWidth*.16)ignite();
-   }else if(action.held){
-    if(!grabTime)grabTime=performance.now();
-    if(performance.now()-grabTime>100){
-     spreadStart=gap;
-     $('handHint').textContent=t('Pull the light apart to reveal the map.','باعدي بين يديك لتضيء الخريطة.')
-    }
-   }else grabTime=0
+   }else if(gap>innerWidth*.72){
+    grabTime=0;coach('nearer')
+   }else{
+    coach('pinch');
+    if(!action.held)grabTime=0;
+    else if(!grabTime)grabTime=performance.now();
+    else if(performance.now()-grabTime>100){spreadStart=gap;coach('pull')}
+   }
   }else if(!paper.open && gap>innerWidth*.1){
    if(zoomGap && Math.abs(gap-zoomGap)>innerWidth*.018){
     const r=$('map').getBoundingClientRect();
@@ -263,7 +298,18 @@ function onHands(action){
   }else zoomGap=0;
   return
  }
- if(spreadStart!==null && opening)handLabels();
+ if(opening){
+  const cue=action.type==='point'||action.visible?'one':'raise';
+  if(tips){
+   // A dropped frame must not cancel the student's pull or press a control.
+   if(!lostPairTimer)lostPairTimer=setTimeout(()=>{
+    lostPairTimer=undefined;tips=null;spreadStart=null;grabTime=0;
+    if(introLayer.open && !litAt && handState==='active')coach(cue)
+   },250);
+   clearAim();return
+  }
+  coach(cue)
+ }
  tips=null;zoomGap=0;spreadStart=null;grabTime=0;
  if(action.type!=='point'){clearAim();return}
  const {x,y}=action.point, finger=$('finger');
@@ -271,7 +317,17 @@ function onHands(action){
  if(finger.parentElement!==layer)layer.append(finger);
  finger.hidden=false;finger.style.left=x+'px';finger.style.top=y+'px';
  const el=document.elementFromPoint(x,y);
- const button=el?.closest('button,#play');
+ let button=el?.closest('button,#play');
+ // Small, non-overlapping tolerance for a shaky fingertip at the edge of a pin.
+ if(!button && !opening && (paper.open||el?.closest('#map'))){
+  let closest=paper.open?22:11;
+  for(const candidate of paper.open?[$('paperSeal')]:buttons){
+   if(candidate.hidden)continue;
+   const r=candidate.getBoundingClientRect();
+   const distance=Math.hypot(x-clamp(x,r.left,r.right),y-clamp(y,r.top,r.bottom));
+   if(distance<closest){closest=distance;button=candidate}
+  }
+ }
  const onMap=!opening&&!paper.open&&el?.closest('#map');
  const town=el?.closest('[data-region]');
  let region=town?Number(town.dataset.region):onMap&&!button?hit(...coord({clientX:x,clientY:y})):-1;

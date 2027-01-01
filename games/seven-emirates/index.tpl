@@ -91,6 +91,14 @@
     <button class="forward" id="startAtlas"></button>
     <button id="openingHands" hidden></button>
     <div id="handHint" role="status"></div>
+    <div id="handCoach" dir="ltr" aria-hidden="true" hidden>
+     <svg viewBox="0 0 260 50">
+      <path class="tracer" d="M32 25 Q81 15 130 25 T228 25"/>
+      <path class="pull" d="M5 25h33M15 15 5 25l10 10M255 25h-33m23-10 10 10-10 10"/>
+      <g class="grip first"><circle cx="83" cy="25" r="18"/><circle class="tip" cx="78" cy="25" r="4"/><circle class="tip" cx="88" cy="25" r="4"/></g>
+      <g class="grip second"><circle cx="177" cy="25" r="18"/><circle class="tip" cx="172" cy="25" r="4"/><circle class="tip" cx="182" cy="25" r="4"/></g>
+     </svg>
+    </div>
    </div>
    <button id="skip"></button><button id="welcomeReset" hidden></button>
  </dialog>

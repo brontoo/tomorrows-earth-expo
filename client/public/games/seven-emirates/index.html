@@ -742,6 +742,36 @@ button.gold:hover{filter:brightness(1.08)}
  #paperSeal{width:48px;font-size:11px}
  #paperArt{top:46%}
 }
+
+/* Show the two contact points only while gesture control is active. */
+#handCoach{width:min(240px,66vw);margin-top:.66em;color:#ffcf83}
+#handCoach svg{width:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#handCoach .tracer{opacity:.46}
+#handCoach .tip{fill:currentColor;stroke:none}
+#handCoach .pull{opacity:0}
+#handCoach[data-cue=one] .second,#handCoach[data-cue=raise] .grip{opacity:.42}
+#handCoach[data-cue=pull]{color:#8affe1}
+#handCoach[data-cue=pull] .pull{opacity:1}
+#handCoach .second{--sign:1}
+#handCoach .first{--sign:-1}
+#handCoach[data-cue=pull] .grip{animation:separate 1.45s ease-in-out infinite}
+#handCoach[data-cue=nearer] .grip{animation:separate 1.45s ease-in-out infinite reverse}
+#handCoach[data-cue=pinch] .tip{animation:meet 1.15s ease-in-out infinite}
+#handCoach .tip:last-of-type{--shift:6px}
+@keyframes meet{0%,100%{transform:translateX(var(--shift,-6px))}48%,74%{transform:none}}
+@keyframes separate{0%,15%{transform:translateX(calc(-20px * var(--sign)))}85%,100%{transform:translateX(calc(15px * var(--sign)))}}
+@media(max-height:670px){#handCoach{width:150px;margin-top:.25em}#handHint{margin-top:.5em}}
+@media(max-height:440px) and (orientation:landscape){#handCoach{display:none}}
+@media(max-width:360px){
+ #openingHands,.combined #startAtlas{padding-inline:.72em}
+ .combined #startAtlas svg{width:1.1em}
+}
+@media(max-height:610px) and (orientation:portrait){
+ .combined #invitation{top:50%}
+ .combined #purpose{font-size:12px;margin-bottom:.7em}
+ #handCoach{margin-top:.15em}
+ .combined #prologue:has(#welcomeReset:not([hidden])) #handCoach{display:none}
+}
 </style><script defer src="atlas-v7.js"></script></head>
 <body>
 <section id="missionLinks" aria-label="Seven Emirates">
@@ -874,6 +904,14 @@ button.gold:hover{filter:brightness(1.08)}
     <button class="forward" id="startAtlas"></button>
     <button id="openingHands" hidden></button>
     <div id="handHint" role="status"></div>
+    <div id="handCoach" dir="ltr" aria-hidden="true" hidden>
+     <svg viewBox="0 0 260 50">
+      <path class="tracer" d="M32 25 Q81 15 130 25 T228 25"/>
+      <path class="pull" d="M5 25h33M15 15 5 25l10 10M255 25h-33m23-10 10 10-10 10"/>
+      <g class="grip first"><circle cx="83" cy="25" r="18"/><circle class="tip" cx="78" cy="25" r="4"/><circle class="tip" cx="88" cy="25" r="4"/></g>
+      <g class="grip second"><circle cx="177" cy="25" r="18"/><circle class="tip" cx="172" cy="25" r="4"/><circle class="tip" cx="182" cy="25" r="4"/></g>
+     </svg>
+    </div>
    </div>
    <button id="skip"></button><button id="welcomeReset" hidden></button>
  </dialog>

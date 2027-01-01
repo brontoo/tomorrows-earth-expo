@@ -2213,6 +2213,16 @@
         strand(a, b, tips ? 5 : -13, 1, alpha, 0);
         spark(a.x, a.y, 38, alpha);
         spark(b.x, b.y, 38, alpha);
+        if (tips && !age) {
+          c.globalAlpha = 0.9;
+          c.strokeStyle = spreadStart === null ? "#ffcb74" : "#6affe2";
+          c.lineWidth = 2;
+          for (const tip of tips) {
+            c.beginPath();
+            c.arc(tip.x, tip.y, spreadStart === null ? 19 : 12, 0, Math.PI * 2);
+            c.stroke();
+          }
+        }
       }
       if (age > 0) {
         reg.forEach((r, i) => {
@@ -2230,6 +2240,9 @@
     threadFrame = requestAnimationFrame(draw2);
   }
   function stopThread() {
+    clearTimeout(lostPairTimer);
+    lostPairTimer = void 0;
+    handCue = "raise";
     cancelAnimationFrame(threadFrame);
     clearTimeout(endTimer);
     litAt = 0;
@@ -2243,6 +2256,9 @@
   }
   function ignite() {
     if (!introLayer.open || litAt) return;
+    waitForRelease = !!tips;
+    clearTimeout(lostPairTimer);
+    lostPairTimer = void 0;
     if (reduce.matches || $("thread").hidden) {
       endIntro();
       return;
@@ -2257,17 +2273,41 @@
   let handGeneration = 0;
   let noticeTimer;
   const handIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v8l2-2a1.8 1.8 0 0 1 3 2l-5 7q-1 2-4 2H9q-4 0-4-5Z"/></svg>';
+  let handCue = "raise";
+  let lostPairTimer;
+  let waitForRelease = false;
+  function coach(cue, force = false) {
+    if (!force && cue === handCue) return;
+    handCue = cue;
+    const steps = {
+      raise: ["Raise both hands in front of the camera.", "\u0627\u0631\u0641\u0639\u064A \u064A\u062F\u064A\u0643 \u0623\u0645\u0627\u0645 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627."],
+      one: ["One hand in view. Raise your other hand too.", "\u062A\u0638\u0647\u0631 \u064A\u062F \u0648\u0627\u062D\u062F\u0629. \u0627\u0631\u0641\u0639\u064A \u0627\u0644\u064A\u062F \u0627\u0644\u0623\u062E\u0631\u0649 \u0623\u064A\u0636\u064B\u0627."],
+      pinch: ["Both hands in view. Touch each thumb to its index finger.", "\u062A\u0638\u0647\u0631 \u0627\u0644\u064A\u062F\u0627\u0646. \u0636\u0645\u0651\u064A \u0627\u0644\u0625\u0628\u0647\u0627\u0645 \u0648\u0627\u0644\u0633\u0628\u0627\u0628\u0629 \u0641\u064A \u0643\u0644 \u064A\u062F."],
+      nearer: ["Bring your hands closer together, then pinch.", "\u0642\u0631\u0651\u0628\u064A \u064A\u062F\u064A\u0643 \u0645\u0646 \u0628\u0639\u0636\u0647\u0645\u0627 \u062B\u0645 \u0636\u0645\u0651\u064A \u0627\u0644\u0625\u0628\u0647\u0627\u0645 \u0648\u0627\u0644\u0633\u0628\u0627\u0628\u0629 \u0641\u064A \u0643\u0644 \u064A\u062F."],
+      pull: ["You\u2019ve caught the light! Pull your hands apart.", "\u0623\u0645\u0633\u0643\u062A\u0650 \u0628\u0627\u0644\u0636\u0648\u0621! \u0628\u0627\u0639\u062F\u064A \u0628\u064A\u0646 \u064A\u062F\u064A\u0643."]
+    };
+    $("handHint").textContent = t(...steps[cue]);
+    $("handCoach").dataset.cue = cue;
+  }
   function handLabels() {
     const active = handState === "active", waiting = ["loading", "permission"].includes(handState);
-    const name = active ? t("Camera off", "\u0623\u0648\u0642\u0641\u064A \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627") : waiting ? t("Cancel", "\u0625\u0644\u063A\u0627\u0621") : t("Use hands", "\u0627\u0633\u062A\u062E\u062F\u0645\u064A \u064A\u062F\u064A\u0643");
+    const name = active ? t("Stop camera", "\u0623\u0648\u0642\u0641\u064A \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627") : waiting ? t("Cancel", "\u0625\u0644\u063A\u0627\u0621") : t("Use hands", "\u0627\u0633\u062A\u062E\u062F\u0645\u064A \u064A\u062F\u064A\u0643");
     for (const id of ["openingHands", "mapHands"]) {
       const b = $(id);
       b.innerHTML = handIcon + "<span>" + name + "</span>";
       b.setAttribute("aria-pressed", String(active));
       label(id, active ? name : waiting ? name : t("Use hand gestures with camera", "\u0627\u0633\u062A\u062E\u062F\u0645\u064A \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0644\u0644\u062A\u062D\u0643\u0651\u0645 \u0628\u0627\u0644\u0625\u064A\u0645\u0627\u0621\u0627\u062A"));
     }
-    const hint = handState === "error" ? t("Camera unavailable. You can still tap to play.", "\u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629. \u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0628\u0627\u0644\u0644\u0645\u0633.") : waiting ? t("Preparing camera\u2026 Allow access when asked.", "\u062C\u0627\u0631\u064D \u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627\u2026 \u0627\u0633\u0645\u062D\u064A \u0628\u0627\u0644\u0648\u0635\u0648\u0644 \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628.") : active ? t("Pinch with both hands, then pull them apart.", "\u0636\u0645\u0651\u064A \u0627\u0644\u0625\u0628\u0647\u0627\u0645 \u0648\u0627\u0644\u0633\u0628\u0627\u0628\u0629 \u0641\u064A \u0643\u0644 \u064A\u062F\u060C \u062B\u0645 \u0628\u0627\u0639\u062F\u064A \u0628\u064A\u0646 \u064A\u062F\u064A\u0643.") : t("Optional camera \xB7 Hand tracking stays on this device.", "\u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629 \xB7 \u062A\u062A\u0645 \u0645\u0639\u0627\u0644\u062C\u0629 \u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0641\u0642\u0637.");
-    $("handHint").textContent = hint;
+    const hint = handState === "error" ? t("Camera unavailable. You can still tap to play.", "\u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629. \u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0628\u0627\u0644\u0644\u0645\u0633.") : waiting ? t("Preparing camera\u2026 Allow access when asked.", "\u062C\u0627\u0631\u064D \u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627\u2026 \u0627\u0633\u0645\u062D\u064A \u0628\u0627\u0644\u0648\u0635\u0648\u0644 \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628.") : t("Optional camera \xB7 Hand tracking stays on this device.", "\u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629 \xB7 \u062A\u062A\u0645 \u0645\u0639\u0627\u0644\u062C\u0629 \u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0641\u0642\u0637.");
+    $("handCoach").hidden = !active;
+    if (!active) {
+      clearTimeout(lostPairTimer);
+      lostPairTimer = void 0;
+      handCue = "raise";
+      waitForRelease = false;
+    }
+    if (active) coach(handCue, true);
+    else $("handHint").textContent = hint;
     const status = $("handStatus");
     clearTimeout(noticeTimer);
     status.hidden = handState === "off" || introLayer.open;
@@ -2335,9 +2375,16 @@
       zoomGap = 0;
       spreadStart = null;
       grabTime = 0;
+      if (litAt && action.type !== "pair") waitForRelease = false;
       return;
     }
+    if (waitForRelease) {
+      if (action.type === "pair") return;
+      waitForRelease = false;
+    }
     if (action.type === "pair") {
+      clearTimeout(lostPairTimer);
+      lostPairTimer = void 0;
       clearAim();
       const [a, b] = action.points, gap = Math.hypot(a.x - b.x, a.y - b.y);
       if (opening) {
@@ -2345,13 +2392,18 @@
         noteActivity();
         if (spreadStart !== null) {
           if (gap > spreadStart + innerWidth * 0.16) ignite();
-        } else if (action.held) {
-          if (!grabTime) grabTime = performance.now();
-          if (performance.now() - grabTime > 100) {
+        } else if (gap > innerWidth * 0.72) {
+          grabTime = 0;
+          coach("nearer");
+        } else {
+          coach("pinch");
+          if (!action.held) grabTime = 0;
+          else if (!grabTime) grabTime = performance.now();
+          else if (performance.now() - grabTime > 100) {
             spreadStart = gap;
-            $("handHint").textContent = t("Pull the light apart to reveal the map.", "\u0628\u0627\u0639\u062F\u064A \u0628\u064A\u0646 \u064A\u062F\u064A\u0643 \u0644\u062A\u0636\u064A\u0621 \u0627\u0644\u062E\u0631\u064A\u0637\u0629.");
+            coach("pull");
           }
-        } else grabTime = 0;
+        }
       } else if (!paper.open && gap > innerWidth * 0.1) {
         if (zoomGap && Math.abs(gap - zoomGap) > innerWidth * 0.018) {
           const r = $("map").getBoundingClientRect();
@@ -2362,7 +2414,21 @@
       } else zoomGap = 0;
       return;
     }
-    if (spreadStart !== null && opening) handLabels();
+    if (opening) {
+      const cue = action.type === "point" || action.visible ? "one" : "raise";
+      if (tips) {
+        if (!lostPairTimer) lostPairTimer = setTimeout(() => {
+          lostPairTimer = void 0;
+          tips = null;
+          spreadStart = null;
+          grabTime = 0;
+          if (introLayer.open && !litAt && handState === "active") coach(cue);
+        }, 250);
+        clearAim();
+        return;
+      }
+      coach(cue);
+    }
     tips = null;
     zoomGap = 0;
     spreadStart = null;
@@ -2378,7 +2444,19 @@
     finger.style.left = x + "px";
     finger.style.top = y + "px";
     const el = document.elementFromPoint(x, y);
-    const button = el == null ? void 0 : el.closest("button,#play");
+    let button = el == null ? void 0 : el.closest("button,#play");
+    if (!button && !opening && (paper.open || (el == null ? void 0 : el.closest("#map")))) {
+      let closest = paper.open ? 22 : 11;
+      for (const candidate of paper.open ? [$("paperSeal")] : buttons) {
+        if (candidate.hidden) continue;
+        const r = candidate.getBoundingClientRect();
+        const distance = Math.hypot(x - clamp(x, r.left, r.right), y - clamp(y, r.top, r.bottom));
+        if (distance < closest) {
+          closest = distance;
+          button = candidate;
+        }
+      }
+    }
     const onMap = !opening && !paper.open && (el == null ? void 0 : el.closest("#map"));
     const town = el == null ? void 0 : el.closest("[data-region]");
     let region = town ? Number(town.dataset.region) : onMap && !button ? hit(...coord({ clientX: x, clientY: y })) : -1;

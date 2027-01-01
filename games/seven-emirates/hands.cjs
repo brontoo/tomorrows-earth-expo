@@ -38,6 +38,17 @@ export function camera(send,status){
     await p.goto(url);
     await p.click("#openingHands");
     await p.waitForFunction(() => window.sample);
+    const cue = () => p.locator("#handCoach").getAttribute("data-cue");
+    assert.equal(await cue(), "raise");
+    await p.evaluate(() => sample([[600, 435]]));
+    assert.equal(await cue(), "one");
+    await p.evaluate(() =>
+      sample([
+        [570, 435],
+        [740, 435],
+      ])
+    );
+    assert.equal(await cue(), "pinch");
     await p.evaluate(() =>
       sample(
         [
@@ -57,6 +68,10 @@ export function camera(send,status){
         true
       )
     );
+    assert.equal(await cue(), "pull");
+    await p.evaluate(() => sample([]));
+    await p.waitForTimeout(80);
+    assert.equal(await cue(), "pull");
     await p.evaluate(() => {
       for (let i = 0; i < 8; i++)
         sample([
@@ -67,6 +82,17 @@ export function camera(send,status){
     await p.waitForSelector("#prologue.lit");
     await p.waitForSelector("#prologue", { state: "hidden" });
     await p.waitForTimeout(750);
+    await p.evaluate(() => {
+      sample([
+        [260, 420],
+        [930, 405],
+      ]);
+      sample([
+        [50, 420],
+        [1300, 405],
+      ]);
+    });
+    assert.equal(await p.locator("#all").getAttribute("aria-pressed"), "true");
     await p.evaluate(() => {
       sample([]);
       sample([
