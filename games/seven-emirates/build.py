@@ -17,10 +17,10 @@ def uri(f,typ='image/webp'):
     return 'data:'+typ+';base64,'+b64encode(Path(f).read_bytes()).decode()
 def images(prefix,count):
     return json.dumps([uri(f'{prefix}{i}.webp') for i in range(count)])
-src=Path('index.tpl').read_text().replace('<!--BASE_MAP-->',Path('base-map.tpl').read_text())
+src=Path('index.tpl').read_text().replace('<!--EXPO-->',Path('expo.tpl').read_text()).replace('<!--BASE_MAP-->',Path('base-map.tpl').read_text())
 logo=src.split('<div class="brand">',1)[1].split('</svg>',1)[0]+'</svg>'
 src=src.replace('<div class="baseBrand">','<div class="baseBrand">'+logo)
-for token,files in [('CSS',['style.css','motion.css','cinema.css','base-map.css','passport.css']),('SCRIPT',['startup.js','atlas.js','motion.js','fx.js','restoration.js','scenes.js','passport.js','cinema.js','journey.js'])]:
+for token,files in [('CSS',['style.css','motion.css','cinema.css','base-map.css','passport.css','expo.css']),('SCRIPT',['startup.js','atlas.js','motion.js','fx.js','restoration.js','scenes.js','passport.js','cinema.js','finale.js','certificate.js','expo.js','journey.js'])]:
     src=src.replace('/*'+token+'*/','\n'.join(Path(f).read_text() for f in files))
 for i in [1,4,5,6,8]:
     src=src.replace('@font'+str(i)+'@',uri(str(i)+'.ttf','font/ttf'))
@@ -36,6 +36,7 @@ plates=[uri('haven0.webp'),uri('haven1.webp')]+[mission_art(path) for path in [
     'ras-al-khaimah-before-the-flood/art/basin.webp',coast+'campus.webp']]
 props=[[],[],[workshop+name+'.webp' for name in ['bottle','flakes','spool']],
        [ajman+'asters.webp',ajman+'insects.webp'],[pearl+'spat.webp'],[],[coast+'plan.webp']]
+src=src.replace('@skyline@','../fujairah-2050/sound/skyline.mp3' if web else uri('../../client/public/games/fujairah-2050/sound/skyline.mp3','audio/mpeg'))
 src=src.replace('@props@',json.dumps([list(map(mission_art,group)) for group in props]))
 for key,value in {'cloudbank':uri('cumulus.webp'),'landscapes':json.dumps(plates),'guardian':uri('turtle.webp'),'relief':uri('relief.webp'),'paths':"Array.from(document.querySelectorAll('#baseBorders path'),el=>el.getAttribute('d'))",'sea':Path('sea.json').read_text(),'cards':images('m',7),'models':images('model',7),'clouds':images('cloud',2)}.items():
     src=src.replace('@'+key+'@',value)
@@ -62,6 +63,6 @@ if web:
     script,tail=rest.split('</script>',1)
     result=subprocess.run(['../../node_modules/.bin/esbuild','--format=iife','--target=es2018'],
                           input=script,text=True,check=True,stdout=subprocess.PIPE)
-    (dest.parent/'atlas-v4.js').write_text(result.stdout)
-    src=head.rstrip().replace('</head>','<script defer src="atlas-v4.js"></script></head>')+tail
+    (dest.parent/'atlas-v5.js').write_text(result.stdout)
+    src=head.rstrip().replace('</head>','<script defer src="atlas-v5.js"></script></head>')+tail
 dest.write_text(src)

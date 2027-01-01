@@ -539,7 +539,100 @@ body:has(.theatre[open]){overflow:hidden}
  #memory #newTitle{font-size:min(4.2vw,7.6vh)}
  #soundscape{width:36px;height:36px}
 }
-</style><script defer src="atlas-v4.js"></script></head>
+
+#expo,#welcomeExpo{gap:.45em}
+#expo[aria-pressed=true],#welcomeExpo[aria-pressed=true]{color:#a6ffe3;border-color:#8fd6b9}
+#expoSettings,#resetCheck,#idle,#diploma{padding:clamp(20px,3vw,42px);max-height:92vh;max-height:92dvh;overflow:auto}
+.stacked{display:grid;gap:10px;margin-top:1.35em}
+#expoKicker,#idleCount,#awardBrand{margin-bottom:1rem;padding-inline-end:36px}
+#expoNotice:not(:empty){margin-top:1em}
+button.gold,#unlocked .gold{color:#05232f;background:linear-gradient(120deg,#ffe1a2,#ffba66);font-weight:700}
+button.gold:hover{filter:brightness(1.08)}
+.dismiss{position:absolute;inset-inline-end:16px;top:16px;width:42px;padding:0;font:26px/1 DM}
+#unlocked,#nameRow,#awardFooter,#filmActions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#unlocked{margin-top:1rem}
+#unlocked button{flex:auto;font-size:clamp(14px,1.1vw,18px)}
+#welcomeReset{position:absolute;bottom:4vh;inset-inline-start:5vw;color:var(--gold)}
+#filmWorld,#filmShade,#litMap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-2}
+#filmImage,#filmCanvas{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:var(--aim) center}
+#finale[data-city="1"] #filmImage{object-position:var(--aim) top}
+#finale:is([data-city="5"],[data-city="6"]) #filmImage{transform:scaleX(-1);object-position:calc(100% - var(--aim)) center}
+#filmShade{z-index:-1;background:linear-gradient(0deg,#021925f2,transparent 62%,#00111b77),linear-gradient(90deg,#01162470,transparent 60%)}
+#filmExit{position:static}
+#filmCopy{position:absolute;bottom:10%;inset-inline-start:5%;width:89%;text-shadow:0 2px 30px #001520}
+#filmTitle{font-size:clamp(38px,6.4vw,117px);line-height:1.09;white-space:normal;text-wrap:balance;margin:.18em 0}
+#filmText{font-size:clamp(16px,1.5vw,32px);line-height:1.55;color:#e9f6ed;max-width:30em}
+#filmActions{margin-top:1.3em}
+#finale:not(.complete) #getAward{font-size:.94em;padding:.62em 1.3em;color:#ffefd4;background:#001e2b99}
+#filmTimeline{position:absolute;left:5%;right:5%;bottom:4%;display:flex;gap:7px}
+#filmTimeline i{flex:1;background:#fff5;height:3px}
+#filmTimeline i.lit,#finale.complete #filmTimeline i{background:var(--gold);box-shadow:0 0 12px #ffb03477}
+#litMap{display:none;background:radial-gradient(ellipse at 70% 50%,#007374,#011825 68%)}
+.complete #litMap{display:block}
+#nation{position:absolute;width:min(120vw,194vh);aspect-ratio:1080/620;top:50%;left:69%;transform:translate(-50%,-50%)}
+#nation>img,#nation>svg{position:absolute;width:100%;height:100%;inset:0;mask-image:radial-gradient(ellipse 49% 58%,#000 65%,transparent)}
+#nation path{fill:#ffc461;fill-opacity:.38;stroke:#fff3be;stroke-width:1.4;vector-effect:non-scaling-stroke;animation:illuminate 1.7s calc(var(--n)*.15s) both}
+#nation .capital{position:absolute;transform:translate(-50%,-50%);width:clamp(6px,.85vw,20px);aspect-ratio:1;border-radius:50%;background:#fff6d6;box-shadow:0 0 10px 4px #ffbe4f,0 0 40px 10px #ffa200;animation:beaconOn 1.4s both}
+#finale.complete #filmCopy{width:40%;top:50%;bottom:auto;transform:translateY(-50%)}
+#finale.complete #filmTitle{font-size:min(5.4vw,10vh);color:var(--gold);white-space:normal;text-wrap:balance}
+#finale.complete #filmShade{background:linear-gradient(90deg,#021823,#021823bb 30%,transparent 62%)}
+#finale.complete:lang(ar) #nation{left:31%}
+#finale.complete:lang(ar) #filmShade{transform:scaleX(-1)}
+#finale:lang(ar) #filmTitle{line-height:1.32}
+#diploma{width:min(800px,94vw);padding:clamp(18px,2.2vw,30px)}
+#nameRow{margin:.4em 0 1em;flex-wrap:nowrap}
+#student{background:#021f2c;border:1px solid #7aa59c;color:white;border-radius:10px;font:inherit;min-width:0;flex:1;padding:.6em 1em}
+#student:focus{outline:2px solid var(--gold)}
+#awardPreview{margin:auto;width:min(100%,69vh);background:#fff3d6}
+#awardPreview canvas{display:block;width:100%;height:auto}
+#awardPreview p{color:#0b4240;text-align:center;padding:12px}
+#awardPreview p:nth-child(3),#awardPreview p:nth-child(4){font-size:1.55em}
+#awardFooter{margin-top:1em}
+#privacy{flex:1;min-width:180px;font-size:.86em}
+#saveAward:disabled{opacity:.7}
+@media(max-width:960px){
+ #expo span,#welcomeExpo span{display:none}
+ #expo,#welcomeExpo{width:40px;min-height:40px;padding:.5em}
+ #welcomeExpo svg{width:20px}
+}
+@media(max-width:590px){
+ #atlas header{gap:4px}#atlas nav{gap:4px}
+ #atlas header .brand b{max-width:8em;line-height:1.15}
+ #welcomeExpo,#openingLang,#expo,#info,#passport,#lang{min-height:36px;font-size:12px}
+ #welcomeExpo,#expo,#info{width:35px;min-width:35px}
+ #finale .sceneTools{gap:5px}
+ #finale .sceneTools button{padding:.5em .7em;min-height:36px;font-size:12px}
+ #finale .eyeline{font-size:11px;letter-spacing:.1em}
+ #filmBrand:before{display:none}
+ #filmBrand{max-width:8em}
+ #welcomeReset{bottom:1.4vh;min-height:32px;padding:.4em 1em}
+ #unlocked{gap:7px}
+}
+@media(max-aspect-ratio:7/8){
+ #finale.complete #filmCopy{width:90%;inset-inline-start:5%;top:54%;transform:none}
+ #finale.complete #filmTitle{font-size:min(9vw,5.4vh)}
+ #finale.complete #filmShade{background:linear-gradient(0deg,#021823 28%,transparent 61%)}
+ #nation,#finale.complete:lang(ar) #nation{left:50%;top:31%;width:min(188vw,95vh)}
+ #filmWorld{bottom:21%}
+ #filmActions{gap:6px;margin-top:.75em}
+ #filmActions button{font-size:13px;min-height:38px;padding:.6em 1.1em}
+ #filmText{font-size:clamp(13px,1.95vh,20px)}
+ #filmTitle{font-size:9vw}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #filmTitle,#finale.complete #filmTitle{font-size:min(5vw,8vh)}
+ #filmText{font-size:13px}
+ #filmActions{margin-top:.6em;gap:6px}
+ #filmActions button,#welcomeReset{font-size:12px;min-height:32px;padding:.52em .9em}
+ #welcomeReset{bottom:1vh}
+ #finale.complete #filmCopy{top:57%;width:46%}
+}
+@media print{
+ body:has(#diploma[open])>*:not(#diploma),#diploma>*:not(form),#diploma form>*:not(#awardPreview){display:none!important}
+ #diploma[open]{width:100%;max-height:none;position:static;border:none;background:white}
+ #awardPreview{width:100%;border:4px double #996c21}
+}
+</style><script defer src="atlas-v5.js"></script></head>
 <body>
 <section id="missionLinks" aria-label="Seven Emirates">
  <input type="checkbox" id="chooseArabic" aria-label="عربي / English">
@@ -610,7 +703,7 @@ body:has(.theatre[open]){overflow:hidden}
  </section>
  <header>
   <div class="brand"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 46A22 22 0 1 1 46 21M24 3C11 13 11 35 22 45M24 3C31 9 34 16 34 23M3 10Q24 19 43 10M3 25H27M6 37Q14 33 22 34M28 44C22 31 37 28 49 24C48 38 42 49 28 44ZM22 49L41 33"/></svg><b id="brand"></b></div>
-  <nav><button id="passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v16H4zM7 3v18M11 16h5"/><circle cx="13.5" cy="10" r="3.2"/></svg><span></span><b dir="ltr"></b></button><button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m-1-5h1m-1 5h2M12 7v.5"/></svg><span></span></button><button id="lang"></button></nav>
+  <nav><button id="expo"></button><button id="passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v16H4zM7 3v18M11 16h5"/><circle cx="13.5" cy="10" r="3.2"/></svg><span></span><b dir="ltr"></b></button><button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m-1-5h1m-1 5h2M12 7v.5"/></svg><span></span></button><button id="lang"></button></nav>
  </header>
  <div id="heading"><h1 id="title"></h1><p id="intro"></p></div>
  <section id="mission" aria-labelledby="missionTitle">
@@ -649,7 +742,7 @@ body:has(.theatre[open]){overflow:hidden}
 <dialog id="collection" aria-labelledby="passportTitle">
  <button id="leaveBook"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
  <div class="eyeline" id="passportBrand"></div><h2 id="passportTitle"></h2><p id="progressNote"></p>
- <div id="shelf"></div>
+ <div id="unlocked" hidden><button class="gold" id="watchFilm"></button><button id="claim"></button></div><div id="shelf"></div>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <button id="close"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
@@ -660,14 +753,14 @@ body:has(.theatre[open]){overflow:hidden}
    <div id="aerial" dir="ltr" aria-hidden="true"><div id="projection"></div></div>
    <div id="mist" dir="ltr" aria-hidden="true"></div>
    <div id="dawn" aria-hidden="true"></div>
-   <div class="slate"><span id="mark"></span><button id="openingLang"></button></div>
+   <div class="slate"><span id="mark"></span><div class="sceneTools"><button id="welcomeExpo"></button><button id="openingLang"></button></div></div>
    <div id="invitation">
     <div class="eyeline" id="trail"></div>
     <h1 id="welcome"></h1>
     <p id="purpose"></p>
     <button class="forward" id="startAtlas"></button>
    </div>
-   <button id="skip"></button>
+   <button id="skip"></button><button id="welcomeReset" hidden></button>
  </dialog>
  <dialog id="memory" class="theatre" aria-labelledby="newTitle">
    <div id="scene"><img id="panorama" alt=""><canvas id="life" aria-hidden="true"></canvas></div>
@@ -680,6 +773,49 @@ body:has(.theatre[open]){overflow:hidden}
     <div id="memoryActions"><button id="continueTrip" class="forward"></button><button id="revisit"></button></div>
    </div>
  </dialog>
+ <dialog id="expoSettings" aria-labelledby="expoTitle">
+ <button class="dismiss" id="exitSettings">×</button>
+ <div class="eyeline" id="expoKicker"></div><h2 id="expoTitle"></h2>
+ <p id="expoDetails"></p>
+ <div class="stacked">
+  <button class="gold" id="toggleExpo"></button>
+  <button id="fullscreen"></button>
+  <button id="newStudent"></button>
+ </div>
+ <p id="expoNotice" role="status"></p>
+</dialog>
+<dialog id="resetCheck" aria-labelledby="resetTitle">
+ <h2 id="resetTitle"></h2><p id="resetInfo"></p>
+ <div class="stacked"><button id="cancelReset" autofocus></button><button class="gold" id="confirmReset"></button></div>
+</dialog>
+<dialog id="idle" aria-labelledby="idleTitle">
+ <div class="eyeline" id="idleCount"></div><h2 id="idleTitle"></h2><p id="idleInfo"></p>
+ <div class="stacked"><button id="stay" class="gold" autofocus></button><button id="returnNow"></button></div>
+</dialog>
+<dialog id="finale" class="theatre" aria-labelledby="filmTitle">
+ <div id="filmWorld" dir="ltr" aria-hidden="true"><img id="filmImage" alt=""><canvas id="filmCanvas"></canvas></div>
+ <div id="litMap" dir="ltr" aria-hidden="true"></div>
+ <div id="filmShade"></div>
+ <div class="slate"><div id="filmBrand" class="eyeline"></div><div class="sceneTools">
+  <button id="filmSound"></button><button id="filmPause"></button><button id="filmExit" class="dismiss">×</button>
+ </div></div>
+ <div id="filmCopy">
+  <div id="filmPlace" class="eyeline"></div><h1 id="filmTitle"></h1><p id="filmText"></p>
+  <div id="filmActions"><button id="getAward" class="forward"></button><button id="filmAgain"></button></div>
+ </div>
+ <div id="filmTimeline" dir="ltr"></div>
+</dialog>
+<dialog id="diploma" aria-labelledby="awardTitle">
+ <button id="exitAward" class="dismiss">×</button>
+ <div class="eyeline" id="awardBrand"></div>
+ <h2 id="awardTitle"></h2>
+ <form id="awardForm" autocomplete="off">
+  <label for="student" id="nameLabel"></label>
+  <div id="nameRow"><input dir="auto" id="student" maxlength="60" autocomplete="off" spellcheck="false" required><button type="button" id="awardLang"></button></div>
+  <div id="awardPreview"></div>
+  <div id="awardFooter"><p id="privacy" role="status"></p><button class="gold" id="saveAward" type="submit"></button></div>
+ </form>
+</dialog>
 <!--
 Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 

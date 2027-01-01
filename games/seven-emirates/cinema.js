@@ -13,7 +13,7 @@ function introLabels(){
  $('trail').textContent=t('The UAE Eco Journey','رحلة الإمارات البيئية');
  $('welcome').innerHTML=t('Seven Emirates.<br>Seven challenges.<br><em>One future.</em>','سبع إمارات.<br>سبعة تحدّيات.<br><em>مستقبل واحد.</em>');
  $('purpose').textContent=t('Follow Noora across the UAE. Protect a mangrove, save energy in a tower and see how your choices change the map.','رافقي نورة عبر الإمارات. احمي أشجار القرم، ووفّري الطاقة في أحد الأبراج، وشاهدي كيف تتغيّر الخريطة بقراراتكِ.');
- $('startAtlas').innerHTML=t('Explore the map','استكشفي الخريطة')+arrow;
+ labelWelcome();
  $('skip').innerHTML=t('Skip intro','تخطّي المقدّمة')+arrow;
 }
 function drawPrologue(){
@@ -99,7 +99,7 @@ function syncHavens(){
  miniSurface.hidden=!earned;
  if(earned&&$('photo').getAttribute('src')!==landscapes[sel])$('photo').src=landscapes[sel];
  if(!earned&&$('photo').getAttribute('src')!==photos[sel])$('photo').src=photos[sel];
- if(!memory.open&&!introLayer.open&&!game){
+ if(!memory.open&&!introLayer.open&&!game&&!$('finale').open&&!$('diploma').open){
    if(earned)animateHaven(sel,miniSurface,false);else pauseScene()
  }
 }
@@ -107,6 +107,7 @@ $('viewChange').onclick=()=>showHaven(sel,false);
 function showHaven(i,fresh){
  if(!reg[i]||(!isReview()&&!passportState[i])||game||introLayer.open)return;
  sceneId=i;
+ finalStep=fresh&&complete();
  const earned=passportState[i];
  $('locationTag').innerHTML=icon(i)+reg[i][ar?1:0];
  $('accomplishment').textContent=earned?(fresh?'✓ ':'')+t(...badges[i]):t('Transformation preview','معاينة التحوّل');
@@ -115,7 +116,7 @@ function showHaven(i,fresh){
  $('scene').style.setProperty('--aim',aims[i]*100+'%');
  $('closeMemory').innerHTML='<svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg>';
  label('closeMemory',t('Close','إغلاق'));
- $('continueTrip').innerHTML=t('Back to map','العودة إلى الخريطة')+arrow;
+ $('continueTrip').innerHTML=(finalStep?t('Grand finale','العرض الختامي'):t('Back to map','العودة إلى الخريطة'))+arrow;
  $('revisit').innerHTML=replay+t('Replay scene','إعادة المشهد');
  $('revisit').hidden=reduce.matches;
  $('panorama').src=landscapes[i];memory.dataset.city=String(i);
@@ -138,6 +139,7 @@ function leaveHaven(){
  }
  sceneId=-1
 }
-$('continueTrip').onclick=$('closeMemory').onclick=leaveHaven;
+$('continueTrip').onclick=()=>{const watch=finalStep;leaveHaven();if(watch)openFilm()};
+$('closeMemory').onclick=leaveHaven;
 $('revisit').onclick=runHaven;
 memory.oncancel=e=>{e.preventDefault();leaveHaven()};

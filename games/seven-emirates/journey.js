@@ -26,6 +26,8 @@ let unlockedAtStart=false;
 function refreshBook(){
  passportState=reg.map((r,i)=>stamped(i));
  const count=passportState.filter(Boolean).length;
+ updateExpo();
+ if(count!==7){closeFilm();closeAward()}
  $('passport').querySelector('span').textContent=t('Passport','جوازي');
  $('passport').querySelector('b').textContent=localGames?fmt(count+'/7'):'';
  label('passport',t('Environmental Passport','جواز السفر البيئي'));
@@ -96,7 +98,7 @@ function leaveMission(){
  window.scrollTo(0,screenScroll);
  if(!reduce.matches)$('atlas').animate([{opacity:.4,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:460,easing:'cubic-bezier(.22,.7,.3,1)'});
  refreshBook();wake();$('play').focus({preventScroll:true});
- if(!unlockedAtStart&&passportState[sel])showHaven(sel,true);
+ if(!returning&&!unlockedAtStart&&passportState[sel])showHaven(sel,true);
 }
 function launch(e){
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
@@ -145,7 +147,7 @@ function launch(e){
      if(!doc||!doc.querySelector('button'))return failLaunch();
      if(!offline&&!doc.location.pathname.endsWith('/'+r[6]+'/index.html'))return;
      if(ar&&doc.documentElement.lang!=='ar')doc.querySelector(index===0?'[data-do="lang"]':'#lang')?.click();
-     watch?.disconnect();watchAwards(doc);
+     watch?.disconnect();watchAwards(doc);watchActivity(doc);
      await Promise.race([doc.fonts.ready,new Promise(resolve=>setTimeout(resolve,1800))]);
    }
    if(ticket!==txn)return;
@@ -183,6 +185,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&!$('curtain')
 language();resize();
 if(document.fonts)document.fonts.ready.then(resize);
 observeSize(resize).observe($('map'));
-beginAtlas();
+beginAtlas();initExpo();
 document.documentElement.classList.add('atlas-ready');
 $('missionLinks').hidden=true;

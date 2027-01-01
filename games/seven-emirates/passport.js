@@ -14,6 +14,9 @@ const rewards=[
 ];
 function renderPassport(){
  const total=passportState.filter(Boolean).length;
+ $('unlocked').hidden=total!==7;
+ $('watchFilm').textContent=t('Watch the grand finale','شاهدي العرض الختامي');
+ $('claim').textContent=t('My certificate','شهادتي');
  $('passportBrand').textContent=t('Tomorrow’s Earth','أرض الغد')+'  ·  '+fmt(total+' / 7')+t(' badges',' شارات');
  const shelf=$('shelf');shelf.replaceChildren();
  reg.forEach((r,i)=>{

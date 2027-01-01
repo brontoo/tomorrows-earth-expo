@@ -165,13 +165,13 @@ function createHabitat(){
    previous=performance.now();render();
    if(!reduce.matches)frame=requestAnimationFrame(tick)
  }
- function play(i,canvas,full){
+ function play(i,canvas,full,startTime=0){
    if(!full&&active?.canvas===canvas&&active.i===i)return;
-   stop();active={i,canvas,full,time:full?0:7,art:loadArt(i,render)};
+   stop();active={i,canvas,full,time:full?startTime:7,art:loadArt(i,render)};
    if(full&&i>=2){
      const session=active;
      Promise.all(session.art.map(img=>img.decode().catch(()=>{}))).then(()=>{
-       if(session===active){active.time=0;resume()}
+       if(session===active){active.time=startTime;resume()}
      })
    }
    observer.observe(canvas);resume()
@@ -184,14 +184,14 @@ function createHabitat(){
 // The panorama and lesson still work when graphics acceleration or canvas is restricted.
 let habitat;
 function pauseScene(){if(habitat)habitat.stop()}
-function animateHaven(index,canvas,full){
+function animateHaven(index,canvas,full,startTime=0){
  if(habitat===null)return;
  try{
    if(!habitat){
      if(!context2d(canvas)||typeof Path2D!=='function'){habitat=null;return}
      habitat=createHabitat()
    }
-   habitat.play(index,canvas,full)
+   habitat.play(index,canvas,full,startTime)
  }catch(error){
    pauseScene();habitat=null;
    console.warn('Showing the still panorama.',error)

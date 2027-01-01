@@ -16,7 +16,7 @@ const url=process.env.ATLAS_URL||'http://127.0.0.1:8179/games/seven-emirates/ind
      Object.defineProperty(window,'memory',{value:{},configurable:false});
      Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}});
    });
-   if(mode==='blocked-script')await p.route('**/atlas-v4.js',route=>route.abort());
+   if(mode==='blocked-script')await p.route('**/atlas-v5.js',route=>route.abort());
    await p.goto(url,{timeout:45000});
    if(mode==='no-js'||mode==='blocked-script'){
      assert(await p.locator('#atlas').isHidden());

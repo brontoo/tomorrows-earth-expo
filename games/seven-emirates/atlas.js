@@ -230,7 +230,7 @@ $("map").onpointercancel=$("map").onlostpointercapture=e=>pointers.delete(e.poin
 $("map").onpointerleave=()=>{hover=-1;tint()};
 $("map").addEventListener("wheel",e=>{if(compact()&&!e.ctrlKey)return;e.preventDefault();magnify(Math.exp(-Math.min(100,Math.max(-100,e.deltaY))*.0037),...coord(e))},{passive:false});
 document.addEventListener("keydown",e=>{
- if($("prologue").open||$("memory").open||!$("journey").hidden||$("collection").open||$("guide").open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(document.querySelector("dialog[open]")||!$("journey").hidden||e.metaKey||e.ctrlKey||e.altKey)return;
  if(/^[1-7]$/.test(e.key))return pick(+e.key-1,true);
  const keys={ArrowUp:()=>pan(cx,cy-50/k),ArrowDown:()=>pan(cx,cy+50/k),ArrowLeft:()=>pan(cx-50/k,cy),ArrowRight:()=>pan(cx+50/k,cy),"+":$("plus").onclick,"=":$("plus").onclick,"-":$("minus").onclick,"0":$("all").onclick,Escape:$("all").onclick};
  if(Object.prototype.hasOwnProperty.call(keys,e.key)){e.preventDefault();keys[e.key]()}

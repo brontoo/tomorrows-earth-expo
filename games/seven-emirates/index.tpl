@@ -30,7 +30,7 @@
  </section>
  <header>
   <div class="brand"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 46A22 22 0 1 1 46 21M24 3C11 13 11 35 22 45M24 3C31 9 34 16 34 23M3 10Q24 19 43 10M3 25H27M6 37Q14 33 22 34M28 44C22 31 37 28 49 24C48 38 42 49 28 44ZM22 49L41 33"/></svg><b id="brand"></b></div>
-  <nav><button id="passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v16H4zM7 3v18M11 16h5"/><circle cx="13.5" cy="10" r="3.2"/></svg><span></span><b dir="ltr"></b></button><button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m-1-5h1m-1 5h2M12 7v.5"/></svg><span></span></button><button id="lang"></button></nav>
+  <nav><button id="expo"></button><button id="passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v16H4zM7 3v18M11 16h5"/><circle cx="13.5" cy="10" r="3.2"/></svg><span></span><b dir="ltr"></b></button><button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m-1-5h1m-1 5h2M12 7v.5"/></svg><span></span></button><button id="lang"></button></nav>
  </header>
  <div id="heading"><h1 id="title"></h1><p id="intro"></p></div>
  <section id="mission" aria-labelledby="missionTitle">
@@ -69,7 +69,7 @@
 <dialog id="collection" aria-labelledby="passportTitle">
  <button id="leaveBook"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
  <div class="eyeline" id="passportBrand"></div><h2 id="passportTitle"></h2><p id="progressNote"></p>
- <div id="shelf"></div>
+ <div id="unlocked" hidden><button class="gold" id="watchFilm"></button><button id="claim"></button></div><div id="shelf"></div>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <button id="close"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
@@ -80,14 +80,14 @@
    <div id="aerial" dir="ltr" aria-hidden="true"><div id="projection"></div></div>
    <div id="mist" dir="ltr" aria-hidden="true"></div>
    <div id="dawn" aria-hidden="true"></div>
-   <div class="slate"><span id="mark"></span><button id="openingLang"></button></div>
+   <div class="slate"><span id="mark"></span><div class="sceneTools"><button id="welcomeExpo"></button><button id="openingLang"></button></div></div>
    <div id="invitation">
     <div class="eyeline" id="trail"></div>
     <h1 id="welcome"></h1>
     <p id="purpose"></p>
     <button class="forward" id="startAtlas"></button>
    </div>
-   <button id="skip"></button>
+   <button id="skip"></button><button id="welcomeReset" hidden></button>
  </dialog>
  <dialog id="memory" class="theatre" aria-labelledby="newTitle">
    <div id="scene"><img id="panorama" alt=""><canvas id="life" aria-hidden="true"></canvas></div>
@@ -100,6 +100,7 @@
     <div id="memoryActions"><button id="continueTrip" class="forward"></button><button id="revisit"></button></div>
    </div>
  </dialog>
+ <!--EXPO-->
  <script>/*SCRIPT*/</script>
 <!--LICENSE-->
 </body></html>
