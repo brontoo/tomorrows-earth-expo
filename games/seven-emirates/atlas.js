@@ -23,7 +23,7 @@ reg.forEach((r,i)=>{
     try{nodes[i]=new Path2D(paths[i])}catch{/* SVG remains interactive below */}
   }
   for(let parent of ['markers','list']){
-   const el=document.createElement("button");el.onclick=()=>{if($("guide").open)$("guide").close();pick(i,true)};
+   const el=document.createElement("button");el.onclick=()=>{if($("guide").open)$("guide").close();visit(i,true)};
    el.onmouseenter=()=>{hover=i;tint()};el.onmouseleave=()=>{hover=-1;tint()};
    $(parent).append(el);(parent==='markers'?buttons:links).push(el);
   }
@@ -68,6 +68,7 @@ function language(){
  $('notes').textContent=t("Educational concept. The seven land boundaries follow an ArcGIS layer credited to MOID, with records dated 2019. Cross-checked against geoBoundaries. Lambert conformal conic projection, north up. The sources differ near Manama. This map follows the MOID layer there. Elevation is shaded and dune patterns are illustrative. Islands and enclaves follow the source depiction. This is not an official boundary or maritime chart. The models illustrate the seven destinations and are not drawn to scale.","تصوّر تعليمي. تعتمد الحدود البرية للإمارات السبع على طبقة منسوبة لوزارة تطوير البنية التحتية بسجلات مؤرّخة عام ٢٠١٩، وقورنت ببيانات geoBoundaries. إسقاط لامبرت المخروطي متطابق الشكل، والشمال إلى الأعلى. يختلف المصدران قرب المنامة، وهنا اتّبعنا طبقة الوزارة. التضاريس مظلّلة ونقوش الكثبان توضيحية. تظهر الجزر والجيوب وفق المصدر. الخريطة غير رسمية ولا تُبيّن الحدود البحرية. المجسّمات توضيحية ولا تخضع لمقياس الرسم.");
  buttons.forEach((b,i)=>{const name=reg[i][ar?1:0];links[i].innerHTML="<i>"+icon(i)+"</i>"+name;
    b.innerHTML='<span class="mini" aria-hidden="true"><img alt="" src="'+models[i]+'"><i></i></span><span>'+name+'</span><span class="earned" aria-hidden="true">✓</span>' });
+ if(combined)portalLabels();
  pick(sel,false);
 }
 const P=(x,y)=>[offsetX+(x-cx)*k,offsetY+(y-cy)*k];
@@ -202,7 +203,7 @@ function hit(x,y){
  return areas.findIndex((area,i)=>nodes[i]?ctx.isPointInPath(nodes[i],u,v,'evenodd'):area.isPointInFill&&area.isPointInFill(point))
 }
 function coord(e){const r=$("map").getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
-$("topos").onclick=e=>{if(e.target.hasAttribute("data-region"))pick(+e.target.dataset.region,true)};
+$("topos").onclick=e=>{if(e.target.hasAttribute("data-region"))visit(+e.target.dataset.region,true)};
 const pointers=new Map();let start,drag=false;
 function pairs(){const [[x,y],[u,v]]=[...pointers.values()];return [(x+u)/2,(y+v)/2,Math.hypot(x-u,y-v)]}
 $("map").onpointerdown=e=>{
@@ -225,7 +226,7 @@ $("map").onpointermove=e=>{
  }else if(drag){pan(cx-(p[0]-old[0])/k,cy-(p[1]-old[1])/k);pointers.set(e.pointerId,p)}
 };
 $("map").onpointerup=e=>{
- if(!drag&&pointers.has(e.pointerId)){const i=hit(...coord(e));if(i>=0)pick(i,false)}
+ if(!drag&&pointers.has(e.pointerId)){const i=hit(...coord(e));if(i>=0)visit(i,false)}
  pointers.delete(e.pointerId);
 };
 $("map").onpointercancel=$("map").onlostpointercapture=e=>pointers.delete(e.pointerId);

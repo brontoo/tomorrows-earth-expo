@@ -22,7 +22,7 @@ function updateExpo(){
  $('fullscreen').textContent=fullscreenElement()?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen','ملء الشاشة');
  $('newStudent').textContent=$('welcomeReset').textContent=t('New student','طالب جديد');
  $('welcomeReset').hidden=!exhibiting;
- if(introLayer.open)labelWelcome();
+ if(introLayer.open){labelWelcome();if(combined)invitationLabels()}
  $('resetTitle').textContent=t('Start a new passport?','بدء جواز جديد؟');
  $('resetInfo').textContent=t('This clears all seven mission scores, badges and partial awards on this browser. Download your certificate first. This cannot be undone.','سيُحذف تقدّم المهمات السبع ونتائجها وشاراتها من هذا المتصفح. نزّلي شهادتك أولاً. لا يمكن التراجع عن الحذف.');
  $('cancelReset').textContent=t('Keep progress','الاحتفاظ بالتقدّم');
@@ -46,6 +46,7 @@ function watchActivity(doc){
  }
 }
 function goHome(clear){
+ if(combined){stopHands();closeChapter();stopThread()}
  returning=true;
  if(game)leaveMission();
  if(memory.open)leaveHaven();

@@ -21,7 +21,7 @@ const { chromium } = require("playwright"),
         });
       }
     };
-    const url = process.env.BOOK_URL || "http://127.0.0.1:8237/eco-journey";
+    const url = process.env.BOOK_URL || "http://127.0.0.1:8237/eco-journey?heritage=1";
     p.setDefaultTimeout(11500);
     await p.goto(url, { waitUntil: "domcontentloaded" });
     await p.waitForSelector(".reader-start:enabled");

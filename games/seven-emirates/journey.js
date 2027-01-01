@@ -100,9 +100,10 @@ function leaveMission(){
  refreshBook();wake();$('play').focus({preventScroll:true});
  if(!returning&&!unlockedAtStart&&passportState[sel])showHaven(sel,true);
 }
-function launch(e){
- if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+function launch(e,fromChapter=false){
+ if(!fromChapter&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return;
  e.preventDefault();if(game)return;
+ if(combined)stopHands();
  const ticket=++txn, index=sel, r=reg[index], url=localGames&&!offline?new URL('../'+r[6]+'/index.html',location.href).href:$('play').href;
  const langURL=url+(ar?'?lang=ar':'');
  unlockedAtStart=passportState[index];pauseScene();screenScroll=scrollY;
@@ -124,6 +125,7 @@ function launch(e){
  document.body.classList.add('travel');trip.hidden=false;curtain.hidden=false;
  $('back').focus({preventScroll:true});refreshBook();
  if(!reduce.matches){
+   if(!fromChapter){
    const [x,y]=P(...focusPoints[index]);
    const h=$('map').clientHeight;
    const focusX=clamp(x,0,W),focusY=clamp(y,0,h);
@@ -134,6 +136,7 @@ function launch(e){
    }
    flight=$('map').animate([{transformOrigin:origin,transform:'scale(1)'},{transformOrigin:origin,transform:zoomTo}],{duration:1100,easing:'cubic-bezier(.52,0,.23,1)',fill:'both'});
    trip.animate([{opacity:0},{opacity:1}],{delay:250,duration:730,fill:'both',easing:'ease-in-out'});
+   }
    ride=$('vista').animate([{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:4500,easing:'cubic-bezier(.24,.62,.36,1)',fill:'both'});
    $('entry').animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{delay:490,duration:610,easing:'ease-out',fill:'both'});
  }
@@ -179,12 +182,18 @@ function launch(e){
    document.head.append(assetScript);
  }else{frame.src=langURL;mount()}
 }
-$('play').addEventListener('click',launch);$('back').onclick=leaveMission;
+$('play').addEventListener('click',e=>{
+ if(!combined||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return launch(e);
+ e.preventDefault();openChapter()
+});$('back').onclick=leaveMission;
 window.addEventListener('focus',refreshBook);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&!$('curtain').hidden)leaveMission()});
 // Only accept one of the seven known slugs, never an arbitrary return URL.
 const bookPages=['abu-dhabi','dubai','sharjah','ajman','umm-al-quwain','ras-al-khaimah','fujairah'];
 const fromPage=localGames&&!offline?bookPages.indexOf(new URLSearchParams(location.search).get('book')):-1;
+const query=new URLSearchParams(location.search);
+const combined=@preview@ || (localGames&&!offline&&fromPage<0&&query.get('journey')==='1');
+if(combined){ar=query.get('lang')==='ar';initPortal()}
 if(fromPage>=0){
  sel=fromPage;
  document.getElementById("atlas").classList.add("book-atlas");
@@ -197,7 +206,7 @@ if(fromPage>=0){
 language();resize();
 if(document.fonts)document.fonts.ready.then(resize);
 observeSize(resize).observe($('map'));
-if(fromPage<0)beginAtlas();else wake();
+if(combined)openIntro();else if(fromPage<0)beginAtlas();else wake();
 initExpo();
 document.documentElement.classList.add('atlas-ready');
 $('missionLinks').hidden=true;

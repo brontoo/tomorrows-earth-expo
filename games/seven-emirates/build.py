@@ -20,7 +20,7 @@ def images(prefix,count):
 src=Path('index.tpl').read_text().replace('<!--EXPO-->',Path('expo.tpl').read_text()).replace('<!--BASE_MAP-->',Path('base-map.tpl').read_text())
 logo=src.split('<div class="brand">',1)[1].split('</svg>',1)[0]+'</svg>'
 src=src.replace('<div class="baseBrand">','<div class="baseBrand">'+logo)
-for token,files in [('CSS',['style.css','motion.css','cinema.css','base-map.css','passport.css','expo.css']),('SCRIPT',['startup.js','atlas.js','motion.js','fx.js','restoration.js','scenes.js','passport.js','cinema.js','finale.js','certificate.js','expo.js','journey.js'])]:
+for token,files in [('CSS',['style.css','motion.css','cinema.css','base-map.css','passport.css','expo.css','portal.css']),('SCRIPT',['startup.js','atlas.js','motion.js','fx.js','restoration.js','scenes.js','passport.js','cinema.js','finale.js','certificate.js','expo.js','portal.js','journey.js'])]:
     src=src.replace('/*'+token+'*/','\n'.join(Path(f).read_text() for f in files))
 for i in [1,4,5,6,8]:
     src=src.replace('@font'+str(i)+'@',uri(str(i)+'.ttf','font/ttf'))
@@ -41,6 +41,20 @@ src=src.replace('@props@',json.dumps([list(map(mission_art,group)) for group in 
 for key,value in {'cloudbank':uri('cumulus.webp'),'landscapes':json.dumps(plates),'guardian':uri('turtle.webp'),'relief':uri('relief.webp'),'paths':"Array.from(document.querySelectorAll('#baseBorders path'),el=>el.getAttribute('d'))",'sea':Path('sea.json').read_text(),'cards':images('m',7),'models':images('model',7),'clouds':images('cloud',2)}.items():
     src=src.replace('@'+key+'@',value)
 src=src.replace('<!--LICENSE-->','<!--\n'+'\n'.join((Path('licenses')/(f+'.txt')).read_text() for f in ['fraunces','dmsans','notosansarabic'])+'\n-->')
+# Load only the selected chapter on the web. Embed clips for the downloadable preview.
+chapter_ids=['abu-dhabi','dubai','sharjah','ajman','umm-al-quwain','ras-al-khaimah','fujairah']
+preview='--journey' in sys.argv
+def chapter_media(slug,ext,kind):
+    name=slug+ext
+    if web: return '/book/'+name
+    return uri(Path('../../client/public/book')/name,kind) if preview else ''
+media=[[chapter_media(s,'.mp4','video/mp4'),chapter_media(s,'-rest.webp','image/webp')] for s in chapter_ids]
+hands='./hands-v1.js'
+if web or preview:
+    result=subprocess.run(['../../node_modules/.bin/esbuild','hands.ts','--format=esm','--bundle','--minify','--target=es2020'],check=True,stdout=subprocess.PIPE)
+    if web: (dest.parent/'hands-v1.js').write_bytes(result.stdout)
+    else: hands='data:text/javascript;base64,'+b64encode(result.stdout).decode()
+src=src.replace('@chaptermedia@',json.dumps(media)).replace('@hands@',hands).replace('@preview@',json.dumps(preview))
 # These links are available even if scripts are blocked or the transfer is interrupted.
 missions=json.loads(Path('atlas.js').read_text().split('const reg=',1)[1].split('];',1)[0]+']')
 links,leaders,borders=[],[],[]
@@ -63,6 +77,6 @@ if web:
     script,tail=rest.split('</script>',1)
     result=subprocess.run(['../../node_modules/.bin/esbuild','--format=iife','--target=es2018'],
                           input=script,text=True,check=True,stdout=subprocess.PIPE)
-    (dest.parent/'atlas-v6.js').write_text(result.stdout)
-    src=head.rstrip().replace('</head>','<script defer src="atlas-v6.js"></script></head>')+tail
+    (dest.parent/'atlas-v7.js').write_text(result.stdout)
+    src=head.rstrip().replace('</head>','<script defer src="atlas-v7.js"></script></head>')+tail
 dest.write_text(src)

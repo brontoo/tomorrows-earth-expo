@@ -13,7 +13,7 @@ function introLabels(){
  $('trail').textContent=t('The UAE Eco Journey','رحلة الإمارات البيئية');
  $('welcome').innerHTML=t('Seven Emirates.<br>Seven challenges.<br><em>One future.</em>','سبع إمارات.<br>سبعة تحدّيات.<br><em>مستقبل واحد.</em>');
  $('purpose').textContent=t('Follow Noora across the UAE. Protect a mangrove, save energy in a tower and see how your choices change the map.','رافقي نورة عبر الإمارات. احمي أشجار القرم، ووفّري الطاقة في أحد الأبراج، وشاهدي كيف تتغيّر الخريطة بقراراتكِ.');
- labelWelcome();
+ labelWelcome();if(combined)invitationLabels();
  $('skip').innerHTML=t('Skip intro','تخطّي المقدّمة')+arrow;
 }
 function drawPrologue(){
@@ -55,10 +55,12 @@ function makeProjection(){
 function openIntro(){
  makeProjection();introLabels();pauseScene();
  introLayer.showModal();drawPrologue();
+ if(combined)startThread();
  introLayer.classList.add('rolling');introLayer.focus({preventScroll:true});
 }
 function endIntro(){
  if(!introLayer.open)return;
+ if(combined){stopThread();clearAim()}
  seenOnce=true;
  try{localStorage.setItem(introKey,'seen')}catch{}
  introLayer.classList.remove('rolling');introLayer.close();
@@ -67,6 +69,7 @@ function endIntro(){
   $('atlas').animate([{opacity:.35,transform:'scale(1.055)'},{opacity:1,transform:'none'}],{duration:660,easing:'cubic-bezier(.18,.72,.22,1)'});
   buttons.forEach((b,i)=>b.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:360,delay:100+i*58,fill:'backwards',easing:'ease-out'}))
  }
+ if(combined)handLabels();
  wake();syncHavens();
 }
 $('skip').onclick=$('startAtlas').onclick=endIntro;

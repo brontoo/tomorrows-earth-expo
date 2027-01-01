@@ -44,6 +44,7 @@
    </div>
  </section>
  <div id="tools">
+   <button id="mapHands" hidden></button><button id="heritage" hidden><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span></span></button>
    <button id="all"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M4 15V20H9M15 4H20V9M15 20H20V15"/><circle cx="12" cy="12" r="3"/></svg><span></span></button>
    <button id="east"><svg viewBox="0 0 24 24"><path d="M8 16L19 5M9 5H19V15M5 11V19H13"/></svg><span></span></button>
    <div class="pair" dir="ltr"><button id="minus"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button><button id="plus"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button></div>
@@ -82,11 +83,14 @@
    <div id="mist" dir="ltr" aria-hidden="true"></div>
    <div id="dawn" aria-hidden="true"></div>
    <div class="slate"><span id="mark"></span><div class="sceneTools"><button id="welcomeExpo"></button><button id="openingLang"></button></div></div>
+   <canvas id="thread" aria-hidden="true" hidden></canvas>
    <div id="invitation">
     <div class="eyeline" id="trail"></div>
     <h1 id="welcome"></h1>
     <p id="purpose"></p>
     <button class="forward" id="startAtlas"></button>
+    <button id="openingHands" hidden></button>
+    <div id="handHint" role="status"></div>
    </div>
    <button id="skip"></button><button id="welcomeReset" hidden></button>
  </dialog>
@@ -101,6 +105,24 @@
     <div id="memoryActions"><button id="continueTrip" class="forward"></button><button id="revisit"></button></div>
    </div>
  </dialog>
+ <dialog id="paper" class="theatre" aria-labelledby="paperName">
+   <div id="paperArt" dir="ltr">
+    <img id="paperStill" alt="">
+    <video id="paperFilm" muted playsinline disablepictureinpicture></video>
+    <button id="paperSeal">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+       <circle cx="32" cy="32" r="29" stroke-dasharray="1 3.14" stroke-width="3"/>
+       <path d="M32 6v6m0 40v6M6 32h6m40 0h6"/>
+       <g transform="rotate(31 32 32)"><path fill="currentColor" d="M32 11 39 32H25Z"/><path fill="#68b6a9" d="M32 53 39 32H25Z"/><circle fill="#073537" cx="32" cy="32" r="3"/></g>
+      </svg><span></span>
+    </button>
+   </div>
+   <div id="paperCopy"><div class="eyeline" id="paperIndex"></div><h2 id="paperName"></h2><p id="paperQuestion"></p></div>
+   <div class="slate"><button id="paperBack"></button><button id="paperSkip"></button></div>
+ </dialog>
+ <div id="handStatus" hidden role="status"></div>
+ <div id="finger" hidden aria-hidden="true"></div>
+ <video muted playsinline hidden id="handInput"></video>
  <!--EXPO-->
  <script>/*SCRIPT*/</script>
 <!--LICENSE-->
