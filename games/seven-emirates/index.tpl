@@ -29,6 +29,7 @@
   <div id="scale"><span></span><i></i></div>
  </section>
  <header>
+  <button id="bookReturn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span></span></button>
   <div class="brand"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 46A22 22 0 1 1 46 21M24 3C11 13 11 35 22 45M24 3C31 9 34 16 34 23M3 10Q24 19 43 10M3 25H27M6 37Q14 33 22 34M28 44C22 31 37 28 49 24C48 38 42 49 28 44ZM22 49L41 33"/></svg><b id="brand"></b></div>
   <nav><button id="expo"></button><button id="passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v16H4zM7 3v18M11 16h5"/><circle cx="13.5" cy="10" r="3.2"/></svg><span></span><b dir="ltr"></b></button><button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m-1-5h1m-1 5h2M12 7v.5"/></svg><span></span></button><button id="lang"></button></nav>
  </header>

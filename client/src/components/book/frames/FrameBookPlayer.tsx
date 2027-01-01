@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { EmirateChapterId, FrameManifest } from "./contracts";
 import {
@@ -21,6 +22,7 @@ import {
 import type { BookFrameInput } from "../gestures/BookGestureController";
 import "./frames.css";
 interface Props {
+  controlArea?: HTMLDivElement | null;
   motion?: MotionMedia;
   initialMotion?: MotionMedia;
   quality?: {
@@ -63,6 +65,11 @@ export default function FrameBookPlayer(props: Props) {
     canvas = useRef<HTMLCanvasElement>(null),
     slider = useRef<HTMLInputElement>(null);
   const timeline = useRef<FrameTimeline | null>(null);
+  const turn = useRef<number | null>(null);
+  const stopTurn = () => {
+    if (turn.current !== null) cancelAnimationFrame(turn.current);
+    turn.current = null;
+  };
   const bookStart = intro?.manifest.frameCount ?? 0;
   const frameCount = bookStart + manifest.frameCount;
   const live = useRef(props);
@@ -219,10 +226,14 @@ export default function FrameBookPlayer(props: Props) {
         getFrame: () => player.state.requested,
         isAvailable: () => live.current.interactive && drag.current === null,
         seekTo: frame => {
-          if (live.current.interactive) player.seek(frame);
+          if (live.current.interactive) {
+            stopTurn();
+            player.seek(frame);
+          }
         },
       };
     return () => {
+      stopTurn();
       resumeFrame.current = player.state.requested;
       if (statusTimer !== undefined) window.clearTimeout(statusTimer);
       timeline.current = null;
@@ -237,9 +248,47 @@ export default function FrameBookPlayer(props: Props) {
       );
   }, [bookStart, chapter, manifest, props.followChapterProp]);
   useEffect(() => {
-    if (props.navigation) timeline.current?.seek(props.navigation.frame);
+    const player = timeline.current,
+      target = props.navigation?.frame;
+    if (!player || target === undefined) return;
+    // Sample the actual page turn only between neighbouring spreads. The
+    // scheduler still owns decoding and may skip slow frames on a cold cache.
+    const start = player.state.requested,
+      distance = target - start;
+    const saveData = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection?.saveData;
+    if (
+      !motion ||
+      reduced ||
+      saveData ||
+      Math.abs(distance) !== 239 ||
+      start < bookStart
+    ) {
+      player.seek(target);
+      return;
+    }
+    const began = performance.now();
+    let last = -50;
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - began) / 980));
+      if (t === 1 || now - last >= 31) {
+        last = now;
+        player.seek(start + Math.round(distance * t));
+      }
+      turn.current = t === 1 ? null : requestAnimationFrame(tick);
+    };
+    turn.current = requestAnimationFrame(tick);
+    return stopTurn;
   }, [props.navigation]);
+  useEffect(() => {
+    if (!props.interactive && turn.current !== null) {
+      stopTurn();
+      if (props.navigation) timeline.current?.seek(props.navigation.frame);
+    }
+  }, [props.interactive, props.navigation]);
   const seek = (frame: number, inputAt?: number) => {
+    stopTurn();
     if (live.current.interactive) timeline.current?.seek(frame, inputAt);
   };
   const position = () => timeline.current?.state.requested ?? initial.current;
@@ -249,6 +298,80 @@ export default function FrameBookPlayer(props: Props) {
     drag.current = null;
     if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
   };
+  const controls = (
+    <div className="frame-book-controls">
+      <button
+        type="button"
+        data-book-gesture="frame-step"
+        onClick={() => seek(position() - 1)}
+        disabled={!props.interactive || view.requested === 0}
+      >
+        Previous frame
+      </button>
+      <label>
+        {intro ? "Journey frame" : "Book frame"}
+        <input
+          ref={slider}
+          type="range"
+          min={0}
+          max={frameCount - 1}
+          step={1}
+          defaultValue={initial.current}
+          disabled={!props.interactive}
+          onChange={e => seek(Number(e.target.value))}
+        />
+      </label>
+      <button
+        type="button"
+        data-book-gesture="frame-step"
+        onClick={() => seek(position() + 1)}
+        disabled={!props.interactive || view.requested === frameCount - 1}
+      >
+        Next frame
+      </button>
+      {props.quality && (
+        <label className="book-quality">
+          Book quality
+          <select
+            value={props.quality.value}
+            onChange={event =>
+              props.quality?.set(event.target.value as BookQuality)
+            }
+          >
+            <option value="full">Full HD (1080p)</option>
+            <option value="motion">
+              Motion ({props.quality.motionHeight}p)
+            </option>
+          </select>
+        </label>
+      )}
+      <output aria-live="off">
+        {view.displayed === null
+          ? "Loading journey frame"
+          : `Frame ${view.displayed} / ${frameCount - 1}`}
+      </output>
+      {reduced && (
+        <span>Reduced motion: frames move only with your input.</span>
+      )}
+      {view.error ? (
+        <div role="alert">
+          {view.error}{" "}
+          <button type="button" onClick={() => timeline.current?.retry()}>
+            Retry frame
+          </button>
+          {props.followChapterProp !== false && (
+            <button type="button" onClick={props.onFallback}>
+              Use legacy book
+            </button>
+          )}
+        </div>
+      ) : (
+        view.displayed !== view.requested && (
+          <span role="status">Loading requested frame…</span>
+        )
+      )}
+    </div>
+  );
   return (
     <div
       className="frame-book-player"
@@ -292,6 +415,7 @@ export default function FrameBookPlayer(props: Props) {
           }}
           onPointerDown={e => {
             if (!props.interactive || e.button !== 0 || !e.isPrimary) return;
+            stopTurn();
             const frame = position();
             drag.current = {
               id: e.pointerId,
@@ -323,78 +447,15 @@ export default function FrameBookPlayer(props: Props) {
           }}
         />
       </div>
-      <div className="frame-book-controls">
-        <button
-          type="button"
-          data-book-gesture="frame-step"
-          onClick={() => seek(position() - 1)}
-          disabled={!props.interactive || view.requested === 0}
-        >
-          Previous frame
-        </button>
-        <label>
-          {intro ? "Journey frame" : "Book frame"}
-          <input
-            ref={slider}
-            type="range"
-            min={0}
-            max={frameCount - 1}
-            step={1}
-            defaultValue={initial.current}
-            disabled={!props.interactive}
-            onChange={e => seek(Number(e.target.value))}
-          />
-        </label>
-        <button
-          type="button"
-          data-book-gesture="frame-step"
-          onClick={() => seek(position() + 1)}
-          disabled={!props.interactive || view.requested === frameCount - 1}
-        >
-          Next frame
-        </button>
-        {props.quality && (
-          <label className="book-quality">
-            Book quality
-            <select
-              value={props.quality.value}
-              onChange={event =>
-                props.quality?.set(event.target.value as BookQuality)
-              }
-            >
-              <option value="full">Full HD (1080p)</option>
-              <option value="motion">
-                Motion ({props.quality.motionHeight}p)
-              </option>
-            </select>
-          </label>
-        )}
-        <output aria-live="off">
-          {view.displayed === null
-            ? "Loading journey frame"
-            : `Frame ${view.displayed} / ${frameCount - 1}`}
-        </output>
-        {reduced && (
-          <span>Reduced motion: frames move only with your input.</span>
-        )}
-        {view.error ? (
-          <div role="alert">
-            {view.error}{" "}
-            <button type="button" onClick={() => timeline.current?.retry()}>
-              Retry frame
-            </button>
-            {props.followChapterProp !== false && (
-              <button type="button" onClick={props.onFallback}>
-                Use legacy book
-              </button>
-            )}
-          </div>
-        ) : (
-          view.displayed !== view.requested && (
-            <span role="status">Loading requested frame…</span>
-          )
-        )}
-      </div>
+      {props.controlArea ? createPortal(controls, props.controlArea) : controls}
+      {props.controlArea && view.error && (
+        <div className="reader-retry" role="alert">
+          {view.error}{" "}
+          <button type="button" onClick={() => timeline.current?.retry()}>
+            Retry frame
+          </button>
+        </div>
+      )}
     </div>
   );
 }

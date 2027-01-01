@@ -182,9 +182,28 @@ function launch(e){
 $('play').addEventListener('click',launch);$('back').onclick=leaveMission;
 window.addEventListener('focus',refreshBook);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&!$('curtain').hidden)leaveMission()});
+// Only accept one of the seven known slugs, never an arbitrary return URL.
+const bookPages=['abu-dhabi','dubai','sharjah','ajman','umm-al-quwain','ras-al-khaimah','fujairah'];
+const fromPage=localGames&&!offline?bookPages.indexOf(new URLSearchParams(location.search).get('book')):-1;
+if(fromPage>=0){
+ sel=fromPage;
+ document.getElementById("atlas").classList.add("book-atlas");
+ $('bookReturn').hidden=false;
+ $('bookReturn').onclick=()=>{
+   if(parent===window)location.assign('/eco-journey?chapter='+bookPages[sel]);
+   else parent.postMessage({type:'atlas:book',chapter:bookPages[sel]},location.origin)
+ };
+}
 language();resize();
 if(document.fonts)document.fonts.ready.then(resize);
 observeSize(resize).observe($('map'));
-beginAtlas();initExpo();
+if(fromPage<0)beginAtlas();else wake();
+initExpo();
 document.documentElement.classList.add('atlas-ready');
 $('missionLinks').hidden=true;
+
+if(fromPage>=0){
+ $('atlas').classList.add('from-page');
+ setTimeout(()=>$('atlas').classList.remove('from-page'),2300);
+ if(parent!==window)parent.postMessage({type:'atlas:ready'},location.origin)
+}

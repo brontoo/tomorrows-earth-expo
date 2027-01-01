@@ -198,6 +198,37 @@ dialog[open]{z-index:20}
   #atlas,#map,.theatre{height:100vh}
 }
 
+/* A chapter opens the atlas directly at its location. */
+#bookReturn{pointer-events:auto;min-height:42px;background:#092f37;color:#ffe0a1;border:1px solid #ffda9177}
+#bookReturn[hidden],#bookReturn:not([hidden])~.brand{display:none}
+@media(max-width:620px){
+ #bookReturn{padding:0 10px;min-height:38px;font-size:13px}
+}
+@media(max-width:390px){#bookReturn span{display:none}#bookReturn{min-width:39px}}
+@media(prefers-reduced-motion:no-preference){
+ .from-page #mission{animation:pageArrival .75s .24s both}
+ .from-page #markers button[aria-pressed=true] .mini{animation:pageGlow 1.65s .36s both}
+ @keyframes pageGlow{0%,100%{filter:none}40%{filter:drop-shadow(0 0 13px #ffdf80) brightness(1.42)}}
+ @keyframes pageArrival{from{opacity:0;translate:0 18px}to{opacity:1;translate:0}}
+}
+/* Keep the action in reach on portrait phones arriving from a chapter. */
+@media(max-width:589px){
+ .book-atlas #map{height:clamp(450px,60dvh,640px);min-height:450px;flex:none}
+ .book-atlas #mission{display:grid;grid-template-columns:1fr}
+ .book-atlas #feature{height:clamp(68px,11dvh,120px)}
+ .book-atlas #task{min-height:0;font-size:13px;line-height:1.35}
+ .book-atlas #details{padding:11px 14px}
+ .book-atlas #actions{margin-top:9px}
+ .book-atlas #missionTitle{font-size:24px}
+ .book-atlas #play{padding:.6em}
+ .book-atlas #tools{padding-bottom:10px}
+}
+@media(max-width:589px) and (max-height:740px){
+ .book-atlas #feature{height:0}
+ .book-atlas #missionTitle{font-size:21px}
+ .book-atlas #task{font-size:12px}
+}
+
 [hidden]{display:none!important}
 #sky,#tide{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
 #sky img{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(8px 21px 8px #0416278a);animation:breeze var(--speed) ease-in-out var(--delay) infinite alternate}
@@ -632,7 +663,7 @@ button.gold:hover{filter:brightness(1.08)}
  #diploma[open]{width:100%;max-height:none;position:static;border:none;background:white}
  #awardPreview{width:100%;border:4px double #996c21}
 }
-</style><script defer src="atlas-v5.js"></script></head>
+</style><script defer src="atlas-v6.js"></script></head>
 <body>
 <section id="missionLinks" aria-label="Seven Emirates">
  <input type="checkbox" id="chooseArabic" aria-label="عربي / English">
@@ -702,6 +733,7 @@ button.gold:hover{filter:brightness(1.08)}
   <div id="scale"><span></span><i></i></div>
  </section>
  <header>
+  <button id="bookReturn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span></span></button>
   <div class="brand"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 46A22 22 0 1 1 46 21M24 3C11 13 11 35 22 45M24 3C31 9 34 16 34 23M3 10Q24 19 43 10M3 25H27M6 37Q14 33 22 34M28 44C22 31 37 28 49 24C48 38 42 49 28 44ZM22 49L41 33"/></svg><b id="brand"></b></div>
   <nav><button id="expo"></button><button id="passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v16H4zM7 3v18M11 16h5"/><circle cx="13.5" cy="10" r="3.2"/></svg><span></span><b dir="ltr"></b></button><button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m-1-5h1m-1 5h2M12 7v.5"/></svg><span></span></button><button id="lang"></button></nav>
  </header>

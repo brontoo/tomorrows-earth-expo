@@ -63,6 +63,6 @@ if web:
     script,tail=rest.split('</script>',1)
     result=subprocess.run(['../../node_modules/.bin/esbuild','--format=iife','--target=es2018'],
                           input=script,text=True,check=True,stdout=subprocess.PIPE)
-    (dest.parent/'atlas-v5.js').write_text(result.stdout)
-    src=head.rstrip().replace('</head>','<script defer src="atlas-v5.js"></script></head>')+tail
+    (dest.parent/'atlas-v6.js').write_text(result.stdout)
+    src=head.rstrip().replace('</head>','<script defer src="atlas-v6.js"></script></head>')+tail
 dest.write_text(src)

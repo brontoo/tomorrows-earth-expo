@@ -98,3 +98,30 @@ export function FujairahMission({ stars }: { stars: number }) {
     </>
   );
 }
+
+function localPages() {
+  try {
+    return (
+      (localStorage.getItem("sevenEmirates:inletSurvey:complete:v1") === "done"
+        ? 1
+        : 0) |
+      (localStorage.getItem("sevenEmirates:natureLab:awards:v1") === "7"
+        ? 2
+        : 0)
+    );
+  } catch {
+    return 0;
+  }
+}
+export function useAtlasBadges() {
+  const pages = useSyncExternalStore(subscribe, localPages, () => 0);
+  return [
+    pages & 1,
+    useDubaiGameStamp(),
+    useSharjahGameStamp(),
+    pages & 2,
+    usePearlGameStamp(),
+    useFloodGameStamp(),
+    useFujairahGameStamp(),
+  ].map(Boolean);
+}

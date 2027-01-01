@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import type { PresentationScene } from "../frames/presentation";
 import { bookDiagnostics } from "../frames/FrameDiagnostics";
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -326,19 +327,21 @@ export default function GestureControls({
           </label>
         )}
       </div>
-      {(view.mode === "pointer" || view.mode === "pinch") && (
-        <span
-          ref={element => {
-            pointer.current = element;
-            if (element && pointerPosition.current) {
-              const { x, y } = pointerPosition.current;
-              element.style.translate = `${x}px ${y}px`;
-            }
-          }}
-          aria-hidden="true"
-          className={`book-gesture-pointer ${view.mode === "pinch" ? "is-pinching" : ""}`}
-        />
-      )}
+      {(view.mode === "pointer" || view.mode === "pinch") &&
+        createPortal(
+          <span
+            ref={element => {
+              pointer.current = element;
+              if (element && pointerPosition.current) {
+                const { x, y } = pointerPosition.current;
+                element.style.translate = `${x}px ${y}px`;
+              }
+            }}
+            aria-hidden="true"
+            className={`book-gesture-pointer ${view.mode === "pinch" ? "is-pinching" : ""}`}
+          />,
+          document.body
+        )}
     </aside>
   );
 }

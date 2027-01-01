@@ -9,19 +9,28 @@ import {
   type ReactNode,
 } from "react";
 import { Link } from "wouter";
-import { BookOpen, Sprout } from "lucide-react";
-import { chapters, chapterProgress } from "./chapters";
 import {
-  GameStamp,
-  useDubaiGameStamp,
-  useSharjahGameStamp,
-  usePearlGameStamp,
-  PearlMission,
-  useFujairahGameStamp,
-  FujairahMission,
-  useFloodGameStamp,
-  FloodMission,
-} from "./GameStamp";
+  BookOpen,
+  Sprout,
+  SlidersHorizontal,
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  X,
+  Compass,
+} from "lucide-react";
+import { useCallback } from "react";
+import { chapters, chapterProgress } from "./chapters";
+import { useAtlasBadges } from "./GameStamp";
+import {
+  PageCompass,
+  chapterQuestion,
+  AtlasJourney,
+  type PortalStart,
+} from "./BookAtlas";
+import "./bookAtlas.css";
 import { useBookProgress } from "./useBookProgress";
 import { readBook, saveBook } from "./persistence";
 import { useFrameManifest } from "./frames/useFrameManifest";
@@ -97,11 +106,13 @@ class ForestEntryBoundary extends Component<
 /** /eco-journey only. Education consumes displayed chapter; it never controls the timeline. */
 export default function FrameTravelBook() {
   const education = useBookProgress();
-  const gameStars = useDubaiGameStamp();
-  const sharjahStars = useSharjahGameStamp();
-  const pearlStars = usePearlGameStamp();
-  const floodStars = useFloodGameStamp();
-  const fujairahStars = useFujairahGameStamp();
+  const badges = useAtlasBadges();
+  const [portal, setPortal] = useState<PortalStart | null>(null);
+  const [panel, setPanel] = useState<"menu" | "tools" | null>(null);
+  const [controlArea, setControlArea] = useState<HTMLDivElement | null>(null);
+  const [resting, setResting] = useState(-1);
+  const openedBy = useRef<HTMLButtonElement | null>(null);
+  const pageLink = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     startBookDiagnostics();
     return stopBookDiagnostics;
@@ -197,20 +208,51 @@ export default function FrameTravelBook() {
         readBook(education.profile).seenStamps
       );
   }, [education.profile, chapter, painted, scene]);
-  const jump = (index: number) => {
-    const frame = media.manifest?.chapters[index]?.restingFrame;
-    if (frame !== undefined)
-      setNavigation(old => ({
-        serial: (old?.serial ?? 0) + 1,
-        frame: bookStart + frame,
-      }));
+  const jump = useCallback(
+    (index: number) => {
+      const frame = media.manifest?.chapters[index]?.restingFrame;
+      if (frame !== undefined)
+        setNavigation(old => ({
+          serial: (old?.serial ?? 0) + 1,
+          frame: bookStart + frame,
+        }));
+    },
+    [bookStart, media.manifest]
+  );
+  const reading = painted && scene === "book" && !atCover;
+  const openMap = (button: HTMLButtonElement) => {
+    const rect = button.getBoundingClientRect();
+    openedBy.current = button;
+    setPanel(null);
+    setPortal({
+      index: chapter,
+      x: rect.x + rect.width / 2,
+      y: rect.y + rect.height / 2,
+    });
   };
+  const returnToBook = useCallback(
+    (index: number) => {
+      setPortal(null);
+      if (index !== chapter || resting !== index) jump(index);
+      requestAnimationFrame(() => {
+        const origin = openedBy.current;
+        (index === chapter && origin?.isConnected
+          ? origin
+          : pageLink.current
+        )?.focus({ preventScroll: true });
+      });
+    },
+    [jump, chapter, resting]
+  );
   return (
     <>
       <main
+        onKeyDown={e => {
+          if (e.key === "Escape") setPanel(null);
+        }}
         ref={scope}
-        inert={forestOpen}
-        className="travel-book book-continuous"
+        inert={forestOpen || !!portal}
+        className="travel-book book-continuous atlas-reader"
         data-book-engine="frames"
         id="main-content"
       >
@@ -224,6 +266,57 @@ export default function FrameTravelBook() {
               THE SEVEN EMIRATES<small>A JOURNEY TO KEEP</small>
             </span>
           </Link>
+          <div className="reader-actions">
+            <button
+              type="button"
+              onClick={e => openMap(e.currentTarget)}
+              className="reader-map"
+              data-book-gesture="mission"
+            >
+              <Compass size={19} /> UAE map{" "}
+              <span>{badges.filter(Boolean).length}/7</span>
+            </button>
+            <button
+              type="button"
+              aria-expanded={panel === "tools"}
+              aria-controls="reader-tools"
+              aria-label="Book controls"
+              onClick={() => setPanel(panel === "tools" ? null : "tools")}
+            >
+              <SlidersHorizontal size={18} />
+              <span>Controls</span>
+            </button>
+            <button
+              type="button"
+              aria-expanded={panel === "menu"}
+              aria-controls="reader-menu"
+              onClick={() => setPanel(panel === "menu" ? null : "menu")}
+              aria-label="Book menu"
+            >
+              <Menu size={22} />
+            </button>
+          </div>
+        </header>
+        {panel && (
+          <div
+            className="reader-curtain"
+            onClick={() => setPanel(null)}
+            aria-hidden="true"
+          />
+        )}
+        <section
+          id="reader-menu"
+          hidden={panel !== "menu"}
+          className="reader-panel"
+        >
+          <button
+            className="panel-x"
+            aria-label="Close menu"
+            onClick={() => setPanel(null)}
+          >
+            <X />
+          </button>
+          <strong>Explore more</strong>
           <nav aria-label="Platform navigation">
             <Link href="/">All Experiences</Link>
             <Link href="/my-journey">
@@ -231,266 +324,284 @@ export default function FrameTravelBook() {
             </Link>
             <Link href="/innovation-hub">Projects</Link>
           </nav>
-        </header>
-        <GestureControls
-          scope={scope}
-          input={input}
-          scene={scene}
-          suspended={forestOpen}
-        />
-        <div className="book-stage-wrap" id="book-content">
-          <section
-            className="book-stage"
-            aria-label="Continuous Seven Emirates travel book"
+          {reading && (
+            <div className="book-chapter-actions">
+              <strong>{active.name} · Extra activities</strong>
+              {forestEntryReady && chapter === 0 && (
+                <>
+                  {forestSeal && (
+                    <span className="book-forest-seal">
+                      <Sprout size={15} /> Abu Dhabi Legacy Seal
+                    </span>
+                  )}
+                  <button
+                    ref={forestEntry}
+                    className="book-forest-entry"
+                    data-book-gesture="world"
+                    type="button"
+                    onClick={() => {
+                      if (input.current?.getFrame() === forestFrame)
+                        setForestOpen(true);
+                    }}
+                  >
+                    Enter The Hidden Forest
+                  </button>
+                  <Link
+                    className="book-forest-entry"
+                    href="/eco-journey/abu-dhabi-world/mission"
+                  >
+                    Play the timed mission
+                  </Link>
+                </>
+              )}
+              {active.id === "dubai" && (
+                <Link
+                  className="book-forest-entry"
+                  href="/eco-journey/dubai-world/mission"
+                >
+                  Play Live Grid Shift
+                </Link>
+              )}
+              {education.loading ? (
+                <p>Loading optional mission details…</p>
+              ) : education.error ? (
+                <>
+                  <p>
+                    Optional missions are unavailable. Every Emirate remains
+                    open.
+                  </p>
+                  <button onClick={education.refresh}>
+                    Refresh optional missions
+                  </button>
+                </>
+              ) : !education.student ? (
+                <Link
+                  href={
+                    education.profile !== "guest"
+                      ? "/dashboard"
+                      : `/login?redirectTo=${encodeURIComponent(`/eco-journey?chapter=${active.id}`)}`
+                  }
+                >
+                  {education.profile !== "guest"
+                    ? "My account"
+                    : "Sign in for optional missions"}
+                </Link>
+              ) : mission ? (
+                <>
+                  <p>Mission status: {status ?? "Not started"}</p>
+                  <Link data-book-gesture="mission" href={active.route}>
+                    View optional challenge
+                  </Link>
+                </>
+              ) : (
+                <p>This optional challenge has not been published yet.</p>
+              )}
+              {achievement.completed[chapter] && (
+                <p
+                  className="book-earned-achievement"
+                  aria-label={`${active.name} stamp collected`}
+                >
+                  Mission stamp earned
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+        <section
+          id="reader-tools"
+          hidden={panel !== "tools"}
+          className="reader-panel"
+        >
+          <button
+            className="panel-x"
+            aria-label="Close controls"
+            onClick={() => setPanel(null)}
           >
-            {media.manifest ? (
-              <FrameBookPlayer
-                manifest={media.manifest}
-                motion={quality === "motion" ? media.motion : undefined}
-                initialMotion={media.motion}
-                quality={
-                  media.motion
-                    ? {
-                        value: quality,
-                        set: setQuality,
-                        motionHeight: media.motion.manifest.height,
-                      }
-                    : undefined
-                }
-                baseUrl={media.baseUrl}
-                chapter={chapter}
-                reduced={reduced}
-                interactive={!forestOpen}
-                intro={media.intro}
-                initialFrame={media.initialFrame}
-                seedFrame={media.initialFrame}
-                firstFrameUrl={media.firstFrameUrl}
-                initialFrameBytes={media.initialFrameBytes}
-                navigation={navigation}
-                followChapterProp={false}
-                gestureInput={input}
-                onChapter={id => {
-                  const index = chapters.findIndex(c => c.id === id);
-                  if (index >= 0) setChapter(index);
-                }}
-                onSettledFrame={frame => {
-                  const settled = frame === forestFrame;
-                  if (settled === forestEntryReadyRef.current) return;
-                  forestEntryReadyRef.current = settled;
-                  setForestEntryReady(settled);
-                }}
-                onFrameDisplayed={(frame, currentScene) => {
-                  if (currentScene !== sceneRef.current) {
-                    sceneRef.current = currentScene;
-                    setScene(currentScene);
-                  }
-                  const next = frame <= bookStart;
-                  if (next !== coverRef.current) {
-                    coverRef.current = next;
-                    setAtCover(next);
-                  }
-                }}
-                onReady={() => setPainted(true)}
-                onFallback={() => {}}
-              />
-            ) : (
-              <div className="book-original-loading" role="status">
-                {media.error ? (
-                  <>
-                    <p>{media.error}</p>
-                    <button
-                      type="button"
-                      onClick={() => setAttempt(n => n + 1)}
-                    >
-                      Retry journey
-                    </button>
-                  </>
-                ) : (
-                  <p>Loading journey frames…</p>
-                )}
+            <X />
+          </button>
+          <strong>Book controls</strong>
+          <div ref={setControlArea} />
+          <GestureControls
+            scope={scope}
+            input={input}
+            scene={scene}
+            suspended={forestOpen || !!portal}
+          />
+        </section>
+        <div className="book-stage-wrap" id="book-content" inert={!!panel}>
+          <div className="reader-spread" data-open={reading}>
+            <div className="reader-copy" key={reading ? active.id : "intro"}>
+              <div className="reader-kicker">
+                {reading
+                  ? "Chapter " + String(chapter + 1).padStart(2, "0") + " / 07"
+                  : "The school library"}
               </div>
-            )}
-          </section>
+              <h1>{reading ? active.name : "The Seven Emirates"}</h1>
+              <p>
+                {reading
+                  ? chapterQuestion(chapter)
+                  : "Open the pop-up book. Follow the compass on each page to discover a mission on the UAE map."}
+              </p>
+              {reading ? (
+                <button
+                  type="button"
+                  className="reader-hint"
+                  ref={pageLink}
+                  onClick={e => openMap(e.currentTarget)}
+                  data-book-gesture="mission"
+                >
+                  <Compass size={23} />
+                  {badges[chapter] ? "Revisit on map" : "Follow the compass"}
+                </button>
+              ) : (
+                <button
+                  className="reader-start"
+                  onClick={() => jump(0)}
+                  disabled={!media.manifest}
+                  data-book-gesture="chapter"
+                >
+                  Open the book <ArrowRight size={20} />
+                </button>
+              )}
+              {reading && (
+                <div className="reader-turn">
+                  <button
+                    aria-label="Previous chapter"
+                    data-book-gesture="chapter"
+                    onClick={() => jump((chapter + 6) % 7)}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <span>Drag to turn</span>
+                  <button
+                    aria-label="Next chapter"
+                    data-book-gesture="chapter"
+                    onClick={() => jump((chapter + 1) % 7)}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+              )}
+            </div>
+            <section
+              className="book-stage"
+              aria-label="Continuous Seven Emirates travel book"
+            >
+              {media.manifest ? (
+                <FrameBookPlayer
+                  manifest={media.manifest}
+                  motion={quality === "motion" ? media.motion : undefined}
+                  initialMotion={media.motion}
+                  quality={
+                    media.motion
+                      ? {
+                          value: quality,
+                          set: setQuality,
+                          motionHeight: media.motion.manifest.height,
+                        }
+                      : undefined
+                  }
+                  baseUrl={media.baseUrl}
+                  chapter={chapter}
+                  reduced={reduced}
+                  interactive={!forestOpen && !portal}
+                  controlArea={controlArea}
+                  intro={media.intro}
+                  initialFrame={media.initialFrame}
+                  seedFrame={media.initialFrame}
+                  firstFrameUrl={media.firstFrameUrl}
+                  initialFrameBytes={media.initialFrameBytes}
+                  navigation={navigation}
+                  followChapterProp={false}
+                  gestureInput={input}
+                  onChapter={id => {
+                    const index = chapters.findIndex(c => c.id === id);
+                    if (index >= 0) setChapter(index);
+                  }}
+                  onSettledFrame={frame => {
+                    setResting(
+                      frame === null
+                        ? -1
+                        : media.manifest!.chapters.findIndex(
+                            c => bookStart + c.restingFrame === frame
+                          )
+                    );
+                    const settled = frame === forestFrame;
+                    if (settled === forestEntryReadyRef.current) return;
+                    forestEntryReadyRef.current = settled;
+                    setForestEntryReady(settled);
+                  }}
+                  onFrameDisplayed={(frame, currentScene) => {
+                    if (currentScene !== sceneRef.current) {
+                      sceneRef.current = currentScene;
+                      setScene(currentScene);
+                    }
+                    const next = frame <= bookStart;
+                    if (next !== coverRef.current) {
+                      coverRef.current = next;
+                      setAtCover(next);
+                    }
+                  }}
+                  onReady={() => setPainted(true)}
+                  onFallback={() => {}}
+                />
+              ) : (
+                <div className="book-original-loading" role="status">
+                  {media.error ? (
+                    <>
+                      <p>{media.error}</p>
+                      <button
+                        type="button"
+                        onClick={() => setAttempt(n => n + 1)}
+                      >
+                        Retry journey
+                      </button>
+                    </>
+                  ) : (
+                    <p>Loading journey frames…</p>
+                  )}
+                </div>
+              )}
+              {reading && resting === chapter && (
+                <PageCompass
+                  key={chapter}
+                  index={chapter}
+                  earned={badges[chapter]}
+                  open={openMap}
+                />
+              )}
+            </section>
+          </div>
           <nav
             className="book-compact-chapters"
             aria-label="Jump to any Emirate"
           >
             {chapters.map((c, i) => (
               <button
+                disabled={!media.manifest}
                 key={c.id}
                 type="button"
                 data-book-gesture="chapter"
-                aria-current={
-                  painted && scene === "book" && chapter === i
-                    ? "page"
-                    : undefined
-                }
+                aria-current={reading && chapter === i ? "page" : undefined}
                 onClick={() => jump(i)}
               >
-                {c.name}
-                {c.id === "fujairah" && fujairahStars > 0 && (
-                  <span aria-label="Fujairah game stamp earned"> ★</span>
-                )}
-                {c.id === "ras-al-khaimah" && floodStars > 0 && (
-                  <span aria-label="Ras Al Khaimah game stamp earned"> ★</span>
-                )}
-                {c.id === "umm-al-quwain" && pearlStars > 0 && (
-                  <span aria-label="Umm Al Quwain game stamp earned"> ★</span>
-                )}
-                {c.id === "sharjah" && sharjahStars > 0 && (
-                  <span aria-label="Sharjah game stamp earned"> ★</span>
-                )}
-                {c.id === "dubai" && gameStars > 0 && (
-                  <span aria-label="Dubai game stamp earned"> ★</span>
+                <img
+                  alt=""
+                  src={"/games/seven-emirates/media/model" + i + ".webp"}
+                  draggable={false}
+                />
+                <span>{c.name}</span>
+                {badges[i] && (
+                  <b aria-label={c.name + " game stamp earned"}>
+                    <Check size={13} strokeWidth={3} />
+                  </b>
                 )}
               </button>
             ))}
           </nav>
-          {scene === "book" && !atCover && (
-            <section
-              className="book-chapter-note book-optional-mission"
-              aria-label="Optional educational mission"
-            >
-              <div>
-                <span className="book-eyebrow">
-                  {`CHAPTER ${String(chapter + 1).padStart(2, "0")}`}
-                </span>
-                <h1>{active.name}</h1>
-                <p>
-                  Explore every Emirate freely. Missions and earned stamps are
-                  optional achievements.
-                </p>
-              </div>
-              <div className="book-chapter-actions">
-                {active.id === "abu-dhabi" && (
-                  <a
-                    className="book-forest-entry"
-                    href="/games/troubled-waters/index.html"
-                  >
-                    Play Troubled Waters
-                  </a>
-                )}
-                {forestEntryReady && chapter === 0 && (
-                  <>
-                    {forestSeal && (
-                      <span className="book-forest-seal">
-                        <Sprout size={15} /> Abu Dhabi Legacy Seal
-                      </span>
-                    )}
-                    <button
-                      ref={forestEntry}
-                      className="book-forest-entry"
-                      data-book-gesture="world"
-                      type="button"
-                      onClick={() => {
-                        if (input.current?.getFrame() === forestFrame)
-                          setForestOpen(true);
-                      }}
-                    >
-                      Enter The Hidden Forest
-                    </button>
-                    <Link
-                      className="book-forest-entry"
-                      href="/eco-journey/abu-dhabi-world/mission"
-                    >
-                      Play the timed mission
-                    </Link>
-                  </>
-                )}
-                {active.id === "umm-al-quwain" && (
-                  <PearlMission stars={pearlStars} />
-                )}
-                {active.id === "fujairah" && (
-                  <FujairahMission stars={fujairahStars} />
-                )}
-                {active.id === "ras-al-khaimah" && (
-                  <FloodMission stars={floodStars} />
-                )}
-                {active.id === "ajman" && (
-                  <a
-                    className="book-forest-entry"
-                    href="/games/ajman-hidden-world/index.html"
-                  >
-                    Play The Hidden World
-                  </a>
-                )}
-                {active.id === "sharjah" && (
-                  <>
-                    <GameStamp stars={sharjahStars} name="Sharjah" />
-                    <a
-                      className="book-forest-entry"
-                      href="/games/sharjah-waste-warriors/index.html"
-                    >
-                      Play Waste Warriors
-                    </a>
-                  </>
-                )}
-                {active.id === "dubai" && (
-                  <GameStamp stars={gameStars} name="Dubai" />
-                )}
-                {active.id === "dubai" && (
-                  <a
-                    className="book-forest-entry"
-                    href="/games/dubai-power-under-pressure/index.html"
-                  >
-                    Play Power Under Pressure
-                  </a>
-                )}
-                {active.id === "dubai" && (
-                  <Link
-                    className="book-forest-entry"
-                    href="/eco-journey/dubai-world/mission"
-                  >
-                    Play Live Grid Shift
-                  </Link>
-                )}
-                {education.loading ? (
-                  <p>Loading optional mission details…</p>
-                ) : education.error ? (
-                  <>
-                    <p>
-                      Optional missions are unavailable. Every Emirate remains
-                      open.
-                    </p>
-                    <button onClick={education.refresh}>
-                      Refresh optional missions
-                    </button>
-                  </>
-                ) : !education.student ? (
-                  <Link
-                    href={
-                      education.profile !== "guest"
-                        ? "/dashboard"
-                        : `/login?redirectTo=${encodeURIComponent(`/eco-journey?chapter=${active.id}`)}`
-                    }
-                  >
-                    {education.profile !== "guest"
-                      ? "My account"
-                      : "Sign in for optional missions"}
-                  </Link>
-                ) : mission ? (
-                  <>
-                    <p>Mission status: {status ?? "Not started"}</p>
-                    <Link data-book-gesture="mission" href={active.route}>
-                      View optional challenge
-                    </Link>
-                  </>
-                ) : (
-                  <p>This optional challenge has not been published yet.</p>
-                )}
-                {achievement.completed[chapter] && (
-                  <p
-                    className="book-earned-achievement"
-                    aria-label={`${active.name} stamp collected`}
-                  >
-                    Mission stamp earned
-                  </p>
-                )}
-              </div>
-            </section>
-          )}
         </div>
       </main>
+      {portal && <AtlasJourney start={portal} close={returnToBook} />}
       {forestOpen && (
         <ForestEntryBoundary close={closeForest}>
           <Suspense fallback={<ForestOpening close={closeForest} />}>

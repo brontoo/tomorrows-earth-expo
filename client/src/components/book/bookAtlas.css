@@ -1,0 +1,698 @@
+@font-face {
+  font-family: AtlasText;
+  src: url("/games/seven-emirates/media/1.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: AtlasDisplay;
+  src: url("/games/seven-emirates/media/5.ttf");
+  font-display: swap;
+}
+.travel-book.atlas-reader {
+  --deep: #103c38;
+  --foil: #93652a;
+  --side: clamp(24px, 4.3vw, 90px);
+  --bar: clamp(70px, 9vh, 100px);
+  color: var(--deep);
+  font:
+    16px/1.5 AtlasText,
+    sans-serif;
+  background: radial-gradient(
+    ellipse at 62% 43%,
+    #fffefa 5%,
+    #f9f4e9 64%,
+    #ede5d6
+  );
+}
+.atlas-reader .book-header {
+  height: var(--bar);
+  padding: 0 var(--side);
+  max-width: 2000px;
+}
+.atlas-reader .book-wordmark {
+  font: 600 clamp(13px, 1vw, 18px) AtlasText;
+  letter-spacing: 0.14em;
+}
+.atlas-reader .book-wordmark svg {
+  width: 37px;
+  height: 37px;
+  color: var(--foil);
+  stroke-width: 1.35;
+}
+.atlas-reader .book-wordmark small {
+  font: normal 10px AtlasText;
+  color: var(--foil);
+  margin-top: 4px;
+}
+.reader-actions,
+.reader-actions button,
+.reader-start,
+.reader-hint,
+.reader-turn,
+.reader-turn button,
+.seal-caption,
+.atlas-wait button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.reader-actions {
+  gap: clamp(8px, 1.5vw, 26px);
+}
+.reader-actions button {
+  min-height: 44px;
+  font-size: 15px;
+  padding: 0 6px;
+  font-weight: 600;
+}
+.reader-actions .reader-map,
+.reader-start {
+  border-radius: 40px;
+  background: var(--deep);
+  padding: 0 18px;
+  color: #fff8e8;
+}
+.reader-map span {
+  font-size: 14px;
+  color: #f9d799;
+  border-left: 1px solid #ffda9d66;
+  padding-left: 10px;
+}
+.reader-map svg,
+.reader-start svg {
+  color: #ffd595;
+}
+.reader-actions button:hover,
+.reader-hint:hover {
+  color: #89602b;
+}
+.reader-actions .reader-map:hover,
+.reader-start:hover,
+.reader-turn button:hover {
+  color: #fff;
+  background: #1c5951;
+}
+.atlas-reader .book-stage-wrap#book-content {
+  max-width: 2000px;
+  padding: 0 var(--side);
+  margin: 0 auto;
+}
+.reader-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 25fr) minmax(0, 73fr);
+  gap: 2%;
+  align-items: center;
+  min-height: calc(100svh - var(--bar) - clamp(134px, 20svh, 202px));
+  padding: 2vh 0;
+}
+.atlas-reader .book-stage {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, max(680px, 116vh));
+  justify-self: center;
+  aspect-ratio: 16/9;
+  min-height: 0;
+}
+.reader-spread[data-open="true"] .frame-book-surface {
+  mix-blend-mode: multiply;
+  mask-image:
+    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(transparent, #000 9%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+.reader-spread[data-open="false"] .frame-book-surface {
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 16px 32px -16px #54300c66;
+}
+.reader-copy {
+  position: relative;
+  z-index: 1;
+}
+.reader-kicker {
+  color: var(--foil);
+  letter-spacing: 0.21em;
+  font: bold clamp(11px, 0.93vw, 18px) AtlasText;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.reader-kicker:before {
+  content: "";
+  width: 2.8em;
+  height: 1px;
+  background: currentColor;
+}
+.atlas-reader .reader-copy h1 {
+  font:
+    normal clamp(46px, 5.3vw, 108px) / 1.01 AtlasDisplay,
+    Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 0.32em 0;
+  color: var(--deep);
+  text-wrap: balance;
+}
+.atlas-reader .reader-copy p {
+  font: clamp(17px, 1.44vw, 28px) / 1.5 AtlasText;
+  color: #385653;
+  max-width: 18em;
+  text-wrap: pretty;
+}
+.reader-hint,
+.reader-start {
+  margin-top: 1.45em;
+  font-size: clamp(15px, 1.12vw, 20px);
+  font-weight: bold;
+  min-height: 46px;
+}
+.reader-start {
+  padding: 13px 22px;
+}
+.reader-hint svg {
+  color: var(--foil);
+}
+.reader-turn {
+  gap: 1.15em;
+  justify-content: flex-start;
+  margin-top: clamp(20px, 5vh, 64px);
+  font-size: 14px;
+  color: #576c61;
+}
+.reader-turn button {
+  border: 1px solid #284c4647;
+  border-radius: 50%;
+  width: 45px;
+  aspect-ratio: 1;
+  color: var(--deep);
+}
+.atlas-reader .book-compact-chapters {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid #86673547;
+  padding: 0;
+  gap: 0;
+}
+.atlas-reader .book-compact-chapters button {
+  padding: clamp(12px, 2vh, 25px) 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  color: #365450;
+  font-size: clamp(13px, 1.12vw, 22px);
+  border-radius: 0;
+  isolation: isolate;
+}
+.atlas-reader .book-compact-chapters button:before {
+  content: "";
+  height: 3px;
+  position: absolute;
+  top: -2px;
+  background: #a27635;
+  left: 10%;
+  right: 10%;
+  transform: scaleX(0);
+  transition: transform 0.35s;
+}
+.atlas-reader .book-compact-chapters button[aria-current] {
+  color: var(--deep);
+  font-weight: bold;
+}
+.atlas-reader .book-compact-chapters button[aria-current]:before {
+  transform: scaleX(1);
+}
+.atlas-reader .book-compact-chapters button[aria-current]:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#e9c07f30, transparent);
+  z-index: -1;
+}
+.atlas-reader .book-compact-chapters img {
+  height: clamp(62px, 10.4svh, 124px);
+  max-width: 90%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 5px #61370c26);
+  transition: transform 0.36s;
+}
+.atlas-reader .book-compact-chapters button:hover img {
+  transform: translateY(-4px) scale(1.065);
+}
+.seal-dial b,
+.book-compact-chapters b {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: #0d5645;
+  border: 2px solid #fef6dc;
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  top: 12%;
+  left: 64%;
+}
+.page-compass {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  transform: translate(-50%, -86%);
+  color: #ffda90;
+  filter: drop-shadow(0 6px 7px #4628014f);
+}
+.seal-dial {
+  position: relative;
+  width: clamp(54px, 5.2vw, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #246360, #0a3031 65%);
+  border: 2px solid #ffe4ad;
+  box-shadow:
+    0 2px 0 1px #976438,
+    0 0 0 2px #bb8a44;
+}
+.seal-dial:before,
+.seal-dial:after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  border: 1px solid #ffeca3;
+  box-shadow: 0 0 12px #fcca63;
+}
+.seal-dial:after {
+  inset: -7%;
+  border-color: #9a671c99;
+}
+.seal-dial b {
+  left: auto;
+  right: -5px;
+  top: -5px;
+}
+.seal-dial svg {
+  width: 100%;
+}
+.seal-dial .needle {
+  transform-origin: center;
+  transform: rotate(39deg);
+  transition: transform 0.6s;
+}
+.page-compass:hover .needle {
+  transform: rotate(95deg);
+}
+.seal-caption {
+  position: relative;
+  background: #103b38;
+  border: 1px solid #ffe3a6;
+  border-radius: 30px;
+  gap: 4px;
+  white-space: nowrap;
+  font-weight: bold;
+  color: #fff5da;
+  font-size: clamp(12px, 1vw, 18px);
+  padding: 0.38em 0.82em;
+}
+.seal-caption svg {
+  color: #ffda90;
+}
+.reader-panel {
+  position: absolute;
+  right: var(--side);
+  top: calc(var(--bar) - 2px);
+  width: min(94vw, 510px);
+  background: #faf5e8;
+  padding: 26px;
+  z-index: 20;
+  border-radius: 18px;
+  box-shadow: 0 12px 58px #022d2f44;
+  overflow: auto;
+  max-height: calc(100dvh - var(--bar) - 10px);
+}
+.reader-panel[hidden] {
+  display: none;
+}
+.reader-panel strong {
+  display: block;
+  margin-bottom: 14px;
+}
+.reader-panel nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 18px 0;
+  font-weight: 600;
+}
+.reader-panel .book-chapter-actions {
+  border-top: 1px solid #dccfb2;
+  padding-top: 20px;
+}
+.reader-panel .book-chapter-actions a:not(.book-forest-entry) {
+  text-decoration: underline;
+}
+.reader-panel .panel-x {
+  float: right;
+}
+.reader-curtain {
+  position: fixed;
+  inset: var(--bar) 0 0;
+  background: #193d3829;
+  z-index: 19;
+}
+.reader-panel .frame-book-controls {
+  position: static;
+  display: flex;
+  border: 0;
+  padding: 0;
+  margin-bottom: 24px;
+  background: transparent;
+  font-size: 14px;
+}
+.reader-panel .frame-book-controls input {
+  accent-color: #12443d;
+}
+.reader-panel .frame-book-controls button {
+  border-radius: 8px;
+}
+.reader-panel .book-gesture-controls {
+  grid-template-columns: auto;
+  margin: 0;
+}
+.reader-panel .book-gesture-camera {
+  grid-column: 1;
+  grid-row: auto;
+}
+.reader-retry {
+  position: absolute;
+  inset: auto 5% 5%;
+  background: #fff4d9;
+  color: #4b3221;
+  padding: 15px;
+  z-index: 5;
+}
+.reader-retry button {
+  text-decoration: underline;
+}
+.atlas-journey {
+  position: fixed;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: #05212a;
+  color: #fff6df;
+}
+.atlas-journey::backdrop {
+  background: transparent;
+}
+.atlas-journey iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+.atlas-journey:not(.ready) iframe {
+  visibility: hidden;
+}
+body:has(.atlas-journey[open]) {
+  overflow: hidden;
+}
+.atlas-wait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 22px;
+  background: radial-gradient(circle, #12444b, #041a26);
+  color: #ffda8d;
+}
+.atlas-wait p {
+  font: clamp(28px, 4vw, 58px) AtlasDisplay;
+  color: #fff6dd;
+}
+.atlas-wait button,
+.atlas-wait a {
+  color: #fff6dd;
+}
+@media (max-width: 990px) {
+  .atlas-reader .book-compact-chapters button {
+    font-size: 13px;
+  }
+  .reader-spread {
+    grid-template-columns: 29fr 69fr;
+    min-height: calc(100svh - var(--bar) - 130px);
+  }
+  .reader-turn {
+    gap: 9px;
+  }
+  .reader-turn button {
+    width: 40px;
+  }
+  .atlas-reader .reader-copy h1 {
+    font-size: 5.5vw;
+  }
+  .reader-hint {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px), (orientation: portrait) {
+  .travel-book.atlas-reader {
+    --bar: 68px;
+    --side: 4vw;
+  }
+  .atlas-reader .book-wordmark {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    gap: 6px;
+  }
+  .atlas-reader .book-wordmark small {
+    display: none;
+  }
+  .atlas-reader .book-wordmark svg {
+    width: 26px;
+    height: 26px;
+    flex: none;
+  }
+  .reader-actions {
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .reader-actions button {
+    font-size: 13px;
+    padding: 0 5px;
+    gap: 5px;
+  }
+  .reader-actions .reader-map {
+    padding: 0 10px;
+  }
+  .reader-actions button:not(.reader-map) span {
+    display: none;
+  }
+  .atlas-reader .book-header {
+    gap: 6px;
+  }
+  .reader-spread {
+    display: flex;
+    flex-direction: column;
+    min-height: auto;
+    gap: 20px;
+    padding: 24px 0;
+  }
+  .reader-copy {
+    width: 100%;
+    text-align: center;
+  }
+  .reader-kicker {
+    justify-content: center;
+    font-size: 11px;
+  }
+  .reader-kicker:after {
+    content: "";
+    height: 1px;
+    background: currentColor;
+    width: 2.8em;
+  }
+  .atlas-reader .reader-copy h1 {
+    font-size: clamp(33px, 8.6vw, 68px);
+    margin: 10px 0;
+  }
+  .atlas-reader .reader-copy p {
+    font-size: clamp(16px, 2.6vw, 21px);
+    max-width: 28em;
+    margin: auto;
+  }
+  .reader-hint,
+  .reader-start {
+    margin: 10px auto 0;
+    min-height: 38px;
+  }
+  .reader-turn {
+    justify-content: space-between;
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .reader-turn button {
+    pointer-events: auto;
+  }
+  .reader-turn span {
+    display: none;
+  }
+  .atlas-reader .book-compact-chapters {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 3px;
+  }
+  .atlas-reader .book-compact-chapters button {
+    padding: 10px 2px;
+    gap: 5px;
+    font-size: clamp(12px, 2.4vw, 17px);
+    line-height: 1.2;
+  }
+  .atlas-reader .book-compact-chapters img {
+    height: clamp(50px, 14vw, 98px);
+  }
+  .page-compass {
+    gap: 3px;
+    transform: translate(-50%, -70%);
+  }
+  .seal-dial {
+    width: clamp(40px, 8vw, 58px);
+  }
+  .seal-caption {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+  .atlas-reader .book-stage {
+    max-width: 100%;
+  }
+  .reader-panel {
+    padding: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .reader-map span,
+  .atlas-reader .book-wordmark small {
+    display: none;
+  }
+  .seal-caption {
+    font-size: 10px;
+  }
+  .reader-turn button {
+    width: 34px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-compass {
+    animation: seal-land 0.56s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+  }
+  .seal-dial:before {
+    animation: seal-water 2.85s ease-out infinite;
+  }
+  .reader-copy {
+    animation: ink-in 0.46s ease-out both;
+  }
+  .atlas-journey[open] {
+    animation: open-page 0.84s cubic-bezier(0.32, 0.03, 0.19, 1) both;
+  }
+  .atlas-journey.ready iframe {
+    animation: ink-in 0.55s ease-out both;
+  }
+  .atlas-wait > svg {
+    animation: turn-needle 3s linear infinite;
+  }
+  @keyframes seal-land {
+    from {
+      opacity: 0;
+      scale: 0.55;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes ink-in {
+    from {
+      opacity: 0;
+      translate: 0 9px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes seal-water {
+    0% {
+      opacity: 1;
+      scale: 0.9;
+    }
+    70%,
+    100% {
+      opacity: 0;
+      scale: 1.45;
+    }
+  }
+  @keyframes turn-needle {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes open-page {
+    from {
+      clip-path: circle(0 at var(--cx) var(--cy));
+    }
+    to {
+      clip-path: circle(150vmax at var(--cx) var(--cy));
+    }
+  }
+}
+/* Keep the camera indicator visible even while the controls are collapsed. */
+.atlas-reader:has(
+    .book-gesture-controls:is(
+      [data-camera-status="active"],
+      [data-camera-status="permission"],
+      [data-camera-status="loading"]
+    )
+  )
+  [aria-controls="reader-tools"]:before {
+  content: "";
+  background: #257452;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #45cc9933;
+}
+.atlas-reader .reader-panel {
+  overflow: visible;
+}
+.reader-panel .book-gesture-controls {
+  max-height: 38dvh;
+  overflow: auto;
+}
+#reader-menu,
+.atlas-reader #reader-tools {
+  overflow: auto;
+}
+@media (max-width: 589px) {
+  .atlas-reader .reader-turn {
+    top: -7px;
+  }
+  .atlas-reader .book-wordmark {
+    max-width: 41vw;
+  }
+}

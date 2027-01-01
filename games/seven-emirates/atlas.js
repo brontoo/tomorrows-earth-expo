@@ -48,6 +48,8 @@ function pick(i,user){
 }
 function label(el,text){$(el).title=text;$(el).setAttribute("aria-label",text)}
 function language(){
+ const backLabel=t("Back to book","العودة إلى الكتاب");
+ label("bookReturn",backLabel);$("bookReturn").querySelector("span").textContent=backLabel;
  document.documentElement.lang=ar?"ar":"en";document.documentElement.dir=ar?"rtl":"ltr";
  $('markers').dir=ar?"rtl":"ltr";$("topos").dir=ar?"rtl":"ltr";$('brand').textContent=t("Tomorrow’s Earth","أرض الغد");
  $('title').innerHTML=t('Seven <em>Emirates</em>','الإمارات <em>السبع</em>');

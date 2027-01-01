@@ -194,3 +194,34 @@ dialog[open]{z-index:20}
 @supports not (height:100dvh){
   #atlas,#map,.theatre{height:100vh}
 }
+
+/* A chapter opens the atlas directly at its location. */
+#bookReturn{pointer-events:auto;min-height:42px;background:#092f37;color:#ffe0a1;border:1px solid #ffda9177}
+#bookReturn[hidden],#bookReturn:not([hidden])~.brand{display:none}
+@media(max-width:620px){
+ #bookReturn{padding:0 10px;min-height:38px;font-size:13px}
+}
+@media(max-width:390px){#bookReturn span{display:none}#bookReturn{min-width:39px}}
+@media(prefers-reduced-motion:no-preference){
+ .from-page #mission{animation:pageArrival .75s .24s both}
+ .from-page #markers button[aria-pressed=true] .mini{animation:pageGlow 1.65s .36s both}
+ @keyframes pageGlow{0%,100%{filter:none}40%{filter:drop-shadow(0 0 13px #ffdf80) brightness(1.42)}}
+ @keyframes pageArrival{from{opacity:0;translate:0 18px}to{opacity:1;translate:0}}
+}
+/* Keep the action in reach on portrait phones arriving from a chapter. */
+@media(max-width:589px){
+ .book-atlas #map{height:clamp(450px,60dvh,640px);min-height:450px;flex:none}
+ .book-atlas #mission{display:grid;grid-template-columns:1fr}
+ .book-atlas #feature{height:clamp(68px,11dvh,120px)}
+ .book-atlas #task{min-height:0;font-size:13px;line-height:1.35}
+ .book-atlas #details{padding:11px 14px}
+ .book-atlas #actions{margin-top:9px}
+ .book-atlas #missionTitle{font-size:24px}
+ .book-atlas #play{padding:.6em}
+ .book-atlas #tools{padding-bottom:10px}
+}
+@media(max-width:589px) and (max-height:740px){
+ .book-atlas #feature{height:0}
+ .book-atlas #missionTitle{font-size:21px}
+ .book-atlas #task{font-size:12px}
+}
